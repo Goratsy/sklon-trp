@@ -2,6 +2,7 @@
   "name": "sklon-next",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "workspaces": [
     "sklon-user-app"
   ],
@@ -20,6 +21,8 @@
     "install:hooks": "npx lefthook install"
   },
   "devDependencies": {
+    "@commitlint/cli": "^20.1.0",
+    "@commitlint/config-conventional": "^20.0.0",
     "@evilmartians/lefthook": "^2.0.4",
     "better-commits": "^1.18.1",
     "eslint": "^9",
