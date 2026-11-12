@@ -1,0 +1,48 @@
+# Dependencies
+node_modules
+**/node_modules
+
+# Build outputs
+.next
+out
+build
+dist
+**/.next
+**/out
+**/build
+**/dist
+
+# Generated files
+**/*.gen.ts
+**/generated
+
+# Storybook
+storybook-static
+**/storybook-static
+
+# Cache
+.cache
+.parcel-cache
+**/.cache
+**/.parcel-cache
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+.env*.local

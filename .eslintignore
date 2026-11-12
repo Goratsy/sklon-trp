@@ -1,0 +1,33 @@
+# Dependencies
+node_modules
+**/node_modules
+
+# Build outputs
+.next
+out
+build
+dist
+**/.next
+**/out
+**/build
+**/dist
+
+# Generated files
+**/*.gen.ts
+**/generated
+
+# Storybook
+storybook-static
+**/storybook-static
+
+# Cache
+.cache
+.parcel-cache
+**/.cache
+**/.parcel-cache
+
+# Package manager
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+

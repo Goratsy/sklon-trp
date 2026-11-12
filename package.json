@@ -1,0 +1,28 @@
+{
+  "name": "sklon-next",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "sklon-user-app"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=sklon-user-app",
+    "build": "npm run build --workspace=sklon-user-app",
+    "start": "npm run start --workspace=sklon-user-app",
+    "lint": "npm run lint --workspace=sklon-user-app",
+    "lint:fix": "npm run lint:fix --workspace=sklon-user-app",
+    "format": "npm run format --workspace=sklon-user-app",
+    "format:check": "npm run format:check --workspace=sklon-user-app",
+    "storybook": "npm run storybook --workspace=sklon-user-app",
+    "build-storybook": "npm run build-storybook --workspace=sklon-user-app",
+    "generate:api": "npm run generate:api --workspace=sklon-user-app",
+    "install:hooks": "npx lefthook install"
+  },
+  "devDependencies": {
+    "@evilmartians/lefthook": "^2.0.4",
+    "eslint": "^9",
+    "eslint-config-next": "16.0.1",
+    "eslint-plugin-storybook": "^10.0.5",
+    "prettier": "^3.6.2"
+  }
+}

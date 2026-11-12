@@ -15,7 +15,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Workspace-specific ignores
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/out/**",
+    "**/build/**",
+    "**/storybook-static/**",
   ]),
 ]);
 
 export default eslintConfig;
+
