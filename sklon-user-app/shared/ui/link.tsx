@@ -17,7 +17,7 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
           href={href}
           className={cn(
             "text-primary underline-offset-4 hover:underline",
-            className
+            className,
           )}
           {...props}
         />
@@ -30,14 +30,13 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
         href={href}
         className={cn(
           "text-primary underline-offset-4 hover:underline",
-          className
+          className,
         )}
         {...props}
       />
     );
-  }
+  },
 );
 Link.displayName = "Link";
 
 export { Link };
-

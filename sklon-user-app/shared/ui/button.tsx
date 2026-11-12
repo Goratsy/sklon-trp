@@ -22,8 +22,7 @@ const buttonVariants = cva(
           "bg-red-600 text-white shadow-sm hover:bg-red-600/90 dark:bg-red-500 dark:hover:bg-red-500/90",
         outline:
           "border border-input bg-transparent shadow-sm hover:bg-muted hover:text-foreground",
-        secondary:
-          "bg-muted text-foreground hover:bg-muted/80",
+        secondary: "bg-muted text-foreground hover:bg-muted/80",
         ghost: "hover:bg-muted hover:text-foreground",
         link: "text-foreground underline-offset-4 hover:underline",
       },
@@ -38,7 +37,7 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
+  },
 );
 
 export interface ButtonProps
@@ -57,11 +56,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       />
     );
-  }
+  },
 );
 Button.displayName = "Button";
 
 export { Button, buttonVariants };
-
-
-

@@ -48,7 +48,6 @@ export const Test: Story = {
     date: "21.12.2025",
     time: "08:00 – 10:30",
     location: "Канатная дорога «Лунная»",
-    imageUrl: "https://cataas.com/cat"
-  }
+    imageUrl: "https://cataas.com/cat",
+  },
 };
-

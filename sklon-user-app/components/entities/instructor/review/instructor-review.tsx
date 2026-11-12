@@ -15,22 +15,22 @@ export interface InstructorReviewProps
 const formatDaysAgo = (days: number): string => {
   if (days === 0) return "сегодня";
   if (days === 1) return "вчера";
-  
+
   const lastDigit = days % 10;
   const lastTwoDigits = days % 100;
-  
+
   if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
     return `${days} дней назад`;
   }
-  
+
   if (lastDigit === 1) {
     return `${days} день назад`;
   }
-  
+
   if (lastDigit >= 2 && lastDigit <= 4) {
     return `${days} дня назад`;
   }
-  
+
   return `${days} дней назад`;
 };
 
@@ -39,16 +39,8 @@ export const InstructorReview = React.forwardRef<
   InstructorReviewProps
 >(
   (
-    {
-      firstName,
-      lastName,
-      daysAgo,
-      rating,
-      text,
-      className,
-      ...props
-    },
-    ref
+    { firstName, lastName, daysAgo, rating, text, className, ...props },
+    ref,
   ) => {
     const [isExpanded, setIsExpanded] = React.useState(false);
 
@@ -59,9 +51,8 @@ export const InstructorReview = React.forwardRef<
     const displayName = `${firstName} ${lastName.charAt(0)}.`;
     const maxLength = 90;
     const needsExpansion = text.length > maxLength;
-    const displayText = !isExpanded && needsExpansion 
-      ? `${text.slice(0, maxLength)}...` 
-      : text;
+    const displayText =
+      !isExpanded && needsExpansion ? `${text.slice(0, maxLength)}...` : text;
 
     return (
       <div
@@ -69,7 +60,7 @@ export const InstructorReview = React.forwardRef<
         className={cn(
           "w-[363px] rounded-2xl bg-slate-100 p-4 relative",
           !isExpanded && "h-[138px]",
-          className
+          className,
         )}
         {...props}
       >
@@ -91,7 +82,7 @@ export const InstructorReview = React.forwardRef<
                     "h-4 w-4",
                     index < rating
                       ? "fill-orange-500 text-orange-500"
-                      : "fill-slate-300 text-slate-300"
+                      : "fill-slate-300 text-slate-300",
                   )}
                 />
               ))}
@@ -99,9 +90,7 @@ export const InstructorReview = React.forwardRef<
           </div>
 
           <div className="relative">
-            <p className="text-slate-700">
-              {displayText}
-            </p>
+            <p className="text-slate-700">{displayText}</p>
           </div>
         </div>
 
@@ -116,7 +105,7 @@ export const InstructorReview = React.forwardRef<
         )}
       </div>
     );
-  }
+  },
 );
 
 InstructorReview.displayName = "InstructorReview";

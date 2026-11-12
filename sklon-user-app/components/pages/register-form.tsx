@@ -48,8 +48,10 @@ export function RegisterForm() {
     console.log("Register:", formData);
   };
 
-  const handleChange = <K extends keyof FormData>(field: K, value: FormData[K]) =>
-    setFormData((prev) => ({ ...prev, [field]: value }));
+  const handleChange = <K extends keyof FormData>(
+    field: K,
+    value: FormData[K],
+  ) => setFormData((prev) => ({ ...prev, [field]: value }));
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -66,9 +68,11 @@ export function RegisterForm() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="firstName" className="text-gray-700 dark:text-gray-300">
-              Имя{" "}
-              <span className="text-[hsl(var(--button-delete))]">*</span>
+            <Label
+              htmlFor="firstName"
+              className="text-gray-700 dark:text-gray-300"
+            >
+              Имя <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
               id="firstName"
@@ -82,7 +86,10 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="lastName" className="text-gray-700 dark:text-gray-300">
+            <Label
+              htmlFor="lastName"
+              className="text-gray-700 dark:text-gray-300"
+            >
               Фамилия
             </Label>
             <Input
@@ -112,7 +119,10 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="phoneNumber" className="text-gray-700 dark:text-gray-300">
+            <Label
+              htmlFor="phoneNumber"
+              className="text-gray-700 dark:text-gray-300"
+            >
               Номер телефона{" "}
               <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
@@ -128,9 +138,11 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-gray-700 dark:text-gray-300">
-              Пароль{" "}
-              <span className="text-[hsl(var(--button-delete))]">*</span>
+            <Label
+              htmlFor="password"
+              className="text-gray-700 dark:text-gray-300"
+            >
+              Пароль <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
               id="password"
@@ -144,7 +156,10 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword" className="text-gray-700 dark:text-gray-300">
+            <Label
+              htmlFor="confirmPassword"
+              className="text-gray-700 dark:text-gray-300"
+            >
               Повторите пароль{" "}
               <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
@@ -182,7 +197,10 @@ export function RegisterForm() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="gender" className="text-gray-700 dark:text-gray-300">
+              <Label
+                htmlFor="gender"
+                className="text-gray-700 dark:text-gray-300"
+              >
                 Пол
               </Label>
               <Select
@@ -243,12 +261,7 @@ export function RegisterForm() {
             </Link>
           </div>
 
-          <Button
-            type="submit"
-            variant="orange"
-            className="w-full"
-            size="lg"
-          >
+          <Button type="submit" variant="orange" className="w-full" size="lg">
             Зарегистрироваться
           </Button>
         </form>
@@ -256,4 +269,3 @@ export function RegisterForm() {
     </div>
   );
 }
-

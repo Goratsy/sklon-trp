@@ -1,15 +1,12 @@
-'use server';
+"use server";
 
 import webpush from "web-push";
 
-if (
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY &&
-  process.env.VAPID_PRIVATE_KEY
-) {
+if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(
     "mailto:notifications@sklon.app",
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-    process.env.VAPID_PRIVATE_KEY
+    process.env.VAPID_PRIVATE_KEY,
   );
 }
 
@@ -47,7 +44,7 @@ export async function sendNotification(message: string) {
         title: "Sklon",
         body: message,
         icon: "/icons/icon.svg",
-      })
+      }),
     );
 
     return { success: true };
@@ -59,5 +56,3 @@ export async function sendNotification(message: string) {
     };
   }
 }
-
-

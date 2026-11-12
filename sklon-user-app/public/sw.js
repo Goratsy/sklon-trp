@@ -14,7 +14,7 @@ self.addEventListener("push", (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title ?? "Sklon", options)
+    self.registration.showNotification(data.title ?? "Sklon", options),
   );
 });
 
@@ -23,8 +23,9 @@ self.addEventListener("notificationclick", (event) => {
   const targetUrl = event.notification?.data?.url ?? "/";
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then(
-      (clientList) => {
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
         for (const client of clientList) {
           if (client.url === targetUrl && "focus" in client) {
             return client.focus();
@@ -34,9 +35,6 @@ self.addEventListener("notificationclick", (event) => {
           return clients.openWindow(targetUrl);
         }
         return undefined;
-      }
-    )
+      }),
   );
 });
-
-

@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { Button } from "@/shared/ui/button";
-import { ScheduleSlotStatus, ScheduleSlot, LessonSchedule } from "./lesson-schedule";
+import {
+  ScheduleSlotStatus,
+  ScheduleSlot,
+  LessonSchedule,
+} from "./lesson-schedule";
 
 const timeLabels = [
   "08:00",
@@ -27,11 +31,11 @@ const createSlots = (
   dayId: string,
   overrides: Partial<Record<number, ScheduleSlotStatus>>,
   labels?: Partial<Record<number, string>>,
-  spans?: Partial<Record<number, number>>
+  spans?: Partial<Record<number, number>>,
 ) => {
   const total = timeLabels.length;
   const slots: Array<ScheduleSlot | null | undefined> = new Array(total).fill(
-    undefined
+    undefined,
   );
 
   for (let index = 0; index < total; index += 1) {
@@ -71,7 +75,7 @@ const createDay = (
   subLabel: string,
   overrides: Partial<Record<number, ScheduleSlotStatus>>,
   labels?: Partial<Record<number, string>>,
-  spans?: Partial<Record<number, number>>
+  spans?: Partial<Record<number, number>>,
 ) => ({
   id: dayId,
   label,
@@ -186,7 +190,7 @@ const spanningDays = [
       4: 4,
       10: 2,
       12: 3,
-    }
+    },
   ),
   createDay("2025-01-19", "19", "Января", {
     2: "available",
@@ -205,5 +209,3 @@ export const WithSpanningSlots: Story = {
     days: spanningDays,
   },
 };
-
-

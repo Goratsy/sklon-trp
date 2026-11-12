@@ -21,8 +21,8 @@ export function LoginForm() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <Typography 
-            variant="h1" 
+          <Typography
+            variant="h1"
             color="orange"
             className="text-4xl font-bold mb-8 sm:text-5xl"
           >
@@ -48,9 +48,11 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-gray-700 dark:text-gray-300">
-              Пароль{" "}
-              <span className="text-[hsl(var(--button-delete))]">*</span>
+            <Label
+              htmlFor="password"
+              className="text-gray-700 dark:text-gray-300"
+            >
+              Пароль <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
               id="password"
@@ -63,28 +65,23 @@ export function LoginForm() {
             />
           </div>
 
-          <Button
-            type="submit"
-            variant="orange"
-            className="w-full"
-            size="lg"
-          >
+          <Button type="submit" variant="orange" className="w-full" size="lg">
             Войти
           </Button>
         </form>
 
         <div className="space-y-3 text-center">
           <div>
-            <Link 
-              href="/forgot-password" 
+            <Link
+              href="/forgot-password"
               className="text-[hsl(var(--button-primary))] text-sm hover:underline"
             >
               Забыли пароль?
             </Link>
           </div>
           <div>
-            <Link 
-              href="/register" 
+            <Link
+              href="/register"
               className="text-[hsl(var(--button-primary))] text-sm hover:underline"
             >
               Зарегистрироваться
@@ -95,4 +92,3 @@ export function LoginForm() {
     </div>
   );
 }
-

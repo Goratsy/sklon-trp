@@ -60,4 +60,3 @@ export const Yesterday: Story = {
     text: "Прекрасный опыт!",
   },
 };
-

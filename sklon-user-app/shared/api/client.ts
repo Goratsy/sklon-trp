@@ -1,7 +1,8 @@
-import { createClient, type Client } from './client/index';
-import * as sdk from './sdk.gen';
+import { createClient, type Client } from "./client/index";
+import * as sdk from "./sdk.gen";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.test.sklon.app';
+const BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://api.test.sklon.app";
 
 /**
  * Создает клиент API с настройками по умолчанию
@@ -14,7 +15,7 @@ export function createApiClient(options?: {
   const headers: Record<string, string> = {};
 
   if (options?.accessToken) {
-    headers['Authorization'] = `Bearer ${options.accessToken}`;
+    headers["Authorization"] = `Bearer ${options.accessToken}`;
   }
 
   return createClient({
@@ -57,10 +58,11 @@ export function setAccessToken(token: string) {
   const client = getApiClient();
   const config = client.getConfig();
   const currentHeaders = config.headers || {};
-  const headersObj = currentHeaders instanceof Headers 
-    ? Object.fromEntries(currentHeaders.entries())
-    : currentHeaders;
-  
+  const headersObj =
+    currentHeaders instanceof Headers
+      ? Object.fromEntries(currentHeaders.entries())
+      : currentHeaders;
+
   client.setConfig({
     headers: {
       ...headersObj,
@@ -76,13 +78,14 @@ export function clearAccessToken() {
   const client = getApiClient();
   const config = client.getConfig();
   const currentHeaders = config.headers || {};
-  const headersObj = currentHeaders instanceof Headers 
-    ? Object.fromEntries(currentHeaders.entries())
-    : (currentHeaders as Record<string, string>);
-  
+  const headersObj =
+    currentHeaders instanceof Headers
+      ? Object.fromEntries(currentHeaders.entries())
+      : (currentHeaders as Record<string, string>);
+
   const restHeaders = { ...headersObj };
   delete restHeaders.Authorization;
-  
+
   client.setConfig({
     headers: restHeaders,
   });
@@ -90,11 +93,11 @@ export function clearAccessToken() {
 
 /**
  * API клиент с типизированными методами
- * 
+ *
  * @example
  * ```ts
  * import { api } from '@/shared/api/client';
- * 
+ *
  * // Вход в систему
  * const { data, error, response } = await api.auth.login({
  *   params: {
@@ -104,7 +107,7 @@ export function clearAccessToken() {
  *     }
  *   }
  * });
- * 
+ *
  * // Получение текущего пользователя
  * const { data: user } = await api.users.getCurrent();
  * ```
@@ -114,16 +117,19 @@ export const api = {
   auth: {
     login: (params: Parameters<typeof sdk.postApiAuthLogin>[0]) =>
       sdk.postApiAuthLogin({ ...params, client: getApiClient() }),
-    
-    registerClient: (params: Parameters<typeof sdk.postApiAuthRegisterClient>[0]) =>
-      sdk.postApiAuthRegisterClient({ ...params, client: getApiClient() }),
-    
-    registerTemporary: (params: Parameters<typeof sdk.postApiAuthRegisterTemporary>[0]) =>
+
+    registerClient: (
+      params: Parameters<typeof sdk.postApiAuthRegisterClient>[0],
+    ) => sdk.postApiAuthRegisterClient({ ...params, client: getApiClient() }),
+
+    registerTemporary: (
+      params: Parameters<typeof sdk.postApiAuthRegisterTemporary>[0],
+    ) =>
       sdk.postApiAuthRegisterTemporary({ ...params, client: getApiClient() }),
-    
+
     refresh: (params?: Parameters<typeof sdk.postApiAuthRefresh>[0]) =>
       sdk.postApiAuthRefresh({ ...(params || {}), client: getApiClient() }),
-    
+
     logout: (params?: Parameters<typeof sdk.postApiAuthLogOut>[0]) =>
       sdk.postApiAuthLogOut({ ...(params || {}), client: getApiClient() }),
   },
@@ -132,7 +138,7 @@ export const api = {
   users: {
     getCurrent: (params?: Parameters<typeof sdk.getApiUsersCurrent>[0]) =>
       sdk.getApiUsersCurrent({ ...(params || {}), client: getApiClient() }),
-    
+
     getPhoto: (params: Parameters<typeof sdk.getApiUsersByIdPhoto>[0]) =>
       sdk.getApiUsersByIdPhoto({ ...params, client: getApiClient() }),
   },
@@ -141,24 +147,37 @@ export const api = {
   instructors: {
     getTop: (params?: Parameters<typeof sdk.getApiInstructorsTop>[0]) =>
       sdk.getApiInstructorsTop({ ...(params || {}), client: getApiClient() }),
-    
+
     search: (params: Parameters<typeof sdk.getApiInstructorsSearch>[0]) =>
       sdk.getApiInstructorsSearch({ ...params, client: getApiClient() }),
-    
+
     getById: (params: Parameters<typeof sdk.getApiInstructorsById>[0]) =>
       sdk.getApiInstructorsById({ ...params, client: getApiClient() }),
-    
-    filterInstructions: (params: Parameters<typeof sdk.postApiInstructorsFilterInstructions>[0]) =>
-      sdk.postApiInstructorsFilterInstructions({ ...params, client: getApiClient() }),
-    
-    filterSubscriptions: (params: Parameters<typeof sdk.postApiInstructorsFilterSubscriptions>[0]) =>
-      sdk.postApiInstructorsFilterSubscriptions({ ...params, client: getApiClient() }),
+
+    filterInstructions: (
+      params: Parameters<typeof sdk.postApiInstructorsFilterInstructions>[0],
+    ) =>
+      sdk.postApiInstructorsFilterInstructions({
+        ...params,
+        client: getApiClient(),
+      }),
+
+    filterSubscriptions: (
+      params: Parameters<typeof sdk.postApiInstructorsFilterSubscriptions>[0],
+    ) =>
+      sdk.postApiInstructorsFilterSubscriptions({
+        ...params,
+        client: getApiClient(),
+      }),
   },
 
   // Instructions
   instructions: {
     getFuture: (params?: Parameters<typeof sdk.getApiInstructionsFuture>[0]) =>
-      sdk.getApiInstructionsFuture({ ...(params || {}), client: getApiClient() }),
+      sdk.getApiInstructionsFuture({
+        ...(params || {}),
+        client: getApiClient(),
+      }),
   },
 
   // Chats
@@ -187,6 +206,5 @@ export const api = {
 };
 
 // Экспортируем все типы
-export type * from './types.gen';
-export type { Client } from './client/index';
-
+export type * from "./types.gen";
+export type { Client } from "./client/index";

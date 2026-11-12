@@ -1,11 +1,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Slot } from "@radix-ui/react-slot";
-import {
-  CalendarDays,
-  Clock,
-  MapPin,
-} from "lucide-react";
+import { CalendarDays, Clock, MapPin } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -60,7 +56,7 @@ export const InstructorCard = React.forwardRef<
       className,
       ...props
     },
-    ref
+    ref,
   ) => {
     const sizeConfig = sizeClasses[size];
 
@@ -70,7 +66,7 @@ export const InstructorCard = React.forwardRef<
         className={cn(
           "group relative overflow-hidden rounded-3xl bg-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.3)] transition-transform duration-300 hover:-translate-y-1",
           sizeConfig.container,
-          className
+          className,
         )}
         {...props}
       >
@@ -87,58 +83,53 @@ export const InstructorCard = React.forwardRef<
 
         <div className="relative flex h-full flex-col text-white">
           <div
-            className={cn(
-              "mt-auto flex flex-col gap-4",
-              sizeConfig.content
-            )}
+            className={cn("mt-auto flex flex-col gap-4", sizeConfig.content)}
           >
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-semibold sm:text-2xl">
-                  {name}
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-semibold sm:text-2xl">
+                    {name}
+                  </span>
+                </div>
+                <span className="text-sm sm:text-base text-white/80">
+                  {sport}
+                  {category ? ` / ${category}` : ""}
                 </span>
               </div>
-              <span className="text-sm sm:text-base text-white/80">
-                {sport}
-                {category ? ` / ${category}` : ""}
-              </span>
-            </div>
 
-            <div className="flex flex-col gap-2 text-sm sm:text-base text-white/80">
-              <div className="flex items-center gap-2">
-                <CalendarDays className="h-4 w-4 text-white/70" />
-                <span className="font-medium text-white">{date}</span>
-                {time ? (
-                  <>
-                    <Clock className="h-4 w-4 text-orange-300" />
-                    <span className="font-semibold text-orange-300">
-                      {time}
-                    </span>
-                  </>
-                ) : null}
-              </div>
-              <div className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 text-white/70" />
-                <span className="text-white">{location}</span>
+              <div className="flex flex-col gap-2 text-sm sm:text-base text-white/80">
+                <div className="flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-white/70" />
+                  <span className="font-medium text-white">{date}</span>
+                  {time ? (
+                    <>
+                      <Clock className="h-4 w-4 text-orange-300" />
+                      <span className="font-semibold text-orange-300">
+                        {time}
+                      </span>
+                    </>
+                  ) : null}
+                </div>
+                <div className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 h-4 w-4 text-white/70" />
+                  <span className="text-white">{location}</span>
+                </div>
               </div>
             </div>
-          </div>
 
             <div className={cn("w-full", sizeConfig.action)}>
-            {action !== undefined ? (
-              <Slot className="inline-flex w-full items-center justify-center">
-                {action}
-              </Slot>
-            ) : null}
+              {action !== undefined ? (
+                <Slot className="inline-flex w-full items-center justify-center">
+                  {action}
+                </Slot>
+              ) : null}
+            </div>
           </div>
         </div>
       </div>
-      </div>
     );
-  }
+  },
 );
 
 InstructorCard.displayName = "InstructorCard";
-
-

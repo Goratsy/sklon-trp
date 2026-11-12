@@ -18,7 +18,8 @@ const typographyVariants = cva("", {
       muted: "text-sm text-muted-foreground",
       blockquote: "mt-6 border-l-2 pl-6 italic",
       list: "my-6 ml-6 list-disc [&>li]:mt-2",
-      inlineCode: "relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold",
+      inlineCode:
+        "relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold",
       code: "relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm",
     },
     color: {
@@ -57,9 +58,9 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
       if (variant === "list") return "ul";
       return "span";
     };
-    
+
     const Comp = as || getDefaultElement();
-    
+
     return (
       <Comp
         ref={ref}
@@ -67,9 +68,8 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
         {...props}
       />
     );
-  }
+  },
 );
 Typography.displayName = "Typography";
 
 export { Typography, typographyVariants };
-

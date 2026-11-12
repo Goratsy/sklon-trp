@@ -85,7 +85,10 @@ const defaultLegend: ScheduleLegendItem[] = [
   { status: "unavailable", label: "Недоступный слот" },
 ];
 
-export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonScheduleProps>(
+export const LessonSchedule = React.forwardRef<
+  HTMLDivElement,
+  LessonScheduleProps
+>(
   (
     {
       title = "Расписание",
@@ -99,18 +102,17 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
       className,
       ...props
     },
-    ref
+    ref,
   ) => {
     const columnCount = Math.max(days.length, 1);
 
-    const resolvedLegend =
-      legendItems?.length ? legendItems : defaultLegend;
+    const resolvedLegend = legendItems?.length ? legendItems : defaultLegend;
 
     const handleSlotClick = React.useCallback(
       (
         context: Omit<ScheduleSlotClickPayload, "slot"> & {
           slot: ScheduleSlot | undefined;
-        }
+        },
       ) => {
         if (!onSlotClick) {
           return;
@@ -130,7 +132,7 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
           slot: resolvedSlot,
         });
       },
-      [onSlotClick]
+      [onSlotClick],
     );
 
     return (
@@ -138,7 +140,7 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
         ref={ref}
         className={cn(
           "flex flex-col gap-6 rounded-3xl bg-white p-4 shadow-lg ring-1 ring-slate-100 sm:p-6 lg:p-8",
-          className
+          className,
         )}
         {...props}
       >
@@ -214,14 +216,18 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
 
                     if (skip > 0) {
                       skipCounters[dayIndex] = skip - 1;
-                      return <React.Fragment key={`${day.id}-${slotIndex}-placeholder`} />;
+                      return (
+                        <React.Fragment
+                          key={`${day.id}-${slotIndex}-placeholder`}
+                        />
+                      );
                     }
 
                     const slot = day.slots[slotIndex] ?? undefined;
                     const span = Math.max(slot?.span ?? 1, 1);
                     const availableSpan = Math.min(
                       span,
-                      Math.max(timeLabels.length - slotIndex, 1)
+                      Math.max(timeLabels.length - slotIndex, 1),
                     );
                     if (availableSpan > 1) {
                       skipCounters[dayIndex] = availableSpan - 1;
@@ -243,7 +249,7 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
                         className={cn(
                           "flex min-h-[3rem] w-full min-w-[96px] items-center justify-center rounded-2xl border border-transparent px-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:min-h-[3.5rem] sm:min-w-[120px] sm:text-sm",
                           onSlotClick ? "cursor-pointer" : "cursor-default",
-                          statusClasses[resolvedStatus]
+                          statusClasses[resolvedStatus],
                         )}
                         onClick={() =>
                           handleSlotClick({
@@ -270,7 +276,6 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
                 </React.Fragment>
               ));
             })()}
-
           </div>
         </div>
 
@@ -285,7 +290,7 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
                   className={cn(
                     "h-3 w-3 rounded-full",
                     item.indicatorClassName ??
-                      legendIndicatorClasses[item.status]
+                      legendIndicatorClasses[item.status],
                   )}
                   aria-hidden="true"
                 />
@@ -302,9 +307,7 @@ export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonSchedulePro
         </div>
       </div>
     );
-  }
+  },
 );
 
 LessonSchedule.displayName = "LessonSchedule";
-
-

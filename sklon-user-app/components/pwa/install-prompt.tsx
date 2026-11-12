@@ -21,7 +21,9 @@ const isInStandaloneMode = () => {
 };
 
 export function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<PromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<PromptEvent | null>(
+    null,
+  );
   const [showIosInstructions, setShowIosInstructions] = useState(false);
 
   useEffect(() => {
@@ -79,13 +81,11 @@ export function InstallPrompt() {
         <>
           <p className="font-semibold">Добавьте на экран «Домой»</p>
           <p className="mt-1 text-slate-600">
-            Откройте меню «Поделиться» в Safari и выберите «На экран Домой», чтобы
-            установить Sklon как приложение.
+            Откройте меню «Поделиться» в Safari и выберите «На экран Домой»,
+            чтобы установить Sklon как приложение.
           </p>
         </>
       ) : null}
     </div>
   );
 }
-
-
