@@ -60,7 +60,7 @@
   --color-button-secondary-gray-hover: hsl(var(--button-secondary-gray-hover));
   --color-button-delete: hsl(var(--button-delete));
   --color-button-delete-hover: hsl(var(--button-delete-hover));
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-montserrat);
   --font-mono: var(--font-geist-mono);
   --radius: var(--radius);
 }

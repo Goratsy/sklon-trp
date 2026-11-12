@@ -15,8 +15,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+type FormData = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  password: string;
+  confirmPassword: string;
+  age: string;
+  gender: string;
+  agreementPersonalData: boolean;
+  agreementService: boolean;
+};
+
 export function RegisterForm() {
-  const [formData, setFormData] = React.useState({
+  const [formData, setFormData] = React.useState<FormData>({
     firstName: "",
     lastName: "",
     email: "",
@@ -25,7 +38,8 @@ export function RegisterForm() {
     confirmPassword: "",
     age: "",
     gender: "",
-    agreement: false,
+    agreementPersonalData: false,
+    agreementService: false,
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -34,9 +48,8 @@ export function RegisterForm() {
     console.log("Register:", formData);
   };
 
-  const handleChange = (field: string, value: string | boolean) => {
+  const handleChange = <K extends keyof FormData>(field: K, value: FormData[K]) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
-  };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -188,20 +201,37 @@ export function RegisterForm() {
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="agreement"
-              checked={formData.agreement}
-              onCheckedChange={(checked) =>
-                handleChange("agreement", checked as boolean)
-              }
-            />
-            <Label
-              htmlFor="agreement"
-              className="text-sm font-normal text-gray-700 dark:text-gray-300 cursor-pointer"
-            >
-              Соглашение 1
-            </Label>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="agreementPersonalData"
+                checked={formData.agreementPersonalData}
+                onCheckedChange={(checked) =>
+                  handleChange("agreementPersonalData", Boolean(checked))
+                }
+              />
+              <Label
+                htmlFor="agreementPersonalData"
+                className="text-sm font-normal text-gray-700 dark:text-gray-300 cursor-pointer"
+              >
+                Согласие на обработку персональных данных
+              </Label>
+            </div>
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="agreementService"
+                checked={formData.agreementService}
+                onCheckedChange={(checked) =>
+                  handleChange("agreementService", Boolean(checked))
+                }
+              />
+              <Label
+                htmlFor="agreementService"
+                className="text-sm font-normal text-gray-700 dark:text-gray-300 cursor-pointer"
+              >
+                Соглашение с политикой сервиса
+              </Label>
+            </div>
           </div>
 
           <div className="text-center">

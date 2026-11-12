@@ -9,7 +9,11 @@
     "lint": "eslint",
     "generate:api": "openapi-ts -i https://api.test.sklon.app/openapi/v1.json -o ./shared/api",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "commit": "npx better-commit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:fix": "eslint --fix ."
   },
   "dependencies": {
     "@hey-api/client-fetch": "^0.13.1",
