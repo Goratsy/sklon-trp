@@ -1,0 +1,13 @@
+services:
+  web:
+    container_name: sklon-user-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sklon-user-app:latest
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.production
+    restart: unless-stopped
+
