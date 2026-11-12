@@ -17,8 +17,7 @@ const applicationServerKey = VAPID_PUBLIC_KEY
 export function PushNotificationManager() {
   const [isSupported, setIsSupported] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [permission, setPermission] =
-    useState<NotificationPermission>("default");
+  const [permission, setPermission] = useState("default");
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {

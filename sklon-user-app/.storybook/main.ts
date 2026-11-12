@@ -7,6 +7,9 @@ const config: StorybookConfig = {
     options: {},
   },
   staticDirs: ["../public"],
-  stories: ["../components/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
+  stories: [
+    "../entities/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    "../shared/ui/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+  ],
 };
 export default config;

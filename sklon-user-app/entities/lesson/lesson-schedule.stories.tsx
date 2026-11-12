@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 
-import { Button } from "@/shared/ui/button";
+import { Button } from "@/shared/ui/button/button";
 
 import {
   LessonSchedule,

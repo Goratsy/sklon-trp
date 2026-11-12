@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { Geist_Mono, Montserrat } from "next/font/google";
 
 import "./globals.css";
-import { InstallPrompt } from "@/components/pwa/install-prompt";
-import { PushNotificationManager } from "@/components/pwa/push-notification-manager";
+import { ReactNode } from "react";
+
+import { InstallPrompt } from "@/shared/pwa/install-prompt";
+import { PushNotificationManager } from "@/shared/pwa/push-notification-manager";
 
 const montserrat = Montserrat({
   display: "swap",
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html lang="ru">

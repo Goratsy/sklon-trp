@@ -2,19 +2,19 @@
 
 import * as React from "react";
 
-import { Button } from "@/shared/ui/button";
-import { Checkbox } from "@/shared/ui/checkbox";
-import { Input } from "@/shared/ui/input";
-import { Label } from "@/shared/ui/label";
-import { Link } from "@/shared/ui/link";
+import { Button } from "@/shared/ui/button/button";
+import { Checkbox } from "@/shared/ui/checkbox/checkbox";
+import { Input } from "@/shared/ui/input/input";
+import { Label } from "@/shared/ui/label/label";
+import { Link } from "@/shared/ui/link/link";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui/select";
-import { Typography } from "@/shared/ui/typography";
+} from "@/shared/ui/select/select";
+import { Typography } from "@/shared/ui/typography/typography";
 
 type FormData = {
   firstName: string;

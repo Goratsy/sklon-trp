@@ -2,11 +2,11 @@
 
 import * as React from "react";
 
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { Label } from "@/shared/ui/label";
-import { Link } from "@/shared/ui/link";
-import { Typography } from "@/shared/ui/typography";
+import { Button } from "@/shared/ui/button/button";
+import { Input } from "@/shared/ui/input/input";
+import { Label } from "@/shared/ui/label/label";
+import { Link } from "@/shared/ui/link/link";
+import { Typography } from "@/shared/ui/typography/typography";
 
 export function LoginForm() {
   const [email, setEmail] = React.useState("");
