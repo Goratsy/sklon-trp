@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import {
-  LessonSchedule,
-  type ScheduleSlot,
-  type ScheduleSlotStatus,
-} from "./lesson-schedule";
 import { Button } from "@/shared/ui/button";
+import { ScheduleSlotStatus, ScheduleSlot, LessonSchedule } from "./lesson-schedule";
 
 const timeLabels = [
   "08:00",
