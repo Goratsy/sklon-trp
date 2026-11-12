@@ -89,12 +89,16 @@
                 "label": "sklon-user-app"
             },
             {
-                "value": "docs",
-                "label": "docs"
+                "value": "dev",
+                "label": "dev docs"
+            },
+            {
+                "value": "analytics",
+                "label": "analytics docs"
             },
             {
                 "value": "config",
-                "label": "config"
+                "label": "dev config"
             },
             {
                 "value": "",
