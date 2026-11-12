@@ -6,11 +6,11 @@ if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(
     "mailto:notifications@sklon.app",
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-    process.env.VAPID_PRIVATE_KEY,
+    process.env.VAPID_PRIVATE_KEY
   );
 }
 
-let inMemorySubscription: PushSubscription | null = null;
+let inMemorySubscription: PushSubscription | undefined = undefined;
 
 export async function subscribeUser(subscription: PushSubscription) {
   inMemorySubscription = subscription;
@@ -18,13 +18,13 @@ export async function subscribeUser(subscription: PushSubscription) {
 }
 
 export async function unsubscribeUser() {
-  inMemorySubscription = null;
+  inMemorySubscription = undefined;
   return { success: true };
 }
 
 export async function sendNotification(message: string) {
   if (!inMemorySubscription) {
-    return { success: false, error: "Нет активной подписки" };
+    return { error: "Нет активной подписки", success: false };
   }
 
   if (
@@ -32,8 +32,8 @@ export async function sendNotification(message: string) {
     !process.env.VAPID_PRIVATE_KEY
   ) {
     return {
-      success: false,
       error: "VAPID ключи не заданы",
+      success: false,
     };
   }
 
@@ -41,18 +41,18 @@ export async function sendNotification(message: string) {
     await webpush.sendNotification(
       inMemorySubscription,
       JSON.stringify({
-        title: "Sklon",
         body: message,
         icon: "/icons/icon.svg",
-      }),
+        title: "Sklon",
+      })
     );
 
     return { success: true };
   } catch (error) {
     console.error("[PWA] push failed", error);
     return {
-      success: false,
       error: "Не удалось отправить уведомление",
+      success: false,
     };
   }
 }

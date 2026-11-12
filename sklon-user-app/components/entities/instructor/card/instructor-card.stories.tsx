@@ -1,22 +1,24 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { InstructorCard } from "./instructor-card";
+
 import { Button } from "@/shared/ui/button";
 
+import { InstructorCard } from "./instructor-card";
+
 const meta = {
-  title: "Entities/InstructorCard",
+  args: {
+    category: "Детский",
+    date: "21.12.2025",
+    imageUrl: "https://cataas.com/cat",
+    location: "Канатная дорога «Лунная»",
+    name: "Иван Иванов",
+    sport: "Сноуборд",
+    time: "08:00 – 10:30",
+  },
   component: InstructorCard,
   parameters: {
     layout: "centered",
   },
-  args: {
-    name: "Иван Иванов",
-    sport: "Сноуборд",
-    category: "Детский",
-    date: "21.12.2025",
-    time: "08:00 – 10:30",
-    location: "Канатная дорога «Лунная»",
-    imageUrl: "https://cataas.com/cat",
-  },
+  title: "Entities/InstructorCard",
 } satisfies Meta<typeof InstructorCard>;
 
 export default meta;
@@ -42,12 +44,12 @@ export const WithCustomAction: Story = {
 
 export const Test: Story = {
   args: {
-    name: "Иван Иванов",
-    sport: "Сноуборд",
     category: "dfsdfdfssdfsdfsdffdssdffdsffdsfsdsdfsdfsdffdf",
     date: "21.12.2025",
-    time: "08:00 – 10:30",
-    location: "Канатная дорога «Лунная»",
     imageUrl: "https://cataas.com/cat",
+    location: "Канатная дорога «Лунная»",
+    name: "Иван Иванов",
+    sport: "Сноуборд",
+    time: "08:00 – 10:30",
   },
 };

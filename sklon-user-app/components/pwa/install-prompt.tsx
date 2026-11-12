@@ -8,45 +8,49 @@ type PromptEvent = Event & {
 };
 
 const isIos = () => {
-  if (typeof window === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+  if (globalThis.window === undefined) return false;
+  return /iphone|ipad|ipod/i.test(globalThis.navigator.userAgent);
 };
 
 const isInStandaloneMode = () => {
-  if (typeof window === "undefined") return false;
+  if (globalThis.window === undefined) return false;
   return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (window.navigator as unknown as { standalone: boolean }).standalone === true
+    globalThis.matchMedia("(display-mode: standalone)").matches ||
+    (globalThis.navigator as unknown as { standalone: boolean }).standalone ===
+      true
   );
 };
 
 export function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<PromptEvent | null>(
-    null,
+  const [deferredPrompt, setDeferredPrompt] = useState<PromptEvent | undefined>(
+    undefined
   );
   const [showIosInstructions, setShowIosInstructions] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (globalThis.window === undefined) return;
 
     const handler = (event: PromptEvent) => {
       event.preventDefault();
       setDeferredPrompt(event);
     };
 
-    window.addEventListener("beforeinstallprompt", handler);
+    globalThis.addEventListener("beforeinstallprompt", handler);
 
     if (isIos() && !isInStandaloneMode()) {
-      setShowIosInstructions(true);
+      // Используем setTimeout для асинхронного обновления состояния
+      setTimeout(() => {
+        setShowIosInstructions(true);
+      }, 0);
     }
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", handler);
+      globalThis.removeEventListener("beforeinstallprompt", handler);
     };
   }, []);
 
   if (!deferredPrompt && !showIosInstructions) {
-    return null;
+    return undefined;
   }
 
   const handleInstallClick = async () => {
@@ -54,7 +58,7 @@ export function InstallPrompt() {
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       if (choice.outcome === "accepted") {
-        setDeferredPrompt(null);
+        setDeferredPrompt(undefined);
       }
     }
   };

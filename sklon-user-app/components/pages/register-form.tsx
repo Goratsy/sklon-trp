@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
+
 import { Button } from "@/shared/ui/button";
+import { Checkbox } from "@/shared/ui/checkbox";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { Typography } from "@/shared/ui/typography";
 import { Link } from "@/shared/ui/link";
-import { Checkbox } from "@/shared/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { Typography } from "@/shared/ui/typography";
 
 type FormData = {
   firstName: string;
@@ -30,16 +31,16 @@ type FormData = {
 
 export function RegisterForm() {
   const [formData, setFormData] = React.useState<FormData>({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phoneNumber: "",
-    password: "",
-    confirmPassword: "",
     age: "",
-    gender: "",
     agreementPersonalData: false,
     agreementService: false,
+    confirmPassword: "",
+    email: "",
+    firstName: "",
+    gender: "",
+    lastName: "",
+    password: "",
+    phoneNumber: "",
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -50,7 +51,7 @@ export function RegisterForm() {
 
   const handleChange = <K extends keyof FormData>(
     field: K,
-    value: FormData[K],
+    value: FormData[K]
   ) => setFormData((prev) => ({ ...prev, [field]: value }));
 
   return (
@@ -58,132 +59,132 @@ export function RegisterForm() {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <Typography
-            variant="h1"
-            color="orange"
             className="text-4xl font-bold mb-8 sm:text-5xl"
+            color="orange"
+            variant="h1"
           >
             Регистрация
           </Typography>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form className="space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-2">
             <Label
-              htmlFor="firstName"
               className="text-gray-700 dark:text-gray-300"
+              htmlFor="firstName"
             >
               Имя <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
-              id="firstName"
-              type="text"
-              placeholder="Введите Ваше имя"
-              value={formData.firstName}
-              onChange={(e) => handleChange("firstName", e.target.value)}
-              required
               className="w-full"
+              id="firstName"
+              onChange={(e) => handleChange("firstName", e.target.value)}
+              placeholder="Введите Ваше имя"
+              required
+              type="text"
+              value={formData.firstName}
             />
           </div>
 
           <div className="space-y-2">
             <Label
-              htmlFor="lastName"
               className="text-gray-700 dark:text-gray-300"
+              htmlFor="lastName"
             >
               Фамилия
             </Label>
             <Input
-              id="lastName"
-              type="text"
-              placeholder="Введите Вашу фамилию"
-              value={formData.lastName}
-              onChange={(e) => handleChange("lastName", e.target.value)}
               className="w-full"
+              id="lastName"
+              onChange={(e) => handleChange("lastName", e.target.value)}
+              placeholder="Введите Вашу фамилию"
+              type="text"
+              value={formData.lastName}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-gray-700 dark:text-gray-300">
+            <Label className="text-gray-700 dark:text-gray-300" htmlFor="email">
               Электронная почта{" "}
               <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
-              id="email"
-              type="email"
-              placeholder="Введите электронную почту"
-              value={formData.email}
-              onChange={(e) => handleChange("email", e.target.value)}
-              required
               className="w-full"
+              id="email"
+              onChange={(e) => handleChange("email", e.target.value)}
+              placeholder="Введите электронную почту"
+              required
+              type="email"
+              value={formData.email}
             />
           </div>
 
           <div className="space-y-2">
             <Label
-              htmlFor="phoneNumber"
               className="text-gray-700 dark:text-gray-300"
+              htmlFor="phoneNumber"
             >
               Номер телефона{" "}
               <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
-              id="phoneNumber"
-              type="tel"
-              placeholder="Введите номер телефона"
-              value={formData.phoneNumber}
-              onChange={(e) => handleChange("phoneNumber", e.target.value)}
-              required
               className="w-full"
+              id="phoneNumber"
+              onChange={(e) => handleChange("phoneNumber", e.target.value)}
+              placeholder="Введите номер телефона"
+              required
+              type="tel"
+              value={formData.phoneNumber}
             />
           </div>
 
           <div className="space-y-2">
             <Label
-              htmlFor="password"
               className="text-gray-700 dark:text-gray-300"
+              htmlFor="password"
             >
               Пароль <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
-              id="password"
-              type="password"
-              placeholder="Введите пароль"
-              value={formData.password}
-              onChange={(e) => handleChange("password", e.target.value)}
-              required
               className="w-full"
+              id="password"
+              onChange={(e) => handleChange("password", e.target.value)}
+              placeholder="Введите пароль"
+              required
+              type="password"
+              value={formData.password}
             />
           </div>
 
           <div className="space-y-2">
             <Label
-              htmlFor="confirmPassword"
               className="text-gray-700 dark:text-gray-300"
+              htmlFor="confirmPassword"
             >
               Повторите пароль{" "}
               <span className="text-[hsl(var(--button-delete))]">*</span>
             </Label>
             <Input
-              id="confirmPassword"
-              type="password"
-              placeholder="Повторите пароль"
-              value={formData.confirmPassword}
-              onChange={(e) => handleChange("confirmPassword", e.target.value)}
-              required
               className="w-full"
+              id="confirmPassword"
+              onChange={(e) => handleChange("confirmPassword", e.target.value)}
+              placeholder="Повторите пароль"
+              required
+              type="password"
+              value={formData.confirmPassword}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="age" className="text-gray-700 dark:text-gray-300">
+              <Label className="text-gray-700 dark:text-gray-300" htmlFor="age">
                 Возраст
               </Label>
               <Select
-                value={formData.age}
                 onValueChange={(value) => handleChange("age", value)}
+                value={formData.age}
               >
-                <SelectTrigger id="age" className="w-full">
+                <SelectTrigger className="w-full" id="age">
                   <SelectValue placeholder="Не выбрано" />
                 </SelectTrigger>
                 <SelectContent>
@@ -198,16 +199,16 @@ export function RegisterForm() {
 
             <div className="space-y-2">
               <Label
-                htmlFor="gender"
                 className="text-gray-700 dark:text-gray-300"
+                htmlFor="gender"
               >
                 Пол
               </Label>
               <Select
-                value={formData.gender}
                 onValueChange={(value) => handleChange("gender", value)}
+                value={formData.gender}
               >
-                <SelectTrigger id="gender" className="w-full">
+                <SelectTrigger className="w-full" id="gender">
                   <SelectValue placeholder="Не выбрано" />
                 </SelectTrigger>
                 <SelectContent>
@@ -222,30 +223,30 @@ export function RegisterForm() {
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <Checkbox
-                id="agreementPersonalData"
                 checked={formData.agreementPersonalData}
+                id="agreementPersonalData"
                 onCheckedChange={(checked) =>
                   handleChange("agreementPersonalData", Boolean(checked))
                 }
               />
               <Label
-                htmlFor="agreementPersonalData"
                 className="text-sm font-normal text-gray-700 dark:text-gray-300 cursor-pointer"
+                htmlFor="agreementPersonalData"
               >
                 Согласие на обработку персональных данных
               </Label>
             </div>
             <div className="flex items-center gap-3">
               <Checkbox
-                id="agreementService"
                 checked={formData.agreementService}
+                id="agreementService"
                 onCheckedChange={(checked) =>
                   handleChange("agreementService", Boolean(checked))
                 }
               />
               <Label
-                htmlFor="agreementService"
                 className="text-sm font-normal text-gray-700 dark:text-gray-300 cursor-pointer"
+                htmlFor="agreementService"
               >
                 Соглашение с политикой сервиса
               </Label>
@@ -254,14 +255,14 @@ export function RegisterForm() {
 
           <div className="text-center">
             <Link
-              href="/login"
               className="text-[hsl(var(--button-primary))] text-sm hover:underline"
+              href="/login"
             >
               Войти в существующий аккаунт
             </Link>
           </div>
 
-          <Button type="submit" variant="orange" className="w-full" size="lg">
+          <Button className="w-full" size="lg" type="submit" variant="orange">
             Зарегистрироваться
           </Button>
         </form>

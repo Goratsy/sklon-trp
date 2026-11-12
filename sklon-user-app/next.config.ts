@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
         headers: [
           {
             key: "X-Content-Type-Options",
@@ -19,9 +18,9 @@ const nextConfig: NextConfig = {
             value: "strict-origin-when-cross-origin",
           },
         ],
+        source: "/(.*)",
       },
       {
-        source: "/sw.js",
         headers: [
           {
             key: "Content-Type",
@@ -36,6 +35,7 @@ const nextConfig: NextConfig = {
             value: "default-src 'self'; script-src 'self'",
           },
         ],
+        source: "/sw.js",
       },
     ];
   },

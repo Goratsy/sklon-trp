@@ -3,18 +3,18 @@ self.addEventListener("push", (event) => {
 
   const data = event.data.json();
   const options = {
-    body: data.body,
-    icon: data.icon || "/icons/icon.svg",
     badge: "/icons/icon.svg",
-    vibrate: [100, 50, 100],
+    body: data.body,
     data: {
       dateOfArrival: Date.now(),
       primaryKey: "sklon-notification",
     },
+    icon: data.icon || "/icons/icon.svg",
+    vibrate: [100, 50, 100],
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title ?? "Sklon", options),
+    globalThis.registration.showNotification(data.title ?? "Sklon", options)
   );
 });
 
@@ -24,7 +24,7 @@ self.addEventListener("notificationclick", (event) => {
 
   event.waitUntil(
     clients
-      .matchAll({ type: "window", includeUncontrolled: true })
+      .matchAll({ includeUncontrolled: true, type: "window" })
       .then((clientList) => {
         for (const client of clientList) {
           if (client.url === targetUrl && "focus" in client) {
@@ -34,7 +34,7 @@ self.addEventListener("notificationclick", (event) => {
         if (clients.openWindow) {
           return clients.openWindow(targetUrl);
         }
-        return undefined;
-      }),
+        return;
+      })
   );
 });

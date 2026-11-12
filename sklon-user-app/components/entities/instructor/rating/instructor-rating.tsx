@@ -1,7 +1,8 @@
-import * as React from "react";
 import { Star } from "lucide-react";
+import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
+
 import { InstructorRatingHelper } from "./instructor-rating.helpers";
 
 export interface RatingsDistribution {
@@ -21,11 +22,12 @@ export interface InstructorRatingProps
 export const InstructorRating = React.forwardRef<
   HTMLDivElement,
   InstructorRatingProps
->(({ averageRating, ratingsDistribution, className, ...props }, ref) => {
-  const totalReviews = InstructorRatingHelper.getTotalReviews(ratingsDistribution);
+>(({ averageRating, className, ratingsDistribution, ...props }, ref) => {
+  const totalReviews =
+    InstructorRatingHelper.getTotalReviews(ratingsDistribution);
 
   return (
-    <div ref={ref} className={cn("flex flex-col gap-4", className)} {...props}>
+    <div className={cn("flex flex-col gap-4", className)} ref={ref} {...props}>
       <div className="flex items-end justify-center gap-4">
         <h3 className="text-[18px] font-medium text-slate-900">
           Оценка пользователей
@@ -41,10 +43,13 @@ export const InstructorRating = React.forwardRef<
       <div className="flex flex-col gap-2">
         {InstructorRatingHelper.ratings.map((rating) => {
           const count = ratingsDistribution[rating];
-          const percentage = InstructorRatingHelper.getPercentage(count, totalReviews);
+          const percentage = InstructorRatingHelper.getPercentage(
+            count,
+            totalReviews
+          );
 
           return (
-            <div key={rating} className="flex items-center gap-3">
+            <div className="flex items-center gap-3" key={rating}>
               <div
                 className="flex items-center gap-1 min-w-[60px]"
                 style={{ color: "#3721DD" }}
@@ -56,8 +61,8 @@ export const InstructorRating = React.forwardRef<
                 <div
                   className="h-full rounded-full transition-all duration-300"
                   style={{
-                    width: `${percentage}%`,
                     backgroundColor: "#3721DD",
+                    width: `${percentage}%`,
                   }}
                 />
               </div>

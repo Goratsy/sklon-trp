@@ -56,16 +56,16 @@ export const formDataBodySerializer = {
   ): FormData => {
     const data = new FormData();
 
-    Object.entries(body).forEach(([key, value]) => {
+    for (const [key, value] of Object.entries(body)) {
       if (value === undefined || value === null) {
-        return;
+        continue;
       }
       if (Array.isArray(value)) {
-        value.forEach((v) => serializeFormDataPair(data, key, v));
+        for (const v of value) serializeFormDataPair(data, key, v);
       } else {
         serializeFormDataPair(data, key, value);
       }
-    });
+    }
 
     return data;
   },
@@ -84,16 +84,16 @@ export const urlSearchParamsBodySerializer = {
   ): string => {
     const data = new URLSearchParams();
 
-    Object.entries(body).forEach(([key, value]) => {
+    for (const [key, value] of Object.entries(body)) {
       if (value === undefined || value === null) {
-        return;
+        continue;
       }
       if (Array.isArray(value)) {
-        value.forEach((v) => serializeUrlSearchParamsPair(data, key, v));
+        for (const v of value) serializeUrlSearchParamsPair(data, key, v);
       } else {
         serializeUrlSearchParamsPair(data, key, value);
       }
-    });
+    }
 
     return data.toString();
   },

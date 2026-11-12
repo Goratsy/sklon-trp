@@ -13,48 +13,48 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     children: "Click me",
-    variant: "default",
     size: "default",
+    variant: "default",
   },
 };
 
 export const Destructive: Story = {
   args: {
     children: "Click me",
-    variant: "destructive",
     size: "default",
+    variant: "destructive",
   },
 };
 
 export const Outline: Story = {
   args: {
     children: "Click me",
-    variant: "outline",
     size: "default",
+    variant: "outline",
   },
 };
 
 export const Secondary: Story = {
   args: {
     children: "Click me",
-    variant: "secondary",
     size: "default",
+    variant: "secondary",
   },
 };
 
 export const Ghost: Story = {
   args: {
     children: "Click me",
-    variant: "ghost",
     size: "default",
+    variant: "ghost",
   },
 };
 
 export const Link: Story = {
   args: {
     children: "Click me",
-    variant: "link",
     size: "default",
+    variant: "link",
   },
 };
 
@@ -75,40 +75,40 @@ export const Large: Story = {
 export const Disabled: Story = {
   args: {
     children: "Click me",
-    variant: "default",
-    size: "default",
     disabled: true,
+    size: "default",
+    variant: "default",
   },
 };
 
 export const Primary: Story = {
   args: {
     children: "Primary Button",
-    variant: "primary",
     size: "default",
+    variant: "primary",
   },
 };
 
 export const Orange: Story = {
   args: {
     children: "Orange Button",
-    variant: "orange",
     size: "default",
+    variant: "orange",
   },
 };
 
 export const SecondaryGray: Story = {
   args: {
     children: "Secondary Gray Button",
-    variant: "secondary-gray",
     size: "default",
+    variant: "secondary-gray",
   },
 };
 
 export const Delete: Story = {
   args: {
     children: "Delete Button",
-    variant: "delete",
     size: "default",
+    variant: "delete",
   },
 };

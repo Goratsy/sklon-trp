@@ -12,7 +12,7 @@ const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
 const applicationServerKey = VAPID_PUBLIC_KEY
   ? urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-  : null;
+  : undefined;
 
 export function PushNotificationManager() {
   const [isSupported, setIsSupported] = useState(false);
@@ -23,33 +23,37 @@ export function PushNotificationManager() {
 
   useEffect(() => {
     if (
-      typeof window === "undefined" ||
+      globalThis.window === undefined ||
       !("serviceWorker" in navigator) ||
-      !("PushManager" in window) ||
+      !("PushManager" in globalThis) ||
       !applicationServerKey
     ) {
       return;
     }
 
-    setIsSupported(true);
+    void (async () => {
+      const registerServiceWorker = async () => {
+        try {
+          const registration = await navigator.serviceWorker.register(
+            "/sw.js",
+            {
+              scope: "/",
+            }
+          );
 
-    const registerServiceWorker = async () => {
-      try {
-        const registration = await navigator.serviceWorker.register("/sw.js", {
-          scope: "/",
-        });
+          const existingSubscription =
+            await registration.pushManager.getSubscription();
 
-        const existingSubscription =
-          await registration.pushManager.getSubscription();
+          setIsSubscribed(Boolean(existingSubscription));
+          setIsSupported(true);
+          setPermission(Notification.permission);
+        } catch (error) {
+          console.error("[PWA] Failed to register service worker", error);
+        }
+      };
 
-        setIsSubscribed(Boolean(existingSubscription));
-      } catch (error) {
-        console.error("[PWA] Failed to register service worker", error);
-      }
-    };
-
-    registerServiceWorker();
-    setPermission(Notification.permission);
+      await registerServiceWorker();
+    })();
   }, []);
 
   const requestPermission = async () => {
@@ -76,8 +80,8 @@ export function PushNotificationManager() {
       }
 
       const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
         applicationServerKey,
+        userVisibleOnly: true,
       });
 
       startTransition(async () => {
@@ -115,7 +119,7 @@ export function PushNotificationManager() {
   };
 
   if (!isSupported || !applicationServerKey) {
-    return null;
+    return undefined;
   }
 
   return (
@@ -125,33 +129,33 @@ export function PushNotificationManager() {
         Получайте обновления о занятиях и новых сообщениях.
       </p>
 
-      {permission !== "granted" ? (
-        <button
-          className="mt-3 w-full rounded-full bg-[#3721DD] px-4 py-2 font-medium transition hover:bg-[#2a1aa8] disabled:opacity-60"
-          onClick={requestPermission}
-          disabled={isPending}
-        >
-          Включить уведомления
-        </button>
-      ) : (
+      {permission === "granted" ? (
         <div className="mt-3 space-y-2">
           <button
             className="w-full rounded-full bg-[#3721DD] px-4 py-2 font-medium transition hover:bg-[#2a1aa8] disabled:opacity-60"
-            onClick={isSubscribed ? sendTestNotification : subscribe}
             disabled={isPending}
+            onClick={isSubscribed ? sendTestNotification : subscribe}
           >
             {isSubscribed ? "Отправить тест" : "Активировать подписку"}
           </button>
           {isSubscribed ? (
             <button
               className="w-full rounded-full border border-white/30 px-4 py-2 font-medium text-white/80 transition hover:bg-white/10 disabled:opacity-60"
-              onClick={unsubscribe}
               disabled={isPending}
+              onClick={unsubscribe}
             >
               Отключить уведомления
             </button>
           ) : null}
         </div>
+      ) : (
+        <button
+          className="mt-3 w-full rounded-full bg-[#3721DD] px-4 py-2 font-medium transition hover:bg-[#2a1aa8] disabled:opacity-60"
+          disabled={isPending}
+          onClick={requestPermission}
+        >
+          Включить уведомления
+        </button>
       )}
     </div>
   );
@@ -159,13 +163,15 @@ export function PushNotificationManager() {
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const base64 = (base64String + padding)
+    .replaceAll("-", "+")
+    .replaceAll("_", "/");
 
   const rawData = atob(base64);
   const outputArray = new Uint8Array(rawData.length);
 
   for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
+    outputArray[i] = rawData.codePointAt(i) ?? 0;
   }
   return outputArray;
 }

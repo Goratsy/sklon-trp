@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
+
 import { Button } from "@/shared/ui/button";
+
 import {
-  ScheduleSlotStatus,
-  ScheduleSlot,
   LessonSchedule,
+  ScheduleSlot,
+  ScheduleSlotStatus,
 } from "./lesson-schedule";
 
 const timeLabels = [
@@ -31,12 +33,12 @@ const createSlots = (
   dayId: string,
   overrides: Partial<Record<number, ScheduleSlotStatus>>,
   labels?: Partial<Record<number, string>>,
-  spans?: Partial<Record<number, number>>,
+  spans?: Partial<Record<number, number>>
 ) => {
   const total = timeLabels.length;
-  const slots: Array<ScheduleSlot | null | undefined> = new Array(total).fill(
-    undefined,
-  );
+  const slots: Array<ScheduleSlot | null | undefined> = Array.from({
+    length: total,
+  }).fill();
 
   for (let index = 0; index < total; index += 1) {
     if (slots[index] !== undefined) {
@@ -45,12 +47,12 @@ const createSlots = (
 
     const spanValue = Math.max(spans?.[index] ?? 1, 1);
     const slot: ScheduleSlot = {
-      id: `${dayId}-${index}`,
-      start: timeLabels[index],
       end: timeLabels[Math.min(index + spanValue, total)],
-      status: overrides[index] ?? ("unavailable" as const),
+      id: `${dayId}-${index}`,
       label: labels?.[index],
       span: spanValue > 1 ? spanValue : undefined,
+      start: timeLabels[index],
+      status: overrides[index] ?? ("unavailable" as const),
     };
 
     slots[index] = slot;
@@ -75,12 +77,12 @@ const createDay = (
   subLabel: string,
   overrides: Partial<Record<number, ScheduleSlotStatus>>,
   labels?: Partial<Record<number, string>>,
-  spans?: Partial<Record<number, number>>,
+  spans?: Partial<Record<number, number>>
 ) => ({
   id: dayId,
   label,
-  subLabel,
   slots: createSlots(dayId, overrides, labels, spans),
+  subLabel,
 });
 
 const days = [
@@ -130,41 +132,41 @@ const days = [
 ];
 
 const meta = {
-  title: "Entities/LessonSchedule",
-  component: LessonSchedule,
-  parameters: {
-    layout: "fullscreen",
-  },
-  argTypes: {
-    onSlotClick: { action: "slot-click" },
-    onPrev: { action: "prev" },
-    onNext: { action: "next" },
-    footerActions: { control: false },
-  },
   args: {
-    title: "Расписание",
     days,
-    timeLabels,
-    legendItems: [
-      { status: "available", label: "Свободный слот" },
-      { status: "reserved", label: "Слот ученика" },
-      { status: "booked", label: "Забронированный вами слот" },
-      { status: "unavailable", label: "Недоступный слот" },
-    ],
     footerActions: (
       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <Button variant="orange" className="w-full sm:w-auto">
+        <Button className="w-full sm:w-auto" variant="orange">
           Редактировать
         </Button>
-        <Button variant="primary" className="w-full sm:w-auto">
+        <Button className="w-full sm:w-auto" variant="primary">
           Назначить своего ученика
         </Button>
-        <Button variant="default" className="w-full sm:w-auto">
+        <Button className="w-full sm:w-auto" variant="default">
           Шаблоны
         </Button>
       </div>
     ),
+    legendItems: [
+      { label: "Свободный слот", status: "available" },
+      { label: "Слот ученика", status: "reserved" },
+      { label: "Забронированный вами слот", status: "booked" },
+      { label: "Недоступный слот", status: "unavailable" },
+    ],
+    timeLabels,
+    title: "Расписание",
   },
+  argTypes: {
+    footerActions: { control: false },
+    onNext: { action: "next" },
+    onPrev: { action: "prev" },
+    onSlotClick: { action: "slot-click" },
+  },
+  component: LessonSchedule,
+  parameters: {
+    layout: "fullscreen",
+  },
+  title: "Entities/LessonSchedule",
 } satisfies Meta<typeof LessonSchedule>;
 
 export default meta;
@@ -190,7 +192,7 @@ const spanningDays = [
       4: 4,
       10: 2,
       12: 3,
-    },
+    }
   ),
   createDay("2025-01-19", "19", "Января", {
     2: "available",

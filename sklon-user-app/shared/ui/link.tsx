@@ -1,5 +1,6 @@
-import * as React from "react";
 import NextLink from "next/link";
+import * as React from "react";
+
 import { cn } from "@/shared/lib/utils";
 
 export interface LinkProps
@@ -9,16 +10,16 @@ export interface LinkProps
 }
 
 const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ className, href, asChild, ...props }, ref) => {
+  ({ asChild, className, href, ...props }, ref) => {
     if (asChild) {
       return (
         <a
-          ref={ref}
-          href={href}
           className={cn(
             "text-primary underline-offset-4 hover:underline",
-            className,
+            className
           )}
+          href={href}
+          ref={ref}
           {...props}
         />
       );
@@ -26,16 +27,16 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
 
     return (
       <NextLink
-        ref={ref}
-        href={href}
         className={cn(
           "text-primary underline-offset-4 hover:underline",
-          className,
+          className
         )}
+        href={href}
+        ref={ref}
         {...props}
       />
     );
-  },
+  }
 );
 Link.displayName = "Link";
 

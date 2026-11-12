@@ -1,5 +1,5 @@
-import * as React from "react";
 import { Star } from "lucide-react";
+import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -39,8 +39,8 @@ export const InstructorReview = React.forwardRef<
   InstructorReviewProps
 >(
   (
-    { firstName, lastName, daysAgo, rating, text, className, ...props },
-    ref,
+    { className, daysAgo, firstName, lastName, rating, text, ...props },
+    ref
   ) => {
     const [isExpanded, setIsExpanded] = React.useState(false);
 
@@ -56,12 +56,12 @@ export const InstructorReview = React.forwardRef<
 
     return (
       <div
-        ref={ref}
         className={cn(
           "w-[363px] rounded-2xl bg-slate-100 p-4 relative",
           !isExpanded && "h-[138px]",
-          className,
+          className
         )}
+        ref={ref}
         {...props}
       >
         <div className="flex flex-col gap-3">
@@ -77,13 +77,13 @@ export const InstructorReview = React.forwardRef<
             <div className="flex items-center gap-1 flex-shrink-0">
               {Array.from({ length: 5 }).map((_, index) => (
                 <Star
-                  key={index}
                   className={cn(
                     "h-4 w-4",
                     index < rating
                       ? "fill-orange-500 text-orange-500"
-                      : "fill-slate-300 text-slate-300",
+                      : "fill-slate-300 text-slate-300"
                   )}
+                  key={index}
                 />
               ))}
             </div>
@@ -96,16 +96,16 @@ export const InstructorReview = React.forwardRef<
 
         {!isExpanded && needsExpansion && (
           <button
-            type="button"
-            onClick={handleExpand}
             className="absolute bottom-2 right-2 text-sm text-sky-500 hover:text-sky-600 transition-colors cursor-pointer"
+            onClick={handleExpand}
+            type="button"
           >
             Посмотреть полностью
           </button>
         )}
       </div>
     );
-  },
+  }
 );
 
 InstructorReview.displayName = "InstructorReview";

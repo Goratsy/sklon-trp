@@ -1,19 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
+
 import { InstructorReview } from "./instructor-review";
 
 const meta = {
-  title: "Entities/InstructorReview",
+  args: {
+    daysAgo: 3,
+    firstName: "Татьяна",
+    lastName: "Антонова",
+    rating: 1,
+    text: "Разочарована. Приложение вылетает при попытке оплатить занятие. Потратила время впустую — так и не удалось забронировать инструктора.",
+  },
   component: InstructorReview,
   parameters: {
     layout: "centered",
   },
-  args: {
-    firstName: "Татьяна",
-    lastName: "Антонова",
-    daysAgo: 3,
-    rating: 1,
-    text: "Разочарована. Приложение вылетает при попытке оплатить занятие. Потратила время впустую — так и не удалось забронировать инструктора.",
-  },
+  title: "Entities/InstructorReview",
 } satisfies Meta<typeof InstructorReview>;
 
 export default meta;
@@ -23,9 +24,9 @@ export const Default: Story = {};
 
 export const ShortText: Story = {
   args: {
+    daysAgo: 1,
     firstName: "Иван",
     lastName: "Петров",
-    daysAgo: 1,
     rating: 5,
     text: "Отличный инструктор!",
   },
@@ -33,9 +34,9 @@ export const ShortText: Story = {
 
 export const LongText: Story = {
   args: {
+    daysAgo: 3,
     firstName: "Диана",
     lastName: "Александрова",
-    daysAgo: 3,
     rating: 3,
     text: "В целом удобно, можно быстро найти инструктора, но интерфейс немного запутан. Хотелось бы больше фильтров и возможность сравнивать цены. Также было бы здорово видеть отзывы других учеников перед бронированием.",
   },
@@ -43,9 +44,9 @@ export const LongText: Story = {
 
 export const Today: Story = {
   args: {
+    daysAgo: 0,
     firstName: "Мария",
     lastName: "Смирнова",
-    daysAgo: 0,
     rating: 4,
     text: "Хороший сервис, все работает отлично.",
   },
@@ -53,9 +54,9 @@ export const Today: Story = {
 
 export const Yesterday: Story = {
   args: {
+    daysAgo: 1,
     firstName: "Алексей",
     lastName: "Кузнецов",
-    daysAgo: 1,
     rating: 5,
     text: "Прекрасный опыт!",
   },

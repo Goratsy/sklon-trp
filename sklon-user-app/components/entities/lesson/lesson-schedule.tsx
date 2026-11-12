@@ -1,6 +1,6 @@
-import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -79,10 +79,10 @@ const legendIndicatorClasses: Record<ScheduleSlotStatus, string> = {
 };
 
 const defaultLegend: ScheduleLegendItem[] = [
-  { status: "available", label: "Свободный слот" },
-  { status: "booked", label: "Забронированный вами слот" },
-  { status: "reserved", label: "Слот ученика" },
-  { status: "unavailable", label: "Недоступный слот" },
+  { label: "Свободный слот", status: "available" },
+  { label: "Забронированный вами слот", status: "booked" },
+  { label: "Слот ученика", status: "reserved" },
+  { label: "Недоступный слот", status: "unavailable" },
 ];
 
 export const LessonSchedule = React.forwardRef<
@@ -91,18 +91,18 @@ export const LessonSchedule = React.forwardRef<
 >(
   (
     {
-      title = "Расписание",
-      days,
-      timeLabels,
-      legendItems,
-      onSlotClick,
-      onPrev,
-      onNext,
-      footerActions,
       className,
+      days,
+      footerActions,
+      legendItems,
+      onNext,
+      onPrev,
+      onSlotClick,
+      timeLabels,
+      title = "Расписание",
       ...props
     },
-    ref,
+    ref
   ) => {
     const columnCount = Math.max(days.length, 1);
 
@@ -112,7 +112,7 @@ export const LessonSchedule = React.forwardRef<
       (
         context: Omit<ScheduleSlotClickPayload, "slot"> & {
           slot: ScheduleSlot | undefined;
-        },
+        }
       ) => {
         if (!onSlotClick) {
           return;
@@ -132,16 +132,16 @@ export const LessonSchedule = React.forwardRef<
           slot: resolvedSlot,
         });
       },
-      [onSlotClick],
+      [onSlotClick]
     );
 
     return (
       <div
-        ref={ref}
         className={cn(
           "flex flex-col gap-6 rounded-3xl bg-white p-4 shadow-lg ring-1 ring-slate-100 sm:p-6 lg:p-8",
-          className,
+          className
         )}
+        ref={ref}
         {...props}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -155,22 +155,22 @@ export const LessonSchedule = React.forwardRef<
             <div className="flex items-center justify-end gap-2">
               {onPrev ? (
                 <button
-                  type="button"
-                  onClick={onPrev}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
                   aria-label="Предыдущая неделя"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  onClick={onPrev}
+                  type="button"
                 >
-                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  <ChevronLeft aria-hidden="true" className="h-5 w-5" />
                 </button>
               ) : null}
               {onNext ? (
                 <button
-                  type="button"
-                  onClick={onNext}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
                   aria-label="Следующая неделя"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  onClick={onNext}
+                  type="button"
                 >
-                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  <ChevronRight aria-hidden="true" className="h-5 w-5" />
                 </button>
               ) : null}
             </div>
@@ -188,8 +188,8 @@ export const LessonSchedule = React.forwardRef<
             <div className="h-full" />
             {days.map((day) => (
               <div
-                key={day.id}
                 className="flex flex-col items-center gap-1 rounded-2xl bg-slate-50 py-3 text-center"
+                key={day.id}
               >
                 <span className="text-base font-semibold text-slate-900 sm:text-lg">
                   {day.label}
@@ -227,7 +227,7 @@ export const LessonSchedule = React.forwardRef<
                     const span = Math.max(slot?.span ?? 1, 1);
                     const availableSpan = Math.min(
                       span,
-                      Math.max(timeLabels.length - slotIndex, 1),
+                      Math.max(timeLabels.length - slotIndex, 1)
                     );
                     if (availableSpan > 1) {
                       skipCounters[dayIndex] = availableSpan - 1;
@@ -243,14 +243,14 @@ export const LessonSchedule = React.forwardRef<
 
                     return (
                       <button
-                        key={slotId}
-                        type="button"
-                        data-status={resolvedStatus}
+                        aria-label={ariaLabel}
                         className={cn(
                           "flex min-h-[3rem] w-full min-w-[96px] items-center justify-center rounded-2xl border border-transparent px-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:min-h-[3.5rem] sm:min-w-[120px] sm:text-sm",
                           onSlotClick ? "cursor-pointer" : "cursor-default",
-                          statusClasses[resolvedStatus],
+                          statusClasses[resolvedStatus]
                         )}
+                        data-status={resolvedStatus}
+                        key={slotId}
                         onClick={() =>
                           handleSlotClick({
                             day,
@@ -260,7 +260,6 @@ export const LessonSchedule = React.forwardRef<
                             timeLabel,
                           })
                         }
-                        aria-label={ariaLabel}
                         style={
                           availableSpan > 1
                             ? ({
@@ -268,6 +267,7 @@ export const LessonSchedule = React.forwardRef<
                               } as React.CSSProperties)
                             : undefined
                         }
+                        type="button"
                       >
                         {visualLabel ?? ""}
                       </button>
@@ -283,16 +283,16 @@ export const LessonSchedule = React.forwardRef<
           <div className="flex flex-wrap gap-3">
             {resolvedLegend.map((item) => (
               <div
-                key={item.status}
                 className="flex items-center gap-2 text-sm text-slate-500"
+                key={item.status}
               >
                 <span
+                  aria-hidden="true"
                   className={cn(
                     "h-3 w-3 rounded-full",
                     item.indicatorClassName ??
-                      legendIndicatorClasses[item.status],
+                      legendIndicatorClasses[item.status]
                   )}
-                  aria-hidden="true"
                 />
                 <span>{item.label}</span>
               </div>
@@ -307,7 +307,7 @@ export const LessonSchedule = React.forwardRef<
         </div>
       </div>
     );
-  },
+  }
 );
 
 LessonSchedule.displayName = "LessonSchedule";

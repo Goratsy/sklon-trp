@@ -199,7 +199,7 @@ export const createSseClient = <TData = unknown>({
               let data: unknown;
               let parsedJson = false;
 
-              if (dataLines.length) {
+              if (dataLines.length > 0) {
                 const rawData = dataLines.join("\n");
                 try {
                   data = JSON.parse(rawData);
@@ -226,7 +226,7 @@ export const createSseClient = <TData = unknown>({
                 retry: retryDelay,
               });
 
-              if (dataLines.length) {
+              if (dataLines.length > 0) {
                 yield data as any;
               }
             }
@@ -251,7 +251,7 @@ export const createSseClient = <TData = unknown>({
         // exponential backoff: double retry each attempt, cap at 30s
         const backoff = Math.min(
           retryDelay * 2 ** (attempt - 1),
-          sseMaxRetryDelay ?? 30000,
+          sseMaxRetryDelay ?? 30_000,
         );
         await sleep(backoff);
       }

@@ -6,27 +6,25 @@ const APP_DESCRIPTION =
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: APP_NAME,
-    short_name: APP_NAME,
-    description: APP_DESCRIPTION,
-    start_url: "/",
-    display: "standalone",
     background_color: "#0F172A",
-    theme_color: "#3721DD",
-    orientation: "portrait-primary",
+    description: APP_DESCRIPTION,
+    display: "standalone",
     icons: [
       {
-        src: "/icons/icon.svg",
         sizes: "any",
+        src: "/icons/icon.svg",
         type: "image/svg+xml",
       },
       {
-        src: "/icons/maskable-icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
         purpose: "maskable",
+        sizes: "any",
+        src: "/icons/maskable-icon.svg",
+        type: "image/svg+xml",
       },
     ],
+    name: APP_NAME,
+    orientation: "portrait-primary",
+    short_name: APP_NAME,
     shortcuts: [
       {
         name: "Мои занятия",
@@ -39,5 +37,7 @@ export default function manifest(): MetadataRoute.Manifest {
         url: "/chats",
       },
     ],
+    start_url: "/",
+    theme_color: "#3721DD",
   };
 }

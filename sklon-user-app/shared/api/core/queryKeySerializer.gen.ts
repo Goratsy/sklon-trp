@@ -20,7 +20,7 @@ export const queryKeyJsonReplacer = (_key: string, value: unknown) => {
     typeof value === "function" ||
     typeof value === "symbol"
   ) {
-    return undefined;
+    return;
   }
   if (typeof value === "bigint") {
     return value.toString();
@@ -61,7 +61,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
  * Turns URLSearchParams into a sorted JSON object for deterministic keys.
  */
 const serializeSearchParams = (params: URLSearchParams): JsonValue => {
-  const entries = Array.from(params.entries()).sort(([a], [b]) =>
+  const entries = [...params.entries()].sort(([a], [b]) =>
     a.localeCompare(b),
   );
   const result: Record<string, JsonValue> = {};

@@ -54,6 +54,9 @@ sklon-next/
 Проект использует общие конфигурации ESLint и Prettier для всех workspaces:
 
 - **ESLint**: `eslint.config.mjs` в корне проекта
+  - [eslint-plugin-unicorn](https://github.com/sindresorhus/eslint-plugin-unicorn) - правила для улучшения качества кода
+  - [eslint-plugin-perfectionist](https://github.com/azat-io/eslint-plugin-perfectionist) - автоматическая сортировка импортов, объектов, JSX props и других элементов
+  - [eslint-plugin-storybook](https://github.com/storybookjs/eslint-plugin-storybook) - правила для Storybook
 - **Prettier**: `.prettierrc.json` в корне проекта
 
 Все workspaces автоматически используют эти конфигурации.

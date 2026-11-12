@@ -1,7 +1,7 @@
-import * as React from "react";
-import Image from "next/image";
 import { Slot } from "@radix-ui/react-slot";
 import { CalendarDays, Clock, MapPin } from "lucide-react";
+import Image from "next/image";
+import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -25,15 +25,15 @@ const sizeClasses: Record<
   InstructorCardSize,
   { container: string; content: string; action: string }
 > = {
-  default: {
-    container: "min-h-[320px] sm:min-h-[360px] aspect-[4/5]",
-    content: "p-6 sm:p-8 gap-5",
-    action: "mt-4",
-  },
   compact: {
+    action: "mt-3",
     container: "min-h-[240px] sm:min-h-[260px] aspect-[4/4.5]",
     content: "p-5 gap-4",
-    action: "mt-3",
+  },
+  default: {
+    action: "mt-4",
+    container: "min-h-[320px] sm:min-h-[360px] aspect-[4/5]",
+    content: "p-6 sm:p-8 gap-5",
   },
 };
 
@@ -43,40 +43,40 @@ export const InstructorCard = React.forwardRef<
 >(
   (
     {
-      name,
-      sport,
-      category,
-      date,
-      time,
-      location,
-      imageUrl,
-      imageAlt,
       action,
-      size = "default",
+      category,
       className,
+      date,
+      imageAlt,
+      imageUrl,
+      location,
+      name,
+      size = "default",
+      sport,
+      time,
       ...props
     },
-    ref,
+    ref
   ) => {
     const sizeConfig = sizeClasses[size];
 
     return (
       <div
-        ref={ref}
         className={cn(
           "group relative overflow-hidden rounded-3xl bg-slate-900 shadow-[0_16px_40px_rgba(15,23,42,0.3)] transition-transform duration-300 hover:-translate-y-1",
           sizeConfig.container,
-          className,
+          className
         )}
+        ref={ref}
         {...props}
       >
         <Image
-          src={imageUrl}
           alt={imageAlt ?? name}
-          fill
-          sizes="(max-width: 768px) 100vw, 400px"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
+          fill
           priority={false}
+          sizes="(max-width: 768px) 100vw, 400px"
+          src={imageUrl}
         />
 
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/45 to-black/90" />
@@ -123,13 +123,13 @@ export const InstructorCard = React.forwardRef<
                 <Slot className="inline-flex w-full items-center justify-center">
                   {action}
                 </Slot>
-              ) : null}
+              ) : undefined}
             </div>
           </div>
         </div>
       </div>
     );
-  },
+  }
 );
 
 InstructorCard.displayName = "InstructorCard";
