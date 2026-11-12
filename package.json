@@ -16,10 +16,12 @@
     "storybook": "npm run storybook --workspace=sklon-user-app",
     "build-storybook": "npm run build-storybook --workspace=sklon-user-app",
     "generate:api": "npm run generate:api --workspace=sklon-user-app",
+    "commit": "better-commits",
     "install:hooks": "npx lefthook install"
   },
   "devDependencies": {
     "@evilmartians/lefthook": "^2.0.4",
+    "better-commits": "^1.18.1",
     "eslint": "^9",
     "eslint-config-next": "16.0.1",
     "eslint-plugin-storybook": "^10.0.5",

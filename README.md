@@ -33,6 +33,7 @@ npm run dev
 - `npm run storybook` - запуск Storybook
 - `npm run build-storybook` - сборка Storybook
 - `npm run generate:api` - генерация API клиента из OpenAPI спецификации
+- `npm run commit` - интерактивное создание коммита с помощью better-commits
 - `npm run install:hooks` - установка git hooks (lefthook)
 
 ## Структура проекта
@@ -56,6 +57,14 @@ sklon-next/
 - **Prettier**: `.prettierrc.json` в корне проекта
 
 Все workspaces автоматически используют эти конфигурации.
+
+## Коммиты
+
+Проект использует [better-commits](https://github.com/Everduin94/better-commits) для создания коммитов в формате [Conventional Commits](https://www.conventionalcommits.org/).
+
+Используйте команду `npm run commit` для интерактивного создания коммитов.
+
+Подробнее о соглашении по коммитам в [документации](./docs/dev/COMMIT_CONVENTIONS.md).
 
 ## Pre-commit хуки
 
