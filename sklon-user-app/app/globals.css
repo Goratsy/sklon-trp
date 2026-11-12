@@ -21,6 +21,15 @@
   --input: 0 0% 89.8%;
   --ring: 0 0% 3.9%;
   --radius: 0.5rem;
+  /* Brand colors for buttons */
+  --button-primary: 250 75% 50%;
+  --button-primary-hover: 250 75% 42%;
+  --button-orange: 22 100% 50%;
+  --button-orange-hover: 22 100% 45%;
+  --button-secondary-gray: 0 0% 94%;
+  --button-secondary-gray-hover: 0 0% 83%;
+  --button-delete: 0 100% 61%;
+  --button-delete-hover: 0 100% 55%;
 }
 
 @theme inline {
@@ -43,6 +52,14 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  --color-button-primary: hsl(var(--button-primary));
+  --color-button-primary-hover: hsl(var(--button-primary-hover));
+  --color-button-orange: hsl(var(--button-orange));
+  --color-button-orange-hover: hsl(var(--button-orange-hover));
+  --color-button-secondary-gray: hsl(var(--button-secondary-gray));
+  --color-button-secondary-gray-hover: hsl(var(--button-secondary-gray-hover));
+  --color-button-delete: hsl(var(--button-delete));
+  --color-button-delete-hover: hsl(var(--button-delete-hover));
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --radius: var(--radius);
@@ -69,6 +86,15 @@
     --border: 0 0% 14.9%;
     --input: 0 0% 14.9%;
     --ring: 0 0% 83.1%;
+    /* Brand colors for buttons (dark mode) */
+    --button-primary: 250 75% 60%;
+    --button-primary-hover: 250 75% 55%;
+    --button-orange: 22 100% 60%;
+    --button-orange-hover: 22 100% 55%;
+    --button-secondary-gray: 0 0% 16%;
+    --button-secondary-gray-hover: 0 0% 23%;
+    --button-delete: 0 100% 65%;
+    --button-delete-hover: 0 100% 60%;
   }
 }
 

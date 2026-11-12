@@ -80,3 +80,35 @@ export const Disabled: Story = {
     disabled: true,
   }
 };
+
+export const Primary: Story = {
+  args: {
+    children: 'Primary Button',
+    variant: 'primary',
+    size: 'default',
+  }
+};
+
+export const Orange: Story = {
+  args: {
+    children: 'Orange Button',
+    variant: 'orange',
+    size: 'default',
+  }
+};
+
+export const SecondaryGray: Story = {
+  args: {
+    children: 'Secondary Gray Button',
+    variant: 'secondary-gray',
+    size: 'default',
+  }
+};
+
+export const Delete: Story = {
+  args: {
+    children: 'Delete Button',
+    variant: 'delete',
+    size: 'default',
+  }
+};

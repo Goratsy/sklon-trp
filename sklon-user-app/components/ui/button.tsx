@@ -10,6 +10,14 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-black text-white shadow hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90",
+        primary:
+          "bg-[hsl(var(--button-primary))] text-white shadow hover:bg-[hsl(var(--button-primary-hover))]",
+        orange:
+          "bg-[hsl(var(--button-orange))] text-white shadow hover:bg-[hsl(var(--button-orange-hover))]",
+        "secondary-gray":
+          "bg-[hsl(var(--button-secondary-gray))] text-gray-900 shadow-sm hover:bg-[hsl(var(--button-secondary-gray-hover))] dark:text-gray-100",
+        delete:
+          "bg-[hsl(var(--button-delete))] text-white shadow-sm hover:bg-[hsl(var(--button-delete-hover))]",
         destructive:
           "bg-red-600 text-white shadow-sm hover:bg-red-600/90 dark:bg-red-500 dark:hover:bg-red-500/90",
         outline:
