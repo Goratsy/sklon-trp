@@ -1,36 +1,151 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sklon User App
 
-## Getting Started
+Next.js приложение для пользователей платформы Sklon.
 
-First, run the development server:
+## О проекте
+
+Это приложение является частью монорепозитория `sklon-next` и использует общие конфигурации ESLint и Prettier из корня проекта.
+
+## Технологии
+
+- **Next.js 16** - React фреймворк
+- **TypeScript** - типизация
+- **Tailwind CSS** - стилизация
+- **Radix UI** - UI компоненты
+- **Storybook** - разработка компонентов
+- **PWA** - Progressive Web App функциональность
+
+## Быстрый старт
+
+### Установка зависимостей
+
+Установка зависимостей выполняется из корня монорепозитория:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Из корня проекта
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Запуск dev сервера
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# Из корня проекта
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Приложение будет доступно по адресу <http://localhost:3000>
 
-## Learn More
+### Запуск из директории приложения
 
-To learn more about Next.js, take a look at the following resources:
+Если вы находитесь в директории `sklon-user-app`, можно запускать команды напрямую:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd sklon-user-app
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Доступные команды
 
-## Deploy on Vercel
+### Разработка
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run dev` - запуск dev сервера
+- `npm run build` - сборка production версии
+- `npm run start` - запуск production версии
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Качество кода
+
+- `npm run lint` - проверка кода линтером
+- `npm run lint:fix` - автоматическое исправление ошибок линтинга
+- `npm run format` - форматирование кода
+- `npm run format:check` - проверка форматирования
+
+### Storybook
+
+- `npm run storybook` - запуск Storybook (<http://localhost:6006>)
+- `npm run build-storybook` - сборка статической версии Storybook
+
+### API
+
+- `npm run generate:api` - генерация API клиента из OpenAPI спецификации
+
+## Структура проекта
+
+```text
+sklon-user-app/
+├── app/                    # Next.js App Router
+│   ├── page.tsx           # Главная страница
+│   ├── login/             # Страница входа
+│   └── register/          # Страница регистрации
+├── components/             # React компоненты
+│   ├── entities/          # Бизнес-сущности
+│   │   ├── instructor/    # Компоненты инструктора
+│   │   └── lesson/        # Компоненты занятий
+│   ├── pages/             # Компоненты страниц
+│   └── pwa/               # PWA компоненты
+├── shared/                 # Общий код
+│   ├── api/               # API клиент
+│   ├── lib/                # Утилиты
+│   └── ui/                 # UI компоненты
+└── public/                 # Статические файлы
+```
+
+## Конфигурация
+
+### ESLint и Prettier
+
+Проект использует общие конфигурации из корня монорепозитория:
+
+- **ESLint**: `../eslint.config.mjs`
+- **Prettier**: `../.prettierrc.json`
+
+### API клиент
+
+API клиент генерируется автоматически из OpenAPI спецификации:
+
+```bash
+npm run generate:api
+```
+
+Спецификация: <https://api.test.sklon.app/openapi/v1.json>
+
+Подробнее в [документации API клиента](../../docs/dev/API_CLIENT.md).
+
+### PWA
+
+Приложение поддерживает PWA функциональность:
+
+- Установка на устройство
+- Push-уведомления
+- Офлайн режим
+
+Подробнее в [документации PWA](../../docs/dev/PWA_GUIDE.md).
+
+## Разработка компонентов
+
+### Использование Storybook
+
+Компоненты разрабатываются в Storybook для изоляции и тестирования:
+
+```bash
+npm run storybook
+```
+
+### Структура компонентов
+
+Компоненты организованы по доменам:
+
+- `entities/` - бизнес-сущности (инструктор, занятие и т.д.)
+- `pages/` - компоненты страниц
+- `shared/ui/` - переиспользуемые UI компоненты
+
+## Документация проекта
+
+- [API Client](../../docs/dev/API_CLIENT.md) - работа с API
+- [PWA Guide](../../docs/dev/PWA_GUIDE.md) - настройка PWA
+- [Pre-commit Hooks](../../docs/dev/PRE_COMMIT_HOOKS.md) - git hooks
+
+## Внешние ресурсы
+
+- [Фигма](https://www.figma.com/design/82YEMzY2kyQGiHNsQD3dGG/Untitled?node-id=0-1&p=f&t=xTtjITaRJe4jEjop-0)
+- [Swagger API](https://api.test.sklon.app/swagger/index.html)
+- [Доска задач](https://app.weeek.net/ws/829534/project/1/board/2)
