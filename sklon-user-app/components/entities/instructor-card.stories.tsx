@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { InstructorCard } from "./instructor-card";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 
 const meta = {
   title: "Entities/InstructorCard",

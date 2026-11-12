@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Typography } from "@/components/ui/typography";
-import { Link } from "@/components/ui/link";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Typography } from "@/shared/ui/typography";
+import { Link } from "@/shared/ui/link";
 
 export function LoginForm() {
   const [email, setEmail] = React.useState("");
