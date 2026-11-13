@@ -27,6 +27,7 @@
     "better-commits": "^1.18.1",
     "eslint": "^9",
     "eslint-config-next": "16.0.1",
+    "eslint-plugin-fsd-lint": "^1.0.10",
     "eslint-plugin-perfectionist": "^4.15.1",
     "eslint-plugin-storybook": "^10.0.5",
     "eslint-plugin-unicorn": "^62.0.0",

@@ -1,5 +1,6 @@
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import fsdPlugin from 'eslint-plugin-fsd-lint';
 import perfectionist from "eslint-plugin-perfectionist";
 // For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
 import storybook from "eslint-plugin-storybook";
@@ -30,6 +31,7 @@ const eslintConfig = defineConfig([
   ]),
   ...storybook.configs["flat/recommended"],
   tseslint.configs.recommended,
+  fsdPlugin.configs.recommended,
   {
     plugins: {
       perfectionist,
