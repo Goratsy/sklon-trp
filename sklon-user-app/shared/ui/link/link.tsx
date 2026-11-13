@@ -9,6 +9,15 @@ export interface LinkProps
   asChild?: boolean;
 }
 
+/**
+ * Компонент ссылки с поддержкой Next.js Link и обычной ссылки
+ * @param props - Свойства ссылки
+ * @param props.asChild - Использовать обычную ссылку вместо Next.js Link
+ * @param props.className - Дополнительные CSS классы
+ * @param props.href - URL ссылки
+ * @param ref - Ref для элемента ссылки
+ * @returns JSX элемент ссылки
+ */
 const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
   ({ asChild, className, href, ...props }, ref) => {
     if (asChild) {

@@ -4,6 +4,13 @@ import { cn } from "@/shared/lib/utils";
 
 export type LabelProps = React.LabelHTMLAttributes<HTMLLabelElement>;
 
+/**
+ * Компонент метки для полей ввода
+ * @param props - Свойства метки
+ * @param props.className - Дополнительные CSS классы
+ * @param ref - Ref для элемента label
+ * @returns JSX элемент метки
+ */
 const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
   ({ className, ...props }, ref) => {
     return (

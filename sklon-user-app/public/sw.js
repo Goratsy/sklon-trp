@@ -23,6 +23,7 @@ self.addEventListener("notificationclick", (event) => {
   const targetUrl = event.notification?.data?.url ?? "/";
 
   event.waitUntil(
+    // eslint-disable-next-line no-undef
     clients
       .matchAll({ includeUncontrolled: true, type: "window" })
       .then((clientList) => {
@@ -31,7 +32,9 @@ self.addEventListener("notificationclick", (event) => {
             return client.focus();
           }
         }
+        // eslint-disable-next-line no-undef
         if (clients.openWindow) {
+          // eslint-disable-next-line no-undef
           return clients.openWindow(targetUrl);
         }
         return;

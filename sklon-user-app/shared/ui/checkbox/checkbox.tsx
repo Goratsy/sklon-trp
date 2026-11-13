@@ -4,6 +4,13 @@ import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
+/**
+ * Компонент чекбокса с поддержкой всех стандартных атрибутов
+ * @param props - Свойства чекбокса
+ * @param props.className - Дополнительные CSS классы
+ * @param ref - Ref для элемента чекбокса
+ * @returns JSX элемент чекбокса
+ */
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>

@@ -44,6 +44,16 @@ export interface TypographyProps
   as?: React.ElementType;
 }
 
+/**
+ * Компонент типографии с поддержкой различных вариантов и цветов
+ * @param props - Свойства типографии
+ * @param props.as - Кастомный HTML элемент для рендеринга
+ * @param props.className - Дополнительные CSS классы
+ * @param props.color - Цвет текста
+ * @param props.variant - Вариант типографии
+ * @param ref - Ref для элемента
+ * @returns JSX элемент типографии
+ */
 const Typography = React.forwardRef<HTMLElement, TypographyProps>(
   ({ as, className, color, variant, ...props }, ref) => {
     const getDefaultElement = React.useMemo((): React.ElementType => {

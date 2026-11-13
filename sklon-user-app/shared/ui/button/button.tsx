@@ -47,6 +47,16 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
+/**
+ * Компонент кнопки с поддержкой различных вариантов и размеров
+ * @param props - Свойства кнопки
+ * @param props.asChild - Использовать дочерний элемент вместо button
+ * @param props.className - Дополнительные CSS классы
+ * @param props.size - Размер кнопки
+ * @param props.variant - Вариант стиля кнопки
+ * @param ref - Ref для элемента кнопки
+ * @returns JSX элемент кнопки
+ */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ asChild = false, className, size, variant, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";

@@ -4,6 +4,10 @@ const APP_NAME = "Sklon";
 const APP_DESCRIPTION =
   "Sklon — сервис для бронирования занятий с инструкторами зимних видов спорта.";
 
+/**
+ * Генерирует манифест для PWA приложения
+ * @returns Манифест с настройками приложения
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     background_color: "#0F172A",
@@ -11,13 +15,13 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     icons: [
       {
-        sizes: "any",
+        sizes: "512x512",
         src: "/icons/icon.svg",
         type: "image/svg+xml",
       },
       {
         purpose: "maskable",
-        sizes: "any",
+        sizes: "512x512",
         src: "/icons/maskable-icon.svg",
         type: "image/svg+xml",
       },

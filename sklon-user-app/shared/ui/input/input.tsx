@@ -4,6 +4,14 @@ import { cn } from "@/shared/lib/utils";
 
 export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
+/**
+ * Компонент поля ввода с поддержкой всех стандартных атрибутов input
+ * @param props - Свойства поля ввода
+ * @param props.className - Дополнительные CSS классы
+ * @param props.type - Тип поля ввода
+ * @param ref - Ref для элемента input
+ * @returns JSX элемент поля ввода
+ */
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => {
     return (

@@ -1,22 +1,24 @@
 "use client";
 
-import * as React from "react";
-
 import { Button } from "@/shared/ui/button/button";
-import { Input } from "@/shared/ui/input/input";
-import { Label } from "@/shared/ui/label/label";
-import { Link } from "@/shared/ui/link/link";
 import { Typography } from "@/shared/ui/typography/typography";
 
-export function LoginForm() {
-  const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
+import { FormField } from "./login-form/components/form-field";
+import { FormLinks } from "./login-form/components/form-links";
+import { useLoginForm } from "./login-form/hooks/use-login-form";
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Здесь будет логика входа
-    console.log("Login:", { email, password });
-  };
+/**
+ * Компонент формы входа в систему
+ * @returns JSX элемент с формой входа
+ */
+export function LoginForm() {
+  const {
+    email,
+    handleEmailChange,
+    handlePasswordChange,
+    handleSubmit,
+    password,
+  } = useLoginForm();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -32,63 +34,32 @@ export function LoginForm() {
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
-          <div className="space-y-2">
-            <Label className="text-gray-700 dark:text-gray-300" htmlFor="email">
-              Электронная почта{" "}
-              <span className="text-[hsl(var(--button-delete))]">*</span>
-            </Label>
-            <Input
-              className="w-full"
-              id="email"
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Введите электронную почту"
-              required
-              type="email"
-              value={email}
-            />
-          </div>
+          <FormField
+            id="email"
+            label="Электронная почта"
+            onChange={handleEmailChange}
+            placeholder="Введите электронную почту"
+            required
+            type="email"
+            value={email}
+          />
 
-          <div className="space-y-2">
-            <Label
-              className="text-gray-700 dark:text-gray-300"
-              htmlFor="password"
-            >
-              Пароль <span className="text-[hsl(var(--button-delete))]">*</span>
-            </Label>
-            <Input
-              className="w-full"
-              id="password"
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Введите пароль"
-              required
-              type="password"
-              value={password}
-            />
-          </div>
+          <FormField
+            id="password"
+            label="Пароль"
+            onChange={handlePasswordChange}
+            placeholder="Введите пароль"
+            required
+            type="password"
+            value={password}
+          />
 
           <Button className="w-full" size="lg" type="submit" variant="orange">
             Войти
           </Button>
         </form>
 
-        <div className="space-y-3 text-center">
-          <div>
-            <Link
-              className="text-[hsl(var(--button-primary))] text-sm hover:underline"
-              href="/forgot-password"
-            >
-              Забыли пароль?
-            </Link>
-          </div>
-          <div>
-            <Link
-              className="text-[hsl(var(--button-primary))] text-sm hover:underline"
-              href="/register"
-            >
-              Зарегистрироваться
-            </Link>
-          </div>
-        </div>
+        <FormLinks />
       </div>
     </div>
   );

@@ -12,17 +12,38 @@ if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
 
 let inMemorySubscription: PushSubscription | undefined = undefined;
 
-export async function subscribeUser(subscription: PushSubscription) {
+interface ActionResult {
+  success: boolean;
+  error?: string;
+}
+
+/**
+ * Подписывает пользователя на push-уведомления
+ * @param subscription - Объект подписки на push-уведомления
+ * @returns Результат операции подписки
+ */
+export async function subscribeUser(
+  subscription: PushSubscription
+): Promise<ActionResult> {
   inMemorySubscription = subscription;
   return { success: true };
 }
 
-export async function unsubscribeUser() {
+/**
+ * Отписывает пользователя от push-уведомлений
+ * @returns Результат операции отписки
+ */
+export async function unsubscribeUser(): Promise<ActionResult> {
   inMemorySubscription = undefined;
   return { success: true };
 }
 
-export async function sendNotification(message: string) {
+/**
+ * Отправляет push-уведомление пользователю
+ * @param message - Текст сообщения для уведомления
+ * @returns Результат операции отправки уведомления
+ */
+export async function sendNotification(message: string): Promise<ActionResult> {
   if (!inMemorySubscription) {
     return { error: "Нет активной подписки", success: false };
   }
@@ -48,7 +69,7 @@ export async function sendNotification(message: string) {
     );
 
     return { success: true };
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("[PWA] push failed", error);
     return {
       error: "Не удалось отправить уведомление",

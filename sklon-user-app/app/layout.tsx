@@ -45,6 +45,12 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Корневой layout приложения
+ * @param props - Свойства компонента
+ * @param props.children - Дочерние компоненты
+ * @returns JSX элемент с корневым layout
+ */
 export default function RootLayout({
   children,
 }: Readonly<{
