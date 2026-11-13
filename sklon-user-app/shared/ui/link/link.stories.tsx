@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import Link from './link';
+import { Link } from './link';
 
 const meta = {
   argTypes: {
