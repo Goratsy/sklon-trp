@@ -17,10 +17,10 @@
   --secondary-foreground: #141335;
 
   /* Нейтральные цвета */
-  --muted: #e2e8f0;
+  --muted: #e3e3e9;
   --muted-foreground: #3c3c43;
   --border: #d9d9d9;
-  --input: #e3e3e9;
+  --input: #e2e8f0;
 
   /* Функциональные цвета */
   --accent: #c1d9ff;
