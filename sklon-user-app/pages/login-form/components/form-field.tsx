@@ -1,16 +1,16 @@
-import * as React from 'react'
+import * as React from 'react';
 
-import { Input } from '@/shared/ui/input/input'
-import { Label } from '@/shared/ui/label/label'
+import { Input } from '@/shared/ui/input/input';
+import { Label } from '@/shared/ui/label/label';
 
 interface FormFieldProps {
-  id: string
-  label: string
-  required?: boolean
-  type?: string
-  value: string
-  placeholder?: string
-  onChange: (value: string) => void
+  id: string;
+  label: string;
+  required?: boolean;
+  type?: string;
+  value: string;
+  placeholder?: string;
+  onChange: (value: string) => void;
 }
 
 /**
@@ -30,23 +30,17 @@ export function FormField({
   return (
     <div className="space-y-2">
       <Label className="text-gray-700 dark:text-gray-300" htmlFor={id}>
-        {label}
-        {' '}
-        {required
-          ? (
-              <span className="text-[hsl(var(--button-delete))]">*</span>
-            )
-          : null}
+        {label} {required ? <span className="text-[hsl(var(--button-delete))]">*</span> : null}
       </Label>
       <Input
         className="w-full"
         id={id}
-        onChange={e => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         required={required}
         type={type}
         value={value}
       />
     </div>
-  )
+  );
 }

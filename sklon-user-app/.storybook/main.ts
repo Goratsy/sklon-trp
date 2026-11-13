@@ -1,4 +1,4 @@
-import type { StorybookConfig } from '@storybook/nextjs'
+import type { StorybookConfig } from '@storybook/nextjs';
 
 const config: StorybookConfig = {
   addons: [],
@@ -11,5 +11,5 @@ const config: StorybookConfig = {
     '../entities/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../shared/ui/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
-}
-export default config
+};
+export default config;

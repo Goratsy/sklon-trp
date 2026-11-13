@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import { Button } from '@/shared/ui/button/button'
+import { Button } from '@/shared/ui/button/button';
 
-import { InstructorCard } from './instructor-card'
+import { InstructorCard } from './instructor-card';
 
 const meta = {
   args: {
@@ -19,18 +19,18 @@ const meta = {
     layout: 'centered',
   },
   title: 'Entities/InstructorCard',
-} satisfies Meta<typeof InstructorCard>
+} satisfies Meta<typeof InstructorCard>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {}
+export const Default: Story = {};
 
 export const Compact: Story = {
   args: {
     size: 'compact',
   },
-}
+};
 
 export const WithCustomAction: Story = {
   args: {
@@ -40,7 +40,7 @@ export const WithCustomAction: Story = {
       </Button>
     ),
   },
-}
+};
 
 export const Test: Story = {
   args: {
@@ -52,4 +52,4 @@ export const Test: Story = {
     sport: 'Сноуборд',
     time: '08:00 – 10:30',
   },
-}
+};

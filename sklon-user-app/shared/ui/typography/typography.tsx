@@ -1,7 +1,7 @@
-import { cva, type VariantProps } from 'class-variance-authority'
-import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@/shared/lib/utils';
 
 const typographyVariants = cva('', {
   defaultVariants: {
@@ -36,12 +36,13 @@ const typographyVariants = cva('', {
       small: 'text-sm font-medium leading-none',
     },
   },
-})
+});
 
 export interface TypographyProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
-  VariantProps<typeof typographyVariants> {
-  as?: React.ElementType
+  extends
+    Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
+    VariantProps<typeof typographyVariants> {
+  as?: React.ElementType;
 }
 
 /**
@@ -57,20 +58,20 @@ export interface TypographyProps
 const Typography = React.forwardRef<HTMLElement, TypographyProps>(
   ({ as, className, color, variant, ...props }, ref) => {
     const getDefaultElement = React.useMemo((): React.ElementType => {
-      if (variant === 'h1') return 'h1'
-      if (variant === 'h2') return 'h2'
-      if (variant === 'h3') return 'h3'
-      if (variant === 'h4') return 'h4'
-      if (variant === 'h5') return 'h5'
-      if (variant === 'h6') return 'h6'
-      if (variant === 'p') return 'p'
-      if (variant === 'blockquote') return 'blockquote'
-      if (variant === 'code') return 'code'
-      if (variant === 'list') return 'ul'
-      return 'span'
-    }, [variant])
+      if (variant === 'h1') return 'h1';
+      if (variant === 'h2') return 'h2';
+      if (variant === 'h3') return 'h3';
+      if (variant === 'h4') return 'h4';
+      if (variant === 'h5') return 'h5';
+      if (variant === 'h6') return 'h6';
+      if (variant === 'p') return 'p';
+      if (variant === 'blockquote') return 'blockquote';
+      if (variant === 'code') return 'code';
+      if (variant === 'list') return 'ul';
+      return 'span';
+    }, [variant]);
 
-    const Comp = as || getDefaultElement
+    const Comp = as || getDefaultElement;
 
     return (
       <Comp
@@ -78,9 +79,9 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
         ref={ref}
         {...props}
       />
-    )
+    );
   },
-)
-Typography.displayName = 'Typography'
+);
+Typography.displayName = 'Typography';
 
-export { Typography, typographyVariants }
+export { Typography, typographyVariants };

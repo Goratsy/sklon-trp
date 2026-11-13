@@ -1,58 +1,50 @@
-import { Star } from 'lucide-react'
-import * as React from 'react'
+import { Star } from 'lucide-react';
+import * as React from 'react';
 
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@/shared/lib/utils';
 
-export interface InstructorReviewProps
-  extends React.HTMLAttributes<HTMLDivElement> {
-  firstName: string
-  lastName: string
-  daysAgo: number
-  rating: number
-  text: string
+export interface InstructorReviewProps extends React.HTMLAttributes<HTMLDivElement> {
+  firstName: string;
+  lastName: string;
+  daysAgo: number;
+  rating: number;
+  text: string;
 }
 
 const formatDaysAgo = (days: number): string => {
-  if (days === 0) return 'сегодня'
-  if (days === 1) return 'вчера'
+  if (days === 0) return 'сегодня';
+  if (days === 1) return 'вчера';
 
-  const lastDigit = days % 10
-  const lastTwoDigits = days % 100
+  const lastDigit = days % 10;
+  const lastTwoDigits = days % 100;
 
   if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-    return `${days} дней назад`
+    return `${days} дней назад`;
   }
 
   if (lastDigit === 1) {
-    return `${days} день назад`
+    return `${days} день назад`;
   }
 
   if (lastDigit >= 2 && lastDigit <= 4) {
-    return `${days} дня назад`
+    return `${days} дня назад`;
   }
 
-  return `${days} дней назад`
-}
+  return `${days} дней назад`;
+};
 
-export const InstructorReview = React.forwardRef<
-  HTMLDivElement,
-  InstructorReviewProps
->(
-  (
-    { className, daysAgo, firstName, lastName, rating, text, ...props },
-    ref,
-  ) => {
-    const [isExpanded, setIsExpanded] = React.useState(false)
+export const InstructorReview = React.forwardRef<HTMLDivElement, InstructorReviewProps>(
+  ({ className, daysAgo, firstName, lastName, rating, text, ...props }, ref) => {
+    const [isExpanded, setIsExpanded] = React.useState(false);
 
     const handleExpand = () => {
-      setIsExpanded(true)
-    }
+      setIsExpanded(true);
+    };
 
-    const displayName = `${firstName} ${lastName.charAt(0)}.`
-    const maxLength = 90
-    const needsExpansion = text.length > maxLength
-    const displayText
-      = !isExpanded && needsExpansion ? `${text.slice(0, maxLength)}...` : text
+    const displayName = `${firstName} ${lastName.charAt(0)}.`;
+    const maxLength = 90;
+    const needsExpansion = text.length > maxLength;
+    const displayText = !isExpanded && needsExpansion ? `${text.slice(0, maxLength)}...` : text;
 
     return (
       <div
@@ -70,9 +62,7 @@ export const InstructorReview = React.forwardRef<
               <span className="h-4 text-base font-semibold leading-4 text-slate-700">
                 {displayName}
               </span>
-              <span className="h-3 text-xs leading-3 text-slate-500">
-                {formatDaysAgo(daysAgo)}
-              </span>
+              <span className="h-3 text-xs leading-3 text-slate-500">{formatDaysAgo(daysAgo)}</span>
             </div>
             <div className="flex items-center gap-1 flex-shrink-0">
               {Array.from({ length: 5 }).map((_, index) => (
@@ -104,8 +94,8 @@ export const InstructorReview = React.forwardRef<
           </button>
         )}
       </div>
-    )
+    );
   },
-)
+);
 
-InstructorReview.displayName = 'InstructorReview'
+InstructorReview.displayName = 'InstructorReview';

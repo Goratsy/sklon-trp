@@ -1,15 +1,16 @@
-import stylistic from '@stylistic/eslint-plugin'
-import nextVitals from 'eslint-config-next/core-web-vitals'
-import nextTs from 'eslint-config-next/typescript'
-import fsdPlugin from 'eslint-plugin-fsd-lint'
-import perfectionist from 'eslint-plugin-perfectionist'
+import stylistic from '@stylistic/eslint-plugin';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import fsdPlugin from 'eslint-plugin-fsd-lint';
+import perfectionist from 'eslint-plugin-perfectionist';
 // For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
-import storybook from 'eslint-plugin-storybook'
-import unicorn from 'eslint-plugin-unicorn'
-import { defineConfig, globalIgnores } from 'eslint/config'
-import tseslint from 'typescript-eslint'
+import storybook from 'eslint-plugin-storybook';
+import unicorn from 'eslint-plugin-unicorn';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+import eslintConfigPrettier from 'eslint-config-prettier'; // ← Добавить
 
-const eslintConfig = defineConfig([
+export default defineConfig([
   ...nextVitals,
   ...nextTs,
   // Override default ignores of eslint-config-next.
@@ -86,6 +87,5 @@ const eslintConfig = defineConfig([
       'unicorn/prevent-abbreviations': 'off',
     },
   },
-])
-
-export default eslintConfig
+  eslintConfigPrettier,
+]);

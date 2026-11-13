@@ -1,8 +1,8 @@
-import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from 'next';
 
-const APP_NAME = 'Sklon'
-const APP_DESCRIPTION
-  = 'Sklon — сервис для бронирования занятий с инструкторами зимних видов спорта.'
+const APP_NAME = 'Sklon';
+const APP_DESCRIPTION =
+  'Sklon — сервис для бронирования занятий с инструкторами зимних видов спорта.';
 
 /**
  * Генерирует манифест для PWA приложения
@@ -43,5 +43,5 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     start_url: '/',
     theme_color: '#3721DD',
-  }
+  };
 }

@@ -1,7 +1,7 @@
 interface InstallPromptContentProps {
-  deferredPrompt: boolean
-  showIosInstructions: boolean
-  onInstallClick: () => Promise<void>
+  deferredPrompt: boolean;
+  showIosInstructions: boolean;
+  onInstallClick: () => Promise<void>;
 }
 
 /**
@@ -19,8 +19,7 @@ export function InstallPromptContent({
       <>
         <p className="font-semibold">Установите Sklon как приложение</p>
         <p className="mt-1 text-slate-600">
-          Добавьте сервис на главный экран, чтобы получать быстрый доступ к
-          занятиям и чатам.
+          Добавьте сервис на главный экран, чтобы получать быстрый доступ к занятиям и чатам.
         </p>
         <button
           className="mt-3 w-full rounded-full bg-[#3721DD] px-4 py-2 font-medium text-white transition hover:bg-[#2a1aa8]"
@@ -29,7 +28,7 @@ export function InstallPromptContent({
           Установить
         </button>
       </>
-    )
+    );
   }
 
   if (showIosInstructions) {
@@ -37,12 +36,12 @@ export function InstallPromptContent({
       <>
         <p className="font-semibold">Добавьте на экран «Домой»</p>
         <p className="mt-1 text-slate-600">
-          Откройте меню «Поделиться» в Safari и выберите «На экран Домой», чтобы
-          установить Sklon как приложение.
+          Откройте меню «Поделиться» в Safari и выберите «На экран Домой», чтобы установить Sklon
+          как приложение.
         </p>
       </>
-    )
+    );
   }
 
-  return null
+  return null;
 }

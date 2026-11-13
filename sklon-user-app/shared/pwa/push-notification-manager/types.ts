@@ -1,1 +1,1 @@
-export type NotificationPermission = 'default' | 'granted' | 'denied'
+export type NotificationPermission = 'default' | 'granted' | 'denied';

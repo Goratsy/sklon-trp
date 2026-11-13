@@ -1,30 +1,26 @@
-'use client'
+'use client';
 
-import { Button } from '@/shared/ui/button/button'
-import { Link } from '@/shared/ui/link/link'
-import { Typography } from '@/shared/ui/typography/typography'
+import { Button } from '@/shared/ui/button/button';
+import { Link } from '@/shared/ui/link/link';
+import { Typography } from '@/shared/ui/typography/typography';
 
-import { AgeGenderSelects } from './register-form/components/age-gender-selects'
-import { AgreementCheckboxes } from './register-form/components/agreement-checkboxes'
-import { FormField } from './register-form/components/form-field'
-import { useRegisterForm } from './register-form/hooks/use-register-form'
+import { AgeGenderSelects } from './register-form/components/age-gender-selects';
+import { AgreementCheckboxes } from './register-form/components/agreement-checkboxes';
+import { FormField } from './register-form/components/form-field';
+import { useRegisterForm } from './register-form/hooks/use-register-form';
 
 /**
  * Компонент формы регистрации нового пользователя
  * @returns JSX элемент с формой регистрации
  */
 export function RegisterForm() {
-  const { formData, handleChange, handleSubmit } = useRegisterForm()
+  const { formData, handleChange, handleSubmit } = useRegisterForm();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <Typography
-            className="text-4xl font-bold mb-8 sm:text-5xl"
-            color="orange"
-            variant="h1"
-          >
+          <Typography className="text-4xl font-bold mb-8 sm:text-5xl" color="orange" variant="h1">
             Регистрация
           </Typography>
         </div>
@@ -33,7 +29,7 @@ export function RegisterForm() {
           <FormField
             id="firstName"
             label="Имя"
-            onChange={value => handleChange('firstName', value)}
+            onChange={(value) => handleChange('firstName', value)}
             placeholder="Введите Ваше имя"
             required
             type="text"
@@ -43,7 +39,7 @@ export function RegisterForm() {
           <FormField
             id="lastName"
             label="Фамилия"
-            onChange={value => handleChange('lastName', value)}
+            onChange={(value) => handleChange('lastName', value)}
             placeholder="Введите Вашу фамилию"
             type="text"
             value={formData.lastName}
@@ -52,7 +48,7 @@ export function RegisterForm() {
           <FormField
             id="email"
             label="Электронная почта"
-            onChange={value => handleChange('email', value)}
+            onChange={(value) => handleChange('email', value)}
             placeholder="Введите электронную почту"
             required
             type="email"
@@ -62,7 +58,7 @@ export function RegisterForm() {
           <FormField
             id="phoneNumber"
             label="Номер телефона"
-            onChange={value => handleChange('phoneNumber', value)}
+            onChange={(value) => handleChange('phoneNumber', value)}
             placeholder="Введите номер телефона"
             required
             type="tel"
@@ -72,7 +68,7 @@ export function RegisterForm() {
           <FormField
             id="password"
             label="Пароль"
-            onChange={value => handleChange('password', value)}
+            onChange={(value) => handleChange('password', value)}
             placeholder="Введите пароль"
             required
             type="password"
@@ -82,7 +78,7 @@ export function RegisterForm() {
           <FormField
             id="confirmPassword"
             label="Повторите пароль"
-            onChange={value => handleChange('confirmPassword', value)}
+            onChange={(value) => handleChange('confirmPassword', value)}
             placeholder="Повторите пароль"
             required
             type="password"
@@ -92,17 +88,15 @@ export function RegisterForm() {
           <AgeGenderSelects
             age={formData.age}
             gender={formData.gender}
-            onAgeChange={value => handleChange('age', value)}
-            onGenderChange={value => handleChange('gender', value)}
+            onAgeChange={(value) => handleChange('age', value)}
+            onGenderChange={(value) => handleChange('gender', value)}
           />
 
           <AgreementCheckboxes
             agreementPersonalData={formData.agreementPersonalData}
             agreementService={formData.agreementService}
-            onPersonalDataChange={checked =>
-              handleChange('agreementPersonalData', checked)}
-            onServiceChange={checked =>
-              handleChange('agreementService', checked)}
+            onPersonalDataChange={(checked) => handleChange('agreementPersonalData', checked)}
+            onServiceChange={(checked) => handleChange('agreementService', checked)}
           />
 
           <div className="text-center">
@@ -120,5 +114,5 @@ export function RegisterForm() {
         </form>
       </div>
     </div>
-  )
+  );
 }

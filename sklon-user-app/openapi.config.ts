@@ -1,4 +1,4 @@
-import { defineConfig } from '@hey-api/openapi-ts'
+import { defineConfig } from '@hey-api/openapi-ts';
 
 export default defineConfig({
   client: 'fetch',
@@ -10,4 +10,4 @@ export default defineConfig({
   types: {
     enums: 'typescript',
   },
-})
+});

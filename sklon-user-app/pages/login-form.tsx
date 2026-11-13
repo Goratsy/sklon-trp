@@ -1,34 +1,24 @@
-'use client'
+'use client';
 
-import { Button } from '@/shared/ui/button/button'
-import { Typography } from '@/shared/ui/typography/typography'
+import { Button } from '@/shared/ui/button/button';
+import { Typography } from '@/shared/ui/typography/typography';
 
-import { FormField } from './login-form/components/form-field'
-import { FormLinks } from './login-form/components/form-links'
-import { useLoginForm } from './login-form/hooks/use-login-form'
+import { FormField } from './login-form/components/form-field';
+import { FormLinks } from './login-form/components/form-links';
+import { useLoginForm } from './login-form/hooks/use-login-form';
 
 /**
  * Компонент формы входа в систему
  * @returns JSX элемент с формой входа
  */
 export function LoginForm() {
-  const {
-    email,
-    handleEmailChange,
-    handlePasswordChange,
-    handleSubmit,
-    password,
-  } = useLoginForm()
+  const { email, handleEmailChange, handlePasswordChange, handleSubmit, password } = useLoginForm();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <Typography
-            className="text-4xl font-bold mb-8 sm:text-5xl"
-            color="orange"
-            variant="h1"
-          >
+          <Typography className="text-4xl font-bold mb-8 sm:text-5xl" color="orange" variant="h1">
             Вход
           </Typography>
         </div>
@@ -62,5 +52,5 @@ export function LoginForm() {
         <FormLinks />
       </div>
     </div>
-  )
+  );
 }
