@@ -7,6 +7,7 @@ import storybook from "eslint-plugin-storybook";
 import unicorn from "eslint-plugin-unicorn";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from 'typescript-eslint';
+import stylistic from '@stylistic/eslint-plugin'
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -32,6 +33,7 @@ const eslintConfig = defineConfig([
   ...storybook.configs["flat/recommended"],
   tseslint.configs.recommended,
   fsdPlugin.configs.recommended,
+  stylistic.configs.recommended,
   {
     plugins: {
       perfectionist,

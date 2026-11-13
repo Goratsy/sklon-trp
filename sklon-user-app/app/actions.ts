@@ -1,20 +1,20 @@
-"use server";
+'use server'
 
-import webpush from "web-push";
+import webpush from 'web-push'
 
 if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(
-    "mailto:notifications@sklon.app",
+    'mailto:notifications@sklon.app',
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-    process.env.VAPID_PRIVATE_KEY
-  );
+    process.env.VAPID_PRIVATE_KEY,
+  )
 }
 
-let inMemorySubscription: PushSubscription | undefined = undefined;
+let inMemorySubscription: PushSubscription | undefined = undefined
 
 interface ActionResult {
-  success: boolean;
-  error?: string;
+  success: boolean
+  error?: string
 }
 
 /**
@@ -23,10 +23,10 @@ interface ActionResult {
  * @returns Результат операции подписки
  */
 export async function subscribeUser(
-  subscription: PushSubscription
+  subscription: PushSubscription,
 ): Promise<ActionResult> {
-  inMemorySubscription = subscription;
-  return { success: true };
+  inMemorySubscription = subscription
+  return { success: true }
 }
 
 /**
@@ -34,8 +34,8 @@ export async function subscribeUser(
  * @returns Результат операции отписки
  */
 export async function unsubscribeUser(): Promise<ActionResult> {
-  inMemorySubscription = undefined;
-  return { success: true };
+  inMemorySubscription = undefined
+  return { success: true }
 }
 
 /**
@@ -45,17 +45,17 @@ export async function unsubscribeUser(): Promise<ActionResult> {
  */
 export async function sendNotification(message: string): Promise<ActionResult> {
   if (!inMemorySubscription) {
-    return { error: "Нет активной подписки", success: false };
+    return { error: 'Нет активной подписки', success: false }
   }
 
   if (
-    !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
-    !process.env.VAPID_PRIVATE_KEY
+    !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+    || !process.env.VAPID_PRIVATE_KEY
   ) {
     return {
-      error: "VAPID ключи не заданы",
+      error: 'VAPID ключи не заданы',
       success: false,
-    };
+    }
   }
 
   try {
@@ -63,17 +63,18 @@ export async function sendNotification(message: string): Promise<ActionResult> {
       inMemorySubscription,
       JSON.stringify({
         body: message,
-        icon: "/icons/icon.svg",
-        title: "Sklon",
-      })
-    );
+        icon: '/icons/icon.svg',
+        title: 'Sklon',
+      }),
+    )
 
-    return { success: true };
-  } catch (error: unknown) {
-    console.error("[PWA] push failed", error);
+    return { success: true }
+  }
+  catch (error: unknown) {
+    console.error('[PWA] push failed', error)
     return {
-      error: "Не удалось отправить уведомление",
+      error: 'Не удалось отправить уведомление',
       success: false,
-    };
+    }
   }
 }

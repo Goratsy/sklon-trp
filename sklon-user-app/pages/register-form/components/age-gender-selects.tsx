@@ -1,17 +1,17 @@
-import { Label } from "@/shared/ui/label/label";
+import { Label } from '@/shared/ui/label/label'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/ui/select/select";
+} from '@/shared/ui/select/select'
 
 interface AgeGenderSelectsProps {
-  age: string;
-  gender: string;
-  onAgeChange: (_value: string) => void;
-  onGenderChange: (_value: string) => void;
+  age: string
+  gender: string
+  onAgeChange: (_value: string) => void
+  onGenderChange: (_value: string) => void
 }
 
 /**
@@ -61,5 +61,5 @@ export function AgeGenderSelects({
         </Select>
       </div>
     </div>
-  );
+  )
 }

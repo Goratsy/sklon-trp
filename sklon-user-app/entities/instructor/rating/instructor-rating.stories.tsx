@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/nextjs";
+import type { Meta, StoryObj } from '@storybook/nextjs'
 
-import { InstructorRating } from "./instructor-rating";
+import { InstructorRating } from './instructor-rating'
 
 const meta = {
   args: {
@@ -15,15 +15,15 @@ const meta = {
   },
   component: InstructorRating,
   parameters: {
-    layout: "centered",
+    layout: 'centered',
   },
-  title: "Entities/InstructorRating",
-} satisfies Meta<typeof InstructorRating>;
+  title: 'Entities/InstructorRating',
+} satisfies Meta<typeof InstructorRating>
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export default meta
+type Story = StoryObj<typeof meta>
 
-export const Default: Story = {};
+export const Default: Story = {}
 
 export const HighRating: Story = {
   args: {
@@ -36,7 +36,7 @@ export const HighRating: Story = {
       5: 80,
     },
   },
-};
+}
 
 export const LowRating: Story = {
   args: {
@@ -49,7 +49,7 @@ export const LowRating: Story = {
       5: 5,
     },
   },
-};
+}
 
 export const MixedRating: Story = {
   args: {
@@ -62,7 +62,7 @@ export const MixedRating: Story = {
       5: 20,
     },
   },
-};
+}
 
 export const FewReviews: Story = {
   args: {
@@ -75,4 +75,4 @@ export const FewReviews: Story = {
       5: 2,
     },
   },
-};
+}

@@ -1,7 +1,7 @@
-import type { ScheduleDay } from "../types";
+import type { ScheduleDay } from '../types'
 
 interface ScheduleDayHeaderProps {
-  day: ScheduleDay;
+  day: ScheduleDay
 }
 
 /**
@@ -15,11 +15,13 @@ export function ScheduleDayHeader({ day }: ScheduleDayHeaderProps) {
       <span className="text-base font-semibold text-slate-900 sm:text-lg">
         {day.label}
       </span>
-      {day.subLabel ? (
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-sm">
-          {day.subLabel}
-        </span>
-      ) : null}
+      {day.subLabel
+        ? (
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-500 sm:text-sm">
+              {day.subLabel}
+            </span>
+          )
+        : null}
     </div>
-  );
+  )
 }

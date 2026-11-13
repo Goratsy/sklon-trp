@@ -1,7 +1,7 @@
 interface InstallPromptContentProps {
-  deferredPrompt: boolean;
-  showIosInstructions: boolean;
-  onInstallClick: () => Promise<void>;
+  deferredPrompt: boolean
+  showIosInstructions: boolean
+  onInstallClick: () => Promise<void>
 }
 
 /**
@@ -29,7 +29,7 @@ export function InstallPromptContent({
           Установить
         </button>
       </>
-    );
+    )
   }
 
   if (showIosInstructions) {
@@ -41,8 +41,8 @@ export function InstallPromptContent({
           установить Sklon как приложение.
         </p>
       </>
-    );
+    )
   }
 
-  return null;
+  return null
 }

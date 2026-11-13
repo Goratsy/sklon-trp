@@ -1,18 +1,18 @@
-"use client";
+'use client'
 
-import { InstallPromptContent } from "./install-prompt/components/install-prompt-content";
-import { useInstallPrompt } from "./install-prompt/hooks/use-install-prompt";
+import { InstallPromptContent } from './install-prompt/components/install-prompt-content'
+import { useInstallPrompt } from './install-prompt/hooks/use-install-prompt'
 
 /**
  * Компонент для отображения подсказки об установке PWA приложения
  * @returns JSX элемент с подсказкой об установке или undefined
  */
 export function InstallPrompt() {
-  const { deferredPrompt, handleInstallClick, showIosInstructions } =
-    useInstallPrompt();
+  const { deferredPrompt, handleInstallClick, showIosInstructions }
+    = useInstallPrompt()
 
   if (!deferredPrompt && !showIosInstructions) {
-    return undefined;
+    return undefined
   }
 
   return (
@@ -23,5 +23,5 @@ export function InstallPrompt() {
         showIosInstructions={showIosInstructions}
       />
     </div>
-  );
+  )
 }

@@ -1,38 +1,38 @@
-import { Star } from "lucide-react";
-import * as React from "react";
+import { Star } from 'lucide-react'
+import * as React from 'react'
 
-import { cn } from "@/shared/lib/utils";
+import { cn } from '@/shared/lib/utils'
 
 export interface InstructorReviewProps
   extends React.HTMLAttributes<HTMLDivElement> {
-  firstName: string;
-  lastName: string;
-  daysAgo: number;
-  rating: number;
-  text: string;
+  firstName: string
+  lastName: string
+  daysAgo: number
+  rating: number
+  text: string
 }
 
 const formatDaysAgo = (days: number): string => {
-  if (days === 0) return "сегодня";
-  if (days === 1) return "вчера";
+  if (days === 0) return 'сегодня'
+  if (days === 1) return 'вчера'
 
-  const lastDigit = days % 10;
-  const lastTwoDigits = days % 100;
+  const lastDigit = days % 10
+  const lastTwoDigits = days % 100
 
   if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-    return `${days} дней назад`;
+    return `${days} дней назад`
   }
 
   if (lastDigit === 1) {
-    return `${days} день назад`;
+    return `${days} день назад`
   }
 
   if (lastDigit >= 2 && lastDigit <= 4) {
-    return `${days} дня назад`;
+    return `${days} дня назад`
   }
 
-  return `${days} дней назад`;
-};
+  return `${days} дней назад`
+}
 
 export const InstructorReview = React.forwardRef<
   HTMLDivElement,
@@ -40,26 +40,26 @@ export const InstructorReview = React.forwardRef<
 >(
   (
     { className, daysAgo, firstName, lastName, rating, text, ...props },
-    ref
+    ref,
   ) => {
-    const [isExpanded, setIsExpanded] = React.useState(false);
+    const [isExpanded, setIsExpanded] = React.useState(false)
 
     const handleExpand = () => {
-      setIsExpanded(true);
-    };
+      setIsExpanded(true)
+    }
 
-    const displayName = `${firstName} ${lastName.charAt(0)}.`;
-    const maxLength = 90;
-    const needsExpansion = text.length > maxLength;
-    const displayText =
-      !isExpanded && needsExpansion ? `${text.slice(0, maxLength)}...` : text;
+    const displayName = `${firstName} ${lastName.charAt(0)}.`
+    const maxLength = 90
+    const needsExpansion = text.length > maxLength
+    const displayText
+      = !isExpanded && needsExpansion ? `${text.slice(0, maxLength)}...` : text
 
     return (
       <div
         className={cn(
-          "w-[363px] rounded-2xl bg-slate-100 p-4 relative",
-          !isExpanded && "h-[138px]",
-          className
+          'w-[363px] rounded-2xl bg-slate-100 p-4 relative',
+          !isExpanded && 'h-[138px]',
+          className,
         )}
         ref={ref}
         {...props}
@@ -78,10 +78,10 @@ export const InstructorReview = React.forwardRef<
               {Array.from({ length: 5 }).map((_, index) => (
                 <Star
                   className={cn(
-                    "h-4 w-4",
+                    'h-4 w-4',
                     index < rating
-                      ? "fill-orange-500 text-orange-500"
-                      : "fill-slate-300 text-slate-300"
+                      ? 'fill-orange-500 text-orange-500'
+                      : 'fill-slate-300 text-slate-300',
                   )}
                   key={index}
                 />
@@ -104,8 +104,8 @@ export const InstructorReview = React.forwardRef<
           </button>
         )}
       </div>
-    );
-  }
-);
+    )
+  },
+)
 
-InstructorReview.displayName = "InstructorReview";
+InstructorReview.displayName = 'InstructorReview'

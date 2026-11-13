@@ -1,4 +1,4 @@
-import { Link } from "@/shared/ui/link/link";
+import { Link } from '@/shared/ui/link/link'
 
 /**
  * Компонент ссылок формы входа
@@ -24,5 +24,5 @@ export function FormLinks() {
         </Link>
       </div>
     </div>
-  );
+  )
 }

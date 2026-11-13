@@ -1,15 +1,15 @@
-import type { StorybookConfig } from "@storybook/nextjs";
+import type { StorybookConfig } from '@storybook/nextjs'
 
 const config: StorybookConfig = {
   addons: [],
   framework: {
-    name: "@storybook/nextjs",
+    name: '@storybook/nextjs',
     options: {},
   },
-  staticDirs: ["../public"],
+  staticDirs: ['../public'],
   stories: [
-    "../entities/**/*.stories.@(js|jsx|mjs|ts|tsx)",
-    "../shared/ui/**/*.stories.@(js|jsx|mjs|ts|tsx)",
+    '../entities/**/*.stories.@(js|jsx|mjs|ts|tsx)',
+    '../shared/ui/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
-};
-export default config;
+}
+export default config

@@ -1,9 +1,9 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface ScheduleHeaderProps {
-  title: string;
-  onPrev?: () => void;
-  onNext?: () => void;
+  title: string
+  onPrev?: () => void
+  onNext?: () => void
 }
 
 /**
@@ -22,28 +22,32 @@ export function ScheduleHeader({ onNext, onPrev, title }: ScheduleHeaderProps) {
         </h2>
 
         <div className="flex items-center justify-end gap-2">
-          {onPrev ? (
-            <button
-              aria-label="Предыдущая неделя"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-              onClick={onPrev}
-              type="button"
-            >
-              <ChevronLeft aria-hidden="true" className="h-5 w-5" />
-            </button>
-          ) : null}
-          {onNext ? (
-            <button
-              aria-label="Следующая неделя"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
-              onClick={onNext}
-              type="button"
-            >
-              <ChevronRight aria-hidden="true" className="h-5 w-5" />
-            </button>
-          ) : null}
+          {onPrev
+            ? (
+                <button
+                  aria-label="Предыдущая неделя"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  onClick={onPrev}
+                  type="button"
+                >
+                  <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+                </button>
+              )
+            : null}
+          {onNext
+            ? (
+                <button
+                  aria-label="Следующая неделя"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                  onClick={onNext}
+                  type="button"
+                >
+                  <ChevronRight aria-hidden="true" className="h-5 w-5" />
+                </button>
+              )
+            : null}
         </div>
       </div>
     </div>
-  );
+  )
 }

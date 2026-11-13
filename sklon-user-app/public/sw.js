@@ -1,40 +1,40 @@
-self.addEventListener("push", (event) => {
-  if (!event.data) return;
+self.addEventListener('push', (event) => {
+  if (!event.data) return
 
-  const data = event.data.json();
+  const data = event.data.json()
   const options = {
-    badge: "/icons/icon.svg",
+    badge: '/icons/icon.svg',
     body: data.body,
     data: {
       dateOfArrival: Date.now(),
-      primaryKey: "sklon-notification",
+      primaryKey: 'sklon-notification',
     },
-    icon: data.icon || "/icons/icon.svg",
+    icon: data.icon || '/icons/icon.svg',
     vibrate: [100, 50, 100],
-  };
+  }
 
   event.waitUntil(
-    globalThis.registration.showNotification(data.title ?? "Sklon", options)
-  );
-});
+    globalThis.registration.showNotification(data.title ?? 'Sklon', options),
+  )
+})
 
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  const targetUrl = event.notification?.data?.url ?? "/";
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const targetUrl = event.notification?.data?.url ?? '/'
 
   event.waitUntil(
     clients
-      .matchAll({ includeUncontrolled: true, type: "window" })
+      .matchAll({ includeUncontrolled: true, type: 'window' })
       .then((clientList) => {
         for (const client of clientList) {
-          if (client.url === targetUrl && "focus" in client) {
-            return client.focus();
+          if (client.url === targetUrl && 'focus' in client) {
+            return client.focus()
           }
         }
         if (clients.openWindow) {
-          return clients.openWindow(targetUrl);
+          return clients.openWindow(targetUrl)
         }
-        return;
-      })
-  );
-});
+        return
+      }),
+  )
+})

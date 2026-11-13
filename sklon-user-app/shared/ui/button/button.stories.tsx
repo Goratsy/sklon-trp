@@ -1,114 +1,114 @@
-import type { Meta, StoryObj } from "@storybook/nextjs";
+import type { Meta, StoryObj } from '@storybook/nextjs'
 
-import { Button } from "./button";
+import { Button } from './button'
 
 const meta = {
   component: Button,
-} satisfies Meta<typeof Button>;
+} satisfies Meta<typeof Button>
 
-export default meta;
+export default meta
 
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   args: {
-    children: "Click me",
-    size: "default",
-    variant: "default",
+    children: 'Click me',
+    size: 'default',
+    variant: 'default',
   },
-};
+}
 
 export const Destructive: Story = {
   args: {
-    children: "Click me",
-    size: "default",
-    variant: "destructive",
+    children: 'Click me',
+    size: 'default',
+    variant: 'destructive',
   },
-};
+}
 
 export const Outline: Story = {
   args: {
-    children: "Click me",
-    size: "default",
-    variant: "outline",
+    children: 'Click me',
+    size: 'default',
+    variant: 'outline',
   },
-};
+}
 
 export const Secondary: Story = {
   args: {
-    children: "Click me",
-    size: "default",
-    variant: "secondary",
+    children: 'Click me',
+    size: 'default',
+    variant: 'secondary',
   },
-};
+}
 
 export const Ghost: Story = {
   args: {
-    children: "Click me",
-    size: "default",
-    variant: "ghost",
+    children: 'Click me',
+    size: 'default',
+    variant: 'ghost',
   },
-};
+}
 
 export const Link: Story = {
   args: {
-    children: "Click me",
-    size: "default",
-    variant: "link",
+    children: 'Click me',
+    size: 'default',
+    variant: 'link',
   },
-};
+}
 
 export const Small: Story = {
   args: {
-    children: "Click me",
-    size: "sm",
+    children: 'Click me',
+    size: 'sm',
   },
-};
+}
 
 export const Large: Story = {
   args: {
-    children: "Click me",
-    size: "lg",
+    children: 'Click me',
+    size: 'lg',
   },
-};
+}
 
 export const Disabled: Story = {
   args: {
-    children: "Click me",
+    children: 'Click me',
     disabled: true,
-    size: "default",
-    variant: "default",
+    size: 'default',
+    variant: 'default',
   },
-};
+}
 
 export const Primary: Story = {
   args: {
-    children: "Primary Button",
-    size: "default",
-    variant: "primary",
+    children: 'Primary Button',
+    size: 'default',
+    variant: 'primary',
   },
-};
+}
 
 export const Orange: Story = {
   args: {
-    children: "Orange Button",
-    size: "default",
-    variant: "orange",
+    children: 'Orange Button',
+    size: 'default',
+    variant: 'orange',
   },
-};
+}
 
 export const SecondaryGray: Story = {
   args: {
-    children: "Secondary Gray Button",
-    size: "default",
-    variant: "secondary-gray",
+    children: 'Secondary Gray Button',
+    size: 'default',
+    variant: 'secondary-gray',
   },
-};
+}
 
 export const Delete: Story = {
   args: {
-    children: "Delete Button",
-    size: "default",
-    variant: "delete",
+    children: 'Delete Button',
+    size: 'default',
+    variant: 'delete',
   },
-};
+}

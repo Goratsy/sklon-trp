@@ -1,11 +1,11 @@
-"use client";
+'use client'
 
-import { Button } from "@/shared/ui/button/button";
-import { Typography } from "@/shared/ui/typography/typography";
+import { Button } from '@/shared/ui/button/button'
+import { Typography } from '@/shared/ui/typography/typography'
 
-import { FormField } from "./login-form/components/form-field";
-import { FormLinks } from "./login-form/components/form-links";
-import { useLoginForm } from "./login-form/hooks/use-login-form";
+import { FormField } from './login-form/components/form-field'
+import { FormLinks } from './login-form/components/form-links'
+import { useLoginForm } from './login-form/hooks/use-login-form'
 
 /**
  * Компонент формы входа в систему
@@ -18,7 +18,7 @@ export function LoginForm() {
     handlePasswordChange,
     handleSubmit,
     password,
-  } = useLoginForm();
+  } = useLoginForm()
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -62,5 +62,5 @@ export function LoginForm() {
         <FormLinks />
       </div>
     </div>
-  );
+  )
 }

@@ -1,1 +1,1 @@
-export { InstructorReview } from "./instructor-review";
+export { InstructorReview } from './instructor-review'

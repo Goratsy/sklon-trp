@@ -1,1 +1,1 @@
-export { InstructorCard } from "./instructor-card";
+export { InstructorCard } from './instructor-card'
