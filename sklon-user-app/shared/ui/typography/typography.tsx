@@ -5,35 +5,48 @@ import { cn } from '@/shared/lib/utils';
 
 const typographyVariants = cva('', {
   defaultVariants: {
-    color: 'default',
-    variant: 'p',
+    color: 'black',
+    size: 'none',
+    variant: 'none',
+    weight: 'none',
   },
   variants: {
     color: {
-      default: 'text-foreground',
+      black: 'text-black',
       destructive: 'text-destructive',
-      muted: 'text-muted-foreground',
-      orange: 'text-[hsl(var(--button-orange))]',
-      primary: 'text-[hsl(var(--button-primary))]',
-      secondary: 'text-secondary-foreground',
+      foreground: 'text-foreground',
+      grey: 'text-secondary-foreground',
+      greyLight: 'text-secondary-gray-light',
+      inherit: 'text-inherit',
+      muted: 'text-secondary-foreground',
+      none: '',
+      orange: 'text-orange',
+      primary: 'text-primary',
+      secondary: 'text-secondary',
+      white: 'text-white',
+    },
+    size: {
+      lg: 'text-[16px] leading-[20px]',
+      md: 'text-[14px] leading-[18px]',
+      none: '',
+      sm: 'text-[12px] leading-[15px]',
+      title: 'text-[16px] leading-[19px]',
     },
     variant: {
-      blockquote: 'mt-6 border-l-2 pl-6 italic',
-      code: 'relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm',
-      h1: 'text-4xl font-bold tracking-tight lg:text-5xl',
-      h2: 'text-3xl font-semibold tracking-tight',
-      h3: 'text-2xl font-semibold tracking-tight',
-      h4: 'text-xl font-semibold tracking-tight',
-      h5: 'text-lg font-semibold tracking-tight',
-      h6: 'text-base font-semibold tracking-tight',
-      inlineCode:
-        'relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold',
-      large: 'text-lg font-semibold',
-      lead: 'text-xl text-muted-foreground',
-      list: 'my-6 ml-6 list-disc [&>li]:mt-2',
-      muted: 'text-sm text-muted-foreground',
-      p: 'text-base leading-7',
-      small: 'text-sm font-medium leading-none',
+      h2: 'font-nl text-[16px] leading-[19px]',
+      h3: 'font-ga text-[16px] leading-[20px]',
+      interpunct: 'text-[9px] font-light',
+      none: '',
+      p: 'font-ga text-[14px] leading-[18px]',
+      span: 'font-ga text-[12px] leading-[15px]',
+    },
+    weight: {
+      bold: 'font-bold',
+      light: 'font-light',
+      medium: 'font-medium',
+      none: '',
+      regular: 'font-regular',
+      semibold: 'font-semibold',
     },
   },
 });
@@ -49,6 +62,7 @@ export interface TypographyProps
  * Компонент типографии с поддержкой различных вариантов и цветов
  * @param props - Свойства типографии
  * @param props.as - Кастомный HTML элемент для рендеринга
+ * @param props.size - Кастомный HTML элемент для рендеринга
  * @param props.className - Дополнительные CSS классы
  * @param props.color - Цвет текста
  * @param props.variant - Вариант типографии
@@ -56,18 +70,13 @@ export interface TypographyProps
  * @returns JSX элемент типографии
  */
 const Typography = React.forwardRef<HTMLElement, TypographyProps>(
-  ({ as, className, color, variant, ...props }, ref) => {
+  ({ as, className, color, size, variant, weight, ...props }, ref) => {
     const getDefaultElement = React.useMemo((): React.ElementType => {
-      if (variant === 'h1') return 'h1';
       if (variant === 'h2') return 'h2';
       if (variant === 'h3') return 'h3';
-      if (variant === 'h4') return 'h4';
-      if (variant === 'h5') return 'h5';
-      if (variant === 'h6') return 'h6';
       if (variant === 'p') return 'p';
-      if (variant === 'blockquote') return 'blockquote';
-      if (variant === 'code') return 'code';
-      if (variant === 'list') return 'ul';
+      if (variant === 'interpunct') return 'span';
+      if (variant === 'span') return 'span';
       return 'span';
     }, [variant]);
 
@@ -75,7 +84,7 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
 
     return (
       <Comp
-        className={cn(typographyVariants({ color, variant }), className)}
+        className={cn(typographyVariants({ color, size, variant, weight }), className)}
         ref={ref}
         {...props}
       />

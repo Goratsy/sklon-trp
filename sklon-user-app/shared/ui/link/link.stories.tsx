@@ -19,7 +19,7 @@ const meta = {
     layout: 'centered',
   },
   tags: ['autodocs'],
-  title: 'Components/Link',
+  title: 'Shared/UI/Link',
 } satisfies Meta<typeof Link>;
 
 export default meta;

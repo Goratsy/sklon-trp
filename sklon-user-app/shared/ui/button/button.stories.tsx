@@ -4,7 +4,7 @@ import { Button } from './button';
 
 const meta = {
   component: Button,
-  title: 'Components/Button',
+  title: 'Shared/UI/Button',
 } satisfies Meta<typeof Button>;
 
 export default meta;
