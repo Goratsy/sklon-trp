@@ -1,4 +1,3 @@
-import js from "@eslint/js";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import perfectionist from "eslint-plugin-perfectionist";
@@ -6,6 +5,7 @@ import perfectionist from "eslint-plugin-perfectionist";
 import storybook from "eslint-plugin-storybook";
 import unicorn from "eslint-plugin-unicorn";
 import { defineConfig, globalIgnores } from "eslint/config";
+import tseslint from 'typescript-eslint';
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -29,16 +29,7 @@ const eslintConfig = defineConfig([
     "**/*.gen.js",
   ]),
   ...storybook.configs["flat/recommended"],
-  {
-		extends: ["js/recommended"],
-		files: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
-		plugins: {
-			js,
-		},
-		rules: {
-			"no-unused-vars": "warn",
-		},
-	},
+  tseslint.configs.recommended,
   {
     plugins: {
       perfectionist,

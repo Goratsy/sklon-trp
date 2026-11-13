@@ -42,7 +42,6 @@ export interface LessonScheduleProps extends HTMLAttributes<HTMLDivElement> {
   days: ScheduleDay[];
   timeLabels: string[];
   legendItems?: ScheduleLegendItem[];
-  // eslint-disable-next-line no-unused-vars
   onSlotClick?: (payload: ScheduleSlotClickPayload) => void;
   onPrev?: () => void;
   onNext?: () => void;
