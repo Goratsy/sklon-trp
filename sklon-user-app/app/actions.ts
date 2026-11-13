@@ -1,5 +1,7 @@
 'use server';
 
+import type { PushSubscription as WebPushSubscription } from 'web-push';
+
 import webpush from 'web-push';
 
 if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
@@ -10,7 +12,7 @@ if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   );
 }
 
-let inMemorySubscription: PushSubscription | undefined = undefined;
+let inMemorySubscription: WebPushSubscription | undefined = undefined;
 
 interface ActionResult {
   success: boolean;
@@ -22,8 +24,34 @@ interface ActionResult {
  * @param subscription - Объект подписки на push-уведомления
  * @returns Результат операции подписки
  */
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCodePoint(bytes[i]!);
+  }
+  return btoa(binary);
+}
+
 export async function subscribeUser(subscription: PushSubscription): Promise<ActionResult> {
-  inMemorySubscription = subscription;
+  if (!subscription.endpoint) {
+    return { error: 'Неверный формат подписки', success: false };
+  }
+
+  const authKey = subscription.getKey ? subscription.getKey('auth') : null;
+  const p256dhKey = subscription.getKey ? subscription.getKey('p256dh') : null;
+
+  if (!authKey || !p256dhKey) {
+    return { error: 'Неверный формат подписки', success: false };
+  }
+
+  inMemorySubscription = {
+    endpoint: subscription.endpoint,
+    keys: {
+      auth: arrayBufferToBase64(authKey),
+      p256dh: arrayBufferToBase64(p256dhKey),
+    },
+  };
   return { success: true };
 }
 

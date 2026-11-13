@@ -41,6 +41,8 @@ export default defineConfig([
       unicorn,
     },
     rules: {
+      // Отключаем правило для Pages Router, так как используется App Router
+      '@next/next/no-html-link-for-pages': 'off',
       // Unicorn rules - улучшение качества кода
       ...unicorn.configs.recommended.rules,
       'perfectionist/sort-exports': [

@@ -1,0 +1,27 @@
+export { ProtectedRoute } from './components/protected-route';
+export { AuthProvider } from './context';
+export {
+  useAuth,
+  useIsAuthenticated,
+  useIsClosedInstructor,
+  useIsInstructor,
+  useIsOpenInstructor,
+  usePermission,
+  useRole,
+  useUser,
+} from './hooks';
+export { hasPermission, PERMISSIONS, getUserPermissions } from './permissions';
+export type { Permission } from './permissions';
+export { authStorage } from './storage';
+export type {
+  AuthMethod,
+  AuthState,
+  AuthTokens,
+  InstructorType,
+  LoginCredentials,
+  RegisterClientData,
+  RegisterTemporaryData,
+  RoleCheck,
+  User,
+} from './types';
+export { normalizePhoneNumber } from './utils';
