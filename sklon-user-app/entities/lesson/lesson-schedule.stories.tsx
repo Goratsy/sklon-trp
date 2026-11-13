@@ -1,12 +1,8 @@
-import type { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import { Button } from '@/shared/ui/button/button'
+import { Button } from '@/shared/ui/button/button';
 
-import {
-  LessonSchedule,
-  ScheduleSlot,
-  ScheduleSlotStatus,
-} from './lesson-schedule'
+import { LessonSchedule, ScheduleSlot, ScheduleSlotStatus } from './lesson-schedule';
 
 const timeLabels = [
   '08:00',
@@ -27,7 +23,7 @@ const timeLabels = [
   '15:30',
   '16:00',
   '16:30',
-]
+];
 
 const createSlots = (
   dayId: string,
@@ -35,17 +31,17 @@ const createSlots = (
   labels?: Partial<Record<number, string>>,
   spans?: Partial<Record<number, number>>,
 ) => {
-  const total = timeLabels.length
+  const total = timeLabels.length;
   const slots: Array<ScheduleSlot | null | undefined> = Array.from({
     length: total,
-  }).fill()
+  }).fill();
 
   for (let index = 0; index < total; index += 1) {
     if (slots[index] !== undefined) {
-      continue
+      continue;
     }
 
-    const spanValue = Math.max(spans?.[index] ?? 1, 1)
+    const spanValue = Math.max(spans?.[index] ?? 1, 1);
     const slot: ScheduleSlot = {
       end: timeLabels[Math.min(index + spanValue, total)],
       id: `${dayId}-${index}`,
@@ -53,23 +49,19 @@ const createSlots = (
       span: spanValue > 1 ? spanValue : undefined,
       start: timeLabels[index],
       status: overrides[index] ?? ('unavailable' as const),
-    }
+    };
 
-    slots[index] = slot
+    slots[index] = slot;
 
     if (spanValue > 1) {
-      for (
-        let offset = 1;
-        offset < spanValue && index + offset < total;
-        offset += 1
-      ) {
-        slots[index + offset] = null
+      for (let offset = 1; offset < spanValue && index + offset < total; offset += 1) {
+        slots[index + offset] = null;
       }
     }
   }
 
-  return slots
-}
+  return slots;
+};
 
 const createDay = (
   dayId: string,
@@ -83,7 +75,7 @@ const createDay = (
   label,
   slots: createSlots(dayId, overrides, labels, spans),
   subLabel,
-})
+});
 
 const days = [
   createDay('2025-08-18', '18', 'Августа', {
@@ -129,7 +121,7 @@ const days = [
     3: 'available',
     4: 'available',
   }),
-]
+];
 
 const meta = {
   args: {
@@ -167,12 +159,12 @@ const meta = {
     layout: 'fullscreen',
   },
   title: 'Entities/LessonSchedule',
-} satisfies Meta<typeof LessonSchedule>
+} satisfies Meta<typeof LessonSchedule>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {}
+export const Default: Story = {};
 
 const spanningDays = [
   createDay(
@@ -204,10 +196,10 @@ const spanningDays = [
     7: 'reserved',
     8: 'reserved',
   }),
-]
+];
 
 export const WithSpanningSlots: Story = {
   args: {
     days: spanningDays,
   },
-}
+};

@@ -1,12 +1,12 @@
-import { type CSSProperties } from 'react'
+import { type CSSProperties } from 'react';
 
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@/shared/lib/utils';
 
 import type {
   ScheduleDay,
   ScheduleSlotClickPayload,
   ScheduleSlot as ScheduleSlotType,
-} from '../types'
+} from '../types';
 
 import {
   calculateAvailableSpan,
@@ -14,16 +14,16 @@ import {
   resolveSlot,
   statusClasses,
   statusLabels,
-} from '../helpers'
+} from '../helpers';
 
 interface ScheduleSlotProps {
-  day: ScheduleDay
-  dayIndex: number
-  slot: ScheduleSlotType | undefined
-  slotIndex: number
-  timeLabel: string
-  timeLabels: string[]
-  onClick?: (_payload: ScheduleSlotClickPayload) => void
+  day: ScheduleDay;
+  dayIndex: number;
+  slot: ScheduleSlotType | undefined;
+  slotIndex: number;
+  timeLabel: string;
+  timeLabels: string[];
+  onClick?: (_payload: ScheduleSlotClickPayload) => void;
 }
 
 /**
@@ -40,20 +40,11 @@ export function ScheduleSlot({
   timeLabel,
   timeLabels,
 }: ScheduleSlotProps) {
-  const slot = resolveSlot(originalSlot, day.id, slotIndex, timeLabel)
-  const span = Math.max(slot.span ?? 1, 1)
-  const availableSpan = calculateAvailableSpan(
-    span,
-    slotIndex,
-    timeLabels.length,
-  )
-  const resolvedStatus = slot.status
-  const ariaLabel = createSlotAriaLabel(
-    day,
-    timeLabel,
-    slot,
-    statusLabels[resolvedStatus],
-  )
+  const slot = resolveSlot(originalSlot, day.id, slotIndex, timeLabel);
+  const span = Math.max(slot.span ?? 1, 1);
+  const availableSpan = calculateAvailableSpan(span, slotIndex, timeLabels.length);
+  const resolvedStatus = slot.status;
+  const ariaLabel = createSlotAriaLabel(day, timeLabel, slot, statusLabels[resolvedStatus]);
 
   return (
     <button
@@ -71,7 +62,8 @@ export function ScheduleSlot({
           slot,
           slotIndex,
           timeLabel,
-        })}
+        })
+      }
       style={
         availableSpan > 1
           ? ({
@@ -83,5 +75,5 @@ export function ScheduleSlot({
     >
       {slot.label ?? ''}
     </button>
-  )
+  );
 }

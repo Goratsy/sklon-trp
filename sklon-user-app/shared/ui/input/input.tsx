@@ -1,8 +1,8 @@
-import * as React from 'react'
+import * as React from 'react';
 
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@/shared/lib/utils';
 
-export type InputProps = React.InputHTMLAttributes<HTMLInputElement>
+export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
 
 /**
  * Компонент поля ввода с поддержкой всех стандартных атрибутов input
@@ -24,9 +24,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         {...props}
       />
-    )
+    );
   },
-)
-Input.displayName = 'Input'
+);
+Input.displayName = 'Input';
 
-export { Input }
+export { Input };

@@ -1,16 +1,16 @@
-import type { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import { FileText, Home, MessageCircle, User } from 'lucide-react'
+import { FileText, Home, MessageCircle, User } from 'lucide-react';
 
-import { Navbar } from './navbar'
+import { Navbar } from './navbar';
 
 const meta = {
   component: Navbar,
-} satisfies Meta<typeof Navbar>
+} satisfies Meta<typeof Navbar>;
 
-export default meta
+export default meta;
 
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
@@ -20,7 +20,7 @@ export const Default: Story = {
         icon: Home,
         label: 'Главная',
         onClick: () => {
-          console.log('Home clicked')
+          console.log('Home clicked');
         },
       },
       {
@@ -29,7 +29,7 @@ export const Default: Story = {
         icon: FileText,
         label: 'История',
         onClick: () => {
-          console.log('History clicked')
+          console.log('History clicked');
         },
       },
       {
@@ -38,7 +38,7 @@ export const Default: Story = {
         icon: MessageCircle,
         label: 'Сообщения',
         onClick: () => {
-          console.log('Messages clicked')
+          console.log('Messages clicked');
         },
       },
       {
@@ -46,12 +46,12 @@ export const Default: Story = {
         icon: User,
         label: 'Профиль',
         onClick: () => {
-          console.log('Profile clicked')
+          console.log('Profile clicked');
         },
       },
     ],
   },
-}
+};
 
 export const WithMultipleBadges: Story = {
   args: {
@@ -80,7 +80,7 @@ export const WithMultipleBadges: Story = {
       },
     ],
   },
-}
+};
 
 export const AllActive: Story = {
   args: {
@@ -107,4 +107,4 @@ export const AllActive: Story = {
       },
     ],
   },
-}
+};

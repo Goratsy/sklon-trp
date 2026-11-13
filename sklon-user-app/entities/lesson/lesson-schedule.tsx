@@ -1,14 +1,14 @@
-import { Slot } from '@radix-ui/react-slot'
-import * as React from 'react'
+import { Slot } from '@radix-ui/react-slot';
+import * as React from 'react';
 
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@/shared/lib/utils';
 
-import type { LessonScheduleProps } from './lesson-schedule/types'
+import type { LessonScheduleProps } from './lesson-schedule/types';
 
-import { ScheduleGrid } from './lesson-schedule/components/schedule-grid'
-import { ScheduleHeader } from './lesson-schedule/components/schedule-header'
-import { ScheduleLegend } from './lesson-schedule/components/schedule-legend'
-import { defaultLegend } from './lesson-schedule/constants'
+import { ScheduleGrid } from './lesson-schedule/components/schedule-grid';
+import { ScheduleHeader } from './lesson-schedule/components/schedule-header';
+import { ScheduleLegend } from './lesson-schedule/components/schedule-legend';
+import { defaultLegend } from './lesson-schedule/constants';
 
 export type {
   ScheduleDay,
@@ -16,7 +16,7 @@ export type {
   ScheduleSlot,
   ScheduleSlotClickPayload,
   ScheduleSlotStatus,
-} from './lesson-schedule/types'
+} from './lesson-schedule/types';
 
 /**
  * Компонент расписания занятий с поддержкой слотов и легенды
@@ -34,10 +34,7 @@ export type {
  * @returns JSX элемент расписания
  */
 
-export const LessonSchedule = React.forwardRef<
-  HTMLDivElement,
-  LessonScheduleProps
->(
+export const LessonSchedule = React.forwardRef<HTMLDivElement, LessonScheduleProps>(
   (
     {
       className,
@@ -53,8 +50,8 @@ export const LessonSchedule = React.forwardRef<
     },
     ref,
   ) => {
-    const columnCount = Math.max(days.length, 1)
-    const resolvedLegend = legendItems?.length ? legendItems : defaultLegend
+    const columnCount = Math.max(days.length, 1);
+    const resolvedLegend = legendItems?.length ? legendItems : defaultLegend;
 
     return (
       <div
@@ -77,17 +74,15 @@ export const LessonSchedule = React.forwardRef<
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <ScheduleLegend items={resolvedLegend} />
 
-          {footerActions
-            ? (
-                <Slot className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                  {footerActions}
-                </Slot>
-              )
-            : null}
+          {footerActions ? (
+            <Slot className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              {footerActions}
+            </Slot>
+          ) : null}
         </div>
       </div>
-    )
+    );
   },
-)
+);
 
-LessonSchedule.displayName = 'LessonSchedule'
+LessonSchedule.displayName = 'LessonSchedule';

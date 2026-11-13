@@ -1,9 +1,9 @@
 interface NotificationControlsProps {
-  isSubscribed: boolean
-  isPending: boolean
-  onSubscribe: () => Promise<void>
-  onUnsubscribe: () => Promise<void>
-  onSendTest: () => void
+  isSubscribed: boolean;
+  isPending: boolean;
+  onSubscribe: () => Promise<void>;
+  onUnsubscribe: () => Promise<void>;
+  onSendTest: () => void;
 }
 
 /**
@@ -27,17 +27,15 @@ export function NotificationControls({
       >
         {isSubscribed ? 'Отправить тест' : 'Активировать подписку'}
       </button>
-      {isSubscribed
-        ? (
-            <button
-              className="w-full rounded-full border border-white/30 px-4 py-2 font-medium text-white/80 transition hover:bg-white/10 disabled:opacity-60"
-              disabled={isPending}
-              onClick={onUnsubscribe}
-            >
-              Отключить уведомления
-            </button>
-          )
-        : null}
+      {isSubscribed ? (
+        <button
+          className="w-full rounded-full border border-white/30 px-4 py-2 font-medium text-white/80 transition hover:bg-white/10 disabled:opacity-60"
+          disabled={isPending}
+          onClick={onUnsubscribe}
+        >
+          Отключить уведомления
+        </button>
+      ) : null}
     </div>
-  )
+  );
 }

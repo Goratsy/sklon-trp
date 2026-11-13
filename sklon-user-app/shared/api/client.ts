@@ -1,44 +1,43 @@
-import { type Client, createClient } from './client/index'
-import * as sdk from './sdk.gen'
+import { type Client, createClient } from './client/index';
+import * as sdk from './sdk.gen';
 
-const BASE_URL
-  = process.env.NEXT_PUBLIC_API_URL || 'https://api.test.sklon.app'
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.test.sklon.app';
 
 /**
  * Создает клиент API с настройками по умолчанию
  */
 export function createApiClient(options?: {
-  baseUrl?: string
-  accessToken?: string
-  refreshToken?: string
+  baseUrl?: string;
+  accessToken?: string;
+  refreshToken?: string;
 }): Client {
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = {};
 
   if (options?.accessToken) {
-    headers['Authorization'] = `Bearer ${options.accessToken}`
+    headers['Authorization'] = `Bearer ${options.accessToken}`;
   }
 
   return createClient({
     baseUrl: options?.baseUrl || BASE_URL,
     headers,
-  })
+  });
 }
 
 /**
  * Дефолтный клиент API
  */
-let defaultClient: Client | undefined = undefined
+let defaultClient: Client | undefined = undefined;
 
 /**
  * Инициализирует дефолтный клиент API
  */
 export function initApiClient(options?: {
-  baseUrl?: string
-  accessToken?: string
-  refreshToken?: string
+  baseUrl?: string;
+  accessToken?: string;
+  refreshToken?: string;
 }) {
-  defaultClient = createApiClient(options)
-  return defaultClient
+  defaultClient = createApiClient(options);
+  return defaultClient;
 }
 
 /**
@@ -46,49 +45,49 @@ export function initApiClient(options?: {
  */
 export function getApiClient(): Client {
   if (!defaultClient) {
-    defaultClient = createApiClient()
+    defaultClient = createApiClient();
   }
-  return defaultClient
+  return defaultClient;
 }
 
 /**
  * Устанавливает токен доступа для дефолтного клиента
  */
 export function setAccessToken(token: string) {
-  const client = getApiClient()
-  const config = client.getConfig()
-  const currentHeaders = config.headers || {}
-  const headersObj
-    = currentHeaders instanceof Headers
+  const client = getApiClient();
+  const config = client.getConfig();
+  const currentHeaders = config.headers || {};
+  const headersObj =
+    currentHeaders instanceof Headers
       ? Object.fromEntries(currentHeaders.entries())
-      : currentHeaders
+      : currentHeaders;
 
   client.setConfig({
     headers: {
       ...headersObj,
       Authorization: `Bearer ${token}`,
     },
-  })
+  });
 }
 
 /**
  * Удаляет токен доступа из дефолтного клиента
  */
 export function clearAccessToken() {
-  const client = getApiClient()
-  const config = client.getConfig()
-  const currentHeaders = config.headers || {}
-  const headersObj
-    = currentHeaders instanceof Headers
+  const client = getApiClient();
+  const config = client.getConfig();
+  const currentHeaders = config.headers || {};
+  const headersObj =
+    currentHeaders instanceof Headers
       ? Object.fromEntries(currentHeaders.entries())
-      : (currentHeaders as Record<string, string>)
+      : (currentHeaders as Record<string, string>);
 
-  const restHeaders = { ...headersObj }
-  delete restHeaders.Authorization
+  const restHeaders = { ...headersObj };
+  delete restHeaders.Authorization;
 
   client.setConfig({
     headers: restHeaders,
-  })
+  });
 }
 
 /**
@@ -124,13 +123,10 @@ export const api = {
     refresh: (params?: Parameters<typeof sdk.postApiAuthRefresh>[0]) =>
       sdk.postApiAuthRefresh({ ...params, client: getApiClient() }),
 
-    registerClient: (
-      params: Parameters<typeof sdk.postApiAuthRegisterClient>[0],
-    ) => sdk.postApiAuthRegisterClient({ ...params, client: getApiClient() }),
+    registerClient: (params: Parameters<typeof sdk.postApiAuthRegisterClient>[0]) =>
+      sdk.postApiAuthRegisterClient({ ...params, client: getApiClient() }),
 
-    registerTemporary: (
-      params: Parameters<typeof sdk.postApiAuthRegisterTemporary>[0],
-    ) =>
+    registerTemporary: (params: Parameters<typeof sdk.postApiAuthRegisterTemporary>[0]) =>
       sdk.postApiAuthRegisterTemporary({ ...params, client: getApiClient() }),
   },
 
@@ -151,9 +147,7 @@ export const api = {
 
   // Instructors
   instructors: {
-    filterInstructions: (
-      params: Parameters<typeof sdk.postApiInstructorsFilterInstructions>[0],
-    ) =>
+    filterInstructions: (params: Parameters<typeof sdk.postApiInstructorsFilterInstructions>[0]) =>
       sdk.postApiInstructorsFilterInstructions({
         ...params,
         client: getApiClient(),
@@ -203,8 +197,8 @@ export const api = {
     getPhoto: (params: Parameters<typeof sdk.getApiUsersByIdPhoto>[0]) =>
       sdk.getApiUsersByIdPhoto({ ...params, client: getApiClient() }),
   },
-}
+};
 
-export type { Client } from './client/index'
+export type { Client } from './client/index';
 // Экспортируем все типы
-export type * from './types.gen'
+export type * from './types.gen';

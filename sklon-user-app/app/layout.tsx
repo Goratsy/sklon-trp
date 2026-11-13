@@ -1,37 +1,34 @@
-import type { Metadata } from 'next'
+import type { Metadata } from 'next';
 
-import { Geist_Mono, Montserrat } from 'next/font/google'
+import { Geist_Mono, Montserrat } from 'next/font/google';
 
-import './globals.css'
-import { ReactNode } from 'react'
+import './globals.css';
+import { ReactNode } from 'react';
 
-import { InstallPrompt } from '@/shared/pwa/install-prompt'
-import { PushNotificationManager } from '@/shared/pwa/push-notification-manager'
+import { InstallPrompt } from '@/shared/pwa/install-prompt';
+import { PushNotificationManager } from '@/shared/pwa/push-notification-manager';
 
 const montserrat = Montserrat({
   display: 'swap',
   subsets: ['latin'],
   variable: '--font-montserrat',
-})
+});
 
 const geistMono = Geist_Mono({
   display: 'swap',
   subsets: ['latin'],
   variable: '--font-geist-mono',
-})
+});
 
-const APP_TITLE = 'Sklon'
-const APP_DESCRIPTION
-  = 'Sklon — сервис для бронирования занятий с инструкторами зимних видов спорта.'
+const APP_TITLE = 'Sklon';
+const APP_DESCRIPTION =
+  'Sklon — сервис для бронирования занятий с инструкторами зимних видов спорта.';
 
 export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   icons: {
     apple: [{ url: '/icons/icon.svg' }],
-    icon: [
-      { url: '/favicon.ico' },
-      { type: 'image/svg+xml', url: '/icons/icon.svg' },
-    ],
+    icon: [{ url: '/favicon.ico' }, { type: 'image/svg+xml', url: '/icons/icon.svg' }],
     shortcut: [{ url: '/favicon.ico' }],
   },
   manifest: '/manifest.webmanifest',
@@ -43,7 +40,7 @@ export const metadata: Metadata = {
     default: APP_TITLE,
     template: `%s · ${APP_TITLE}`,
   },
-}
+};
 
 /**
  * Корневой layout приложения
@@ -54,17 +51,15 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: ReactNode
+  children: ReactNode;
 }>) {
   return (
     <html lang="ru">
-      <body
-        className={`${montserrat.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${montserrat.variable} ${geistMono.variable} antialiased`}>
         {children}
         <PushNotificationManager />
         <InstallPrompt />
       </body>
     </html>
-  )
+  );
 }

@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile
     image: sklon-user-app:latest
     ports:
-      - "3000:3000"
+      - '3000:3000'
     env_file:
       - .env.production
     restart: unless-stopped

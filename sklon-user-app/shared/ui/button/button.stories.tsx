@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import { Button } from './button'
+import { Button } from './button';
 
 const meta = {
   component: Button,
-} satisfies Meta<typeof Button>
+} satisfies Meta<typeof Button>;
 
-export default meta
+export default meta;
 
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
@@ -16,7 +16,7 @@ export const Default: Story = {
     size: 'default',
     variant: 'default',
   },
-}
+};
 
 export const Destructive: Story = {
   args: {
@@ -24,7 +24,7 @@ export const Destructive: Story = {
     size: 'default',
     variant: 'destructive',
   },
-}
+};
 
 export const Outline: Story = {
   args: {
@@ -32,7 +32,7 @@ export const Outline: Story = {
     size: 'default',
     variant: 'outline',
   },
-}
+};
 
 export const Secondary: Story = {
   args: {
@@ -40,7 +40,7 @@ export const Secondary: Story = {
     size: 'default',
     variant: 'secondary',
   },
-}
+};
 
 export const Ghost: Story = {
   args: {
@@ -48,7 +48,7 @@ export const Ghost: Story = {
     size: 'default',
     variant: 'ghost',
   },
-}
+};
 
 export const Link: Story = {
   args: {
@@ -56,21 +56,21 @@ export const Link: Story = {
     size: 'default',
     variant: 'link',
   },
-}
+};
 
 export const Small: Story = {
   args: {
     children: 'Click me',
     size: 'sm',
   },
-}
+};
 
 export const Large: Story = {
   args: {
     children: 'Click me',
     size: 'lg',
   },
-}
+};
 
 export const Disabled: Story = {
   args: {
@@ -79,7 +79,7 @@ export const Disabled: Story = {
     size: 'default',
     variant: 'default',
   },
-}
+};
 
 export const Primary: Story = {
   args: {
@@ -87,7 +87,7 @@ export const Primary: Story = {
     size: 'default',
     variant: 'primary',
   },
-}
+};
 
 export const Orange: Story = {
   args: {
@@ -95,7 +95,7 @@ export const Orange: Story = {
     size: 'default',
     variant: 'orange',
   },
-}
+};
 
 export const SecondaryGray: Story = {
   args: {
@@ -103,7 +103,7 @@ export const SecondaryGray: Story = {
     size: 'default',
     variant: 'secondary-gray',
   },
-}
+};
 
 export const Delete: Story = {
   args: {
@@ -111,4 +111,4 @@ export const Delete: Story = {
     size: 'default',
     variant: 'delete',
   },
-}
+};

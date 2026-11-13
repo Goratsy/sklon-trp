@@ -1,11 +1,11 @@
-import { Checkbox } from '@/shared/ui/checkbox/checkbox'
-import { Label } from '@/shared/ui/label/label'
+import { Checkbox } from '@/shared/ui/checkbox/checkbox';
+import { Label } from '@/shared/ui/label/label';
 
 interface AgreementCheckboxesProps {
-  agreementPersonalData: boolean
-  agreementService: boolean
-  onPersonalDataChange: (checked: boolean) => void
-  onServiceChange: (checked: boolean) => void
+  agreementPersonalData: boolean;
+  agreementService: boolean;
+  onPersonalDataChange: (checked: boolean) => void;
+  onServiceChange: (checked: boolean) => void;
 }
 
 /**
@@ -25,8 +25,7 @@ export function AgreementCheckboxes({
         <Checkbox
           checked={agreementPersonalData}
           id="agreementPersonalData"
-          onCheckedChange={_checked =>
-            onPersonalDataChange(Boolean(_checked))}
+          onCheckedChange={(_checked) => onPersonalDataChange(Boolean(_checked))}
         />
         <Label
           className="text-sm font-normal text-gray-700 dark:text-gray-300 cursor-pointer"
@@ -39,7 +38,7 @@ export function AgreementCheckboxes({
         <Checkbox
           checked={agreementService}
           id="agreementService"
-          onCheckedChange={_checked => onServiceChange(Boolean(_checked))}
+          onCheckedChange={(_checked) => onServiceChange(Boolean(_checked))}
         />
         <Label
           className="text-sm font-normal text-gray-700 dark:text-gray-300 cursor-pointer"
@@ -49,5 +48,5 @@ export function AgreementCheckboxes({
         </Label>
       </div>
     </div>
-  )
+  );
 }

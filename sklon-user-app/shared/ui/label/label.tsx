@@ -1,8 +1,8 @@
-import * as React from 'react'
+import * as React from 'react';
 
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@/shared/lib/utils';
 
-export type LabelProps = React.LabelHTMLAttributes<HTMLLabelElement>
+export type LabelProps = React.LabelHTMLAttributes<HTMLLabelElement>;
 
 /**
  * Компонент метки для полей ввода
@@ -11,20 +11,18 @@ export type LabelProps = React.LabelHTMLAttributes<HTMLLabelElement>
  * @param ref - Ref для элемента label
  * @returns JSX элемент метки
  */
-const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
-  ({ className, ...props }, ref) => {
-    return (
-      <label
-        className={cn(
-          'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
-          className,
-        )}
-        ref={ref}
-        {...props}
-      />
-    )
-  },
-)
-Label.displayName = 'Label'
+const Label = React.forwardRef<HTMLLabelElement, LabelProps>(({ className, ...props }, ref) => {
+  return (
+    <label
+      className={cn(
+        'text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+        className,
+      )}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+Label.displayName = 'Label';
 
-export { Label }
+export { Label };

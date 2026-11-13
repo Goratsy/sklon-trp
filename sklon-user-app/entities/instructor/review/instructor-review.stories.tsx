@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from '@storybook/nextjs'
+import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import { InstructorReview } from './instructor-review'
+import { InstructorReview } from './instructor-review';
 
 const meta = {
   args: {
@@ -15,12 +15,12 @@ const meta = {
     layout: 'centered',
   },
   title: 'Entities/InstructorReview',
-} satisfies Meta<typeof InstructorReview>
+} satisfies Meta<typeof InstructorReview>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {}
+export const Default: Story = {};
 
 export const ShortText: Story = {
   args: {
@@ -30,7 +30,7 @@ export const ShortText: Story = {
     rating: 5,
     text: 'Отличный инструктор!',
   },
-}
+};
 
 export const LongText: Story = {
   args: {
@@ -40,7 +40,7 @@ export const LongText: Story = {
     rating: 3,
     text: 'В целом удобно, можно быстро найти инструктора, но интерфейс немного запутан. Хотелось бы больше фильтров и возможность сравнивать цены. Также было бы здорово видеть отзывы других учеников перед бронированием.',
   },
-}
+};
 
 export const Today: Story = {
   args: {
@@ -50,7 +50,7 @@ export const Today: Story = {
     rating: 4,
     text: 'Хороший сервис, все работает отлично.',
   },
-}
+};
 
 export const Yesterday: Story = {
   args: {
@@ -60,4 +60,4 @@ export const Yesterday: Story = {
     rating: 5,
     text: 'Прекрасный опыт!',
   },
-}
+};
