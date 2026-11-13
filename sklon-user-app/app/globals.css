@@ -4,7 +4,7 @@
 :root {
   /* Основные цвета */
   --background: #ffffff;
-  --foreground: #070707;
+  --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #070707;
 
@@ -14,6 +14,7 @@
   /* Вторичные цвета */
   --secondary: #ced4dc;
   --secondary-gray-dark: #aaaaaa;
+  --secondary-gray-light: #aaaaaa;
   --secondary-foreground: #141335;
 
   /* Нейтральные цвета */
@@ -44,6 +45,7 @@
 
   /* Дополнительные цвета из палитры */
   --link: #6aa6ff;
+  --orange: #ff8c00;
 
   /* Радиус скругления */
   --radius: 0.5rem;
@@ -71,6 +73,7 @@
   /* Вторичные цвета */
   --color-secondary: var(--secondary);
   --color-secondary-gray-dark: var(--secondary-gray-dark);
+  --color-secondary-gray-light: var(--secondary-gray-light);
   --color-secondary-foreground: var(--secondary-foreground);
 
   /* Нейтральные цвета */
@@ -101,9 +104,9 @@
 
   /* Дополнительные цвета из палитры */
   --color-link: var(--link);
+  --color-orange: var(--orange);
 
   /* Шрифты */
-  --font-mt: var(--font-montserrat);
   --font-ga: var(--font-geologica);
   --font-nl: var(--font-neuropol);
 
@@ -114,5 +117,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-mt), sans-serif;
+  font-family: var(--font-ga), sans-serif;
 }
