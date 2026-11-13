@@ -11,7 +11,6 @@
     "generate:api": "openapi-ts -i https://api.test.sklon.app/openapi/v1.json -o ./shared/api",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "commit": "npx better-commit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:fix": "eslint --fix ."
@@ -23,7 +22,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.552.0",
-    "next": "16.0.1",
+    "next": "^16.0.7",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "tailwind-merge": "^2.5.5",
@@ -37,8 +36,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "openapi-typescript": "^7.10.1",
-    "storybook": "^10.0.5",
+    "storybook": "^10.1.4",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "5.9.3"
   }
 }
