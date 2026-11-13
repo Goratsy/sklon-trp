@@ -22,7 +22,10 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
     if (asChild) {
       return (
         <a
-          className={cn('text-primary underline-offset-4 hover:underline', className)}
+          className={cn(
+            'text-link underline-offset-4 transition-opacity duration-200 hover:opacity-80 hover:underline active:underline',
+            className,
+          )}
           href={href}
           ref={ref}
           {...props}
@@ -32,7 +35,10 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
 
     return (
       <NextLink
-        className={cn('text-primary underline-offset-4 hover:underline', className)}
+        className={cn(
+          'text-link underline-offset-4 transition-opacity duration-200 hover:opacity-80 hover:underline active:underline',
+          className,
+        )}
         href={href}
         ref={ref}
         {...props}
@@ -42,4 +48,4 @@ const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(
 );
 Link.displayName = 'Link';
 
-export { Link };
+export default Link;

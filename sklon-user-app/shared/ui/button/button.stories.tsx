@@ -4,6 +4,7 @@ import { Button } from './button';
 
 const meta = {
   component: Button,
+  title: 'Components/Button',
 } satisfies Meta<typeof Button>;
 
 export default meta;
@@ -12,103 +13,94 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    children: 'Click me',
+    children: 'Продолжить',
     size: 'default',
     variant: 'default',
   },
 };
 
-export const Destructive: Story = {
+export const Confirm: Story = {
   args: {
-    children: 'Click me',
+    children: 'Подтвердить заказ',
     size: 'default',
-    variant: 'destructive',
-  },
-};
-
-export const Outline: Story = {
-  args: {
-    children: 'Click me',
-    size: 'default',
-    variant: 'outline',
-  },
-};
-
-export const Secondary: Story = {
-  args: {
-    children: 'Click me',
-    size: 'default',
-    variant: 'secondary',
-  },
-};
-
-export const Ghost: Story = {
-  args: {
-    children: 'Click me',
-    size: 'default',
-    variant: 'ghost',
-  },
-};
-
-export const Link: Story = {
-  args: {
-    children: 'Click me',
-    size: 'default',
-    variant: 'link',
-  },
-};
-
-export const Small: Story = {
-  args: {
-    children: 'Click me',
-    size: 'sm',
-  },
-};
-
-export const Large: Story = {
-  args: {
-    children: 'Click me',
-    size: 'lg',
-  },
-};
-
-export const Disabled: Story = {
-  args: {
-    children: 'Click me',
-    disabled: true,
-    size: 'default',
-    variant: 'default',
-  },
-};
-
-export const Primary: Story = {
-  args: {
-    children: 'Primary Button',
-    size: 'default',
-    variant: 'primary',
-  },
-};
-
-export const Orange: Story = {
-  args: {
-    children: 'Orange Button',
-    size: 'default',
-    variant: 'orange',
-  },
-};
-
-export const SecondaryGray: Story = {
-  args: {
-    children: 'Secondary Gray Button',
-    size: 'default',
-    variant: 'secondary-gray',
+    variant: 'confirm',
   },
 };
 
 export const Delete: Story = {
   args: {
-    children: 'Delete Button',
-    size: 'default',
+    children: 'Удалить бронь',
+    size: 'md',
     variant: 'delete',
+  },
+};
+
+export const Ghost: Story = {
+  args: {
+    children: 'Назад к списку',
+    size: 'default',
+    variant: 'ghost',
+  },
+};
+
+export const Disabled: Story = {
+  args: {
+    children: 'Забронировано',
+    disabled: true,
+    size: 'default',
+    variant: 'disabled',
+  },
+};
+
+export const Small: Story = {
+  args: {
+    children: 'Фильтр',
+    size: 'sm',
+  },
+};
+
+export const Medium: Story = {
+  args: {
+    children: 'Сохранить',
+    size: 'md',
+  },
+};
+
+export const Large: Story = {
+  args: {
+    children: 'Забронировать инструктора',
+    size: 'lg',
+  },
+};
+
+export const IconButton: Story = {
+  args: {
+    children: '❤️',
+    size: 'icon',
+    variant: 'icon',
+  },
+  name: 'Icon',
+};
+
+export const ConfirmLarge: Story = {
+  args: {
+    children: 'Подтвердить оплату',
+    size: 'lg',
+    variant: 'confirm',
+  },
+  name: 'Confirm (Large)',
+};
+
+export const WithIcon: Story = {
+  args: {
+    children: (
+      <>
+        <span className="mr-5">📅</span>
+        Забронировать
+      </>
+    ),
+    className: 'text-black bg-primary h-[100px] max-w-[190px]',
+    size: 'custom',
+    variant: 'custom',
   },
 };

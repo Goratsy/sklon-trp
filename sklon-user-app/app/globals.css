@@ -43,6 +43,7 @@
   --schedule-inaccessible: #efefef;
 
   /* Дополнительные цвета из палитры */
+  --link: #6aa6ff;
 
   /* Радиус скругления */
   --radius: 0.5rem;
@@ -97,6 +98,9 @@
   --color-schedule-free: var(--schedule-free);
   --color-schedule-reserved: var(--schedule-reserved);
   --color-schedule-inaccessible: var(--schedule-inaccessible);
+
+  /* Дополнительные цвета из палитры */
+  --color-link: var(--link);
 
   /* Шрифты */
   --font-mt: var(--font-montserrat);
