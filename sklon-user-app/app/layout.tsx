@@ -1,24 +1,10 @@
 import type { Metadata } from 'next';
 
-import { Geist_Mono, Montserrat } from 'next/font/google';
-
 import './globals.css';
 import { ReactNode } from 'react';
 
 import { InstallPrompt } from '@/shared/pwa/install-prompt';
 import { PushNotificationManager } from '@/shared/pwa/push-notification-manager';
-
-const montserrat = Montserrat({
-  display: 'swap',
-  subsets: ['latin'],
-  variable: '--font-montserrat',
-});
-
-const geistMono = Geist_Mono({
-  display: 'swap',
-  subsets: ['latin'],
-  variable: '--font-geist-mono',
-});
 
 const APP_TITLE = 'Sklon';
 const APP_DESCRIPTION =
@@ -55,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className={`${montserrat.variable} ${geistMono.variable} antialiased`}>
+      <body className="antialiased">
         {children}
         <PushNotificationManager />
         <InstallPrompt />

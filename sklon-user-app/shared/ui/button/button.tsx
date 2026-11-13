@@ -5,7 +5,7 @@ import * as React from 'react';
 import { cn } from '@/shared/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 cursor-pointer disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed',
+  'inline-flex items-center justify-center whitespace-nowrap w-full rounded-[16px] text-[16px] font-ga cursor-pointer disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed',
   {
     defaultVariants: {
       size: 'default',
@@ -13,29 +13,22 @@ const buttonVariants = cva(
     },
     variants: {
       size: {
-        default: 'h-10 px-4 py-2',
-        icon: 'h-10 w-10',
-        lg: 'h-11 rounded-md px-8',
-        sm: 'h-9 rounded-md px-3',
+        custom: '',
+        default: 'h-[46px] rounded-[16px] px-4', // https://www.figma.com/design/OW360q2yTVPAra4Ob5OQ0K/SKLON-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0?node-id=855-7890&t=Ax40w26YnTWrMVbp-4
+        icon: 'bg-transparent h-[24px] w-[24px]', // https://www.figma.com/design/OW360q2yTVPAra4Ob5OQ0K/SKLON-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0?node-id=855-8033&t=Ax40w26YnTWrMVbp-4
+        lg: 'h-[36px] rounded-[10px] px-3', // https://www.figma.com/design/OW360q2yTVPAra4Ob5OQ0K/SKLON-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0?node-id=855-8050&t=qaL4rPIybDbv4Rfe-4
+        md: 'h-[32px] rounded-[12px] px-2', // https://www.figma.com/design/OW360q2yTVPAra4Ob5OQ0K/SKLON-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0?node-id=860-14026&t=Ax40w26YnTWrMVbp-4
+        sm: 'h-[29px] rounded-[15px] px-2', // https://www.figma.com/design/OW360q2yTVPAra4Ob5OQ0K/SKLON-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0?node-id=860-13143&t=Ax40w26YnTWrMVbp-4
+        xs: 'h-[26px] rounded-[9px] px-1', // https://www.figma.com/design/OW360q2yTVPAra4Ob5OQ0K/SKLON-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0?node-id=855-10387&t=Ax40w26YnTWrMVbp-4
       },
       variant: {
-        default:
-          'bg-black text-white shadow hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90',
-        delete:
-          'bg-[hsl(var(--button-delete))] text-white shadow-sm hover:bg-[hsl(var(--button-delete-hover))]',
-        destructive:
-          'bg-red-600 text-white shadow-sm hover:bg-red-600/90 dark:bg-red-500 dark:hover:bg-red-500/90',
-        ghost: 'hover:bg-muted hover:text-foreground',
-        link: 'text-foreground underline-offset-4 hover:underline',
-        orange:
-          'bg-[hsl(var(--button-orange))] text-white shadow hover:bg-[hsl(var(--button-orange-hover))]',
-        outline:
-          'border border-input bg-transparent shadow-sm hover:bg-muted hover:text-foreground',
-        primary:
-          'bg-[hsl(var(--button-primary))] text-white shadow hover:bg-[hsl(var(--button-primary-hover))]',
-        secondary: 'bg-muted text-foreground hover:bg-muted/80',
-        'secondary-gray':
-          'bg-[hsl(var(--button-secondary-gray))] text-gray-900 shadow-sm hover:bg-[hsl(var(--button-secondary-gray-hover))] dark:text-gray-100',
+        confirm: 'font-semibold text-white bg-button-primary',
+        custom: '',
+        default: 'font-medium text-white bg-button-secondary',
+        delete: 'text-[14px] bg-button-delete text-destructive',
+        disabled: 'text-[14px] shadow-xl text-secondary bg-white',
+        ghost: 'font-medium shadow-xl text-secondary-foreground bg-white',
+        icon: 'bg-transparent rounded-0',
       },
     },
   },
@@ -60,7 +53,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ asChild = false, className, size, variant, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
     return (
-      <Comp className={cn(buttonVariants({ className, size, variant }))} ref={ref} {...props} />
+      <Comp className={cn(className, buttonVariants({ size, variant }))} ref={ref} {...props} />
     );
   },
 );

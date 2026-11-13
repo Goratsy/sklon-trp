@@ -1,105 +1,114 @@
+@import url('./fonts.css');
 @import 'tailwindcss';
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 0 0% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 3.9%;
-  --primary: 0 0% 9%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 96.1%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 0 0% 96.1%;
-  --muted-foreground: 0 0% 45.1%;
-  --accent: 0 0% 96.1%;
-  --accent-foreground: 0 0% 9%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 0 0% 89.8%;
-  --input: 0 0% 89.8%;
-  --ring: 0 0% 3.9%;
+  /* Основные цвета */
+  --background: #ffffff;
+  --foreground: #070707;
+  --card: #ffffff;
+  --card-foreground: #070707;
+
+  /* Акцентные цвета */
+  --primary: #3721dd;
+
+  /* Вторичные цвета */
+  --secondary: #ced4dc;
+  --secondary-gray-dark: #aaaaaa;
+  --secondary-foreground: #141335;
+
+  /* Нейтральные цвета */
+  --muted: #e2e8f0;
+  --muted-foreground: #3c3c43;
+  --border: #d9d9d9;
+  --input: #e3e3e9;
+
+  /* Функциональные цвета */
+  --accent: #c1d9ff;
+  --accent-foreground: #1e2856;
+  --destructive: #ff3636;
+  --destructive-foreground: #ffffff;
+
+  /* Цвета для кнопок */
+  --button-primary: #3721dd;
+  --button-secondary: #ff6000;
+  --button-tertiary: #ff8c00;
+  --button-blue: #6aa6ff;
+  --button-gray: #ced4dc;
+  --button-delete: #ffdada;
+
+  /* Цвета для расписания */
+  --schedule-selected: #ff8c00;
+  --schedule-free: #89e76c;
+  --schedule-reserved: #6aa6ff;
+  --schedule-inaccessible: #efefef;
+
+  /* Дополнительные цвета из палитры */
+
+  /* Радиус скругления */
   --radius: 0.5rem;
-  /* Brand colors for buttons */
-  --button-primary: 250 75% 50%;
-  --button-primary-hover: 250 75% 42%;
-  --button-orange: 22 100% 50%;
-  --button-orange-hover: 22 100% 45%;
-  --button-secondary-gray: 0 0% 94%;
-  --button-secondary-gray-hover: 0 0% 83%;
-  --button-delete: 0 100% 61%;
-  --button-delete-hover: 0 100% 55%;
+
+  /* Шрифты */
+  --font-neuropol: 'Neuropol', sans-serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+  --font-geologica: 'Geologica', sans-serif;
 }
 
-@theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-button-primary: hsl(var(--button-primary));
-  --color-button-primary-hover: hsl(var(--button-primary-hover));
-  --color-button-orange: hsl(var(--button-orange));
-  --color-button-orange-hover: hsl(var(--button-orange-hover));
-  --color-button-secondary-gray: hsl(var(--button-secondary-gray));
-  --color-button-secondary-gray-hover: hsl(var(--button-secondary-gray-hover));
-  --color-button-delete: hsl(var(--button-delete));
-  --color-button-delete-hover: hsl(var(--button-delete-hover));
-  --font-sans: var(--font-montserrat);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  /* Тени */
+  --shadow-xl: 0 4px 10px -3px var(--secondary), 0 0 20px -6px var(--secondary);
+
+  /* Основные цвета */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* Акцентные цвета */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  /* Вторичные цвета */
+  --color-secondary: var(--secondary);
+  --color-secondary-gray-dark: var(--secondary-gray-dark);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Нейтральные цвета */
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+
+  /* Функциональные цвета */
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Цвета для кнопок */
+  --color-button-primary: var(--button-primary);
+  --color-button-secondary: var(--button-secondary);
+  --color-button-tertiary: var(--button-tertiary);
+  --color-button-blue: var(--button-blue);
+  --color-button-gray: var(--button-gray);
+  --color-button-delete: var(--button-delete);
+
+  /* Цвета для расписания */
+  --color-schedule-selected: var(--schedule-selected);
+  --color-schedule-free: var(--schedule-free);
+  --color-schedule-reserved: var(--schedule-reserved);
+  --color-schedule-inaccessible: var(--schedule-inaccessible);
+
+  /* Шрифты */
+  --font-mt: var(--font-montserrat);
+  --font-ga: var(--font-geologica);
+  --font-nl: var(--font-neuropol);
+
+  /* Радиус */
   --radius: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    /* Brand colors for buttons (dark mode) */
-    --button-primary: 250 75% 60%;
-    --button-primary-hover: 250 75% 55%;
-    --button-orange: 22 100% 60%;
-    --button-orange-hover: 22 100% 55%;
-    --button-secondary-gray: 0 0% 16%;
-    --button-secondary-gray-hover: 0 0% 23%;
-    --button-delete: 0 100% 65%;
-    --button-delete-hover: 0 100% 60%;
-  }
-}
-
 body {
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mt), sans-serif;
 }
