@@ -1,1 +1,1 @@
-export { InstructorCard } from './instructor/card/instructor-lg-card';
+export { InstructorLgCard } from './instructor/card/instructor-lg-card';

@@ -130,10 +130,10 @@ const meta = {
     days,
     footerActions: (
       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <Button className="w-full sm:w-auto" variant="orange">
+        <Button className="w-full sm:w-auto" variant="confirm">
           Редактировать
         </Button>
-        <Button className="w-full sm:w-auto" variant="primary">
+        <Button className="w-full sm:w-auto" variant="confirm">
           Назначить своего ученика
         </Button>
         <Button className="w-full sm:w-auto" variant="default">

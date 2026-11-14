@@ -17,103 +17,89 @@ export function RegisterForm() {
   const { error, formData, handleChange, handleSubmit, isLoading } = useRegisterForm();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <Typography className="text-4xl font-bold mb-8 sm:text-5xl" color="orange" variant="h2">
-            Регистрация
-          </Typography>
-        </div>
-
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          <FormField
-            id="fullName"
-            label="ФИО"
-            onChange={(value) => handleChange('fullName', value)}
-            placeholder="Введите ФИО"
-            required
-            type="text"
-            value={formData.fullName}
-          />
-
-          <FormField
-            id="email"
-            label="Электронная почта"
-            onChange={(value) => handleChange('email', value)}
-            placeholder="Введите электронную почту"
-            required
-            type="email"
-            value={formData.email}
-          />
-
-          <FormField
-            id="phoneNumber"
-            label="Номер телефона"
-            onChange={(value) => handleChange('phoneNumber', value)}
-            placeholder="Введите номер телефона"
-            required
-            type="tel"
-            value={formData.phoneNumber}
-          />
-
-          <AgeGenderSelects
-            age={formData.age}
-            gender={formData.gender}
-            onAgeChange={(value) => handleChange('age', value)}
-            onGenderChange={(value) => handleChange('gender', value)}
-          />
-
-          <FormField
-            id="password"
-            label="Пароль"
-            onChange={(value) => handleChange('password', value)}
-            placeholder="Введите пароль"
-            required
-            type="password"
-            value={formData.password}
-          />
-
-          <FormField
-            id="confirmPassword"
-            label="Повторите пароль"
-            onChange={(value) => handleChange('confirmPassword', value)}
-            placeholder="Повторите пароль"
-            required
-            type="password"
-            value={formData.confirmPassword}
-          />
-
-          <AgreementCheckboxes
-            agreementPersonalData={formData.agreementPersonalData}
-            agreementService={formData.agreementService}
-            onPersonalDataChange={(checked) => handleChange('agreementPersonalData', checked)}
-            onServiceChange={(checked) => handleChange('agreementService', checked)}
-          />
-
+    <div className="flex min-h-screen flex-col p-4">
+      <div className="flex flex-1 items-center justify-center">
+        <div className="w-full max-w-md space-y-6 rounded-lg bg-white p-6">
           <div className="text-center">
-            <Link
-              className="text-[hsl(var(--button-primary))] text-sm hover:underline"
-              href="/login"
-            >
-              Войти в существующий аккаунт
-            </Link>
+            <Typography className="text-2xl regular sm:text-2xl" color="orange" variant="h2">
+              Регистрация
+            </Typography>
           </div>
 
-          {/* Отображение ошибок */}
-          {error && (
-            <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
-              {error}
-            </div>
-          )}
+          <form className="space-y-6 black" onSubmit={handleSubmit}>
+            <FormField
+              id="fullName"
+              label="ФИО"
+              onChange={(value) => handleChange('fullName', value)}
+              placeholder="Введите ФИО"
+              required
+              type="text"
+              value={formData.fullName}
+            />
 
-          <Button className="w-full" disabled={isLoading} size="lg" type="submit" variant="confirm">
-            {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
-          </Button>
-        </form>
+            <FormField
+              id="email"
+              label="Электронная почта"
+              onChange={(value) => handleChange('email', value)}
+              placeholder="Введите электронную почту"
+              required
+              type="email"
+              value={formData.email}
+            />
+
+            <FormField
+              id="phoneNumber"
+              label="Номер телефона"
+              onChange={(value) => handleChange('phoneNumber', value)}
+              placeholder="Введите номер телефона"
+              required
+              type="tel"
+              value={formData.phoneNumber}
+            />
+
+            <AgeGenderSelects
+              age={formData.age}
+              gender={formData.gender}
+              onAgeChange={(value) => handleChange('age', value)}
+              onGenderChange={(value) => handleChange('gender', value)}
+            />
+
+            <AgreementCheckboxes
+              agreementPersonalData={formData.agreementPersonalData}
+              agreementService={formData.agreementService}
+              onPersonalDataChange={(checked) => handleChange('agreementPersonalData', checked)}
+              onServiceChange={(checked) => handleChange('agreementService', checked)}
+            />
+
+            <div className="text-center pt-20">
+              <Link className="text-link text-sm" href="/login">
+                Войти в существующий аккаунт
+              </Link>
+            </div>
+
+            {/* Отображение ошибок */}
+            {error && (
+              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
+                {error}
+              </div>
+            )}
+
+            <div className="flex justify-center">
+              <Button
+                className="w-auto px-10 font-light"
+                disabled={isLoading}
+                size="default"
+                type="submit"
+                variant="default"
+              >
+                {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
+              </Button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
 }
 
-// Default export для совместимости с Next.js Pages Router (не используется, так как используется App Router)
 export default RegisterForm;
