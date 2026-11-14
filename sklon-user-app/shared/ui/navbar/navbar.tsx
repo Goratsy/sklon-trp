@@ -1,69 +1,48 @@
-import { Clock, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
 import * as React from 'react';
 
+import ChatIcon from '@/public/icons/chat.svg';
+import HistoryIcon from '@/public/icons/history.svg';
+import HomeIcon from '@/public/icons/home.svg';
+import ProfileIcon from '@/public/icons/profile.svg';
 import { cn } from '@/shared/lib/utils';
 
-export interface NavbarItem {
-  active?: boolean;
-  badge?: number;
-  historyIcon?: boolean;
-  href?: string;
-  icon: LucideIcon;
-  label: string;
-  onClick?: () => void;
-}
+type NavbarProps = React.HTMLAttributes<HTMLElement> & {
+  numberOfMessages: number;
+};
 
-export interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
-  items: NavbarItem[];
-}
-
-const Navbar = React.forwardRef<HTMLElement, NavbarProps>(({ className, items, ...props }, ref) => {
-  return (
-    <nav
-      className={cn(
-        'fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around rounded-t-3xl bg-[#3721DD] px-4 py-3 shadow-lg',
-        className,
-      )}
-      ref={ref}
-      {...props}
-    >
-      {items.map((item, index) => {
-        const Icon = item.icon;
-        const isActive = item.active ?? false;
-
-        return (
-          <button
-            aria-label={item.label}
-            className="relative flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-            key={index}
-            onClick={item.onClick}
-            type="button"
-          >
-            {isActive ? (
-              <div className="relative flex items-center justify-center rounded-lg bg-orange-500 p-2">
-                <Icon className="h-6 w-6 text-white" />
-                {item.historyIcon ? (
-                  <div className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-orange-600">
-                    <Clock className="h-2.5 w-2.5 text-white" />
-                  </div>
-                ) : null}
+const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
+  ({ className, numberOfMessages, ...props }, ref) => {
+    return (
+      <nav
+        className={cn('fixed bottom-5 left-0 right-0 z-50 px-[25px]', className)}
+        ref={ref}
+        {...props}
+      >
+        <div className="w-full h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
+          {/* TODO: разобраться с перекрашиваением иконок */}
+          <Link className="inline-block" href="/">
+            <HomeIcon />
+          </Link>
+          <Link className="inline-block" href="/history">
+            <HistoryIcon />
+          </Link>
+          <Link className="inline-block relative" href="/chat">
+            <ChatIcon />
+            {numberOfMessages > 0 && (
+              <div className="absolute top-0 right-0 flex justify-center items-center bg-destructive text-white size-4 text-[10px] font-medium text-center rounded-full translate-x-2 -translate-y-2">
+                {numberOfMessages > 9 ? '9+' : numberOfMessages}
               </div>
-            ) : (
-              <>
-                <Icon className="h-6 w-6 text-white" />
-                {item.badge !== undefined && item.badge > 0 ? (
-                  <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-semibold text-white">
-                    {item.badge > 9 ? '9+' : item.badge}
-                  </div>
-                ) : null}
-              </>
             )}
-          </button>
-        );
-      })}
-    </nav>
-  );
-});
+          </Link>
+          <Link className="inline-block" href="/profile">
+            <ProfileIcon />
+          </Link>
+        </div>
+      </nav>
+    );
+  },
+);
 
 Navbar.displayName = 'Navbar';
 
