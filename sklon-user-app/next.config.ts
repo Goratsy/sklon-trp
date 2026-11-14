@@ -43,37 +43,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       '*.svg': {
-        as: '*.js',
-        loaders: [
-          {
-            loader: '@svgr/webpack',
-            options: {
-              svgo: true,
-              svgoConfig: {
-                plugins: [
-                  // Сохраняем важные атрибуты
-                  {
-                    name: 'preset-default',
-                    params: {
-                      overrides: {
-                        cleanupIDs: false, // не удаляем ID для accessibility
-                        removeTitle: false, // сохраняем title
-                        removeViewBox: false,
-                      },
-                    },
-                  },
-                  // Удаляем только fill и stroke из всех элементов
-                  {
-                    name: 'removeAttrs',
-                    params: {
-                      attrs: '(fill|stroke)',
-                    },
-                  },
-                ],
-              },
-            },
-          },
-        ],
+        as: '*.js', // Treat SVG files as JavaScript modules
+        loaders: ['@svgr/webpack'],
       },
     },
   },

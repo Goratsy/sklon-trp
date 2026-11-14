@@ -7,9 +7,7 @@ import { Typography } from '@/shared/ui';
 
 interface InstructorCardProps extends React.HTMLAttributes<HTMLDivElement> {
   name: string;
-
   resort: string;
-
   date: string;
   time: string;
   location: string;

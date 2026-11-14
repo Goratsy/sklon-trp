@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import Star from '@/public/icons/star.svg';
+import Star from '@/public/icons/star_primary.svg';
 import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui';
 
