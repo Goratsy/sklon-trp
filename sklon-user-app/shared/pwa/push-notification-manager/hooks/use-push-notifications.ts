@@ -96,7 +96,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
       }
 
       const subscription = await registration.pushManager.subscribe({
-        applicationServerKey,
+        applicationServerKey: applicationServerKey as BufferSource,
         userVisibleOnly: true,
       });
 

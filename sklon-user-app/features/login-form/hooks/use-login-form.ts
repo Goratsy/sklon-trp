@@ -1,0 +1,87 @@
+import { type FormEvent, useState } from 'react';
+
+import type { AuthMethod } from '@/shared/auth/types';
+
+import { useAuth } from '@/shared/auth';
+
+interface UseLoginFormReturn {
+  email: string;
+  password: string;
+  phoneNumber: string;
+  authMethod: AuthMethod;
+  error: string | null;
+  isLoading: boolean;
+  handleEmailChange: (value: string) => void;
+  handlePasswordChange: (value: string) => void;
+  handlePhoneChange: (value: string) => void;
+  handleAuthMethodChange: (method: AuthMethod) => void;
+  handleSubmit: (e: FormEvent<HTMLFormElement>) => Promise<void>;
+}
+
+/**
+ * Хук для управления состоянием формы входа
+ * @returns Объект с состоянием и обработчиками формы входа
+ */
+export function useLoginForm(): UseLoginFormReturn {
+  const { isLoading, login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [authMethod, setAuthMethod] = useState<AuthMethod>('phone-password');
+  const [error, setError] = useState<string | null>(null);
+
+  const handleEmailChange = (value: string): void => {
+    setEmail(value);
+    setError(null);
+  };
+
+  const handlePasswordChange = (value: string): void => {
+    setPassword(value);
+    setError(null);
+  };
+
+  const handlePhoneChange = (value: string): void => {
+    setPhoneNumber(value);
+    setError(null);
+  };
+
+  const handleAuthMethodChange = (method: AuthMethod): void => {
+    setAuthMethod(method);
+    setError(null);
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
+    e.preventDefault();
+    setError(null);
+
+    try {
+      await login({
+        email: authMethod === 'email-password' ? email : undefined,
+        method: authMethod,
+        password,
+        phoneNumber:
+          authMethod === 'phone-password' || authMethod === 'phone-sms' ? phoneNumber : undefined,
+      });
+    } catch (error_) {
+      setError(
+        error_ instanceof Error
+          ? error_.message
+          : 'Ошибка входа. Проверьте данные и попробуйте снова.',
+      );
+    }
+  };
+
+  return {
+    authMethod,
+    email,
+    error,
+    handleAuthMethodChange,
+    handleEmailChange,
+    handlePasswordChange,
+    handlePhoneChange,
+    handleSubmit,
+    isLoading,
+    password,
+    phoneNumber,
+  };
+}

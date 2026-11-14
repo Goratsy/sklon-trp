@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  pageExtensions: ['page.tsx', 'page.ts', 'tsx', 'ts'],
+
   turbopack: {
     rules: {
       '*.svg': {

@@ -200,5 +200,6 @@ export const api = {
 };
 
 export type { Client } from './client/index';
+export type { Options, TDataShape } from './client/types.gen';
 // Экспортируем все типы
 export type * from './types.gen';

@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 
 import './globals.css';
 import { ReactNode } from 'react';
 
+import { AuthProvider } from '@/shared/auth';
 import { InstallPrompt } from '@/shared/pwa/install-prompt';
 import { PushNotificationManager } from '@/shared/pwa/push-notification-manager';
 
@@ -18,14 +19,17 @@ export const metadata: Metadata = {
     shortcut: [{ url: '/favicon.ico' }],
   },
   manifest: '/manifest.webmanifest',
-  themeColor: [
-    { color: '#3721DD', media: '(prefers-color-scheme: light)' },
-    { color: '#0F172A', media: '(prefers-color-scheme: dark)' },
-  ],
   title: {
     default: APP_TITLE,
     template: `%s · ${APP_TITLE}`,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { color: '#3721DD', media: '(prefers-color-scheme: light)' },
+    { color: '#0F172A', media: '(prefers-color-scheme: dark)' },
+  ],
 };
 
 /**
@@ -42,9 +46,11 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <body className="antialiased">
-        {children}
-        <PushNotificationManager />
-        <InstallPrompt />
+        <AuthProvider>
+          {children}
+          <PushNotificationManager />
+          <InstallPrompt />
+        </AuthProvider>
       </body>
     </html>
   );
