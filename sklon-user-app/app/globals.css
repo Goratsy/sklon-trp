@@ -46,6 +46,7 @@
   /* Дополнительные цвета из палитры */
   --link: #6aa6ff;
   --orange: #ff8c00;
+  --star: #ff6000;
 
   /* Радиус скругления */
   --radius: 0.5rem;
@@ -106,6 +107,7 @@
   /* Дополнительные цвета из палитры */
   --color-link: var(--link);
   --color-orange: var(--orange);
+  --color-star: var(--star);
 
   /* Шрифты */
   --font-ga: var(--font-geologica);

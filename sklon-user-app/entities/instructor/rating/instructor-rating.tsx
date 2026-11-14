@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import Star from '@/public/icons/star_primary.svg';
+import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui';
 
@@ -40,7 +40,7 @@ export const InstructorRating = React.forwardRef<HTMLDivElement, InstructorRatin
                   >
                     {rating}
                   </Typography>
-                  <Star className="absolute left-[13px] top-px size-[13px] fill-primary text-primary" />
+                  <Star className="absolute left-[13px] top-px size-[13px] fill-primary" />
                 </div>
                 <div className="flex-1 h-0.5 bg-secondary rounded-full overflow-hidden">
                   <div

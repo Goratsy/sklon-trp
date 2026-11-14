@@ -1,10 +1,10 @@
+import { CalendarDays } from 'lucide-react';
+import { Clock } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import Image from 'next/image';
 import * as React from 'react';
 
-import Calendar from '@/public/icons/calendar.svg';
-import CheckMark from '@/public/icons/checkmark.svg';
-import Clock from '@/public/icons/clock.svg';
-import MapPin from '@/public/icons/map_pin.svg';
+import CheckMark from '@/public/reactSVG/CheckMark';
 import { cn } from '@/shared/lib/utils';
 import { Button, Typography } from '@/shared/ui';
 
@@ -76,7 +76,7 @@ export const StudentLgCard = React.forwardRef<HTMLDivElement, StudentCardProps>(
         </header>
         <section className="flex flex-col gap-1 my-[11px]">
           <div className="flex gap-[5px]">
-            <MapPin className="inline-block size-[17px] shrink-0" />
+            <MapPin className="inline-block size-[17px] shrink-0" color="var(--primary)" />
             <div className="mt-0.5">
               <Typography as="div" className="mb-1.5" color="black" variant="span" weight="light">
                 {resort}
@@ -90,13 +90,13 @@ export const StudentLgCard = React.forwardRef<HTMLDivElement, StudentCardProps>(
             </div>
           </div>
           <div className="flex gap-[5px] items-center">
-            <Calendar className="inline-block size-[17px] shrink-0" />
+            <CalendarDays className="inline-block size-[17px] shrink-0" color="var(--primary)" />
             <Typography as="div" color="black" variant="span" weight="medium">
               {date}
             </Typography>
           </div>
           <div className="flex gap-[5px] items-center">
-            <Clock className="inline-block size-[17px] shrink-0" />
+            <Clock className="inline-block size-[17px] shrink-0" color="var(--primary)" />
             <Typography as="div" color="black" variant="span" weight="medium">
               {time}
             </Typography>

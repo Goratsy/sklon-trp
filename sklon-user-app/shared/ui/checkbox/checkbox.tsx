@@ -1,7 +1,7 @@
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
+import { Check } from 'lucide-react';
 import React from 'react';
 
-import Check from '@/public/icons/check.svg';
 import { cn } from '@/shared/lib/utils';
 
 /**
@@ -27,7 +27,7 @@ const Checkbox = React.forwardRef<
     ref={ref}
     {...props}
   >
-    <Check className="absolute top-1/2 left-1/2 -translate-1/2" />
+    <Check className="size-2.5 absolute top-1/2 left-1/2 -translate-1/2" color="white" />
   </CheckboxPrimitive.Root>
 ));
 Checkbox.displayName = CheckboxPrimitive.Root.displayName;
