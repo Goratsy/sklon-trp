@@ -32,9 +32,11 @@ const createSlots = (
   spans?: Partial<Record<number, number>>,
 ) => {
   const total = timeLabels.length;
-  const slots: Array<ScheduleSlot | null | undefined> = Array.from({
-    length: total,
-  }).fill();
+  const slots: Array<ScheduleSlot | null | undefined> = Array.from<ScheduleSlot | null | undefined>(
+    {
+      length: total,
+    },
+  ).fill(null);
 
   for (let index = 0; index < total; index += 1) {
     if (slots[index] !== undefined) {

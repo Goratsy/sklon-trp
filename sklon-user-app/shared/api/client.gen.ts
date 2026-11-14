@@ -2,7 +2,7 @@
 
 import type { ClientOptions as ClientOptions2 } from './types.gen';
 
-import { type ClientOptions, type Config, createClient, createConfig } from './client';
+import { type ClientOptions, type Config, createClient, createConfig } from './client/index';
 
 /**
  * The `createClientConfig()` function will be called on client initialization

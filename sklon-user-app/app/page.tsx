@@ -1,4 +1,4 @@
-import { LoginForm } from '@/pages/login-form';
+import { LoginForm } from '@/features/login-form';
 
 /**
  * Главная страница приложения

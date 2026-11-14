@@ -14,7 +14,7 @@ import { useRegisterForm } from './register-form/hooks/use-register-form';
  * @returns JSX элемент с формой регистрации
  */
 export function RegisterForm() {
-  const { formData, handleChange, handleSubmit } = useRegisterForm();
+  const { error, formData, handleChange, handleSubmit, isLoading } = useRegisterForm();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -108,11 +108,21 @@ export function RegisterForm() {
             </Link>
           </div>
 
-          <Button className="w-full" size="lg" type="submit" variant="orange">
-            Зарегистрироваться
+          {/* Отображение ошибок */}
+          {error && (
+            <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
+              {error}
+            </div>
+          )}
+
+          <Button className="w-full" disabled={isLoading} size="lg" type="submit" variant="orange">
+            {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
           </Button>
         </form>
       </div>
     </div>
   );
 }
+
+// Default export для совместимости с Next.js Pages Router (не используется, так как используется App Router)
+export default RegisterForm;
