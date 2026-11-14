@@ -18,9 +18,8 @@ const initialFormData: RegisterFormData = {
   agreementService: false,
   confirmPassword: '',
   email: '',
-  firstName: '',
+  fullName: '',
   gender: '',
-  lastName: '',
   password: '',
   phoneNumber: '',
 };
@@ -47,13 +46,39 @@ export function useRegisterForm(): UseRegisterFormReturn {
     setError(null);
 
     try {
+      // Разделяем ФИО на имя, фамилию и отчество для API
+      const nameParts = formData.fullName
+        .trim()
+        .split(/\s+/)
+        .filter((part) => part.length > 0);
+
+      let firstName = '';
+      let lastName = '';
+      let middleName = '';
+
+      if (nameParts.length === 1) {
+        // Только одно слово - считаем именем
+        firstName = nameParts[0] || '';
+      } else if (nameParts.length === 2) {
+        // Два слова - имя и фамилия
+        firstName = nameParts[0] || '';
+        lastName = nameParts[1] || '';
+      } else if (nameParts.length >= 3) {
+        // Три и более слов - фамилия, имя, отчество (остальное игнорируем)
+        // В России обычно формат: Фамилия Имя Отчество
+        lastName = nameParts[0] || '';
+        firstName = nameParts[1] || '';
+        middleName = nameParts.slice(2).join(' ') || '';
+      }
+
       await register({
         age: formData.age,
         confirmPassword: formData.confirmPassword,
         email: formData.email,
-        firstName: formData.firstName,
+        firstName: firstName.trim(),
         gender: formData.gender,
-        lastName: formData.lastName,
+        lastName: lastName.trim() || undefined,
+        middleName: middleName.trim() || undefined,
         password: formData.password,
         phoneNumber: formData.phoneNumber,
       });

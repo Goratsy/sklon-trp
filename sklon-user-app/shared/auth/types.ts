@@ -59,6 +59,7 @@ export interface LoginCredentials {
 export interface RegisterClientData {
   firstName: string;
   lastName?: string;
+  middleName?: string;
   email: string;
   phoneNumber: string;
   password: string;

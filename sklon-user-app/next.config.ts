@@ -41,6 +41,15 @@ const nextConfig: NextConfig = {
   },
 
   pageExtensions: ['page.tsx', 'page.ts', 'tsx', 'ts'],
+
+  turbopack: {
+    rules: {
+      '*.svg': {
+        as: '*.js', // Treat SVG files as JavaScript modules
+        loaders: ['@svgr/webpack'],
+      },
+    },
+  },
 };
 
 export default nextConfig;
