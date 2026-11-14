@@ -16,7 +16,9 @@ export const Basic = {
 export const WithInput = {
   render: () => (
     <div className="w-64 space-y-2">
-      <Label htmlFor="sample">Логин</Label>
+      <Label className="pl-[15px] pb-[5px]" htmlFor="sample">
+        Логин
+      </Label>
       <Input id="sample" placeholder="Введите логин" />
     </div>
   ),
@@ -25,7 +27,7 @@ export const WithInput = {
 export const RequiredField = {
   render: () => (
     <div className="w-64 space-y-2">
-      <Label htmlFor="sample" required>
+      <Label className="pl-[15px] pb-[5px]" htmlFor="sample" required>
         Номер телефона
       </Label>
       <Input id="sample" placeholder="Телефон" required />
