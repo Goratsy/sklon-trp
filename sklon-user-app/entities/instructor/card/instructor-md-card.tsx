@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import * as React from 'react';
 
-import CheckMark from '@/public/icons/checkmark.svg';
-import Star from '@/public/icons/star.svg';
+import CheckMark from '@/public/reactSVG/CheckMark';
+import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui';
 
@@ -48,7 +48,7 @@ export const InstructorMdCard = React.forwardRef<HTMLDivElement, InstructorCardP
 
             <div className="text-secondary">
               <div className="flex items-center leading-none">
-                <Star className="size-3 mr-0.5" />
+                <Star className="size-3 mr-0.5 text-star" />
                 <Typography
                   className="mr-[5px] mt-px text-[10px]"
                   color="secondary"

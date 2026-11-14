@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import * as React from 'react';
 
-import CheckMark from '@/public/icons/checkmark.svg';
+import CheckMark from '@/public/reactSVG/CheckMark';
 import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui';
 
