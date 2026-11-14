@@ -42,6 +42,7 @@ const typographyVariants = cva('', {
     },
     weight: {
       bold: 'font-bold',
+      extralight: 'font-extralight',
       light: 'font-light',
       medium: 'font-medium',
       none: '',

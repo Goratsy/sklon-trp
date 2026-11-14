@@ -1,63 +1,131 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import { InstructorReview } from './instructor-review';
+import { InstructorReview } from './';
 
-const meta = {
-  args: {
-    daysAgo: 3,
-    firstName: 'Татьяна',
-    lastName: 'Антонова',
-    rating: 1,
-    text: 'Разочарована. Приложение вылетает при попытке оплатить занятие. Потратила время впустую — так и не удалось забронировать инструктора.',
+const meta: Meta<typeof InstructorReview> = {
+  argTypes: {
+    className: {
+      control: 'text',
+      description: 'Дополнительные CSS классы',
+    },
+    daysAgo: {
+      control: 'number',
+      description: 'Дней назад был оставлен отзыв',
+    },
+    firstName: {
+      control: 'text',
+      description: 'Имя инструктора',
+    },
+    lastName: {
+      control: 'text',
+      description: 'Фамилия инструктора',
+    },
+    rating: {
+      control: { max: 5, min: 0, step: 1, type: 'range' },
+      description: 'Рейтинг (от 0 до 5)',
+    },
+    text: {
+      control: 'text',
+      description: 'Текст отзыва',
+    },
   },
   component: InstructorReview,
   parameters: {
     layout: 'centered',
   },
-  title: 'Entities/InstructorReview',
-} satisfies Meta<typeof InstructorReview>;
+  tags: ['autodocs'],
+  title: 'Entities/Instructor/InstructorReview',
+};
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof InstructorReview>;
 
-export const Default: Story = {};
-
-export const ShortText: Story = {
+// Пример 1: Отличный отзыв с высоким рейтингом
+export const ExcellentReview: Story = {
   args: {
     daysAgo: 1,
-    firstName: 'Иван',
-    lastName: 'Петров',
+    firstName: 'Анна',
+    lastName: 'Иванова',
     rating: 5,
-    text: 'Отличный инструктор!',
+    text: 'Прекрасный инструктор! Очень внимательная, терпеливая и профессиональная. Объясняет всё четко и понятно. После нескольких занятий уже чувствую себя увереннее за рулем. Рекомендую всем, кто хочет научиться водить с нуля или подтянуть навыки.',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Пример отзыва с максимальным рейтингом 5 звезд, оставленного вчера.',
+      },
+    },
   },
 };
 
-export const LongText: Story = {
+// Пример 2: Средний отзыв
+export const AverageReview: Story = {
   args: {
-    daysAgo: 3,
-    firstName: 'Диана',
-    lastName: 'Александрова',
+    daysAgo: 7,
+    firstName: 'Дмитрий',
+    lastName: 'Петров',
     rating: 3,
-    text: 'В целом удобно, можно быстро найти инструктора, но интерфейс немного запутан. Хотелось бы больше фильтров и возможность сравнивать цены. Также было бы здорово видеть отзывы других учеников перед бронированием.',
+    text: 'Нормальный инструктор, но есть недочеты. Иногда торопится, не дает достаточно времени на отработку маневров. В целом научил основам, но для уверенного вождения, возможно, стоит взять дополнительные занятия у другого специалиста.',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Пример отзыва со средним рейтингом 3 звезды, оставленного неделю назад.',
+      },
+    },
   },
 };
 
-export const Today: Story = {
+// Пример 3: Плохой отзыв
+export const PoorReview: Story = {
   args: {
     daysAgo: 0,
-    firstName: 'Мария',
-    lastName: 'Смирнова',
-    rating: 4,
-    text: 'Хороший сервис, все работает отлично.',
+    firstName: 'Сергей',
+    lastName: 'Сидоров',
+    rating: 1,
+    text: 'Очень разочарован. Постоянно опаздывает, небрежно относится к занятиям. Машина в плохом состоянии, педали работают туго. Не рекомендую этого инструктора, лучше поискать другого.',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Пример негативного отзыва с низким рейтингом 1 звезда, оставленного сегодня.',
+      },
+    },
   },
 };
 
-export const Yesterday: Story = {
+// Пример 4: Длинный отзыв
+export const LongReview: Story = {
   args: {
-    daysAgo: 1,
-    firstName: 'Алексей',
-    lastName: 'Кузнецов',
-    rating: 5,
-    text: 'Прекрасный опыт!',
+    daysAgo: 30,
+    firstName: 'Елена',
+    lastName: 'Васильева',
+    rating: 4,
+    text: 'Хороший инструктор с большим опытом работы. Занималась 2 месяца, за это время освоила все основные навыки вождения в городе. Особенно понравилось, что инструктор уделяет внимание не только технике вождения, но и психологическим аспектам - как справляться со стрессом на дороге, как предвидеть действия других участников движения. Единственный минус - иногда занятия переносились в последний момент, но это мелочи по сравнению с качеством обучения. После сдачи экзамена с первого раза продолжаю ездить уверенно и спокойно. Спасибо за профессионализм!',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Пример развернутого отзыва с подробным описанием опыта обучения.',
+      },
+    },
+  },
+};
+
+// Пример 4: Длинный отзыв
+export const LongDataTest: Story = {
+  args: {
+    daysAgo: 590,
+    firstName: 'Елена',
+    lastName: 'Васильева',
+    rating: 4,
+    text: 'Хороший инструктор с большим опытом работы.',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Пример развернутого отзыва с подробным описанием опыта обучения.',
+      },
+    },
   },
 };
