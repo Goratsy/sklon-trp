@@ -20,29 +20,20 @@ export function RegisterForm() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <Typography className="text-4xl font-bold mb-8 sm:text-5xl" color="orange" variant="h1">
+          <Typography className="text-4xl font-bold mb-8 sm:text-5xl" color="orange" variant="h2">
             Регистрация
           </Typography>
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           <FormField
-            id="firstName"
-            label="Имя"
-            onChange={(value) => handleChange('firstName', value)}
-            placeholder="Введите Ваше имя"
+            id="fullName"
+            label="ФИО"
+            onChange={(value) => handleChange('fullName', value)}
+            placeholder="Введите ФИО"
             required
             type="text"
-            value={formData.firstName}
-          />
-
-          <FormField
-            id="lastName"
-            label="Фамилия"
-            onChange={(value) => handleChange('lastName', value)}
-            placeholder="Введите Вашу фамилию"
-            type="text"
-            value={formData.lastName}
+            value={formData.fullName}
           />
 
           <FormField
@@ -65,6 +56,13 @@ export function RegisterForm() {
             value={formData.phoneNumber}
           />
 
+          <AgeGenderSelects
+            age={formData.age}
+            gender={formData.gender}
+            onAgeChange={(value) => handleChange('age', value)}
+            onGenderChange={(value) => handleChange('gender', value)}
+          />
+
           <FormField
             id="password"
             label="Пароль"
@@ -83,13 +81,6 @@ export function RegisterForm() {
             required
             type="password"
             value={formData.confirmPassword}
-          />
-
-          <AgeGenderSelects
-            age={formData.age}
-            gender={formData.gender}
-            onAgeChange={(value) => handleChange('age', value)}
-            onGenderChange={(value) => handleChange('gender', value)}
           />
 
           <AgreementCheckboxes
@@ -115,7 +106,7 @@ export function RegisterForm() {
             </div>
           )}
 
-          <Button className="w-full" disabled={isLoading} size="lg" type="submit" variant="orange">
+          <Button className="w-full" disabled={isLoading} size="lg" type="submit" variant="confirm">
             {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
           </Button>
         </form>

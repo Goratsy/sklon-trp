@@ -354,7 +354,6 @@ const canBook = usePermission(PERMISSIONS.BOOK_LESSONS);
 ### Роли
 
 - `WeakClient` - временный клиент (регистрация через SMS)
-
 - `Client` - полный клиент
 - `Instructor` - инструктор
   - **Открытый инструктор** (`instructorType: 'Open'` или не указано) - может редактировать свое расписание

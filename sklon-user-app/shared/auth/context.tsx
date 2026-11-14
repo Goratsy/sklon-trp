@@ -331,8 +331,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
           PhoneNumber: phoneNumber,
         };
 
+        // Если есть отчество, добавляем его к фамилии через пробел
         if (data.lastName && data.lastName.trim()) {
-          queryParams.LastName = data.lastName.trim();
+          const lastNameWithMiddle =
+            data.middleName && data.middleName.trim()
+              ? `${data.lastName.trim()} ${data.middleName.trim()}`
+              : data.lastName.trim();
+          queryParams.LastName = lastNameWithMiddle;
+        } else if (data.middleName && data.middleName.trim()) {
+          // Если есть только отчество без фамилии, отправляем его как фамилию
+          queryParams.LastName = data.middleName.trim();
         }
 
         if (ageNumber && ageNumber > 0) {

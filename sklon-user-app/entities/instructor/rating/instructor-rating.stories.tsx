@@ -4,7 +4,6 @@ import { InstructorRating } from './instructor-rating';
 
 const meta = {
   args: {
-    averageRating: 4.7,
     ratingsDistribution: {
       1: 0,
       2: 0,
@@ -27,7 +26,6 @@ export const Default: Story = {};
 
 export const HighRating: Story = {
   args: {
-    averageRating: 4.9,
     ratingsDistribution: {
       1: 0,
       2: 0,
@@ -40,7 +38,6 @@ export const HighRating: Story = {
 
 export const LowRating: Story = {
   args: {
-    averageRating: 2.3,
     ratingsDistribution: {
       1: 50,
       2: 20,
@@ -53,7 +50,6 @@ export const LowRating: Story = {
 
 export const MixedRating: Story = {
   args: {
-    averageRating: 3.5,
     ratingsDistribution: {
       1: 10,
       2: 15,
@@ -66,7 +62,6 @@ export const MixedRating: Story = {
 
 export const FewReviews: Story = {
   args: {
-    averageRating: 4.2,
     ratingsDistribution: {
       1: 0,
       2: 0,
