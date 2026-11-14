@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 
-import { Input } from '@/shared/ui/input/input';
-import { Label } from '@/shared/ui/label/label';
+import { Input, Label } from '@/shared/ui';
 
 interface PhoneInputProps {
   id: string;
@@ -121,7 +120,7 @@ export function PhoneInput({
 
   return (
     <div className="space-y-2">
-      <Label className="text-gray-700 dark:text-gray-300" htmlFor={id}>
+      <Label className="text-gray-700 dark:text-gray-300" htmlFor={id} required={required}>
         {label} {required ? <span className="text-[hsl(var(--button-delete))]">*</span> : null}
       </Label>
       <Input
