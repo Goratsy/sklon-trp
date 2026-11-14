@@ -35,7 +35,7 @@ const typographyVariants = cva('', {
     variant: {
       h2: 'font-nl text-[16px] leading-[19px]',
       h3: 'font-ga text-[16px] leading-[20px]',
-      interpunct: 'text-[9px] font-light',
+      interpunct: 'text-[5px] font-light',
       none: '',
       p: 'font-ga text-[14px] leading-[18px]',
       span: 'font-ga text-[12px] leading-[15px]',
@@ -75,10 +75,24 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
       if (variant === 'h2') return 'h2';
       if (variant === 'h3') return 'h3';
       if (variant === 'p') return 'p';
-      if (variant === 'interpunct') return 'span';
-      if (variant === 'span') return 'span';
       return 'span';
     }, [variant]);
+
+    if (variant === 'interpunct') {
+      return (
+        <span
+          ref={ref}
+          {...props}
+          className={cn(
+            typographyVariants({ color, size, variant, weight }),
+            'inline-block -translate-y-0.5 mx-[7px]',
+            className,
+          )}
+        >
+          •
+        </span>
+      );
+    }
 
     const Comp = as || getDefaultElement;
 
