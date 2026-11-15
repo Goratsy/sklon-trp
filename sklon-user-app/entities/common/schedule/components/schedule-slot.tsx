@@ -6,7 +6,7 @@ import type {
   ScheduleDay,
   ScheduleSlotClickPayload,
   ScheduleSlot as ScheduleSlotType,
-} from '../types';
+} from '../helpers/schedule.types';
 
 import {
   calculateAvailableSpan,
@@ -14,7 +14,7 @@ import {
   resolveSlot,
   statusClasses,
   statusLabels,
-} from '../helpers';
+} from '../helpers/schedule.helpers';
 
 interface ScheduleSlotProps {
   day: ScheduleDay;
@@ -45,16 +45,19 @@ export function ScheduleSlot({
   const availableSpan = calculateAvailableSpan(span, slotIndex, timeLabels.length);
   const resolvedStatus = slot.status;
   const ariaLabel = createSlotAriaLabel(day, timeLabel, slot, statusLabels[resolvedStatus]);
+  const shouldDisable =
+    resolvedStatus === 'unavailable' || resolvedStatus === 'reserved' || !onClick;
 
   return (
     <button
       aria-label={ariaLabel}
       className={cn(
-        'flex min-h-[3rem] w-full min-w-[96px] items-center justify-center rounded-2xl border border-transparent px-2 text-xs font-semibold uppercase tracking-wide text-white shadow-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:min-h-[3.5rem] sm:min-w-[120px] sm:text-sm',
-        onClick ? 'cursor-pointer' : 'cursor-default',
+        'flex h-5 w-full items-center justify-center rounded-[3px] duration-200 ease-in-out hover:opacity-70 active:opacity-50 bg-schedule-unavailable border border-transparent hover: text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+        !shouldDisable ? 'cursor-pointer' : 'cursor-default hover:opacity-100 active:opacity-100',
         statusClasses[resolvedStatus],
       )}
       data-status={resolvedStatus}
+      disabled={shouldDisable}
       onClick={() =>
         onClick?.({
           day,
@@ -72,8 +75,6 @@ export function ScheduleSlot({
           : undefined
       }
       type="button"
-    >
-      {slot.label ?? ''}
-    </button>
+    />
   );
 }
