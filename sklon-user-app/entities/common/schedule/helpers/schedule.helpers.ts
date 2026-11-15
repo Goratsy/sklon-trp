@@ -1,25 +1,24 @@
-import type { ScheduleDay, ScheduleSlot, ScheduleSlotStatus } from './types';
+import type { ScheduleDay, ScheduleSlot, ScheduleSlotStatus } from './schedule.types';
 
 export const statusClasses: Record<ScheduleSlotStatus, string> = {
-  available:
-    'bg-emerald-400/90 text-emerald-950 hover:bg-emerald-400 focus-visible:ring-emerald-400/60',
-  booked: 'bg-sky-500 text-white hover:bg-sky-600 focus-visible:ring-sky-500/60',
-  reserved: 'bg-orange-400 text-white hover:bg-orange-500 focus-visible:ring-orange-400/60',
-  unavailable: 'bg-slate-200 text-slate-500 hover:bg-slate-300 focus-visible:ring-slate-300',
+  available: 'bg-schedule-available',
+  booked: 'bg-schedule-booked',
+  reserved: 'bg-schedule-reserved',
+  unavailable: 'bg-schedule-unavailable',
 };
 
 export const statusLabels: Record<ScheduleSlotStatus, string> = {
-  available: 'Свободный слот',
-  booked: 'Забронированный вами слот',
-  reserved: 'Слот ученика',
-  unavailable: 'Недоступный слот',
+  available: 'свободный слот',
+  booked: 'выбранный вами слот',
+  reserved: 'забронированный слот',
+  unavailable: 'недоступный слот',
 };
 
 export const legendIndicatorClasses: Record<ScheduleSlotStatus, string> = {
-  available: 'bg-emerald-400',
-  booked: 'bg-sky-500',
-  reserved: 'bg-orange-400',
-  unavailable: 'bg-slate-300',
+  available: 'bg-schedule-available',
+  booked: 'bg-schedule-booked',
+  reserved: 'bg-schedule-reserved',
+  unavailable: 'bg-schedule-unavailable',
 };
 
 /**

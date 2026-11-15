@@ -1,2 +1,2 @@
 export { InstructorRating } from './instructor-rating';
-export type { InstructorRatingProps, RatingsDistribution } from './instructor-rating';
+export type { RatingsDistribution } from './instructor-rating';

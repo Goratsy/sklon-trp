@@ -37,6 +37,7 @@ const meta: Meta<typeof InstructorReview> = {
   title: 'Entities/Instructor/InstructorReview',
 };
 
+
 export default meta;
 type Story = StoryObj<typeof InstructorReview>;
 
