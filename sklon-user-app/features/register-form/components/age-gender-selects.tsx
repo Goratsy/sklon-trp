@@ -62,7 +62,10 @@ export function AgeGenderSelects({
           Пол
         </Label>
         <Select onValueChange={onGenderChange} value={gender || ''}>
-          <SelectTrigger className="w-full border border-input shadow-none" id="gender">
+          <SelectTrigger
+            className="w-full border border-input shadow-none data-placeholder:text-secondary text-black"
+            id="gender"
+          >
             <SelectValue placeholder="Не выбрано" />
           </SelectTrigger>
           <SelectContent className="shadow-none border border-input">

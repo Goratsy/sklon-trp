@@ -221,6 +221,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
             }
           }
 
+          // Для SMS кода фильтруем сообщения о пароле и заглавных буквах
+          if (credentials.method === 'phone-sms') {
+            const lowerErrorMessage = errorMessage.toLowerCase();
+            if (
+              lowerErrorMessage.includes('парол') ||
+              lowerErrorMessage.includes('password') ||
+              lowerErrorMessage.includes('заглавн') ||
+              lowerErrorMessage.includes('uppercase') ||
+              lowerErrorMessage.includes('букв')
+            ) {
+              errorMessage = 'Код введен неверно';
+            }
+          }
+
           throw new Error(errorMessage);
         }
 

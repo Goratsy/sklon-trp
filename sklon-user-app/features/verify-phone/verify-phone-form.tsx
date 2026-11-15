@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import OtpInput from 'react-otp-input';
 
-import { Button } from '@/shared/ui/button/button';
 import { Typography } from '@/shared/ui/typography/typography';
 
 import { useVerifyPhone } from './hooks/use-verify-phone';
@@ -17,7 +16,15 @@ export function VerifyPhoneForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const phoneNumber = searchParams.get('phone') || '';
-  const maskedPhone = phoneNumber ? `+7******${phoneNumber.slice(-4)}` : '+7**********';
+  // Форматируем номер телефона как на макете: +7******56-58
+  const maskedPhone = phoneNumber
+    ? (() => {
+        const lastFour = phoneNumber.slice(-4);
+        const firstTwo = lastFour.slice(0, 2);
+        const lastTwo = lastFour.slice(2);
+        return `+7******${firstTwo}-${lastTwo}`;
+      })()
+    : '+7**********';
 
   const [otp, setOtp] = useState('');
   const { error, handleResend, handleVerify, isLoading, isSendingSms } =
@@ -30,6 +37,17 @@ export function VerifyPhoneForm() {
     // Ограничиваем длину до 6 символов
     const limitedValue = digitsOnly.slice(0, 6);
     setOtp(limitedValue);
+
+    // Автоматически отправляем код при вводе 6 цифр
+    if (limitedValue.length === 6 && /^\d{6}$/.test(limitedValue)) {
+      void handleVerify(limitedValue);
+    }
+  };
+
+  // Обработчик повторной отправки SMS с очисткой введенного кода
+  const handleResendClick = async (): Promise<void> => {
+    setOtp(''); // Очищаем введенный код
+    await handleResend(); // Отправляем запрос на SMS
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
@@ -49,73 +67,104 @@ export function VerifyPhoneForm() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <button
-            className="mb-4 flex items-center text-[hsl(var(--button-primary))] hover:underline"
-            onClick={() => router.back()}
-            type="button"
-          >
-            <svg
-              className="mr-2 h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Назад
-          </button>
-          <Typography className="text-4xl font-bold mb-8 sm:text-5xl" color="orange" variant="h2">
-            Подтвердите номер телефона
-          </Typography>
-          <Typography className="text-sm text-gray-600 dark:text-gray-400" variant="p">
-            Для подтверждения номера телефона {maskedPhone} введите 6-значный код подтверждения
-          </Typography>
-        </div>
-
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          <div className="flex justify-center">
-            <OtpInput
-              containerStyle="flex gap-3"
-              inputStyle="!w-14 !h-14 rounded-lg border-2 border-purple-400 bg-white text-center text-xl font-semibold text-gray-900 focus:border-[hsl(var(--button-primary))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--button-primary))] focus:ring-offset-2"
-              inputType="number"
-              numInputs={6}
-              onChange={handleOtpChange}
-              renderInput={(props) => <input {...props} inputMode="numeric" pattern="[0-9]*" />}
-              value={otp}
-            />
+    <div className="flex min-h-screen flex-col bg-white p-4">
+      <button
+        className="mb-8 mt-8 flex items-center self-start text-link transition-opacity hover:opacity-70"
+        onClick={() => router.back()}
+        type="button"
+      >
+        <svg
+          className="h-8 w-8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M15 18l-6-6 6-6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2.5"
+          />
+        </svg>
+        Назад
+      </button>
+      <div className="flex flex-1 items-center justify-center">
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center">
+            <Typography className="mb-10 text-2xl regular sm:text-2xl" color="orange" variant="h2">
+              Подтвердите номер телефона
+            </Typography>
+            <div className="space-y-1 text-center">
+              <Typography className="text-sm" variant="p">
+                Для подтверждения
+              </Typography>
+              <Typography className="text-sm" variant="p">
+                номера телефона {maskedPhone}
+              </Typography>
+              <Typography className="text-sm" variant="p">
+                введите 6-значный код подтверждения
+              </Typography>
+            </div>
           </div>
 
-          {/* Отображение ошибок */}
-          {error && (
-            <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
-              {error}
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            <div className="flex justify-center">
+              <OtpInput
+                containerStyle="flex"
+                inputStyle="!w-12 !h-12 !rounded-full !border-0 !bg-transparent text-center !text-lg font-semibold !outline-none focus:!outline-none focus:!ring-0 focus:!border-0 focus:!bg-transparent relative"
+                inputType="text"
+                numInputs={6}
+                onChange={handleOtpChange}
+                renderInput={(props) => {
+                  const inputValue = props.value as string;
+                  const isFilled = Boolean(inputValue && inputValue.length > 0);
+                  return (
+                    <span className="relative inline-block w-12 h-12">
+                      <input
+                        {...props}
+                        className={`${props.className || ''} absolute inset-0 !bg-transparent !border-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-0 focus:!bg-transparent ${
+                          isFilled ? '!text-black !font-semibold z-10' : '!text-transparent z-0'
+                        }`}
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        style={{
+                          MozAppearance: 'textfield',
+                          WebkitAppearance: 'none',
+                        }}
+                        type="text"
+                      />
+                      {!isFilled && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-primary pointer-events-none z-10"
+                        />
+                      )}
+                    </span>
+                  );
+                }}
+                value={otp}
+              />
             </div>
-          )}
 
-          <Button
-            className="w-full"
-            disabled={isLoading || otp.length !== 6}
-            size="lg"
-            type="submit"
-            variant="confirm"
-          >
-            {isLoading ? 'Проверка...' : 'Подтвердить'}
-          </Button>
-        </form>
+            {/* Отображение ошибок */}
+            {error && (
+              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
+                {error}
+              </div>
+            )}
+          </form>
 
-        <div className="text-center">
-          <button
-            className="text-[hsl(var(--button-primary))] text-sm hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={isSendingSms}
-            onClick={handleResend}
-            type="button"
-          >
-            {isSendingSms ? 'Отправка...' : 'Отправить еще раз'}
-          </button>
+          <div className="text-center">
+            <button
+              className="text-sm text-link hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSendingSms || isLoading}
+              onClick={handleResendClick}
+              type="button"
+            >
+              {isSendingSms ? 'Отправка...' : 'Отправить еще раз'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

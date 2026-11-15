@@ -72,7 +72,7 @@ export function RegisterForm() {
             />
 
             <div className="text-center pt-20">
-              <Link className="text-link text-sm" href="/login">
+              <Link className="text-link text-sm font-normal" href="/login">
                 Войти в существующий аккаунт
               </Link>
             </div>

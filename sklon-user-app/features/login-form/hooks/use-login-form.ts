@@ -1,8 +1,10 @@
+import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
 import type { AuthMethod } from '@/shared/auth/types';
 
 import { useAuth } from '@/shared/auth';
+import { normalizePhoneNumber } from '@/shared/auth/utils';
 
 interface UseLoginFormReturn {
   email: string;
@@ -23,6 +25,7 @@ interface UseLoginFormReturn {
  * @returns Объект с состоянием и обработчиками формы входа
  */
 export function useLoginForm(): UseLoginFormReturn {
+  const router = useRouter();
   const { isLoading, login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,12 +58,26 @@ export function useLoginForm(): UseLoginFormReturn {
     setError(null);
 
     try {
+      // Для метода phone-sms просто редиректим на страницу ввода SMS кода
+      // Бэкенд отправит SMS автоматически при попытке входа с номером телефона
+      if (authMethod === 'phone-sms') {
+        if (!phoneNumber) {
+          setError('Введите номер телефона');
+          return;
+        }
+
+        const normalizedPhone = normalizePhoneNumber(phoneNumber);
+        // Редирект на страницу ввода SMS кода
+        router.push(`/verify-phone?phone=${encodeURIComponent(normalizedPhone)}&mode=login`);
+        return;
+      }
+
+      // Для метода phone-password (инструкторы/админы) используем стандартную логику входа
       await login({
         email: authMethod === 'email-password' ? email : undefined,
         method: authMethod,
         password,
-        phoneNumber:
-          authMethod === 'phone-password' || authMethod === 'phone-sms' ? phoneNumber : undefined,
+        phoneNumber: authMethod === 'phone-password' ? phoneNumber : undefined,
       });
     } catch (error_) {
       setError(

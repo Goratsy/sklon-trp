@@ -26,16 +26,19 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingSms, setIsSendingSms] = useState(false);
 
-  // Автоматически запрашиваем отправку SMS при загрузке страницы
+  // Автоматически запрашиваем отправку SMS при загрузке страницы только для регистрации
+  // Для входа (login) бэкенд отправляет SMS автоматически при попытке входа, не вызываем sendSmsCode
   useEffect(() => {
-    if (phoneNumber) {
+    if (phoneNumber && mode === 'register') {
       void handleSendSms();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phoneNumber]);
+  }, [phoneNumber, mode]);
 
   /**
-   * Запрашивает отправку SMS кода на бэкенде
+   * Запрашивает повторную отправку SMS кода на бэкенде
+   * Для режима login вызываем login API с пустым кодом, чтобы бэкенд отправил SMS
+   * Для режима регистрации используем sendSmsCode
    */
   const handleSendSms = async (): Promise<void> => {
     if (!phoneNumber) {
@@ -47,7 +50,35 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
 
     try {
       const normalizedPhone = normalizePhoneNumber(phoneNumber);
-      await sendSmsCode(normalizedPhone);
+
+      if (mode === 'login') {
+        // Для режима login вызываем login API с пустым кодом
+        // Бэкенд должен отправить SMS автоматически
+        try {
+          await login({
+            method: 'phone-sms',
+            phoneNumber: normalizedPhone,
+            smsCode: '', // Пустой код, чтобы бэкенд отправил SMS
+          });
+        } catch (loginError) {
+          // Ожидаем ошибку, так как код пустой, но SMS должен быть отправлен
+          const errorMessage = loginError instanceof Error ? loginError.message : '';
+
+          // Если ошибка связана с отсутствием кода/пароля, это нормально - SMS отправлен
+          if (
+            !errorMessage.includes('код') &&
+            !errorMessage.includes('SMS') &&
+            !errorMessage.includes('пароль') &&
+            !errorMessage.includes('Password')
+          ) {
+            // Если другая ошибка, показываем её
+            setError(errorMessage || 'Не удалось отправить SMS код. Попробуйте снова.');
+          }
+        }
+      } else {
+        // Для режима регистрации используем стандартный sendSmsCode
+        await sendSmsCode(normalizedPhone);
+      }
     } catch (error_) {
       setError(
         error_ instanceof Error
@@ -140,9 +171,20 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
       }
       // После успешного входа/регистрации редирект произойдет автоматически в контексте авторизации
     } catch (error_) {
-      setError(
-        error_ instanceof Error ? error_.message : 'Неверный код подтверждения. Попробуйте снова.',
-      );
+      // Показываем понятное сообщение об ошибке
+      const errorMessage = error_ instanceof Error ? error_.message : 'Ошибка подтверждения кода';
+
+      // Если это ошибка валидации кода, показываем стандартное сообщение
+      if (
+        errorMessage.includes('код') ||
+        errorMessage.includes('неверн') ||
+        errorMessage.includes('неправильн') ||
+        errorMessage.includes('invalid')
+      ) {
+        setError('Код введен неверно');
+      } else {
+        setError(errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }

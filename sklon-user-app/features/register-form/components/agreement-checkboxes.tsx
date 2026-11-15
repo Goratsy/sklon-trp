@@ -32,7 +32,7 @@ export function AgreementCheckboxes({
         />
         <Label className="text-sm font-normal cursor-pointer" htmlFor="agreementPersonalData">
           <Link
-            className=""
+            className="font-light"
             href={DOCUMENT_PATHS.privacyPolicy}
             onClick={(e) => e.stopPropagation()}
             target="_blank"
@@ -50,7 +50,7 @@ export function AgreementCheckboxes({
         />
         <Label className="text-sm font-normal cursor-pointer" htmlFor="agreementService">
           <Link
-            className=""
+            className="font-light"
             href={DOCUMENT_PATHS.termsOfService}
             onClick={(e) => e.stopPropagation()}
             target="_blank"
