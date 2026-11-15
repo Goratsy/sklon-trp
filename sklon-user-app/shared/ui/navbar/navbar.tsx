@@ -1,33 +1,62 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import * as React from 'react';
 
-import ChatIcon from '@/public/icons/chat.svg';
-import HistoryIcon from '@/public/icons/history.svg';
-import HomeIcon from '@/public/icons/home.svg';
-import ProfileIcon from '@/public/icons/profile.svg';
+import ChatIcon from '@/public/reactSVG/Chat';
+import HistoryIcon from '@/public/reactSVG/History';
+import HomeIcon from '@/public/reactSVG/Home';
+import ProfileIcon from '@/public/reactSVG/Profile';
 import { cn } from '@/shared/lib/utils';
+
+interface Paths {
+  home: string;
+  history: string;
+  chat: string;
+  profile: string;
+}
+
+const defaultPaths: Paths = {
+  chat: '/chat',
+  history: '/history',
+  home: '/',
+  profile: '/profile',
+};
 
 type NavbarProps = React.HTMLAttributes<HTMLElement> & {
   numberOfMessages: number;
+  paths?: Paths;
 };
 
 const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
-  ({ className, numberOfMessages, ...props }, ref) => {
+  ({ className, numberOfMessages, paths = defaultPaths, ...props }, ref) => {
+    const pathname = usePathname();
+
     return (
       <nav
         className={cn('fixed bottom-5 left-0 right-0 z-50 px-[25px]', className)}
         ref={ref}
         {...props}
       >
-        <div className="w-full h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
+        <div className="w-full h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary ">
           {/* TODO: разобраться с перекрашиваением иконок */}
-          <Link className="inline-block" href="/">
+          <Link
+            className={pathname === paths.home ? 'text-orange' : 'text-white'}
+            href={paths.home}
+          >
             <HomeIcon />
           </Link>
-          <Link className="inline-block" href="/history">
+          <Link
+            className={pathname === paths.history ? 'text-orange' : 'text-white'}
+            href={paths.history}
+          >
             <HistoryIcon />
           </Link>
-          <Link className="inline-block relative" href="/chat">
+          <Link
+            className={`${pathname === paths.chat ? 'text-orange' : 'text-white'} relative`}
+            href={paths.chat}
+          >
             <ChatIcon />
             {numberOfMessages > 0 && (
               <div className="absolute top-0 right-0 flex justify-center items-center bg-destructive text-white size-4 text-[10px] font-medium text-center rounded-full translate-x-2 -translate-y-2">
@@ -35,7 +64,10 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
               </div>
             )}
           </Link>
-          <Link className="inline-block" href="/profile">
+          <Link
+            className={pathname === paths.profile ? 'text-orange' : 'text-white'}
+            href={paths.profile}
+          >
             <ProfileIcon />
           </Link>
         </div>
