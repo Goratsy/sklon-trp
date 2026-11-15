@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import type { ScheduleDay, ScheduleSlotClickPayload } from '../types';
+import type { ScheduleDay, ScheduleSlotClickPayload } from '../helpers/schedule.types';
 
 import { ScheduleDayHeader } from './schedule-day-header';
 import { ScheduleSlot } from './schedule-slot';
@@ -56,12 +56,12 @@ export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: Sch
   );
 
   return (
-    <div className="-mx-2 overflow-x-auto px-2 sm:-mx-4 sm:px-4">
+    <div className="no-scrollbar -mx-2 overflow-x-auto">
       <div
-        className="inline-grid min-w-full gap-3"
+        className="inline-grid  justify-center min-w-full gap-1.5"
         style={{
-          gridAutoRows: 'minmax(3rem, auto)',
-          gridTemplateColumns: `auto repeat(${columnCount}, minmax(140px, 1fr))`,
+          gridAutoRows: 'minmax(1rem, auto)',
+          gridTemplateColumns: `auto repeat(${columnCount}, minmax(96px, 1fr))`,
         }}
       >
         <div className="h-full" />
@@ -71,7 +71,7 @@ export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: Sch
 
         {timeLabels.map((timeLabel, slotIndex) => (
           <React.Fragment key={`${timeLabel}-${slotIndex}`}>
-            <div className="flex min-h-[3rem] items-center justify-end pr-3 text-xs font-semibold uppercase tracking-wide text-slate-400 sm:min-h-[3.5rem] sm:text-sm">
+            <div className="flex items-start justify-end pr-[3px] text-[11px] font-medium leading-none text-secondary-gray-light sm:min-h-14 sm:text-sm -translate-y-2">
               {timeLabel}
             </div>
 
