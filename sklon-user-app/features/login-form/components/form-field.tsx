@@ -141,8 +141,8 @@ export function FormField({
 
   return (
     <div className="space-y-2">
-      <Label className="text-gray-700 dark:text-gray-300" htmlFor={id}>
-        {label} {required ? <span className="text-[hsl(var(--button-delete))]">*</span> : null}
+      <Label htmlFor={id} required={required}>
+        {label}
       </Label>
       <Input
         className="w-full"

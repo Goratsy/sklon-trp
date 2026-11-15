@@ -16,6 +16,7 @@ interface AuthContextValue extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterClientData) => Promise<void>;
   registerTemporary: (phoneNumber: string) => Promise<void>;
+  sendSmsCode: (phoneNumber: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
   hasRole: (role: Role | Role[]) => boolean;
@@ -174,16 +175,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         const phoneNumber = normalizePhoneNumber(credentials.phoneNumber);
 
+        // Для phone-sms используем SMS код, для phone-password - пароль
+        const passwordOrCode =
+          credentials.method === 'phone-sms' ? credentials.smsCode : credentials.password;
+
+        if (!passwordOrCode) {
+          throw new Error(
+            credentials.method === 'phone-sms' ? 'SMS код обязателен' : 'Пароль обязателен',
+          );
+        }
+
         console.log('[Auth] Попытка входа...');
         console.log('[Auth] Данные запроса на вход:', {
-          passwordLength: credentials.password.length,
+          method: credentials.method,
+          passwordOrCodeLength: passwordOrCode.length,
           phoneNumber,
           phoneNumberOriginal: credentials.phoneNumber,
         });
 
         const result = await api.auth.login({
           query: {
-            Password: credentials.password,
+            Password: passwordOrCode,
             PhoneNumber: phoneNumber,
           },
         });
@@ -492,6 +504,51 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [loadUser, router],
   );
 
+  // Отправка SMS кода (для входа или регистрации)
+  const sendSmsCode = useCallback(async (phoneNumber: string): Promise<void> => {
+    try {
+      setState((prev) => ({ ...prev, isLoading: true }));
+      const normalizedPhone = normalizePhoneNumber(phoneNumber);
+
+      // Временно используем registerTemporary для отправки SMS
+      // TODO: Добавить отдельный эндпоинт для отправки SMS кода
+      const result = await api.auth.registerTemporary({
+        query: {
+          Email: '',
+          FirstName: '',
+          PhoneNumber: normalizedPhone,
+        },
+      });
+
+      if ('error' in result && result.error) {
+        const errorData = result.error;
+        let errorMessage = 'Ошибка отправки SMS кода';
+
+        if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        } else if (errorData && typeof errorData === 'object') {
+          const errorObj = errorData as Record<string, unknown>;
+          if ('detail' in errorObj && errorObj.detail) {
+            errorMessage = String(errorObj.detail);
+          } else if ('title' in errorObj && errorObj.title) {
+            errorMessage = String(errorObj.title);
+          } else if ('message' in errorObj && errorObj.message) {
+            errorMessage = String(errorObj.message);
+          } else if ('error' in errorObj && errorObj.error) {
+            errorMessage = String(errorObj.error);
+          }
+        }
+        throw new Error(errorMessage);
+      }
+      console.log('[Auth] SMS код успешно отправлен на номер:', normalizedPhone);
+    } catch (error) {
+      setState((prev) => ({ ...prev, isLoading: false }));
+      throw error;
+    } finally {
+      setState((prev) => ({ ...prev, isLoading: false }));
+    }
+  }, []);
+
   // Временная регистрация (телефон + SMS)
 
   const registerTemporary = useCallback(
@@ -653,6 +710,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     refreshSession,
     register,
     registerTemporary,
+    sendSmsCode,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

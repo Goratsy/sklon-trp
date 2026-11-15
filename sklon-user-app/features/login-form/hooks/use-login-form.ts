@@ -27,7 +27,7 @@ export function useLoginForm(): UseLoginFormReturn {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [authMethod, setAuthMethod] = useState<AuthMethod>('phone-password');
+  const [authMethod, setAuthMethod] = useState<AuthMethod>('phone-sms');
   const [error, setError] = useState<string | null>(null);
 
   const handleEmailChange = (value: string): void => {

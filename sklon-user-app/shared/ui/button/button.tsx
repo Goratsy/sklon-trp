@@ -24,10 +24,10 @@ const buttonVariants = cva(
       variant: {
         confirm: 'font-semibold text-white bg-button-primary',
         custom: '',
-        default: 'font-medium text-white bg-button-secondary',
+        default: 'font-medium text-white bg-button-secondary hover:bg-button-secondary/90',
         delete: 'text-[14px] bg-button-delete text-destructive',
-        disabled: 'text-[14px] shadow-xl text-secondary bg-white',
-        ghost: 'font-medium shadow-xl text-secondary-foreground bg-white',
+        disabled: 'text-[14px] text-secondary bg-white',
+        ghost: 'font-medium text-secondary-foreground bg-white',
         icon: 'bg-transparent rounded-0',
       },
     },

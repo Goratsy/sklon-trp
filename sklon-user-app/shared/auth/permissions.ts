@@ -120,7 +120,7 @@ export function isInstructor(user: User | null | undefined): boolean {
  * Проверяет, является ли пользователь открытым инструктором
  */
 export function isOpenInstructor(user: User | null | undefined): boolean {
-  if (!isInstructor(user)) {
+  if (!isInstructor(user) || !user) {
     return false;
   }
   return user.instructorType === 'Open' || user.instructorType === undefined;
@@ -130,7 +130,7 @@ export function isOpenInstructor(user: User | null | undefined): boolean {
  * Проверяет, является ли пользователь закрытым инструктором
  */
 export function isClosedInstructor(user: User | null | undefined): boolean {
-  if (!isInstructor(user)) {
+  if (!isInstructor(user) || !user) {
     return false;
   }
   return user.instructorType === 'Closed';

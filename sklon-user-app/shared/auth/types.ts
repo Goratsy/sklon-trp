@@ -50,7 +50,8 @@ export interface AuthState {
 export interface LoginCredentials {
   phoneNumber?: string;
   email?: string;
-  password: string;
+  password?: string;
+  smsCode?: string;
   method: AuthMethod;
 }
 
