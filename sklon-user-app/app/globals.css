@@ -33,6 +33,7 @@
   --button-primary: #3721dd;
   --button-secondary: #ff6000;
   --button-tertiary: #ff8c00;
+  --button-tertiary-light: #ffc680;
   --button-blue: #6aa6ff;
   --button-gray: #ced4dc;
   --button-delete: #ffdada;
@@ -95,6 +96,7 @@
   --color-button-primary: var(--button-primary);
   --color-button-secondary: var(--button-secondary);
   --color-button-tertiary: var(--button-tertiary);
+  --color-button-tertiary-light: var(--button-tertiary-light);
   --color-button-blue: var(--button-blue);
   --color-button-gray: var(--button-gray);
   --color-button-delete: var(--button-delete);
