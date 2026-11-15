@@ -14,7 +14,7 @@
   /* Вторичные цвета */
   --secondary: #ced4dc;
   --secondary-gray-dark: #aaaaaa;
-  --secondary-gray-light: #aaaaaa;
+  --secondary-gray-light: #b2b2b2;
   --secondary-foreground: #141335;
 
   /* Нейтральные цвета */
@@ -38,10 +38,10 @@
   --button-delete: #ffdada;
 
   /* Цвета для расписания */
-  --schedule-selected: #ff8c00;
-  --schedule-free: #89e76c;
+  --schedule-booked: #ff8c00;
+  --schedule-available: #89e76c;
   --schedule-reserved: #6aa6ff;
-  --schedule-inaccessible: #efefef;
+  --schedule-unavailable: #efefef;
 
   /* Дополнительные цвета из палитры */
   --link: #6aa6ff;
@@ -99,10 +99,10 @@
   --color-button-delete: var(--button-delete);
 
   /* Цвета для расписания */
-  --color-schedule-selected: var(--schedule-selected);
-  --color-schedule-free: var(--schedule-free);
+  --color-schedule-booked: var(--schedule-booked);
+  --color-schedule-available: var(--schedule-available);
   --color-schedule-reserved: var(--schedule-reserved);
-  --color-schedule-inaccessible: var(--schedule-inaccessible);
+  --color-schedule-unavailable: var(--schedule-unavailable);
 
   /* Дополнительные цвета из палитры */
   --color-link: var(--link);
@@ -121,4 +121,13 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-ga), sans-serif;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

@@ -1,5 +1,3 @@
-import { HTMLAttributes, ReactNode } from 'react';
-
 export type ScheduleSlotStatus = 'available' | 'booked' | 'reserved' | 'unavailable';
 
 export interface ScheduleSlot {
@@ -7,7 +5,6 @@ export interface ScheduleSlot {
   start: string;
   end?: string;
   status: ScheduleSlotStatus;
-  label?: string;
   span?: number;
   meta?: Record<string, unknown>;
 }
@@ -31,15 +28,4 @@ export interface ScheduleSlotClickPayload {
   dayIndex: number;
   slotIndex: number;
   timeLabel: string;
-}
-
-export interface LessonScheduleProps extends HTMLAttributes<HTMLDivElement> {
-  title?: string;
-  days: ScheduleDay[];
-  timeLabels: string[];
-  legendItems?: ScheduleLegendItem[];
-  onSlotClick?: (payload: ScheduleSlotClickPayload) => void;
-  onPrev?: () => void;
-  onNext?: () => void;
-  footerActions?: ReactNode;
 }
