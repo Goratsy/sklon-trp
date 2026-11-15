@@ -11,6 +11,7 @@ const config: StorybookConfig = {
     '../entities/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../shared/ui/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../shared/shadcn/**/*.stories.@(js|jsx|mjs|ts|tsx)',
+    '../shared/auth/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
 };
 

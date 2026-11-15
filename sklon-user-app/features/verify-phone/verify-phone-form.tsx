@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import OtpInput from 'react-otp-input';
 
+import { AuthError } from '@/shared/auth';
 import { Typography } from '@/shared/ui/typography/typography';
 
 import { useVerifyPhone } from './hooks/use-verify-phone';
@@ -148,11 +149,7 @@ export function VerifyPhoneForm() {
             </div>
 
             {/* Отображение ошибок */}
-            {error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
-                {error}
-              </div>
-            )}
+            <AuthError error={error} />
           </form>
 
           <div className="text-center">

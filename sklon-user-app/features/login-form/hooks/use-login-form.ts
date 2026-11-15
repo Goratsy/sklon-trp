@@ -17,6 +17,7 @@ interface UseLoginFormReturn {
   handlePasswordChange: (value: string) => void;
   handlePhoneChange: (value: string) => void;
   handleAuthMethodChange: (method: AuthMethod) => void;
+  handleErrorClose: () => void;
   handleSubmit: (e: FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
@@ -53,22 +54,33 @@ export function useLoginForm(): UseLoginFormReturn {
     setError(null);
   };
 
+  const handleErrorClose = (): void => {
+    setError(null);
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setError(null);
+
+    // Валидация обязательных полей
+    if (!phoneNumber || phoneNumber.trim() === '') {
+      setError('Введите номер телефона');
+      return;
+    }
 
     try {
       // Для метода phone-sms просто редиректим на страницу ввода SMS кода
       // Бэкенд отправит SMS автоматически при попытке входа с номером телефона
       if (authMethod === 'phone-sms') {
-        if (!phoneNumber) {
-          setError('Введите номер телефона');
-          return;
-        }
-
         const normalizedPhone = normalizePhoneNumber(phoneNumber);
         // Редирект на страницу ввода SMS кода
         router.push(`/verify-phone?phone=${encodeURIComponent(normalizedPhone)}&mode=login`);
+        return;
+      }
+
+      // Для метода phone-password (инструкторы/админы) проверяем пароль
+      if (!password || password.trim() === '') {
+        setError('Введите пароль');
         return;
       }
 
@@ -94,6 +106,7 @@ export function useLoginForm(): UseLoginFormReturn {
     error,
     handleAuthMethodChange,
     handleEmailChange,
+    handleErrorClose,
     handlePasswordChange,
     handlePhoneChange,
     handleSubmit,

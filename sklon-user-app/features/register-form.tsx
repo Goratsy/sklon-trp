@@ -1,5 +1,6 @@
 'use client';
 
+import { AuthError } from '@/shared/auth';
 import { Button } from '@/shared/ui/button/button';
 import { Link } from '@/shared/ui/link/link';
 import { Typography } from '@/shared/ui/typography/typography';
@@ -26,7 +27,7 @@ export function RegisterForm() {
             </Typography>
           </div>
 
-          <form className="space-y-6 black" onSubmit={handleSubmit}>
+          <form className="space-y-6 black" noValidate onSubmit={handleSubmit}>
             <FormField
               id="fullName"
               label="ФИО"
@@ -78,11 +79,7 @@ export function RegisterForm() {
             </div>
 
             {/* Отображение ошибок */}
-            {error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
-                {error}
-              </div>
-            )}
+            <AuthError error={error} />
 
             <div className="flex justify-center">
               <Button

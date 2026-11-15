@@ -9,6 +9,7 @@ interface UseVerifyPhoneReturn {
   error: string | null;
   isLoading: boolean;
   isSendingSms: boolean;
+  handleErrorClose: () => void;
   handleResend: () => Promise<void>;
   handleVerify: (code: string) => Promise<void>;
 }
@@ -28,9 +29,10 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
 
   // Автоматически запрашиваем отправку SMS при загрузке страницы только для регистрации
   // Для входа (login) бэкенд отправляет SMS автоматически при попытке входа, не вызываем sendSmsCode
+  // При автоматической отправке не показываем ошибки (showErrors = false)
   useEffect(() => {
     if (phoneNumber && mode === 'register') {
-      void handleSendSms();
+      void handleSendSms(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phoneNumber, mode]);
@@ -39,14 +41,17 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
    * Запрашивает повторную отправку SMS кода на бэкенде
    * Для режима login вызываем login API с пустым кодом, чтобы бэкенд отправил SMS
    * Для режима регистрации используем sendSmsCode
+   * @param showErrors - Показывать ли ошибки (false для автоматической отправки при загрузке)
    */
-  const handleSendSms = async (): Promise<void> => {
+  const handleSendSms = async (showErrors = true): Promise<void> => {
     if (!phoneNumber) {
       return;
     }
 
     setIsSendingSms(true);
-    setError(null);
+    if (showErrors) {
+      setError(null);
+    }
 
     try {
       const normalizedPhone = normalizePhoneNumber(phoneNumber);
@@ -66,12 +71,13 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
 
           // Если ошибка связана с отсутствием кода/пароля, это нормально - SMS отправлен
           if (
+            showErrors &&
             !errorMessage.includes('код') &&
             !errorMessage.includes('SMS') &&
             !errorMessage.includes('пароль') &&
             !errorMessage.includes('Password')
           ) {
-            // Если другая ошибка, показываем её
+            // Если другая ошибка, показываем её только если showErrors = true
             setError(errorMessage || 'Не удалось отправить SMS код. Попробуйте снова.');
           }
         }
@@ -80,11 +86,14 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
         await sendSmsCode(normalizedPhone);
       }
     } catch (error_) {
-      setError(
-        error_ instanceof Error
-          ? error_.message
-          : 'Не удалось отправить SMS код. Попробуйте снова.',
-      );
+      // Показываем ошибку только если это явный запрос пользователя
+      if (showErrors) {
+        setError(
+          error_ instanceof Error
+            ? error_.message
+            : 'Не удалось отправить SMS код. Попробуйте снова.',
+        );
+      }
     } finally {
       setIsSendingSms(false);
     }
@@ -125,6 +134,29 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
 
         const registerData = JSON.parse(registerDataStr);
 
+        // Валидация данных регистрации
+        if (!registerData.email || !registerData.email.trim()) {
+          setError('Электронная почта не указана. Пожалуйста, начните регистрацию заново.');
+          setIsLoading(false);
+          return;
+        }
+
+        if (!registerData.fullName || !registerData.fullName.trim()) {
+          setError('ФИО не указано. Пожалуйста, начните регистрацию заново.');
+          setIsLoading(false);
+          return;
+        }
+
+        // Валидация формата email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(registerData.email.trim())) {
+          setError(
+            'Неверный формат адреса электронной почты. Пожалуйста, начните регистрацию заново.',
+          );
+          setIsLoading(false);
+          return;
+        }
+
         // Разделяем ФИО на имя, фамилию и отчество для API
         const nameParts = registerData.fullName
           .trim()
@@ -146,13 +178,20 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
           middleName = nameParts.slice(2).join(' ') || '';
         }
 
+        // Проверяем, что имя не пустое
+        if (!firstName || !firstName.trim()) {
+          setError('Не удалось определить имя из ФИО. Пожалуйста, начните регистрацию заново.');
+          setIsLoading(false);
+          return;
+        }
+
         // Используем SMS код как пароль для регистрации (временно, пока не будет отдельного API)
         await register({
-          age: registerData.age,
+          age: registerData.age || undefined,
           confirmPassword: code,
-          email: registerData.email,
+          email: registerData.email.trim(),
           firstName: firstName.trim(),
-          gender: registerData.gender,
+          gender: registerData.gender || undefined,
           lastName: lastName.trim() || undefined,
           middleName: middleName.trim() || undefined,
           password: code,
@@ -191,11 +230,17 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
   };
 
   const handleResend = async (): Promise<void> => {
-    await handleSendSms();
+    // При явном запросе пользователя показываем ошибки
+    await handleSendSms(true);
+  };
+
+  const handleErrorClose = (): void => {
+    setError(null);
   };
 
   return {
     error,
+    handleErrorClose,
     handleResend,
     handleVerify,
     isLoading,

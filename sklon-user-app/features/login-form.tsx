@@ -1,5 +1,6 @@
 'use client';
 
+import { AuthError } from '@/shared/auth';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button/button';
 import { Typography } from '@/shared/ui/typography/typography';
@@ -37,7 +38,7 @@ export function LoginForm() {
             </Typography>
           </div>
 
-          <form className="space-y-6 black" onSubmit={handleSubmit}>
+          <form className="space-y-6 black" noValidate onSubmit={handleSubmit}>
             {/* Выбор метода авторизации */}
             <div className="flex gap-2">
               <Button
@@ -83,11 +84,7 @@ export function LoginForm() {
             )}
 
             {/* Отображение ошибок */}
-            {error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/20 dark:text-red-400">
-                {error}
-              </div>
-            )}
+            <AuthError error={error} />
 
             <div className="flex justify-center">
               <Button

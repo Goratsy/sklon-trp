@@ -1,3 +1,6 @@
+export { AUTH_ERROR_MESSAGES, normalizeAuthError } from './common/error-messages';
+export type { AuthError as AuthErrorData, AuthErrorType } from './common/error-messages';
+export { AuthError } from './components/auth-error';
 export { ProtectedRoute } from './components/protected-route';
 export { AuthProvider } from './context';
 export {

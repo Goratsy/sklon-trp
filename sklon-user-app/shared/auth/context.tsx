@@ -9,6 +9,7 @@ import { api, clearAccessToken, setAccessToken } from '@/shared/api/client';
 
 import type { AuthState, AuthTokens, LoginCredentials, RegisterClientData, User } from './types';
 
+import { normalizeAuthError } from './common/error-messages';
 import { authStorage } from './storage';
 import { normalizePhoneNumber } from './utils';
 
@@ -16,7 +17,10 @@ interface AuthContextValue extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterClientData) => Promise<void>;
   registerTemporary: (phoneNumber: string) => Promise<void>;
-  sendSmsCode: (phoneNumber: string) => Promise<void>;
+  sendSmsCode: (
+    phoneNumber: string,
+    options?: { email?: string; firstName?: string },
+  ) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
   hasRole: (role: Role | Role[]) => boolean;
@@ -45,41 +49,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const loadUser = useCallback(async (): Promise<void> => {
     try {
-      const currentToken = authStorage.getAccessToken();
-      console.log('[Auth] Загрузка данных текущего пользователя...');
-      console.log('[Auth] Текущий токен:', {
-        hasToken: !!currentToken,
-        tokenPreview: currentToken ? `${currentToken.slice(0, 20)}...` : null,
-      });
-
       const result = await api.users.getCurrent();
       const user = 'data' in result ? result.data : null;
       const error = 'error' in result ? result.error : null;
-      const response = 'response' in result ? result.response : null;
-
-      console.log('[Auth] Результат запроса getCurrent:', {
-        error,
-        hasData: !!user,
-        hasError: !!error,
-        responseStatus: response?.status,
-        responseStatusText: response?.statusText,
-        user,
-      });
 
       if (error || !user) {
-        console.warn('[Auth] Не удалось загрузить данные пользователя:', {
-          error,
-          responseHeaders: response?.headers
-            ? Object.fromEntries(response.headers.entries())
-            : null,
-          responseStatus: response?.status,
-          responseStatusText: response?.statusText,
-        });
         throw new Error(error ? String(error) : 'Не удалось загрузить данные пользователя');
       }
-
-      console.log('[Auth] Данные пользователя успешно загружены:');
-      console.log('[Auth] Данные пользователя:', JSON.stringify(user, null, 2));
 
       setState((prev) => ({
         ...prev,
@@ -185,14 +161,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           );
         }
 
-        console.log('[Auth] Попытка входа...');
-        console.log('[Auth] Данные запроса на вход:', {
-          method: credentials.method,
-          passwordOrCodeLength: passwordOrCode.length,
-          phoneNumber,
-          phoneNumberOriginal: credentials.phoneNumber,
-        });
-
         const result = await api.auth.login({
           query: {
             Password: passwordOrCode,
@@ -249,14 +217,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           tokenType: data.tokenType,
         };
 
-        console.log('[Auth] Вход выполнен успешно!');
-        console.log('[Auth] Получен токен:', {
-          accessToken: data.accessToken,
-          expiresInMinutes: data.expiresInMinutes,
-          tokenPreview: `${data.accessToken.slice(0, 20)}...`,
-          tokenType: data.tokenType,
-        });
-
         setAccessToken(data.accessToken);
         authStorage.setAccessToken(data.accessToken);
         if (data.expiresInMinutes) {
@@ -270,10 +230,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           tokens,
         }));
 
-        console.log('[Auth] Загрузка данных пользователя после входа...');
         try {
           await loadUser();
-          console.log('[Auth] Данные пользователя успешно загружены после входа');
         } catch (loadError) {
           const isCorsError =
             loadError instanceof TypeError &&
@@ -378,46 +336,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         });
 
         if ('error' in result && result.error) {
-          const errorData = result.error;
-          let errorMessage = 'Ошибка регистрации';
-
-          if (typeof errorData === 'string') {
-            errorMessage = errorData;
-          } else if (errorData && typeof errorData === 'object') {
-            const errorObj = errorData as Record<string, unknown>;
-
-            // Обработка Problem Details for HTTP APIs (RFC 7807)
-            if ('detail' in errorObj && errorObj.detail) {
-              errorMessage = String(errorObj.detail);
-            } else if ('title' in errorObj && errorObj.title) {
-              errorMessage = String(errorObj.title);
-            } else if ('message' in errorObj && errorObj.message) {
-              errorMessage = String(errorObj.message);
-            } else if ('error' in errorObj && errorObj.error) {
-              errorMessage = String(errorObj.error);
-            } else if ('errors' in errorObj && Array.isArray(errorObj.errors)) {
-              const errors = errorObj.errors as Array<Record<string, unknown>>;
-              const errorMessages = errors
-                .map((err) => {
-                  if (typeof err === 'string') return err;
-                  if ('message' in err) return String(err.message);
-                  if ('error' in err) return String(err.error);
-                  return JSON.stringify(err);
-                })
-                .filter(Boolean);
-              errorMessage = errorMessages.length > 0 ? errorMessages.join(', ') : errorMessage;
-            } else {
-              // Если не нашли стандартные поля, попробуем найти любое текстовое поле
-              const textFields = Object.values(errorObj).filter(
-                (value): value is string => typeof value === 'string' && value.length > 0,
-              );
-              if (textFields.length > 0) {
-                errorMessage = textFields.join(', ');
-              }
-            }
-          }
-
-          throw new Error(errorMessage);
+          // Используем normalizeAuthError для нормализации ошибок
+          const normalizedError = normalizeAuthError(result.error, 'register');
+          throw new Error(normalizedError.message);
         }
 
         if ('response' in result && !result.response.ok) {
@@ -450,14 +371,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
           tokenType: response.tokenType,
         };
 
-        console.log('[Auth] Регистрация выполнена успешно!');
-        console.log('[Auth] Получен токен:', {
-          accessToken: response.accessToken,
-          expiresInMinutes: response.expiresInMinutes,
-          tokenPreview: `${response.accessToken.slice(0, 20)}...`,
-          tokenType: response.tokenType,
-        });
-
         setAccessToken(response.accessToken);
         authStorage.setAccessToken(response.accessToken);
         if (response.expiresInMinutes) {
@@ -471,10 +384,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           tokens,
         }));
 
-        console.log('[Auth] Загрузка данных пользователя после регистрации...');
         try {
           await loadUser();
-          console.log('[Auth] Данные пользователя успешно загружены после регистрации');
         } catch (loadError) {
           const isCorsError =
             loadError instanceof TypeError &&
@@ -519,49 +430,39 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   // Отправка SMS кода (для входа или регистрации)
-  const sendSmsCode = useCallback(async (phoneNumber: string): Promise<void> => {
-    try {
-      setState((prev) => ({ ...prev, isLoading: true }));
-      const normalizedPhone = normalizePhoneNumber(phoneNumber);
+  const sendSmsCode = useCallback(
+    async (
+      phoneNumber: string,
+      options?: { email?: string; firstName?: string },
+    ): Promise<void> => {
+      try {
+        setState((prev) => ({ ...prev, isLoading: true }));
+        const normalizedPhone = normalizePhoneNumber(phoneNumber);
 
-      // Временно используем registerTemporary для отправки SMS
-      // TODO: Добавить отдельный эндпоинт для отправки SMS кода
-      const result = await api.auth.registerTemporary({
-        query: {
-          Email: '',
-          FirstName: '',
-          PhoneNumber: normalizedPhone,
-        },
-      });
+        // Временно используем registerTemporary для отправки SMS
+        // TODO: Добавить отдельный эндпоинт для отправки SMS кода
+        const result = await api.auth.registerTemporary({
+          query: {
+            Email: options?.email || '',
+            FirstName: options?.firstName || '',
+            PhoneNumber: normalizedPhone,
+          },
+        });
 
-      if ('error' in result && result.error) {
-        const errorData = result.error;
-        let errorMessage = 'Ошибка отправки SMS кода';
-
-        if (typeof errorData === 'string') {
-          errorMessage = errorData;
-        } else if (errorData && typeof errorData === 'object') {
-          const errorObj = errorData as Record<string, unknown>;
-          if ('detail' in errorObj && errorObj.detail) {
-            errorMessage = String(errorObj.detail);
-          } else if ('title' in errorObj && errorObj.title) {
-            errorMessage = String(errorObj.title);
-          } else if ('message' in errorObj && errorObj.message) {
-            errorMessage = String(errorObj.message);
-          } else if ('error' in errorObj && errorObj.error) {
-            errorMessage = String(errorObj.error);
-          }
+        if ('error' in result && result.error) {
+          // Используем normalizeAuthError для нормализации ошибок
+          const normalizedError = normalizeAuthError(result.error, 'register');
+          throw new Error(normalizedError.message);
         }
-        throw new Error(errorMessage);
+      } catch (error) {
+        setState((prev) => ({ ...prev, isLoading: false }));
+        throw error;
+      } finally {
+        setState((prev) => ({ ...prev, isLoading: false }));
       }
-      console.log('[Auth] SMS код успешно отправлен на номер:', normalizedPhone);
-    } catch (error) {
-      setState((prev) => ({ ...prev, isLoading: false }));
-      throw error;
-    } finally {
-      setState((prev) => ({ ...prev, isLoading: false }));
-    }
-  }, []);
+    },
+    [],
+  );
 
   // Временная регистрация (телефон + SMS)
 
