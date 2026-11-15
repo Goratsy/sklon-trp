@@ -61,7 +61,8 @@
   /* Тени */
   --shadow-xl: 0 4px 10px -3px var(--secondary), 0 0 20px -6px var(--secondary);
   --shadow-xl-dark: 0 4px 10px -3px var(--secondary), 0 0 30px 0px rgba(0, 0, 0, 0.11);
-  --shadow-sm: 0 0px 30px 0px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 0 30px 0px rgba(0, 0, 0, 0.2);
+  --shadow-xs: 0 2px 10px 0px rgba(0, 0, 0, 0.11);
 
   /* Основные цвета */
   --color-background: var(--background);
@@ -117,6 +118,28 @@
 
   /* Радиус */
   --radius: var(--radius);
+
+  /* Анимации */
+  --animate-accordion-down: slideDown 200ms ease-out forwards;
+  --animate-accordion-up: slideUp 200ms ease-out forwards;
+
+  @keyframes slideDown {
+    from {
+      max-height: 0;
+    }
+    to {
+      max-height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      max-height: var(--radix-accordion-content-height);
+    }
+    to {
+      max-height: 0;
+    }
+  }
 }
 
 body {

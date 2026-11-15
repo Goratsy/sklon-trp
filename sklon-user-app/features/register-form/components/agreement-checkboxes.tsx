@@ -1,7 +1,5 @@
 import { DOCUMENT_PATHS } from '@/shared/constants/document-paths';
-import { Checkbox } from '@/shared/ui/checkbox/checkbox';
-import { Label } from '@/shared/ui/label/label';
-import { Link } from '@/shared/ui/link/link';
+import { Checkbox, Label, Link } from '@/shared/ui';
 
 interface AgreementCheckboxesProps {
   agreementPersonalData: boolean;
