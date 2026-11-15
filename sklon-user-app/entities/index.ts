@@ -1,1 +1,5 @@
-export { InstructorCard } from './instructor/card/instructor-lg-card';
+export { InstructorLgCard, InstructorMdCard, InstructorSmCard } from './instructor/card';
+export { InstructorRating } from './instructor/rating';
+export type { RatingsDistribution } from './instructor/rating';
+export { StatisticCard } from './instructor/statisticCard';
+export { StudentLgCard, StudentSmCard } from './student/card';

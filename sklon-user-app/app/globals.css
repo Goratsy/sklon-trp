@@ -60,6 +60,7 @@
 @theme {
   /* Тени */
   --shadow-xl: 0 4px 10px -3px var(--secondary), 0 0 20px -6px var(--secondary);
+  --shadow-xl-dark: 0 4px 10px -3px var(--secondary), 0 0 30px 0px rgba(0, 0, 0, 0.11);
   --shadow-sm: 0 0px 30px 0px rgba(0, 0, 0, 0.2);
 
   /* Основные цвета */

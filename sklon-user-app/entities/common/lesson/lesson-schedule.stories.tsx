@@ -160,7 +160,7 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
   },
-  title: 'Entities/LessonSchedule',
+  title: 'Entities/Common/LessonSchedule',
 } satisfies Meta<typeof LessonSchedule>;
 
 export default meta;
