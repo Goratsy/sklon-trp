@@ -16,7 +16,7 @@ const meta = {
   parameters: {
     layout: 'centered',
   },
-  title: 'Entities/InstructorRating',
+  title: 'Entities/Instructor/InstructorRating',
 } satisfies Meta<typeof InstructorRating>;
 
 export default meta;

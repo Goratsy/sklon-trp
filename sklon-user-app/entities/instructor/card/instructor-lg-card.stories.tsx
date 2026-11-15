@@ -9,7 +9,7 @@ const meta: Meta<typeof InstructorLgCard> = {
   },
   component: InstructorLgCard,
   tags: ['autodocs'],
-  title: 'Entities/IntructorCard/Large',
+  title: 'Entities/Instructor/Card/Large',
 };
 
 export default meta;

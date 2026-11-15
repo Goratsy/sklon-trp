@@ -6,7 +6,7 @@ import { InstructorMdCard } from '.';
 const meta: Meta<typeof InstructorMdCard> = {
   component: InstructorMdCard,
   tags: ['autodocs'],
-  title: 'Entities/IntructorCard/Medium',
+  title: 'Entities/Instructor/Card/Medium',
 };
 
 export default meta;
