@@ -1,5 +1,16 @@
+export { Accordion } from './accordion/accordion';
 export { Button } from './button/button';
 export { Checkbox } from './checkbox/checkbox';
+export {
+  Drawer,
+  DrawerPortal,
+  DrawerOverlay,
+  DrawerTrigger,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerFooter,
+} from './drawer/drawer';
 export { Input } from './input/input';
 export { Label } from './label/label';
 export { Link } from './link/link';
