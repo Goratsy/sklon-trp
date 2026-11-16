@@ -1,4 +1,3 @@
-export { TariffCard } from './instructor/tariffCard';
 export { InstructorLgCard, InstructorMdCard, InstructorSmCard } from './instructor/card';
 export { InstructorRating } from './instructor/rating';
 export type { RatingsDistribution } from './instructor/rating';
