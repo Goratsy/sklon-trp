@@ -1,4 +1,5 @@
 export { HistoryClassesList } from './history-classes-list';
+export { InstructorProfileDrawer } from './instructor-profile-drawer';
 export { PastClassCard } from './past-class-card';
 export { PastClassDetailsModal } from './past-class-details-modal';
 export { UpcomingClassCard } from './upcoming-class-card';

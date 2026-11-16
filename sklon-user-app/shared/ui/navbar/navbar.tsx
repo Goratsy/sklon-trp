@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import * as React from 'react';
 import { useState } from 'react';
 
+import { InstructorProfileDrawer } from '@/features/instructor/shared/components';
 import ChatIcon from '@/public/reactSVG/Chat';
 import HistoryIcon from '@/public/reactSVG/History';
 import HomeIcon from '@/public/reactSVG/Home';
@@ -35,10 +36,16 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
   ({ className, numberOfMessages, paths = defaultPaths, ...props }, ref) => {
     const pathname = usePathname();
     const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
+    const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
 
     const handleChatClick = (e: React.MouseEvent<HTMLAnchorElement>): void => {
       e.preventDefault();
       setIsDevelopmentModalOpen(true);
+    };
+
+    const handleProfileClick = (e: React.MouseEvent<HTMLAnchorElement>): void => {
+      e.preventDefault();
+      setIsProfileDrawerOpen(true);
     };
 
     return (
@@ -74,8 +81,11 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
               )}
             </Link>
             <Link
-              className={cn(pathname === paths.profile ? 'text-orange' : 'text-white')}
+              className={cn(
+                isProfileDrawerOpen || pathname === paths.profile ? 'text-orange' : 'text-white',
+              )}
               href={paths.profile}
+              onClick={handleProfileClick}
             >
               <ProfileIcon />
             </Link>
@@ -89,6 +99,9 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
           open={isDevelopmentModalOpen}
           title="Чат в разработке"
         />
+
+        {/* Drawer профиля инструктора */}
+        <InstructorProfileDrawer onOpenChange={setIsProfileDrawerOpen} open={isProfileDrawerOpen} />
       </>
     );
   },

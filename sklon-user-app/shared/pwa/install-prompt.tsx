@@ -1,5 +1,7 @@
 'use client';
 
+import { X } from 'lucide-react';
+
 import { InstallPromptContent } from './install-prompt/components/install-prompt-content';
 import { useInstallPrompt } from './install-prompt/hooks/use-install-prompt';
 
@@ -8,14 +10,23 @@ import { useInstallPrompt } from './install-prompt/hooks/use-install-prompt';
  * @returns JSX элемент с подсказкой об установке или undefined
  */
 export function InstallPrompt() {
-  const { deferredPrompt, handleInstallClick, showIosInstructions } = useInstallPrompt();
+  const { deferredPrompt, handleDismiss, handleInstallClick, isDismissed, showIosInstructions } =
+    useInstallPrompt();
 
-  if (!deferredPrompt && !showIosInstructions) {
+  if (isDismissed || (!deferredPrompt && !showIosInstructions)) {
     return undefined;
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-[100] max-w-sm rounded-2xl bg-white/95 p-4 text-sm text-slate-900 shadow-lg backdrop-blur">
+    <div className="fixed bottom-24 left-4 right-4 z-[100] max-w-sm mx-auto rounded-2xl bg-white/95 p-4 text-sm text-slate-900 shadow-lg backdrop-blur">
+      <button
+        aria-label="Закрыть"
+        className="absolute right-2 top-2 flex items-center justify-center size-6 rounded-full hover:bg-slate-100 transition-colors"
+        onClick={handleDismiss}
+        type="button"
+      >
+        <X className="size-4 text-slate-600" />
+      </button>
       <InstallPromptContent
         deferredPrompt={Boolean(deferredPrompt)}
         onInstallClick={handleInstallClick}
