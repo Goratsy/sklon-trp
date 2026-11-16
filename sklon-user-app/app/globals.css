@@ -125,7 +125,7 @@
   --spacing-maximum: 400px;
   --spacing-navbar: 120px;
   --spacing-top: 73px;
-  --spacing-bottom: 50px;
+  --spacing-bottom-padding: 50px;
 
   /* Брейкпоинты */
   --breakpoint-mobile: 400px;

@@ -1,5 +1,6 @@
 export {
   type InstructorLgCardData,
+  type InstructorMdCardData,
   InstructorLgCard,
   InstructorMdCard,
   InstructorSmCard,

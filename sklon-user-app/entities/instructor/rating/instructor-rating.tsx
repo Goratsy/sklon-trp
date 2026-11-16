@@ -24,7 +24,7 @@ export const InstructorRating = React.forwardRef<HTMLDivElement, InstructorRatin
 
     return (
       <div className={cn('flex flex-col gap-4 w-full min-w-44', className)} ref={ref} {...props}>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           {InstructorRatingHelper.ratings.map((rating) => {
             const count = ratingsDistribution[rating];
             const percentage = InstructorRatingHelper.getPercentage(count, totalReviews);
@@ -33,14 +33,14 @@ export const InstructorRating = React.forwardRef<HTMLDivElement, InstructorRatin
               <div className="flex items-center" key={rating}>
                 <div className="relative flex items-center gap-1 text-primary w-[33px]">
                   <Typography
-                    className="w-2 text-right"
+                    className="w-2 text-right leading-none"
                     color="primary"
                     variant="p"
                     weight="medium"
                   >
                     {rating}
                   </Typography>
-                  <Star className="absolute left-[13px] top-px size-[13px] fill-primary" />
+                  <Star className="absolute left-[13px] -top-px size-[13px] fill-primary" />
                 </div>
                 <div className="flex-1 h-0.5 bg-secondary rounded-full overflow-hidden">
                   <div

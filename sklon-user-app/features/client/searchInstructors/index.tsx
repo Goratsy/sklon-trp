@@ -4,12 +4,12 @@ import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { FormProvider, SubmitHandler, useForm, useWatch } from 'react-hook-form';
 
-import { InstructorMdCard } from '@/entities';
-import { InstructorCardProps } from '@/entities/instructor/card/instructor-md-card';
+import { InstructorMdCardData } from '@/entities/instructor/card/instructor-md-card';
 import { Button, Input, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { SearchFormData } from '../home/components/searchForm/searchForm.types';
+import { DrawerCard } from './components/drawerCard';
 import { DrawerFilter } from './components/drawerFilter';
 import { formatDateToDisplay, mockDates, mockInstructors } from './searchInstructors.mock';
 
@@ -33,7 +33,7 @@ export const SearchInstructors = () => {
   const methods = useForm<SearchFormData>({
     defaultValues: {
       dateData: {
-        date: mockDates[0], // устанавливаем первую дату по умолчанию
+        date: mockDates[0],
         duration: null,
         endTime: null,
         startTime: null,
@@ -50,7 +50,7 @@ export const SearchInstructors = () => {
   });
 
   // const [instructors, setInstructors] = useState<InstructorCardProps[]>([]);
-  const setInstructors = useState<InstructorCardProps[]>([])[1];
+  const setInstructors = useState<InstructorMdCardData[]>([])[1];
 
   const { handleSubmit, register, setValue } = methods;
   const selectedDate = useWatch({
@@ -76,7 +76,7 @@ export const SearchInstructors = () => {
 
   return (
     <FormProvider {...methods}>
-      <section className="relative pt-top max-w-maximum mx-auto no-scrollbar">
+      <section className="relative pt-top pb-bottom-padding max-w-maximum mx-auto no-scrollbar">
         <Typography className="block text-center leading-none mb-3" color="primary" variant="h2">
           Выберете инструктора
         </Typography>
@@ -131,19 +131,9 @@ export const SearchInstructors = () => {
         </div>
 
         {/* Карточки инструкторов */}
-        <div className="flex flex-col gap-[15px] px-5 pb-bottom">
+        <div className="flex flex-col gap-[15px] px-5">
           {mockInstructors.map((mock, index) => (
-            <InstructorMdCard
-              category={mock.category}
-              className="cursor-pointer duration-200 ease-in-out hover:opacity-70 active:opacity-50"
-              description={mock.description}
-              imageUrl={mock.imageUrl}
-              key={index}
-              name={mock.name}
-              numberReviews={mock.numberReviews}
-              rating={mock.rating}
-              sport={mock.sport}
-            />
+            <DrawerCard data={mock} key={index} />
           ))}
         </div>
       </section>

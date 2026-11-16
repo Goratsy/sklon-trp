@@ -1,6 +1,6 @@
-import { InstructorCardProps } from '@/entities/instructor/card/instructor-md-card';
+import { InstructorMdCardData } from '@/entities/instructor/card/instructor-md-card';
 
-export const mockInstructors: InstructorCardProps[] = [
+export const mockInstructors: InstructorMdCardData[] = [
   {
     category: 'Профессионал',
     description:

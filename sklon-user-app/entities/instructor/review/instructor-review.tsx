@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { forwardRef, HTMLAttributes } from 'react';
 
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
@@ -6,15 +6,19 @@ import { Typography } from '@/shared/ui';
 
 import { formatTimeAgo } from './instructor-review.helpers';
 
-export interface InstructorReviewProps extends React.HTMLAttributes<HTMLDivElement> {
+export type InstructorReviewData = {
   firstName: string;
   lastName: string;
   daysAgo: number;
   rating: number;
   text: string;
-}
+};
 
-export const InstructorReview = React.forwardRef<HTMLDivElement, InstructorReviewProps>(
+type DivAttribute = HTMLAttributes<HTMLDivElement>;
+
+type InstructorReviewProps = DivAttribute & InstructorReviewData;
+
+export const InstructorReview = forwardRef<HTMLDivElement, InstructorReviewProps>(
   ({ className, daysAgo, firstName, lastName, rating, text, ...props }, ref) => {
     const displayName = `${firstName} ${lastName.charAt(0)}.`;
 

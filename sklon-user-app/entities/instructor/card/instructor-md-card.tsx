@@ -1,12 +1,14 @@
 import Image from 'next/image';
-import * as React from 'react';
+import { forwardRef, HTMLAttributes } from 'react';
 
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui';
 
-export interface InstructorCardProps extends React.HTMLAttributes<HTMLDivElement> {
+type DivAttributes = HTMLAttributes<HTMLDivElement>;
+
+export type InstructorMdCardData = {
   name: string;
   sport: string;
   category: string;
@@ -14,9 +16,11 @@ export interface InstructorCardProps extends React.HTMLAttributes<HTMLDivElement
   description: string;
   numberReviews: number;
   imageUrl: string;
-}
+};
 
-export const InstructorMdCard = React.forwardRef<HTMLDivElement, InstructorCardProps>(
+type InstructorMdCardProps = DivAttributes & InstructorMdCardData;
+
+export const InstructorMdCard = forwardRef<HTMLDivElement, InstructorMdCardProps>(
   (
     { category, className, description, imageUrl, name, numberReviews, rating, sport, ...props },
     ref,

@@ -1,6 +1,7 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { ComponentProps, FC, ReactNode } from 'react';
 
+import { cn } from '@/shared/lib/utils';
 import {
   AccordionContent,
   AccordionItem,
@@ -32,8 +33,9 @@ const accordionContentStyle: Record<variantsDisplay, string> = {
 };
 
 export type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {
-  accordionItems: { title: string; content: ReactNode }[];
+  accordionItems: { title: string | ReactNode; content: ReactNode }[];
   variant?: variantsDisplay;
+  triggerClassName?: string;
 };
 
 /**
@@ -43,12 +45,17 @@ export type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {
  * @param props.variant - Разное отображение 'asCard' | 'default'
  * @returns JSX элемент аккордеона
  */
-export const Accordion: FC<TypeAccordion> = ({ accordionItems, variant = 'default', ...props }) => {
+export const Accordion: FC<TypeAccordion> = ({
+  accordionItems,
+  triggerClassName,
+  variant = 'default',
+  ...props
+}) => {
   return (
     <AccordionShadcn className={accordionStyle[variant]} {...props}>
       {accordionItems.map((item, index) => (
         <AccordionItem className={accordionItemsStyle[variant]} key={index} value={`item-${index}`}>
-          <AccordionTrigger className={accordionTriggerStyle[variant]}>
+          <AccordionTrigger className={cn(accordionTriggerStyle[variant], triggerClassName)}>
             {item.title}
           </AccordionTrigger>
           <AccordionContent className={accordionContentStyle[variant]}>
