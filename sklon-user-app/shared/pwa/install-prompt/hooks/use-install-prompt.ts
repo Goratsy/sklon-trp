@@ -7,7 +7,9 @@ import { isInStandaloneMode, isIos } from '../utils';
 interface UseInstallPromptReturn {
   deferredPrompt: PromptEvent | undefined;
   showIosInstructions: boolean;
+  isDismissed: boolean;
   handleInstallClick: () => Promise<void>;
+  handleDismiss: () => void;
 }
 
 /**
@@ -17,6 +19,7 @@ interface UseInstallPromptReturn {
 export function useInstallPrompt(): UseInstallPromptReturn {
   const [deferredPrompt, setDeferredPrompt] = useState<PromptEvent | undefined>(undefined);
   const [showIosInstructions, setShowIosInstructions] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
     if (globalThis.window === undefined) return;
@@ -51,9 +54,17 @@ export function useInstallPrompt(): UseInstallPromptReturn {
     }
   };
 
+  const handleDismiss = (): void => {
+    setIsDismissed(true);
+    setDeferredPrompt(undefined);
+    setShowIosInstructions(false);
+  };
+
   return {
     deferredPrompt,
+    handleDismiss,
     handleInstallClick,
+    isDismissed,
     showIosInstructions,
   };
 }

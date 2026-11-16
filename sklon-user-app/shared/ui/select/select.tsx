@@ -33,14 +33,18 @@ function SelectTrigger({
          transition-[color,box-shadow]
          disabled:cursor-not-allowed disabled:opacity-50
          *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 
-         [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+         [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4
+         [&[data-state=open]>svg]:rotate-180`,
         className,
       )}
       data-slot="select-trigger"
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon asChild className="absolute top-1/2 right-2 -translate-y-1/2">
+      <SelectPrimitive.Icon
+        asChild
+        className="absolute top-1/2 right-2 -translate-y-1/2 transition-transform duration-200"
+      >
         <ChevronDown className="size-4" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>

@@ -13,6 +13,8 @@ export {
   DrawerContent,
   DrawerHeader,
   DrawerFooter,
+  DrawerTitle,
+  DrawerDescription,
 } from './drawer/drawer';
 export { ErrorMessage } from './error-message';
 export { Input } from './input/input';
