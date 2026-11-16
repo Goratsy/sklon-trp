@@ -35,11 +35,11 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
 
     return (
       <nav
-        className={cn('fixed bottom-5 left-0 right-0 z-50 px-[25px]', className)}
+        className={cn('fixed bottom-5 left-0 right-0 z-50 flex justify-center px-4', className)}
         ref={ref}
         {...props}
       >
-        <div className="w-full h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary ">
+        <div className="w-full max-w-[400px] h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
           {/* TODO: разобраться с перекрашиваением иконок */}
           <Link
             className={pathname === paths.home ? 'text-orange' : 'text-white'}

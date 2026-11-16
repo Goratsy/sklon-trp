@@ -40,6 +40,19 @@ const nextConfig: NextConfig = {
     ];
   },
 
+  images: {
+    remotePatterns: [
+      {
+        hostname: 'cataas.com',
+        protocol: 'https',
+      },
+      {
+        hostname: 'api.test.sklon.app',
+        protocol: 'https',
+      },
+    ],
+  },
+
   pageExtensions: ['page.tsx', 'page.ts', 'tsx', 'ts'],
 };
 
