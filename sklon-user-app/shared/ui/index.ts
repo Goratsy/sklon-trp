@@ -1,4 +1,4 @@
-export { Accordion } from './accordion/accordion';
+export { type TypeAccordion, Accordion } from './accordion/accordion';
 export { Button } from './button/button';
 // TODO: Установить embla-carousel-react перед использованием
 // export { Carousel } from './carousel/carousel';

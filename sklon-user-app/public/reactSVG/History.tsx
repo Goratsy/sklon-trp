@@ -20,7 +20,7 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
       strokeLinejoin="round"
       strokeWidth="2.4"
     ></path>
-    <path d="M11.603 12.467h5.2z" fill="#D9D9D9"></path>
+    <path d="M11.603 12.467h5.2z" fill="currentColor"></path>
     <path
       d="M11.603 12.467h5.2"
       stroke="#3721DD"
@@ -28,7 +28,7 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
       strokeLinejoin="round"
       strokeWidth="2.4"
     ></path>
-    <path d="M11.603 17.089h5.2z" fill="#D9D9D9"></path>
+    <path d="M11.603 17.089h5.2z" fill="currentColor"></path>
     <path
       d="M11.603 17.089h5.2"
       stroke="#3721DD"
@@ -36,7 +36,7 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
       strokeLinejoin="round"
       strokeWidth="2.4"
     ></path>
-    <path d="M11.603 21.711h5.2z" fill="#D9D9D9"></path>
+    <path d="M11.603 21.711h5.2z" fill="currentColor"></path>
     <path
       d="M11.603 21.711h5.2"
       stroke="#3721DD"
@@ -44,7 +44,7 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
       strokeLinejoin="round"
       strokeWidth="2.4"
     ></path>
-    <path d="M6.403 12.467h.014z" fill="#D9D9D9"></path>
+    <path d="M6.403 12.467h.014z" fill="currentColor"></path>
     <path
       d="M6.403 12.467h.014"
       stroke="#3721DD"
@@ -52,7 +52,7 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
       strokeLinejoin="round"
       strokeWidth="2.4"
     ></path>
-    <path d="M6.403 17.089h.014z" fill="#D9D9D9"></path>
+    <path d="M6.403 17.089h.014z" fill="currentColor"></path>
     <path
       d="M6.403 17.089h.014"
       stroke="#3721DD"
@@ -60,7 +60,7 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
       strokeLinejoin="round"
       strokeWidth="2.4"
     ></path>
-    <path d="M6.403 21.711h.014z" fill="#D9D9D9"></path>
+    <path d="M6.403 21.711h.014z" fill="currentColor"></path>
     <path
       d="M6.403 21.711h.014"
       stroke="#3721DD"

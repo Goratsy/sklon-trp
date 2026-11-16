@@ -17,12 +17,13 @@ const accordionStyle: Record<variantsDisplay, string> = {
 
 const accordionItemsStyle: Record<variantsDisplay, string> = {
   asCard: 'bg-white border-none shadow-xs rounded-[19px] px-5 text-foreground font-light',
-  default: 'border-b-2 border-secondary text-secondary-foreground',
+  default:
+    'relative after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-0 after:h-px after:w-[calc(100%-100px)] after:rounded-full after:bg-secondary last:after:hidden border-none text-secondary-foreground',
 };
 
 const accordionTriggerStyle: Record<variantsDisplay, string> = {
   asCard: 'py-3 font-light',
-  default: 'py-[15px] font-light justify-center gap-1.5',
+  default: 'py-[15px] mx-[25px] font-light justify-center gap-1.5',
 };
 
 const accordionContentStyle: Record<variantsDisplay, string> = {
@@ -30,7 +31,7 @@ const accordionContentStyle: Record<variantsDisplay, string> = {
   default: 'font-light',
 };
 
-type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {
+export type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {
   accordionItems: { title: string; content: ReactNode }[];
   variant?: variantsDisplay;
 };

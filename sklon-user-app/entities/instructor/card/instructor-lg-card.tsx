@@ -4,14 +4,16 @@ import { CalendarDays } from 'lucide-react';
 import { Clock } from 'lucide-react';
 import { MapPin } from 'lucide-react';
 import Image from 'next/image';
-import * as React from 'react';
+import { forwardRef, HTMLAttributes } from 'react';
 
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
 import { Button, Typography } from '@/shared/ui';
 
-interface InstructorCardProps extends React.HTMLAttributes<HTMLDivElement> {
+type DivAttributes = HTMLAttributes<HTMLDivElement>;
+
+export type InstructorLgCardData = {
   name: string;
   sport: string;
   category: string;
@@ -23,9 +25,11 @@ interface InstructorCardProps extends React.HTMLAttributes<HTMLDivElement> {
   location: string;
   imageUrl: string;
   action: () => void;
-}
+};
 
-export const InstructorLgCard = React.forwardRef<HTMLDivElement, InstructorCardProps>(
+type InstructorLgCardProps = DivAttributes & InstructorLgCardData;
+
+export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps>(
   (
     {
       action,
