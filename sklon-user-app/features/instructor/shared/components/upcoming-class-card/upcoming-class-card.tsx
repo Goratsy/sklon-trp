@@ -1,10 +1,14 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
+import { useState } from 'react';
 
 import { StudentLgCard } from '@/entities/student/card';
 import { cn } from '@/shared/lib/utils';
+
+import type { UpcomingClass } from '../upcoming-classes-list';
+
+import { UpcomingClassDetailsModal } from '../upcoming-class-details-modal';
 
 /**
  * Форматирует количество учеников для отображения
@@ -82,8 +86,7 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
       chatId,
       className,
       date,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      id: _id, // Исключаем id из пропсов (не передается в StudentLgCard, где ожидается string, а у нас number)
+      id,
       isVerified = false,
       meetingPlace,
       resort,
@@ -97,36 +100,73 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     },
     ref,
   ) => {
-    const router = useRouter();
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Формируем category из количества учеников и тарифа (тариф на новой строке)
     const category = `${formatStudentsCount(studentsCount)}\n${tariff}`;
 
     /**
-     * Обработчик клика по кнопке перехода в чат
+     * Обработчик клика по карточке для открытия модального окна
+     */
+    const handleCardClick = (): void => {
+      setIsModalOpen(true);
+    };
+
+    /**
+     * Обработчик клика по кнопке перехода в чат (внутри карточки)
      */
     const handleChatClick = (): void => {
       if (chatId) {
-        router.push(`/chat/${chatId}`);
+        // TODO: Реализовать переход в чат или открыть модальное окно
+        setIsModalOpen(true);
       }
     };
 
+    // Формируем данные для модального окна
+    const classData: UpcomingClass = {
+      chatId,
+      date,
+      id,
+      isVerified,
+      meetingPlace,
+      resort,
+      sport,
+      studentName,
+      studentPhotoUrl,
+      studentsCount,
+      tariff,
+      time,
+    };
+
     return (
-      <div className={cn('w-[300px]', className)} ref={ref}>
-        <StudentLgCard
-          action={handleChatClick}
-          category={category}
-          date={date}
-          imageUrl={studentPhotoUrl}
-          isStrongUser={isVerified}
-          location={meetingPlace}
-          name={studentName}
-          resort={resort}
-          sport={sport}
-          time={time}
+      <>
+        <div
+          className={cn('w-[300px] cursor-pointer', className)}
+          onClick={handleCardClick}
+          ref={ref}
           {...props}
+        >
+          <StudentLgCard
+            action={handleChatClick}
+            category={category}
+            date={date}
+            imageUrl={studentPhotoUrl}
+            isStrongUser={isVerified}
+            location={meetingPlace}
+            name={studentName}
+            resort={resort}
+            sport={sport}
+            time={time}
+          />
+        </div>
+        <UpcomingClassDetailsModal
+          classData={classData}
+          onOpenChange={setIsModalOpen}
+          open={isModalOpen}
+          studentsCount={studentsCount}
+          tariff={tariff}
         />
-      </div>
+      </>
     );
   },
 );

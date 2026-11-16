@@ -40,21 +40,20 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
         {...props}
       >
         <div className="w-full max-w-[400px] h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
-          {/* TODO: разобраться с перекрашиваением иконок */}
           <Link
-            className={pathname === paths.home ? 'text-orange' : 'text-white'}
+            className={cn(pathname === paths.home ? 'text-orange' : 'text-white')}
             href={paths.home}
           >
             <HomeIcon />
           </Link>
           <Link
-            className={pathname === paths.history ? 'text-orange' : 'text-white'}
+            className={cn(pathname === paths.history ? 'text-orange' : 'text-white')}
             href={paths.history}
           >
             <HistoryIcon />
           </Link>
           <Link
-            className={`${pathname === paths.chat ? 'text-orange' : 'text-white'} relative`}
+            className={cn(pathname === paths.chat ? 'text-orange' : 'text-white', 'relative')}
             href={paths.chat}
           >
             <ChatIcon />
@@ -65,7 +64,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
             )}
           </Link>
           <Link
-            className={pathname === paths.profile ? 'text-orange' : 'text-white'}
+            className={cn(pathname === paths.profile ? 'text-orange' : 'text-white')}
             href={paths.profile}
           >
             <ProfileIcon />

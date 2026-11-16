@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from '@storybook/nextjs';
 
 import { Button } from '@/shared/ui';
 
-import type { ScheduleDay, ScheduleSlotClickPayload, ScheduleSlotStatus } from './lesson-schedule';
+import type {
+  ScheduleDay,
+  ScheduleSlotClickPayload,
+  ScheduleSlotStatus,
+} from './helpers/schedule.types';
 
 import { ScheduleGrid, ScheduleLegend } from './';
 

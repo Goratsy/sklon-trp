@@ -1,0 +1,262 @@
+'use client';
+
+import Image from 'next/image';
+import * as React from 'react';
+
+import { Accordion, Button, Drawer, DrawerContent, DrawerFooter, Typography } from '@/shared/ui';
+
+import type { UpcomingClass } from '../upcoming-classes-list';
+
+interface ClassSession {
+  id: number;
+  date: string;
+  time: string;
+  hours: number;
+  meetingPlace: string;
+  cost: number;
+}
+
+interface PastClassDetailsModalProps {
+  /**
+   * Открыто ли модальное окно
+   */
+  open: boolean;
+  /**
+   * Обработчик закрытия модального окна
+   */
+  onOpenChange: (open: boolean) => void;
+  /**
+   * Данные занятия
+   */
+  classData: UpcomingClass;
+  /**
+   * Номер заказа
+   */
+  orderNumber?: string;
+  /**
+   * Тариф
+   */
+  tariff: string;
+  /**
+   * Количество учеников
+   */
+  studentsCount: number;
+  /**
+   * Статус занятия
+   */
+  status?: string;
+  /**
+   * Список сессий занятия
+   */
+  sessions?: ClassSession[];
+}
+
+/**
+ * Модальное окно с детальной информацией о прошедшем занятии
+ * @param props - Свойства модального окна
+ * @returns JSX элемент модального окна
+ */
+export function PastClassDetailsModal({
+  classData,
+  onOpenChange,
+  open,
+  orderNumber = '00000000',
+  sessions = [],
+  status = 'Проведено',
+  studentsCount,
+  tariff,
+}: PastClassDetailsModalProps): React.JSX.Element {
+  /**
+   * Обработчик повторения заказа
+   */
+  const handleRepeatOrder = (): void => {
+    // TODO: Реализовать логику повторения заказа
+    console.log('Повторить заказ', classData.id);
+  };
+
+  /**
+   * Обработчик перехода в поддержку
+   */
+  const handleSupport = (): void => {
+    // TODO: Реализовать переход в поддержку
+    console.log('Поддержка', classData.id);
+  };
+
+  /**
+   * Обработчик оценки занятия
+   */
+  const handleRateClass = (): void => {
+    // TODO: Реализовать оценку занятия
+    console.log('Оценить занятие', classData.id);
+  };
+
+  // Мок данные для сессий, если не переданы
+  const defaultSessions: ClassSession[] =
+    sessions.length > 0
+      ? sessions
+      : [
+          {
+            cost: 5000,
+            date: '18.08.2025',
+            hours: 3,
+            id: 1,
+            meetingPlace: 'Здание администрации',
+            time: '10:30 – 12:30',
+          },
+          {
+            cost: 5000,
+            date: '21.01.2026',
+            hours: 2,
+            id: 2,
+            meetingPlace: 'Канатная дорога «Лунная Поляна»',
+            time: '14:00 – 16:00',
+          },
+          {
+            cost: 5000,
+            date: '22.01.2026',
+            hours: 2,
+            id: 3,
+            meetingPlace: 'Горная база «Эльбрус»',
+            time: '9:00 – 11:00',
+          },
+        ];
+
+  return (
+    <Drawer direction="bottom" onOpenChange={onOpenChange} open={open} preventScrollRestoration>
+      <DrawerContent className="max-h-[90vh] md:max-w-2xl md:mx-auto" shouldDisplayCloser>
+        <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-6 pb-6">
+          {/* Номер заказа сверху по центру над фоткой */}
+          <div className="flex flex-col gap-4">
+            <Typography className="text-center" color="primary" variant="p" weight="medium">
+              N° {orderNumber}
+            </Typography>
+            <div className="flex items-center gap-4">
+              <Image
+                alt={classData.studentName}
+                className="size-[75px] shrink-0 rounded-[15px] object-cover"
+                height={75}
+                src={classData.studentPhotoUrl}
+                width={75}
+              />
+            </div>
+          </div>
+
+          {/* Информация об ученике */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <Typography color="black" variant="span" weight="light">
+                Ученик:
+              </Typography>
+              <Typography color="black" variant="span" weight="light">
+                {classData.studentName}
+              </Typography>
+            </div>
+            <div className="flex items-center gap-2">
+              <Typography color="black" variant="span" weight="light">
+                Тариф:
+              </Typography>
+              <Typography color="black" variant="span" weight="light">
+                {tariff}
+              </Typography>
+            </div>
+            <div className="flex items-center gap-2">
+              <Typography color="black" variant="span" weight="light">
+                Количество учеников:
+              </Typography>
+              <Typography color="black" variant="span" weight="light">
+                {studentsCount}
+              </Typography>
+            </div>
+            <div className="flex items-center gap-2">
+              <Typography color="black" variant="span" weight="light">
+                Статус:
+              </Typography>
+              <Typography color="black" variant="span" weight="light">
+                {status}
+              </Typography>
+            </div>
+          </div>
+
+          {/* Список занятий */}
+          <div className="flex flex-col gap-2.5">
+            <Typography color="black" variant="p" weight="light">
+              Занятия:
+            </Typography>
+            <Accordion
+              accordionItems={defaultSessions.map((session) => ({
+                content: (
+                  <div className="flex flex-col gap-2 pb-4">
+                    <div className="flex items-center gap-2">
+                      <Typography color="black" variant="span" weight="light">
+                        Количество часов:
+                      </Typography>
+                      <Typography color="black" variant="span" weight="light">
+                        {session.hours} часа
+                      </Typography>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Typography color="black" variant="span" weight="light">
+                        Место встречи: {session.meetingPlace}
+                      </Typography>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Typography color="black" variant="span" weight="light">
+                        Дата: {session.date}
+                      </Typography>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Typography color="black" variant="span" weight="light">
+                        Время занятия: {session.time}
+                      </Typography>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Typography color="black" variant="span" weight="light">
+                        Стоимость:
+                      </Typography>
+                      <Typography color="black" variant="span" weight="light">
+                        {session.cost.toLocaleString('ru-RU')}₽
+                      </Typography>
+                    </div>
+                  </div>
+                ),
+                title: `Занятие ${session.date} в ${session.time.split(' – ')[0]}`,
+              }))}
+              type="single"
+              variant="asCard"
+            />
+          </div>
+        </div>
+
+        {/* Кнопки действий */}
+        <DrawerFooter className="gap-3 border-none pt-0">
+          <Button
+            className="bg-primary text-white hover:bg-primary/90"
+            onClick={handleRepeatOrder}
+            size="default"
+            variant="custom"
+          >
+            Повторить заказ
+          </Button>
+          <div className="flex gap-3">
+            <Button
+              className="flex-1 text-primary shadow-xs"
+              onClick={handleSupport}
+              size="default"
+              variant="ghost"
+            >
+              Поддержка
+            </Button>
+            <Button
+              className="flex-1 bg-primary text-white hover:bg-primary/90"
+              onClick={handleRateClass}
+              size="default"
+              variant="custom"
+            >
+              Оценить занятие
+            </Button>
+          </div>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}

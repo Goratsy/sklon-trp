@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { api } from '@/shared/api/client';
 import { Button, ErrorMessage, Navbar, Typography } from '@/shared/ui';
 
-import { UpcomingClassesList } from '../components/upcoming-classes-list';
-import { useUpcomingClasses } from '../hooks';
+import { UpcomingClassesList } from '../../shared/components/upcoming-classes-list';
+import { useUpcomingClasses } from '../../shared/hooks';
 
 /**
  * Универсальный дашборд инструктора (для открытого и закрытого)
