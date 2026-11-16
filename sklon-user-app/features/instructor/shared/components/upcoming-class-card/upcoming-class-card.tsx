@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { StudentLgCard } from '@/entities/student/card';
 import { cn } from '@/shared/lib/utils';
+import { DevelopmentModal } from '@/shared/ui';
 
 import type { UpcomingClass } from '../upcoming-classes-list';
 
@@ -72,6 +73,10 @@ interface UpcomingClassCardProps extends Omit<
    * ID чата для перехода
    */
   chatId?: number;
+  /**
+   * Кликабельна ли вся карточка (по умолчанию false для dashboard)
+   */
+  clickable?: boolean;
 }
 
 /**
@@ -85,6 +90,7 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     {
       chatId,
       className,
+      clickable = false,
       date,
       id,
       isVerified = false,
@@ -101,6 +107,7 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     ref,
   ) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
 
     // Формируем category из количества учеников и тарифа (тариф на новой строке)
     const category = `${formatStudentsCount(studentsCount)}\n${tariff}`;
@@ -109,17 +116,20 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
      * Обработчик клика по карточке для открытия модального окна
      */
     const handleCardClick = (): void => {
-      setIsModalOpen(true);
+      if (clickable) {
+        setIsModalOpen(true);
+      }
     };
 
     /**
      * Обработчик клика по кнопке перехода в чат (внутри карточки)
      */
-    const handleChatClick = (): void => {
-      if (chatId) {
-        // TODO: Реализовать переход в чат или открыть модальное окно
-        setIsModalOpen(true);
+    const handleChatClick = (e?: React.MouseEvent): void => {
+      if (e) {
+        e.stopPropagation();
       }
+      // Всегда показываем модальное окно о разработке
+      setIsDevelopmentModalOpen(true);
     };
 
     // Формируем данные для модального окна
@@ -141,8 +151,8 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     return (
       <>
         <div
-          className={cn('w-[300px] cursor-pointer', className)}
-          onClick={handleCardClick}
+          className={cn('w-[300px]', clickable && 'cursor-pointer', className)}
+          onClick={clickable ? handleCardClick : undefined}
           ref={ref}
           {...props}
         >
@@ -159,12 +169,20 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
             time={time}
           />
         </div>
-        <UpcomingClassDetailsModal
-          classData={classData}
-          onOpenChange={setIsModalOpen}
-          open={isModalOpen}
-          studentsCount={studentsCount}
-          tariff={tariff}
+        {clickable && (
+          <UpcomingClassDetailsModal
+            classData={classData}
+            onOpenChange={setIsModalOpen}
+            open={isModalOpen}
+            studentsCount={studentsCount}
+            tariff={tariff}
+          />
+        )}
+        <DevelopmentModal
+          message="Чат находится в разработке. Мы скоро его добавим!"
+          onOpenChange={setIsDevelopmentModalOpen}
+          open={isDevelopmentModalOpen}
+          title="Чат в разработке"
         />
       </>
     );

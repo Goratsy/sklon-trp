@@ -3,6 +3,7 @@ export { Button } from './button/button';
 // TODO: Установить embla-carousel-react перед использованием
 // export { Carousel } from './carousel/carousel';
 export { Checkbox } from './checkbox/checkbox';
+export { DevelopmentModal } from './development-modal';
 export {
   Drawer,
   DrawerPortal,

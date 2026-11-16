@@ -53,7 +53,7 @@ export const HistoryClassesList = React.forwardRef<HTMLDivElement, HistoryClasse
             {type === 'past' ? (
               <PastClassCard className="w-full" {...classItem} />
             ) : (
-              <UpcomingClassCard className="w-full" {...classItem} />
+              <UpcomingClassCard className="w-full" clickable {...classItem} />
             )}
           </div>
         ))}

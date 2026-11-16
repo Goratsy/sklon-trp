@@ -1,13 +1,20 @@
 'use client';
 
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { cn } from '@/shared/lib/utils';
-import { Accordion, Button, Drawer, DrawerContent, DrawerFooter, Typography } from '@/shared/ui';
+import {
+  Accordion,
+  Button,
+  DevelopmentModal,
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  Typography,
+} from '@/shared/ui';
 
 import type { UpcomingClass } from '../upcoming-classes-list';
 
@@ -70,8 +77,8 @@ export function UpcomingClassDetailsModal({
   studentsCount,
   tariff,
 }: UpcomingClassDetailsModalProps): React.JSX.Element {
-  const router = useRouter();
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+  const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   React.useEffect(() => {
@@ -79,28 +86,17 @@ export function UpcomingClassDetailsModal({
   }, []);
 
   /**
-   * Обработчик открытия чата с инструктором
+   * Обработчик открытия чата с учеником
    */
   const handleOpenChat = (): void => {
-    if (classData.chatId) {
-      onOpenChange(false);
-      router.push(`/chat/${classData.chatId}`);
-    }
+    setIsDevelopmentModalOpen(true);
   };
 
   /**
    * Обработчик перехода в поддержку
    */
   const handleSupport = (): void => {
-    // TODO: Реализовать переход в поддержку
-    console.log('Поддержка', classData.id);
-  };
-
-  /**
-   * Обработчик открытия диалога подтверждения отмены
-   */
-  const handleCancelClassClick = (): void => {
-    setIsCancelDialogOpen(true);
+    setIsDevelopmentModalOpen(true);
   };
 
   /**
@@ -283,7 +279,7 @@ export function UpcomingClassDetailsModal({
             size="default"
             variant="custom"
           >
-            Открыть чат с инструктором
+            Открыть чат с учеником
           </Button>
           <div className="flex gap-3">
             <Button
@@ -295,8 +291,8 @@ export function UpcomingClassDetailsModal({
               Поддержка
             </Button>
             <Button
-              className="flex-1 text-primary shadow-xs"
-              onClick={handleCancelClassClick}
+              className="flex-1 text-black bg-muted cursor-not-allowed pointer-events-none shadow-xs"
+              disabled
               size="default"
               variant="ghost"
             >
@@ -367,6 +363,19 @@ export function UpcomingClassDetailsModal({
           )}
         </>
       )}
+
+      {/* Модальное окно о разработке чата - рендерим вне Drawer через Portal */}
+      {mounted &&
+        isDevelopmentModalOpen &&
+        createPortal(
+          <DevelopmentModal
+            message="Чат находится в разработке. Мы скоро его добавим!"
+            onOpenChange={setIsDevelopmentModalOpen}
+            open={isDevelopmentModalOpen}
+            title="Чат в разработке"
+          />,
+          document.body,
+        )}
     </Drawer>
   );
 }

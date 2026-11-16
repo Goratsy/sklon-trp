@@ -2,8 +2,18 @@
 
 import Image from 'next/image';
 import * as React from 'react';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 
-import { Accordion, Button, Drawer, DrawerContent, DrawerFooter, Typography } from '@/shared/ui';
+import {
+  Accordion,
+  Button,
+  DevelopmentModal,
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  Typography,
+} from '@/shared/ui';
 
 import type { UpcomingClass } from '../upcoming-classes-list';
 
@@ -66,28 +76,18 @@ export function PastClassDetailsModal({
   studentsCount,
   tariff,
 }: PastClassDetailsModalProps): React.JSX.Element {
-  /**
-   * Обработчик повторения заказа
-   */
-  const handleRepeatOrder = (): void => {
-    // TODO: Реализовать логику повторения заказа
-    console.log('Повторить заказ', classData.id);
-  };
+  const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   /**
    * Обработчик перехода в поддержку
    */
   const handleSupport = (): void => {
-    // TODO: Реализовать переход в поддержку
-    console.log('Поддержка', classData.id);
-  };
-
-  /**
-   * Обработчик оценки занятия
-   */
-  const handleRateClass = (): void => {
-    // TODO: Реализовать оценку занятия
-    console.log('Оценить занятие', classData.id);
+    setIsDevelopmentModalOpen(true);
   };
 
   // Мок данные для сессий, если не переданы
@@ -230,8 +230,8 @@ export function PastClassDetailsModal({
         {/* Кнопки действий */}
         <DrawerFooter className="gap-3 border-none pt-0">
           <Button
-            className="bg-primary text-white hover:bg-primary/90"
-            onClick={handleRepeatOrder}
+            className="bg-muted text-black cursor-not-allowed pointer-events-none"
+            disabled
             size="default"
             variant="custom"
           >
@@ -247,8 +247,8 @@ export function PastClassDetailsModal({
               Поддержка
             </Button>
             <Button
-              className="flex-1 bg-primary text-white hover:bg-primary/90"
-              onClick={handleRateClass}
+              className="flex-1 bg-muted text-black cursor-not-allowed pointer-events-none"
+              disabled
               size="default"
               variant="custom"
             >
@@ -257,6 +257,19 @@ export function PastClassDetailsModal({
           </div>
         </DrawerFooter>
       </DrawerContent>
+
+      {/* Модальное окно о разработке чата - рендерим вне Drawer через Portal */}
+      {mounted &&
+        isDevelopmentModalOpen &&
+        createPortal(
+          <DevelopmentModal
+            message="Чат находится в разработке. Мы скоро его добавим!"
+            onOpenChange={setIsDevelopmentModalOpen}
+            open={isDevelopmentModalOpen}
+            title="Чат в разработке"
+          />,
+          document.body,
+        )}
     </Drawer>
   );
 }
