@@ -11,11 +11,11 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
   >
     <path
       d="M16.8 3.8h2.6A2.6 2.6 0 0 1 22 6.4v18.2a2.6 2.6 0 0 1-2.6 2.6H3.8a2.6 2.6 0 0 1-2.6-2.6V6.4a2.6 2.6 0 0 1 2.6-2.6h2.6"
-      fill="#fff"
+      fill="currentColor"
     ></path>
     <path
       d="M16.8 3.8h2.6A2.6 2.6 0 0 1 22 6.4v18.2a2.6 2.6 0 0 1-2.6 2.6H3.8a2.6 2.6 0 0 1-2.6-2.6V6.4a2.6 2.6 0 0 1 2.6-2.6h2.6"
-      stroke="#fff"
+      stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth="2.4"
@@ -70,7 +70,7 @@ const HistoryIcon: React.FC<React.SVGProps<SVGElement>> = ({ className }) => (
     ></path>
     <path
       d="M15.503 1.2h-7.8a1.3 1.3 0 0 0-1.3 1.3v2.6a1.3 1.3 0 0 0 1.3 1.3h7.8a1.3 1.3 0 0 0 1.3-1.3V2.5a1.3 1.3 0 0 0-1.3-1.3"
-      fill="#fff"
+      fill="currentColor"
       stroke="#3721DD"
       strokeLinecap="round"
       strokeLinejoin="round"

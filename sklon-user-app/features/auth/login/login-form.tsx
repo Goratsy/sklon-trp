@@ -5,9 +5,9 @@ import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button/button';
 import { Typography } from '@/shared/ui/typography/typography';
 
-import { FormField } from './login-form/components/form-field';
-import { FormLinks } from './login-form/components/form-links';
-import { useLoginForm } from './login-form/hooks/use-login-form';
+import { FormField } from './components/form-field';
+import { FormLinks } from './components/form-links';
+import { useLoginForm } from './hooks/use-login-form';
 
 /**
  * Компонент формы входа в систему

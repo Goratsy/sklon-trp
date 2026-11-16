@@ -1,4 +1,4 @@
-import { RegisterForm } from '@/features/register-form';
+import { RegisterForm } from '@/features/auth';
 
 /**
  * Страница регистрации нового пользователя

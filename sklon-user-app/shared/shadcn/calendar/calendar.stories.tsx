@@ -517,24 +517,43 @@ export const InteractiveCalendar: Story = {
 
         <div className="grid md:grid-cols-2 gap-6">
           <div>
-            <Calendar
-              {...args}
-              formatters={{
-                formatWeekdayName: (date) => date.toLocaleDateString('ru-RU', { weekday: 'short' }),
-              }}
-              mode={mode}
-              numberOfMonths={1}
-              onSelect={
-                mode === 'single'
-                  ? setSingleDate
-                  : mode === 'multiple'
-                    ? setMultipleDates
-                    : setRange
-              }
-              selected={
-                mode === 'single' ? singleDate : mode === 'multiple' ? multipleDates : range
-              }
-            />
+            {mode === 'single' ? (
+              <Calendar
+                {...args}
+                formatters={{
+                  formatWeekdayName: (date) =>
+                    date.toLocaleDateString('ru-RU', { weekday: 'short' }),
+                }}
+                mode="single"
+                numberOfMonths={1}
+                onSelect={setSingleDate}
+                selected={singleDate}
+              />
+            ) : mode === 'multiple' ? (
+              <Calendar
+                {...args}
+                formatters={{
+                  formatWeekdayName: (date) =>
+                    date.toLocaleDateString('ru-RU', { weekday: 'short' }),
+                }}
+                mode="multiple"
+                numberOfMonths={1}
+                onSelect={(dates) => setMultipleDates(dates || [])}
+                selected={multipleDates}
+              />
+            ) : (
+              <Calendar
+                {...args}
+                formatters={{
+                  formatWeekdayName: (date) =>
+                    date.toLocaleDateString('ru-RU', { weekday: 'short' }),
+                }}
+                mode="range"
+                numberOfMonths={1}
+                onSelect={setRange}
+                selected={range}
+              />
+            )}
           </div>
 
           <div className="space-y-4">

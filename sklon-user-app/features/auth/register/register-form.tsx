@@ -5,10 +5,10 @@ import { Button } from '@/shared/ui/button/button';
 import { Link } from '@/shared/ui/link/link';
 import { Typography } from '@/shared/ui/typography/typography';
 
-import { AgeGenderSelects } from './register-form/components/age-gender-selects';
-import { AgreementCheckboxes } from './register-form/components/agreement-checkboxes';
-import { FormField } from './register-form/components/form-field';
-import { useRegisterForm } from './register-form/hooks/use-register-form';
+import { AgeGenderSelects } from './components/age-gender-selects';
+import { AgreementCheckboxes } from './components/agreement-checkboxes';
+import { FormField } from './components/form-field';
+import { useRegisterForm } from './hooks/use-register-form';
 
 /**
  * Компонент формы регистрации нового пользователя

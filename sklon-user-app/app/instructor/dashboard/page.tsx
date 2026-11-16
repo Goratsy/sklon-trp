@@ -1,4 +1,4 @@
-import { InstructorDashboard } from '@/features/instructor/shared/dashboard';
+import { InstructorDashboard } from '@/features/instructor';
 import { ProtectedRoute } from '@/shared/auth';
 
 /**

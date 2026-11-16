@@ -1,10 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
+import { useState } from 'react';
 
 import { StudentLgCard } from '@/entities/student/card';
 import { cn } from '@/shared/lib/utils';
+import { DevelopmentModal } from '@/shared/ui';
+
+import type { UpcomingClass } from '../upcoming-classes-list';
+
+import { UpcomingClassDetailsModal } from '../upcoming-class-details-modal';
 
 /**
  * Форматирует количество учеников для отображения
@@ -68,6 +73,10 @@ interface UpcomingClassCardProps extends Omit<
    * ID чата для перехода
    */
   chatId?: number;
+  /**
+   * Кликабельна ли вся карточка (по умолчанию false для dashboard)
+   */
+  clickable?: boolean;
 }
 
 /**
@@ -81,9 +90,9 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     {
       chatId,
       className,
+      clickable = false,
       date,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      id: _id, // Исключаем id из пропсов (не передается в StudentLgCard, где ожидается string, а у нас number)
+      id,
       isVerified = false,
       meetingPlace,
       resort,
@@ -97,36 +106,85 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     },
     ref,
   ) => {
-    const router = useRouter();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
 
     // Формируем category из количества учеников и тарифа (тариф на новой строке)
     const category = `${formatStudentsCount(studentsCount)}\n${tariff}`;
 
     /**
-     * Обработчик клика по кнопке перехода в чат
+     * Обработчик клика по карточке для открытия модального окна
      */
-    const handleChatClick = (): void => {
-      if (chatId) {
-        router.push(`/chat/${chatId}`);
+    const handleCardClick = (): void => {
+      if (clickable) {
+        setIsModalOpen(true);
       }
     };
 
+    /**
+     * Обработчик клика по кнопке перехода в чат (внутри карточки)
+     */
+    const handleChatClick = (e?: React.MouseEvent): void => {
+      if (e) {
+        e.stopPropagation();
+      }
+      // Всегда показываем модальное окно о разработке
+      setIsDevelopmentModalOpen(true);
+    };
+
+    // Формируем данные для модального окна
+    const classData: UpcomingClass = {
+      chatId,
+      date,
+      id,
+      isVerified,
+      meetingPlace,
+      resort,
+      sport,
+      studentName,
+      studentPhotoUrl,
+      studentsCount,
+      tariff,
+      time,
+    };
+
     return (
-      <div className={cn('w-[300px]', className)} ref={ref}>
-        <StudentLgCard
-          action={handleChatClick}
-          category={category}
-          date={date}
-          imageUrl={studentPhotoUrl}
-          isStrongUser={isVerified}
-          location={meetingPlace}
-          name={studentName}
-          resort={resort}
-          sport={sport}
-          time={time}
+      <>
+        <div
+          className={cn('w-[300px]', clickable && 'cursor-pointer', className)}
+          onClick={clickable ? handleCardClick : undefined}
+          ref={ref}
           {...props}
+        >
+          <StudentLgCard
+            action={handleChatClick}
+            category={category}
+            date={date}
+            imageUrl={studentPhotoUrl}
+            isStrongUser={isVerified}
+            location={meetingPlace}
+            name={studentName}
+            resort={resort}
+            sport={sport}
+            time={time}
+          />
+        </div>
+        {clickable && (
+          <UpcomingClassDetailsModal
+            classData={classData}
+            onOpenChange={setIsModalOpen}
+            open={isModalOpen}
+            studentsCount={studentsCount}
+            tariff={tariff}
+          />
+        )}
+        <DevelopmentModal
+          message="Чат находится в разработке. Мы скоро его добавим!"
+          onOpenChange={setIsDevelopmentModalOpen}
+          open={isDevelopmentModalOpen}
+          title="Чат в разработке"
         />
-      </div>
+      </>
     );
   },
 );

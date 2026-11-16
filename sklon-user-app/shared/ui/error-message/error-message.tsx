@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { cn } from '@/shared/lib/utils';
@@ -23,6 +23,7 @@ interface ErrorMessageProps {
 /**
  * Универсальный компонент для отображения ошибок
  * Используется для отображения любых ошибок в приложении
+ * Показывает треугольную иконку с восклицательным знаком справа от текста
  * Автоматически показывает крестик для закрытия
  *
  * @param props - Свойства компонента
@@ -50,21 +51,24 @@ export function ErrorMessage({ className, message, onClose }: ErrorMessageProps)
   return (
     <div
       className={cn(
-        'relative rounded-xl p-4 text-sm shadow-md bg-button-delete text-destructive',
+        'relative flex items-center gap-3 rounded-xl border border-destructive bg-white p-4 text-sm text-black shadow-md',
         className,
       )}
       key={message}
       role="alert"
     >
-      <div className="pr-8 leading-relaxed font-normal">{message}</div>
-      <button
-        aria-label="Закрыть"
-        className="absolute right-2 top-2 rounded-lg p-1.5 transition-all hover:opacity-70 active:scale-95 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 text-destructive"
-        onClick={handleClose}
-        type="button"
-      >
-        <X className="h-4 w-4" strokeWidth={2.5} />
-      </button>
+      <div className="flex-1 leading-relaxed font-normal">{message}</div>
+      <div className="flex items-center gap-2">
+        <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" strokeWidth={2.5} />
+        <button
+          aria-label="Закрыть"
+          className="rounded-lg p-1.5 transition-all hover:opacity-70 active:scale-95 focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-offset-1 text-destructive"
+          onClick={handleClose}
+          type="button"
+        >
+          <X className="h-4 w-4" strokeWidth={2.5} />
+        </button>
+      </div>
     </div>
   );
 }
