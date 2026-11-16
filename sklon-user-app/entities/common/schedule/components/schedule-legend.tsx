@@ -18,7 +18,7 @@ export function ScheduleLegend({ children, childrenClassName, className }: Sched
   return (
     <div
       className={cn(
-        'fixed bottom-0 left-0 w-full rounded-t-[30px] shadow-sm bg-white pt-2.5 p-5 flex flex-col gap-2.5',
+        'fixed bottom-0 left-0 w-full rounded-t-[30px] shadow-md bg-white pt-2.5 p-5 flex flex-col gap-2.5',
         className,
       )}
     >

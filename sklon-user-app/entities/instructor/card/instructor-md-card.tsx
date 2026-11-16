@@ -6,7 +6,7 @@ import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui';
 
-interface InstructorCardProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface InstructorCardProps extends React.HTMLAttributes<HTMLDivElement> {
   name: string;
   sport: string;
   category: string;

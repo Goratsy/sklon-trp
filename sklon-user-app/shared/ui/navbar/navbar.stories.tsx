@@ -7,7 +7,6 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="relative h-screen">
-        {/* Content to show the navbar position */}
         <div className="p-8">
           <h1 className="text-xl font-bold mb-4">Main Content</h1>
           <p className="text-gray-600">
@@ -147,7 +146,7 @@ export const Interactive: Story = {
             <p>Number of messages: {args.numberOfMessages}</p>
             <p>
               Badge:{' '}
-              {args.numberOfMessages > 0
+              {args.numberOfMessages && args.numberOfMessages > 0
                 ? args.numberOfMessages > 9
                   ? '9+'
                   : args.numberOfMessages

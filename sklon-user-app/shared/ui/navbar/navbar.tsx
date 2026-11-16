@@ -28,12 +28,12 @@ const defaultPaths: Paths = {
 };
 
 type NavbarProps = React.HTMLAttributes<HTMLElement> & {
-  numberOfMessages: number;
+  numberOfMessages?: number;
   paths?: Paths;
 };
 
 const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
-  ({ className, numberOfMessages, paths = defaultPaths, ...props }, ref) => {
+  ({ className, numberOfMessages = 0, paths = defaultPaths, ...props }, ref) => {
     const pathname = usePathname();
     const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
     const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
@@ -51,27 +51,30 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     return (
       <>
         <nav
-          className={cn('fixed bottom-5 left-0 right-0 z-50 flex justify-center px-4', className)}
+          className={cn(
+            'fixed bottom-5 left-0 right-0 z-50 px-[25px] max-w-maximum mx-auto',
+            className,
+          )}
           ref={ref}
           {...props}
         >
-          <div className="w-full max-w-[400px] h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
+          <div className="w-full max-w-maximum h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
+            {/* TODO: разобраться с перекрашиваением иконок */}
             <Link
-              className={cn(pathname === paths.home ? 'text-orange' : 'text-white')}
+              className={pathname === paths.home ? 'text-orange' : 'text-white'}
               href={paths.home}
             >
               <HomeIcon />
             </Link>
             <Link
-              className={cn(pathname === paths.history ? 'text-orange' : 'text-white')}
+              className={pathname === paths.history ? 'text-orange' : 'text-white'}
               href={paths.history}
             >
               <HistoryIcon />
             </Link>
             <Link
-              className={cn(pathname === paths.chat ? 'text-orange' : 'text-white', 'relative')}
+              className={`${pathname === paths.chat ? 'text-orange' : 'text-white'} relative`}
               href={paths.chat}
-              onClick={handleChatClick}
             >
               <ChatIcon />
               {numberOfMessages > 0 && (

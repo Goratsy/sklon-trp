@@ -18,7 +18,6 @@ export type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, icon = null, type, ...props }, ref) => {
     const isIcon = icon !== null;
-    console.log(isIcon, icon);
 
     return (
       <div className="relative">

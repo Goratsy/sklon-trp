@@ -9,6 +9,8 @@ export {
   DrawerPortal,
   DrawerOverlay,
   DrawerTrigger,
+  DrawerLayout,
+  DrawerTitle,
   DrawerClose,
   DrawerContent,
   DrawerHeader,
@@ -21,6 +23,7 @@ export { Input } from './input/input';
 export { Label } from './label/label';
 export { Link } from './link/link';
 export { Navbar } from './navbar/navbar';
+export { QuantitiesButton } from './quantitiesButton/quantitiesButton';
 export {
   Select,
   SelectGroup,

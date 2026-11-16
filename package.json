@@ -39,6 +39,7 @@
     "typescript-eslint": "^8.47.0"
   },
   "dependencies": {
-    "embla-carousel-react": "^8.6.0"
+    "embla-carousel-react": "^8.6.0",
+    "react-hook-form": "^7.69.0"
   }
 }

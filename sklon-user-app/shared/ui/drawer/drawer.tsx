@@ -10,6 +10,14 @@ type DrawerContentProps = React.ComponentProps<typeof DrawerPrimitive.Content> &
   shouldDisplayCloser?: boolean;
 };
 
+type DrawerLayoutProps = {
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  contentClassName?: string;
+};
+
 function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
 }
@@ -34,7 +42,7 @@ function DrawerOverlay({
     <DrawerPrimitive.Overlay
       className={cn(
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50',
-        'tounch-auto',
+        'touch-auto',
         className,
       )}
       data-slot="drawer-overlay"
@@ -49,11 +57,10 @@ function DrawerContent({ children, className, shouldDisplayCloser, ...props }: D
       <DrawerOverlay />
       <DrawerPrimitive.Content
         className={cn(
-          'group/drawer-content bg-white fixed z-50 flex flex-col border-[1.5px] border-secondary',
+          'group/drawer-content bg-white fixed z-50 flex flex-col',
           '[-webkit-overflow-scrolling:touch] no-scrollbar',
           'overscroll-contain',
           'after:hidden',
-          className,
 
           // === TOP ===
           'data-[vaul-drawer-direction=top]:inset-x-0',
@@ -62,7 +69,6 @@ function DrawerContent({ children, className, shouldDisplayCloser, ...props }: D
           'data-[vaul-drawer-direction=top]:max-h-[80vh]',
           'data-[vaul-drawer-direction=top]:rounded-b-[30px]',
           'data-[vaul-drawer-direction=top]:border-b',
-          'data-[vaul-drawer-direction=top]:overflow-y-auto',
           'data-[vaul-drawer-direction=top]:[touch-action:pan-y]',
 
           // === BOTTOM ===
@@ -71,18 +77,14 @@ function DrawerContent({ children, className, shouldDisplayCloser, ...props }: D
           'data-[vaul-drawer-direction=bottom]:mt-24',
           'data-[vaul-drawer-direction=bottom]:max-h-[80vh]',
           'data-[vaul-drawer-direction=bottom]:rounded-t-[30px]',
-          'data-[vaul-drawer-direction=bottom]:border-t',
-          'data-[vaul-drawer-direction=bottom]:overflow-y-auto',
           'data-[vaul-drawer-direction=bottom]:[touch-action:pan-y]',
 
           // === RIGHT ===
           'data-[vaul-drawer-direction=right]:inset-y-0',
           'data-[vaul-drawer-direction=right]:right-0',
           'data-[vaul-drawer-direction=right]:w-3/4',
-          'data-[vaul-drawer-direction=right]:border-l',
           'data-[vaul-drawer-direction=right]:sm:max-w-sm',
           'data-[vaul-drawer-direction=right]:h-full',
-          'data-[vaul-drawer-direction=right]:overflow-y-auto',
           'data-[vaul-drawer-direction=right]:[touch-action:pan-x]',
 
           // === LEFT ===
@@ -92,8 +94,11 @@ function DrawerContent({ children, className, shouldDisplayCloser, ...props }: D
           'data-[vaul-drawer-direction=left]:border-r',
           'data-[vaul-drawer-direction=left]:sm:max-w-sm',
           'data-[vaul-drawer-direction=left]:h-full',
-          'data-[vaul-drawer-direction=left]:overflow-y-auto',
           'data-[vaul-drawer-direction=left]:[touch-action:pan-x]',
+
+          'overflow-hidden',
+
+          className,
         )}
         data-slot="drawer-content"
         {...props}
@@ -102,7 +107,7 @@ function DrawerContent({ children, className, shouldDisplayCloser, ...props }: D
         {shouldDisplayCloser && (
           <DrawerClose asChild>
             <X
-              className="absolute right-[17px] top-[17px] size-[23px] cursor-pointer duration-200 ease-in-out active:opacity-70 hover:opacity-80"
+              className="z-50 absolute right-[17px] top-[17px] size-[23px] cursor-pointer duration-200 ease-in-out active:opacity-70 hover:opacity-80"
               color="var(--link)"
             />
           </DrawerClose>
@@ -112,11 +117,46 @@ function DrawerContent({ children, className, shouldDisplayCloser, ...props }: D
     </DrawerPortal>
   );
 }
+
+function DrawerLayout({
+  children,
+  className,
+  contentClassName,
+  footer,
+  header,
+}: DrawerLayoutProps) {
+  return (
+    <div className={cn('flex h-full max-h-[80vh] flex-col', className)} data-slot="drawer-layout">
+      {header && (
+        <div className="shrink-0" data-slot="drawer-layout-header">
+          {header}
+        </div>
+      )}
+
+      <div
+        className={cn(
+          'flex-1 min-h-0 no-scrollbar max-w-maximum mx-auto px-5 pb-6 pt-[17px] overflow-y-auto touch-auto overscroll-contain',
+          contentClassName,
+        )}
+        data-slot="drawer-layout-content"
+      >
+        {children}
+      </div>
+
+      {footer && (
+        <div className="shrink-0" data-slot="drawer-layout-footer">
+          {footer}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left',
+        'flex flex-col gap-0.5 p-4 pt-2.5 pb-5 max-w-maximum mx-auto group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left',
         className,
       )}
       data-slot="drawer-header"
@@ -125,10 +165,20 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
+function DrawerTitle({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Title>) {
+  return (
+    <DrawerPrimitive.Title
+      className={cn('text-primary text-center text-[16px] leading-5 font-light', className)}
+      data-slot="drawer-title"
+      {...props}
+    />
+  );
+}
+
 function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn('mt-auto flex flex-col gap-2 p-4', className)}
+      className={cn('mt-auto max-w-maximum mx-auto flex flex-col gap-2 px-[25px] py-5', className)}
       data-slot="drawer-footer"
       {...props}
     />
@@ -163,6 +213,8 @@ export {
   DrawerPortal,
   DrawerOverlay,
   DrawerTrigger,
+  DrawerLayout,
+  DrawerTitle,
   DrawerClose,
   DrawerContent,
   DrawerHeader,
