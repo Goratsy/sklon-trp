@@ -13,6 +13,7 @@ import {
   Drawer,
   DrawerContent,
   DrawerFooter,
+  DrawerTitle,
   Typography,
 } from '@/shared/ui';
 
@@ -168,6 +169,7 @@ export function UpcomingClassDetailsModal({
         )}
         shouldDisplayCloser
       >
+        <DrawerTitle className="sr-only">Детали предстоящего занятия</DrawerTitle>
         <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-6 pb-6">
           {/* Номер заказа сверху по центру над фоткой */}
           <div className="flex flex-col gap-4">

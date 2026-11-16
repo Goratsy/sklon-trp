@@ -71,9 +71,9 @@ function Calendar({
           defaultClassNames.nav,
         ),
         outside: cn('text-secondary aria-selected:text-secondary', defaultClassNames.outside),
-        range_end: cn('rounded-r-lg bg-button-tertiary-light', defaultClassNames.range_end),
-        range_middle: cn('rounded-none bg-transparent', defaultClassNames.range_middle),
-        range_start: cn('rounded-l-lg bg-button-tertiary-light', defaultClassNames.range_start),
+        range_end: cn('rounded-r-lg bg-button-tertiary', defaultClassNames.range_end),
+        range_middle: cn('rounded-none bg-button-tertiary', defaultClassNames.range_middle),
+        range_start: cn('rounded-l-lg bg-button-tertiary', defaultClassNames.range_start),
         root: cn('w-fit', defaultClassNames.root),
         table: 'w-full',
         today: cn(

@@ -105,7 +105,7 @@ export function InstructorSettings(): React.JSX.Element {
 
       {/* Форма настроек */}
       <div className="flex flex-1 flex-col items-center px-4 py-6">
-        <div className="w-full max-w-[400px] flex flex-col gap-6">
+        <div className="w-full max-w-[380px] flex flex-col gap-6">
           {/* Описание */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
@@ -254,7 +254,15 @@ export function InstructorSettings(): React.JSX.Element {
       </div>
 
       {/* Навбар */}
-      <Navbar numberOfMessages={0} />
+      <Navbar
+        numberOfMessages={0}
+        paths={{
+          chat: '/instructor/chat',
+          history: '/instructor/history',
+          home: '/instructor/dashboard',
+          profile: '/instructor/profile',
+        }}
+      />
     </div>
   );
 }

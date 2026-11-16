@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-import { Button, Drawer, DrawerContent, Typography } from '@/shared/ui';
+import { Button, Drawer, DrawerContent, DrawerTitle, Typography } from '@/shared/ui';
 
 interface DevelopmentModalProps {
   /**
@@ -41,6 +41,7 @@ export function DevelopmentModal({
   return (
     <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
       <DrawerContent className="max-h-[50vh] md:max-w-md md:mx-auto" shouldDisplayCloser>
+        <DrawerTitle className="sr-only">{title}</DrawerTitle>
         <div className="flex flex-col gap-6 p-6">
           <Typography
             className="text-center"

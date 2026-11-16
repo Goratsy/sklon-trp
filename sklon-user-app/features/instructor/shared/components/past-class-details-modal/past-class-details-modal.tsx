@@ -12,6 +12,7 @@ import {
   Drawer,
   DrawerContent,
   DrawerFooter,
+  DrawerTitle,
   Typography,
 } from '@/shared/ui';
 
@@ -124,6 +125,7 @@ export function PastClassDetailsModal({
   return (
     <Drawer direction="bottom" onOpenChange={onOpenChange} open={open} preventScrollRestoration>
       <DrawerContent className="max-h-[90vh] md:max-w-2xl md:mx-auto" shouldDisplayCloser>
+        <DrawerTitle className="sr-only">Детали проведенного занятия</DrawerTitle>
         <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-6 pb-6">
           {/* Номер заказа сверху по центру над фоткой */}
           <div className="flex flex-col gap-4">

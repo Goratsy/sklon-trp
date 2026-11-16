@@ -1,6 +1,7 @@
 // Общие страницы
 export { InstructorDashboard } from './pages/dashboard';
 export { InstructorHistory } from './pages/history';
+export { InstructorSchedule } from './pages/schedule';
 export { InstructorSettings } from './pages/settings';
 export { TermsPage } from './pages/terms';
 

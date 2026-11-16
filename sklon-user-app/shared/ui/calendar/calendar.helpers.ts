@@ -21,8 +21,12 @@ export const normalizedDasabledDates = (disabledDates: (Date | string)[]) =>
     .map((d) => (typeof d === 'string' ? new Date(d) : d))
     .filter((d) => d instanceof Date && !Number.isNaN(d.getTime()));
 
-export const disabledList = (todayStart: Date, normalizedDisabled: Date[]) => {
-  const arr: (Date | { before: Date })[] = [{ before: todayStart }];
+export const disabledList = (todayStart: Date | null, normalizedDisabled: Date[]) => {
+  const arr: (Date | { before: Date })[] = [];
+  // Добавляем блокировку прошлых дат только если todayStart передан
+  if (todayStart) {
+    arr.push({ before: todayStart });
+  }
   // Добавляем уникальные даты
   const uniq = new Map<number, Date>();
   for (const d of normalizedDisabled) {

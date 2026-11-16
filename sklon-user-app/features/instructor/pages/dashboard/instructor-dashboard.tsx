@@ -40,14 +40,14 @@ export function InstructorDashboard(): React.JSX.Element {
   }, []);
 
   const handleEditSchedule = (): void => {
-    router.push('/instructor/schedule/edit');
+    router.push('/instructor/schedule');
   };
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       {/* Основной контент */}
       <div className="flex flex-1 flex-col items-center justify-center p-4">
-        <div className="w-full max-w-[400px] flex flex-col flex-1">
+        <div className="w-full max-w-[380px] flex flex-col flex-1">
           <ErrorMessage message={error} />
 
           {isLoading ? (

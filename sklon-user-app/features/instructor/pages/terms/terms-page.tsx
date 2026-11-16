@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import * as React from 'react';
 
 import { Link, Navbar, Typography } from '@/shared/ui';
@@ -11,6 +12,10 @@ import { Link, Navbar, Typography } from '@/shared/ui';
  */
 export function TermsPage(): React.JSX.Element {
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Определяем, используется ли страница в контексте инструктора
+  const isInstructorContext = pathname?.startsWith('/instructor') ?? false;
 
   const agreements = Array.from({ length: 6 }, (_, i) => ({
     href: `/terms/${i + 1}`,
@@ -60,7 +65,19 @@ export function TermsPage(): React.JSX.Element {
       </div>
 
       {/* Навбар */}
-      <Navbar numberOfMessages={0} />
+      <Navbar
+        numberOfMessages={0}
+        paths={
+          isInstructorContext
+            ? {
+                chat: '/instructor/chat',
+                history: '/instructor/history',
+                home: '/instructor/dashboard',
+                profile: '/instructor/profile',
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }
