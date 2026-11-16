@@ -69,7 +69,12 @@ export const StudentLgCard = React.forwardRef<HTMLDivElement, StudentCardProps>(
               <Typography color="secondary" variant="span" weight="light">
                 {sport}
                 <Typography color="secondary" variant="interpunct" />
-                {category}
+                {category.split('\n').map((line, index) => (
+                  <React.Fragment key={index}>
+                    {index > 0 && <br />}
+                    {line}
+                  </React.Fragment>
+                ))}
               </Typography>
             </div>
           </div>
