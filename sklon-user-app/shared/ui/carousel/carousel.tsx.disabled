@@ -57,8 +57,8 @@ export const Carousel: React.FC<CarouselProps> = ({
 
   return (
     <div className={className}>
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className={cn('flex', classNameSlideContainer)}>
+      <div className={cn('overflow-hidden mb-5', classNameSlideContainer)} ref={emblaRef}>
+        <div className="flex">
           {children.map((slide, index) => (
             <div className={cn('flex-[0_0_74%] pl-4 py-2.5', classNameSlide)} key={index}>
               {slide}
@@ -68,7 +68,7 @@ export const Carousel: React.FC<CarouselProps> = ({
       </div>
 
       {shouldDisplayDots && (
-        <div className="flex justify-center mt-5 gap-2.25">
+        <div className="flex justify-center gap-2.25">
           {scrollSnaps.map((_, index) => (
             <button
               aria-label={`Go to slide ${index + 1}`}
