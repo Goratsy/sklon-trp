@@ -9,10 +9,11 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.test.sklon.
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ): Promise<NextResponse> {
   try {
-    const userId = params.id;
+    const { id } = await params;
+    const userId = id;
     const accessToken = authStorage.getAccessToken();
 
     if (!accessToken) {
