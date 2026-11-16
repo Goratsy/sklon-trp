@@ -1,12 +1,14 @@
-import { Input } from '@/shared/ui/input/input';
-import { Label } from '@/shared/ui/label/label';
 import {
+  Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shared/ui/select/select';
+} from '@/shared/ui';
+
+import { handleAgeChange } from '../utils/age-input-handler';
 
 interface AgeGenderSelectsProps {
   age?: string;
@@ -26,16 +28,8 @@ export function AgeGenderSelects({
   onAgeChange,
   onGenderChange,
 }: AgeGenderSelectsProps) {
-  const handleAgeChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const value = e.target.value;
-    // Разрешаем только цифры
-    if (value === '' || /^\d+$/.test(value)) {
-      const numValue = Number.parseInt(value, 10);
-      // Ограничиваем значение от 0 до 110
-      if (value === '' || (!Number.isNaN(numValue) && numValue >= 0 && numValue <= 110)) {
-        onAgeChange(value);
-      }
-    }
+  const handleAgeChangeWrapper = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    handleAgeChange(e, onAgeChange);
   };
 
   return (
@@ -50,7 +44,7 @@ export function AgeGenderSelects({
           inputMode="numeric"
           max={110}
           min={0}
-          onChange={handleAgeChange}
+          onChange={handleAgeChangeWrapper}
           placeholder="Введите возраст"
           type="number"
           value={age || ''}

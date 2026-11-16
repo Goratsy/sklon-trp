@@ -1,4 +1,4 @@
-import { Link } from '@/shared/ui/link/link';
+import { Link } from '@/shared/ui';
 
 interface FormLinksProps {
   showForgotPassword?: boolean;
