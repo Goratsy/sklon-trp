@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button, Typography } from '@/shared/ui';
@@ -12,8 +13,14 @@ import { Tariffs } from './components/tariffs';
 const stylePrimaryButton = 'bg-primary text-white text-[13px]';
 const styleGhostButton = 'bg-white text-primary text-[13px] border border-secondary';
 
+type PageType = 'schedule' | 'tariffs';
+
 export const ClientSchedule = () => {
-  const [page, setPage] = useState<'schedule' | 'tariffs'>('schedule');
+  const searchParams = useSearchParams();
+  const pageParam = searchParams.get('from');
+  const fromPage = (pageParam === 'tariffs' ? 'tariffs' : 'schedule') as PageType;
+
+  const [page, setPage] = useState<PageType>(fromPage);
 
   return (
     <section className="relative pt-top pb-8 max-w-maximum mx-auto no-scrollbar overflow-y-hidden">

@@ -95,12 +95,12 @@ export const DrawerEdit = ({ page }: { page: string }) => {
           <div className="flex justify-between items-center mb-3.5">
             <Typography variant="h3">Курорт</Typography>
 
-            <Select>
-              <SelectTrigger>
+            <Select disabled>
+              <SelectTrigger className="shadow-sm">
                 <SelectValue placeholder="smt" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="smt">smt</SelectItem>
+                <SelectItem value="smt">Архыз</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -109,11 +109,11 @@ export const DrawerEdit = ({ page }: { page: string }) => {
             <Typography variant="h3">Вид спорта</Typography>
 
             <Select>
-              <SelectTrigger>
+              <SelectTrigger className="shadow-sm">
                 <SelectValue placeholder="smt" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="smt">smt</SelectItem>
+                <SelectItem value="smt">Горные лыжи</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -122,11 +122,11 @@ export const DrawerEdit = ({ page }: { page: string }) => {
             <Typography variant="h3">Дата занятия</Typography>
 
             <Select>
-              <SelectTrigger>
+              <SelectTrigger className="shadow-sm">
                 <SelectValue placeholder="smt" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="smt">smt</SelectItem>
+                <SelectItem value="smt">18.01.2026</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -135,11 +135,11 @@ export const DrawerEdit = ({ page }: { page: string }) => {
             <Typography variant="h3">Время начала занятия</Typography>
 
             <Select>
-              <SelectTrigger>
-                <SelectValue placeholder="smt" />
+              <SelectTrigger className="shadow-sm">
+                <SelectValue defaultValue="14:00" placeholder="mst:00" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="smt">smt</SelectItem>
+                <SelectItem value="14:00">14:00</SelectItem>
               </SelectContent>
             </Select>
           </div>

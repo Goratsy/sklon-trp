@@ -1,45 +1,49 @@
-import { CalendarDays, Timer, User } from 'lucide-react';
+import { FormEvent } from 'react';
+import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 
 import { TariffCard } from '@/entities';
-import { Button, Carousel, Input, Typography } from '@/shared/ui';
+import { Button, Carousel, Typography } from '@/shared/ui';
+
+import { DrawerDuration } from './components/drawerDuration';
+import { DrawerInputDate } from './components/drawerInputDate';
+import { DrawerInputStudent } from './components/drawerInputStudent';
+import { defaultTariffsFormValues } from './tariffs.helpers';
+import { TariffsFormData } from './tariffs.types';
+
+const onSubmit: SubmitHandler<TariffsFormData> = (data) => {
+  console.group('Данные формы:');
+  console.log(data);
+  console.groupEnd();
+};
 
 export function Tariffs() {
+  const tariffForm = useForm({ defaultValues: defaultTariffsFormValues });
+  const { handleSubmit } = tariffForm;
+
+  const handleShowInstructor = (e: FormEvent) => {
+    e.preventDefault();
+    handleSubmit(onSubmit)();
+  };
+
   return (
     <div>
-      <form className="grid grid-cols-2 gap-2.5 px-[25px]">
-        <Input
-          className="col-span-1"
-          icon={<CalendarDays className="size-[17px] translate-x-px" />}
-          placeholder="Дата"
-          readOnly
-        />
+      <FormProvider {...tariffForm}>
+        <form className="grid grid-cols-2 gap-2.5 px-[25px]" onSubmit={handleShowInstructor}>
+          <DrawerInputDate />
+          <DrawerDuration />
+          <DrawerInputStudent />
 
-        <Input
-          className="col-span-1"
-          icon={<Timer className="size-[17px] translate-x-px" />}
-          placeholder="Продолжительность"
-          readOnly
-        />
+          <div className="col-span-2">
+            <Button className="mb-[7px]" type="submit" variant="confirm">
+              Показать тариф
+            </Button>
 
-        <div className="col-span-2">
-          <Input
-            className="block w-full"
-            icon={<User className="size-[17px] translate-x-px" />}
-            placeholder="Ученики"
-            readOnly
-          />
-        </div>
-
-        <div className="col-span-2">
-          <Button className=" mb-[7px]" variant="confirm">
-            Показать тариф
-          </Button>
-
-          <Typography className="text-center" color="destructive" variant="p">
-            *Стоимость указана за одного человека
-          </Typography>
-        </div>
-      </form>
+            <Typography className="text-center" color="destructive" variant="p">
+              *Стоимость указана за одного человека
+            </Typography>
+          </div>
+        </form>
+      </FormProvider>
 
       <div className="mt-5 flex flex-col gap-8">
         <div>
