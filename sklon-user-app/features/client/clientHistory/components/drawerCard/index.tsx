@@ -50,12 +50,12 @@ import { formatLessonsForAccordion } from './mockDataFormatter';
 //   };
 // }
 
-type DrawerLgCardProps = {
+type DrawerCardProps = {
   instructorCard: ReactNode;
   lesson: InstructorLgCardData;
 };
 
-export const DrawerLgCards: FC<DrawerLgCardProps> = ({ instructorCard, lesson }) => {
+export const DrawerCards: FC<DrawerCardProps> = ({ instructorCard, lesson }) => {
   const accordionItems = formatLessonsForAccordion(mockLessons);
 
   return (
@@ -195,5 +195,3 @@ export const DrawerLgCards: FC<DrawerLgCardProps> = ({ instructorCard, lesson })
     </Drawer>
   );
 };
-
-export default DrawerLgCards;

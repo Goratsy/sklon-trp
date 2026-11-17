@@ -18,7 +18,7 @@ interface UseVerifyPhoneReturn {
 export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
   const searchParams = useSearchParams();
   const mode = searchParams.get('mode');
-  const { login, register, registerTemporary } = useAuth();
+  const { login, register } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingSms, setIsSendingSms] = useState(false);
@@ -126,8 +126,8 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
 
       const approveResult = await api.auth.phoneApprovals.approve({
         body: {
-          approvalId: currentApprovalId,
           approvalCode: approvalCode,
+          approvalId: currentApprovalId,
           phoneNumber: normalizedPhone,
         },
       });
@@ -152,17 +152,15 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
         return;
       }
 
-      if ('response' in approveResult) {
-        if (!approveResult.response.ok) {
-          const status = approveResult.response.status;
-          if (status === 404) {
-            setError('Код подтверждения не найден или истек. Запросите новый код.');
-          } else {
-            setError('Ошибка подтверждения кода');
-          }
-          setIsLoading(false);
-          return;
+      if ('response' in approveResult && !approveResult.response.ok) {
+        const status = approveResult.response.status;
+        if (status === 404) {
+          setError('Код подтверждения не найден или истек. Запросите новый код.');
+        } else {
+          setError('Ошибка подтверждения кода');
         }
+        setIsLoading(false);
+        return;
       }
 
       // После успешного подтверждения используем approvalId для регистрации/входа
@@ -231,13 +229,13 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
         // Регистрируем с approvalId
         await register({
           age: registerData.age || undefined,
+          approvalId: currentApprovalId,
           email: registerData.email.trim(),
           firstName: firstName.trim(),
           gender: registerData.gender || undefined,
           lastName: lastName.trim() || undefined,
           middleName: middleName.trim() || undefined,
           phoneNumber: normalizedPhone,
-          approvalId: currentApprovalId,
         });
 
         // Очищаем данные регистрации и approvalId
@@ -247,10 +245,10 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
       } else {
         // Режим входа - используем loginClient с approvalId
         await login({
+          approvalId: currentApprovalId,
           method: 'phone-sms',
           phoneNumber: normalizedPhone,
           smsCode: code,
-          approvalId: currentApprovalId,
         });
 
         sessionStorage.removeItem('phoneApprovalId');

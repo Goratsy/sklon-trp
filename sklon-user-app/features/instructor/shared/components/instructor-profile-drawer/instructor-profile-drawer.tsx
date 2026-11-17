@@ -5,13 +5,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import CheckMark from '@/public/reactSVG/CheckMark';
+import type { InstructorReviewData } from '@/entities/instructor/review/instructor-review';
+
 import { InstructorRating, type RatingsDistribution } from '@/entities/instructor/rating';
 import { InstructorReview } from '@/entities/instructor/review';
-import type { InstructorReviewData } from '@/entities/instructor/review/instructor-review';
+import CheckMark from '@/public/reactSVG/CheckMark';
 import { useUser } from '@/shared/auth';
 import { cn } from '@/shared/lib/utils';
-import { Button, Drawer, DrawerContent, DrawerFooter, DrawerTitle, Typography } from '@/shared/ui';
+import { Button, Drawer, DrawerContent, DrawerTitle, Typography } from '@/shared/ui';
 
 interface InstructorProfileDrawerProps {
   /**
@@ -128,8 +129,8 @@ export function InstructorProfileDrawer({
   open,
   photoUrl,
   rating = 4.7,
-  reviews = mockReviews,
   ratingsDistribution = mockRatingsDistribution,
+  reviews = mockReviews,
   sport = 'Сноуборд',
 }: InstructorProfileDrawerProps): React.JSX.Element {
   const router = useRouter();
@@ -200,9 +201,9 @@ export function InstructorProfileDrawer({
           {isDescriptionOpen && (
             <div className="px-4 pb-4">
               {description ? (
-              <Typography color="muted" variant="p" weight="light">
-                {description}
-              </Typography>
+                <Typography color="muted" variant="p" weight="light">
+                  {description}
+                </Typography>
               ) : (
                 <Typography color="muted" variant="p" weight="light">
                   Описание пока не добавлено
@@ -258,12 +259,7 @@ export function InstructorProfileDrawer({
         {/* Кнопки действий */}
         <div className="w-full px-5 pb-6 pt-0">
           <div className="flex gap-3 w-full">
-            <Button
-              className="flex-1"
-              onClick={handleSettings}
-              size="default"
-              variant="confirm"
-            >
+            <Button className="flex-1" onClick={handleSettings} size="default" variant="confirm">
               Настройки
             </Button>
             <Button

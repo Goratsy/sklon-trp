@@ -1,9 +1,9 @@
 import { ReactNode } from 'react';
 
-import { InstructorLgCard, InstructorSmCard } from '@/entities';
+import { InstructorLgCard, InstructorLgCardData, InstructorSmCard } from '@/entities';
 import { TypeAccordion } from '@/shared/ui/';
 
-import DrawerLgCards from './components/drawerCard';
+import { DrawerCards } from './components/drawerCard';
 
 const mockPastLessons = [
   {
@@ -68,14 +68,21 @@ const mockUpcomingLessons = [
 const PastLessonsList: ReactNode = (
   <div className="flex flex-col gap-2.5 px-[25px]">
     {mockPastLessons.map((lesson, index) => (
-      <InstructorSmCard
-        date={lesson.date}
-        imageUrl={lesson.imageUrl}
+      <DrawerCards
+        instructorCard={
+          <InstructorSmCard
+            date={lesson.date}
+            imageUrl={lesson.imageUrl}
+            key={index}
+            location={lesson.location}
+            name={lesson.name}
+            resort={lesson.resort}
+            time={lesson.time}
+          />
+        }
         key={index}
-        location={lesson.location}
-        name={lesson.name}
-        resort={lesson.resort}
-        time={lesson.time}
+        // todo
+        lesson={lesson as unknown as InstructorLgCardData}
       />
     ))}
   </div>
@@ -84,7 +91,7 @@ const PastLessonsList: ReactNode = (
 const UpcomingLessonsList: ReactNode = (
   <div className="flex flex-col gap-2.5 px-[25px]">
     {mockUpcomingLessons.map((lesson, index) => (
-      <DrawerLgCards
+      <DrawerCards
         instructorCard={
           <InstructorLgCard
             action={() => {}}

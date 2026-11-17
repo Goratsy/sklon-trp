@@ -9,11 +9,10 @@ export {
   setAccessToken,
 } from './api-client';
 export type { Client, Options, TDataShape } from './api-client';
-// Re-export all types from types.gen
-export type * from './types.gen';
-
 // Re-export createClient and createConfig for client.gen.ts
 export { createClient } from './client/index';
-export { createConfig } from './client/utils.gen';
-export type { ClientOptions, Config } from './client/index';
 
+export type { ClientOptions, Config } from './client/index';
+export { createConfig } from './client/utils.gen';
+// Re-export all types from types.gen
+export type * from './types.gen';
