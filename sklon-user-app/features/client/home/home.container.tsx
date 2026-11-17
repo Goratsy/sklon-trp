@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, GetApiInstructorsByIdData } from '@/shared/api/client';
 
 import { buildUserPhotoUrl, toDateLabel, toTimeRange } from './home.helpers';
-import { mockInstructorsData } from './home.mock';
+// import { mockInstructorsData } from './home.mock';
 import { ApiResult, InstructorCardVM, WithHomePageDataProps } from './home.types';
 
 export function withHomeData<TProps extends object>(
@@ -88,16 +88,16 @@ export function withHomeData<TProps extends object>(
       };
     }, []);
 
-    let value = useMemo(() => ({ upcomingCards }), [upcomingCards]);
+    const value = useMemo(() => ({ upcomingCards }), [upcomingCards]);
 
     // TODO убрать перед продакшеном
-    const isDevMode = process.env.NODE_ENV === 'development';
+    // const isDevMode = process.env.NODE_ENV === 'development';
 
-    if (isDevMode) {
-      value = {
-        upcomingCards: mockInstructorsData,
-      };
-    }
+    // if (isDevMode) {
+    //   value = {
+    //     upcomingCards: mockInstructorsData,
+    //   };
+    // }
     // ====================================
 
     return <Component {...props} {...value} />;
