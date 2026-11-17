@@ -1,7 +1,4 @@
-import {
-  ScheduleDay,
-  ScheduleSlotClickPayload,
-} from '@/entities/common/schedule/helpers/schedule.types';
+import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
 // Генератор временных меток с интервалом 15 минут
 export const generateTimeLabels = (
@@ -155,12 +152,3 @@ export const mockDays: ScheduleDay[] = [
 
 // Временные метки с интервалом 15 минут (9:00 - 12:15)
 export const timeLabels15min = generateTimeLabels(9, 12, 15);
-
-// Функция для обработки клика по слоту
-export const handleScheduleSlotClick = (payload: ScheduleSlotClickPayload) => {
-  console.log('Слот расписания кликнут:', payload);
-  // Здесь может быть логика бронирования
-  if (payload.slot.status === 'available') {
-    console.log(`Бронируем слот ${payload.slot.id} на ${payload.day.label} ${payload.slot.start}`);
-  }
-};

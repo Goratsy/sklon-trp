@@ -1,11 +1,11 @@
-import { FC, HTMLAttributes } from 'react';
+import { type FC, type HTMLAttributes } from 'react';
 
 import { InstructorLgCard } from '@/entities';
 import { Carousel, Typography } from '@/shared/ui';
 
-import { InstructorLgCardData } from '../../home.types';
+import { InstructorCardVM } from '../../home.types';
 
-type HomeCarouselProps = HTMLAttributes<HTMLDivElement> & { instructors: InstructorLgCardData[] };
+type HomeCarouselProps = HTMLAttributes<HTMLDivElement> & { instructors: InstructorCardVM[] };
 
 export const HomeCarousel: FC<HomeCarouselProps> = ({ instructors, ...props }) => {
   return (
@@ -13,11 +13,12 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ instructors, ...props }) =
       <Typography className="text-center leading-none mb-5" color="primary" variant="h2">
         Предстоящие занятия
       </Typography>
+
       {instructors.length > 0 ? (
         <Carousel
           className="w-full"
-          classNameSlide="min-w-[290px] last:pr-4"
-          classNameSlideContainer="pr-4"
+          classNameSlide="min-w-[290px] last:pr-4 py-0"
+          classNameSlideContainer="pr-4 mb-0 py-0"
         >
           {instructors.map((instructor) => (
             <InstructorLgCard

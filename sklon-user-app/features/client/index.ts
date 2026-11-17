@@ -1,3 +1,3 @@
 export { ClientHistoryPage } from './clientHistory';
-export { HomePage } from './home';
+export { Home } from './home';
 export { SearchInstructors } from './searchInstructors';

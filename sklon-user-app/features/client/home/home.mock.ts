@@ -1,6 +1,6 @@
-import { InstructorLgCardData } from './home.types';
+import { InstructorCardVM } from './home.types';
 
-export const mockInstructorsData: InstructorLgCardData[] = [
+export const mockInstructorsData: InstructorCardVM[] = [
   {
     action: () => {},
     category: 'Профессионал',

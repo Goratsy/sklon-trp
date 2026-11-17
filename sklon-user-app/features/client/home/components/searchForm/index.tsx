@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 
 import { Button, Input, Typography } from '@/shared/ui';
@@ -17,6 +18,8 @@ const onSubmit: SubmitHandler<SearchFormData> = (data) => {
 };
 
 export const SearchForm = () => {
+  const router = useRouter();
+
   const methods = useForm<SearchFormData>({
     defaultValues: {
       dateData: {
@@ -40,6 +43,8 @@ export const SearchForm = () => {
 
   const handleShowInstructor = () => {
     handleSubmit(onSubmit)();
+
+    router.push('/search/instructors');
   };
 
   return (

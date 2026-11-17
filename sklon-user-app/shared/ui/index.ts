@@ -1,7 +1,6 @@
 export { type TypeAccordion, Accordion } from './accordion/accordion';
 export { Button } from './button/button';
-// TODO: Установить embla-carousel-react перед использованием
-// export { Carousel } from './carousel/carousel';
+export { Carousel } from './carousel/carousel';
 export { Checkbox } from './checkbox/checkbox';
 export { DevelopmentModal } from './development-modal';
 export {
@@ -10,7 +9,6 @@ export {
   DrawerOverlay,
   DrawerTrigger,
   DrawerLayout,
-  DrawerTitle,
   DrawerClose,
   DrawerContent,
   DrawerHeader,

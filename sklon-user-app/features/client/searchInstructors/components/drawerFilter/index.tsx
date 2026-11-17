@@ -15,12 +15,11 @@ import {
 } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
+import { DrawerFilterProps } from '../../searchInstructor.types';
 import { DrawerInputDate } from './components/drawerInputDate';
 import { DrawerInputResort } from './components/drawerInputResort';
 import { DrawerInputSport } from './components/drawerInputSport';
 import { DrawerInputStudent } from './components/drawerInputStudent';
-
-type DrawerFilterProps = { updateFilter: () => void };
 
 export const DrawerFilter: FC<DrawerFilterProps> = ({ updateFilter }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);

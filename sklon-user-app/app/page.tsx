@@ -1,20 +1,20 @@
-import { HomePage } from '@/features/client';
+import { Home } from '@/features/client';
 import { ProtectedRoute } from '@/shared/auth';
 
 /**
  * Главная страница приложения
  * TODO: Убрать проверку DEV_MODE перед продакшеном
  */
-export default function Home() {
+export default function HomePage() {
   const isDevMode = process.env.NODE_ENV === 'development';
 
   if (isDevMode) {
-    return <HomePage />;
+    return <Home />;
   }
 
   return (
     <ProtectedRoute requiredRole={['Client', 'WeakClient']}>
-      <HomePage />
+      <Home />
     </ProtectedRoute>
   );
 }

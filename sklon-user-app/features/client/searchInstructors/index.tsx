@@ -2,62 +2,34 @@
 
 import { Search } from 'lucide-react';
 import { useState } from 'react';
-import { FormProvider, SubmitHandler, useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import { InstructorMdCardData } from '@/entities/instructor/card/instructor-md-card';
 import { Button, Input, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { SearchFormData } from '../home/components/searchForm/searchForm.types';
 import { DrawerCard } from './components/drawerCard';
 import { DrawerFilter } from './components/drawerFilter';
+import { defaultFormValues, isSameDate, onSubmit } from './searchInstructor.helpers';
+import { SearchFormData } from './searchInstructor.types';
 import { formatDateToDisplay, mockDates, mockInstructors } from './searchInstructors.mock';
-
-const onSubmit: SubmitHandler<SearchFormData> = (data) => {
-  console.group('Данные формы:');
-  console.log(data);
-  console.groupEnd();
-};
-
-// Функция для сравнения дат (без времени)
-const isSameDate = (date1: Date | null, date2: Date | null): boolean => {
-  if (!date1 || !date2) return false;
-  return (
-    date1.getDate() === date2.getDate() &&
-    date1.getMonth() === date2.getMonth() &&
-    date1.getFullYear() === date2.getFullYear()
-  );
-};
 
 export const SearchInstructors = () => {
   const methods = useForm<SearchFormData>({
-    defaultValues: {
-      dateData: {
-        date: mockDates[0],
-        duration: null,
-        endTime: null,
-        startTime: null,
-      },
-      instructor: '',
-      resort: '',
-      sport: '',
-      students: {
-        adults: 0,
-        children: 0,
-        type: 'none',
-      },
-    },
+    defaultValues: defaultFormValues,
   });
 
   // const [instructors, setInstructors] = useState<InstructorCardProps[]>([]);
   const setInstructors = useState<InstructorMdCardData[]>([])[1];
 
   const { handleSubmit, register, setValue } = methods;
+
   const selectedDate = useWatch({
     control: methods.control,
     defaultValue: mockDates[0],
     name: 'dateData.date',
   });
+
   const updateFilter = () => {
     handleSubmit(onSubmit)();
 

@@ -185,16 +185,6 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-function DrawerTitle({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Title>) {
-  return (
-    <DrawerPrimitive.Title
-      className={cn('text-lg font-semibold leading-none tracking-tight', className)}
-      data-slot="drawer-title"
-      {...props}
-    />
-  );
-}
-
 function DrawerDescription({
   className,
   ...props
@@ -214,7 +204,6 @@ export {
   DrawerOverlay,
   DrawerTrigger,
   DrawerLayout,
-  DrawerTitle,
   DrawerClose,
   DrawerContent,
   DrawerHeader,

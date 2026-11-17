@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { FC } from 'react';
 
 import { InstructorMdCard, InstructorMdCardData } from '@/entities';
@@ -25,6 +26,12 @@ type DrawerCardProps = {
 };
 
 export const DrawerCard: FC<DrawerCardProps> = ({ data }) => {
+  const router = useRouter();
+
+  const handleSchedule = () => {
+    router.push('/client/schedule?from=schedule');
+  };
+
   return (
     <Drawer>
       <DrawerTrigger
@@ -46,7 +53,7 @@ export const DrawerCard: FC<DrawerCardProps> = ({ data }) => {
         <DrawerLayout
           contentClassName="w-full px-0"
           footer={
-            <DrawerFooter className="rounded-t-[30px] shadow-sm">
+            <DrawerFooter className="rounded-t-[30px] shadow-sm" onClick={handleSchedule}>
               <Button variant="confirm">Забронировать занятие</Button>
             </DrawerFooter>
           }
@@ -76,7 +83,7 @@ export const DrawerCard: FC<DrawerCardProps> = ({ data }) => {
           <div className="px-[25px] mb-5">
             <DrawerAccordion data={data} />
           </div>
-          <div className="">
+          <div>
             <DrawerSchedule />
           </div>
         </DrawerLayout>

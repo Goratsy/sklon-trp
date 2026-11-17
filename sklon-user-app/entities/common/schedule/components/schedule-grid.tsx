@@ -10,6 +10,7 @@ interface ScheduleGridProps {
   timeLabels: string[];
   columnCount: number;
   onSlotClick?: (_payload: ScheduleSlotClickPayload) => void;
+  readonly?: boolean;
 }
 
 /**
@@ -49,7 +50,13 @@ function calculateSkipCounters(days: ScheduleDay[], timeLabels: string[]): numbe
  * @param props - Свойства компонента
  * @returns JSX элемент сетки расписания
  */
-export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: ScheduleGridProps) {
+export function ScheduleGrid({
+  columnCount,
+  days,
+  onSlotClick,
+  readonly = false,
+  timeLabels,
+}: ScheduleGridProps) {
   const skipCounters = React.useMemo(
     () => calculateSkipCounters(days, timeLabels),
     [days, timeLabels],
@@ -88,7 +95,8 @@ export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: Sch
                   day={day}
                   dayIndex={dayIndex}
                   key={`${day.id}-${slotIndex}`}
-                  onClick={onSlotClick}
+                  onClick={readonly ? undefined : onSlotClick} // Не передаем обработчик в readonly режиме
+                  readonly={readonly} // Передаем параметр readonly
                   slot={slot}
                   slotIndex={slotIndex}
                   timeLabel={timeLabel}
