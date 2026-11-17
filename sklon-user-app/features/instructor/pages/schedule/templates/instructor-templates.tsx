@@ -122,7 +122,6 @@ export function InstructorTemplates(): React.JSX.Element {
   );
 
   const handleSave = React.useCallback(() => {
-    // TODO: Реализовать сохранение шаблона через API
     setEditingId(null);
     setIsCreatingNew(false);
   }, []);
@@ -204,7 +203,7 @@ export function InstructorTemplates(): React.JSX.Element {
 
       {/* continue button - в самом низу fixed */}
       <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4">
-        <div className="w-full max-w-md px-[29px]">
+        <div className="w-full max-w-md mx-auto">
           <Button
             className="bg-orange text-white hover:bg-orange/90 disabled:opacity-30 w-full"
             disabled={!selectedId}
@@ -325,7 +324,7 @@ export function InstructorTemplates(): React.JSX.Element {
               </div>
 
               {/* Кнопка Сохранить */}
-              <div className="flex justify-center mt-6 pb-4">
+              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
                 <Button
                   className="bg-orange text-white hover:bg-orange/90 w-full"
                   onClick={handleSave}

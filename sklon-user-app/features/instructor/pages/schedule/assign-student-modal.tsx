@@ -158,7 +158,6 @@ export function AssignStudentModal({
   const handleDelete = React.useCallback(
     (lessonNum: number) => {
       setSavedLessons((prev) => prev.filter((l) => l.number !== lessonNum));
-      // TODO: Реализовать удаление занятия через API
       if (lessonNum === lessonNumber && savedLessons.length === 0) {
         onOpenChange(false);
       }
@@ -482,7 +481,7 @@ export function AssignStudentModal({
         </div>
 
         {/* Кнопка Сохранить - всегда внизу */}
-        <div className="flex justify-center pb-4 pt-4 shrink-0 border-t border-secondary">
+        <div className="flex justify-center pb-4 pt-4 shrink-0 border-t border-secondary px-[25px] max-w-md mx-auto w-full">
           <Button
             className="bg-orange text-white hover:bg-orange/90 w-full"
             onClick={handleSave}

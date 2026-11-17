@@ -110,9 +110,7 @@ export function InstructorCart(): React.JSX.Element {
     [lessons],
   );
 
-  // Копирование ссылки на оплату
   const handleCopyPaymentLink = React.useCallback(async () => {
-    // TODO: Получить ссылку на оплату с бэкенда
     const paymentLink = 'https://payment.example.com/...';
 
     try {
@@ -298,9 +296,9 @@ export function InstructorCart(): React.JSX.Element {
 
         {/* Кнопка копирования ссылки на оплату или уведомление о копировании */}
         <div className="fixed bottom-0 left-0 right-0 px-[25px] pb-8 pt-4 bg-white border-t border-secondary">
-          <div className="w-full max-w-md px-[29px]">
+          <div className="w-full max-w-md mx-auto">
             <Button
-              className={`w-full rounded-lg ${
+              className={`w-full ${
                 isLinkCopied
                   ? 'bg-white text-primary border border-primary hover:bg-white'
                   : 'bg-primary text-white hover:bg-primary/90'

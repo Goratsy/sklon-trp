@@ -76,13 +76,10 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
       setIsLoading(true);
       setError(null);
 
-      // Используем мок данные для тестирования верстки
       if (useMock) {
-        // Имитируем задержку загрузки
         await new Promise((resolve) => {
           setTimeout(resolve, 500);
         });
-        // setClasses([]);
         setClasses(MOCK_CLASSES);
         setIsLoading(false);
         return;
@@ -168,26 +165,23 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
               })}`
             : '';
 
-        // Определяем тариф
         const tariff = item.instructionType === 'Child' ? 'Детский тариф' : 'Взрослый тариф';
 
-        // TODO: Получить фото ученика, курорт и место встречи из API
-        // Пока используем заглушки
         const studentPhotoUrl = item.instructor?.id
           ? `/api/users/${item.instructor.id}/photo`
           : '/placeholder-avatar.png';
 
         return {
-          chatId: item.id, // TODO: получить ID чата из API
+          chatId: item.id,
           date: formattedDate,
           id: item.id ?? 0,
-          isVerified: false, // TODO: получить из API
-          meetingPlace: 'Канатная дорога «Лунная Поляна»', // TODO: получить из API
-          resort: 'Горнолыжный курорт «Архыз»', // TODO: получить из API
+          isVerified: false,
+          meetingPlace: 'Канатная дорога «Лунная Поляна»',
+          resort: 'Горнолыжный курорт «Архыз»',
           sport: item.sport || 'Не указано',
           studentName,
           studentPhotoUrl,
-          studentsCount: 1, // TODO: получить из API
+          studentsCount: 1,
           tariff,
           time: formattedTime,
         };

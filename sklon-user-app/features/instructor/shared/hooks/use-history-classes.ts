@@ -88,9 +88,7 @@ export function useHistoryClasses(useMock = true): UseHistoryClassesReturn {
       setIsLoading(true);
       setError(null);
 
-      // Используем мок данные для тестирования верстки
       if (useMock) {
-        // Имитируем задержку загрузки
         await new Promise((resolve) => {
           setTimeout(resolve, 500);
         });
@@ -98,10 +96,6 @@ export function useHistoryClasses(useMock = true): UseHistoryClassesReturn {
         setIsLoading(false);
         return;
       }
-
-      // TODO: Добавить API метод для получения истории занятий
-      // const result = await api.instructions.getPast();
-      // Аналогично useUpcomingClasses, но для прошедших занятий
 
       setClasses([]);
     } catch (error_) {

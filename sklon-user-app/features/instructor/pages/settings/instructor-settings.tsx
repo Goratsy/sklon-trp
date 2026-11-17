@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import * as React from 'react';
 import { useState } from 'react';
 
 import { useAuth } from '@/shared/auth';
@@ -21,11 +20,7 @@ import {
   Typography,
 } from '@/shared/ui';
 
-/**
- * Страница настроек инструктора
- * @returns JSX элемент страницы настроек
- */
-export function InstructorSettings(): React.JSX.Element {
+export function InstructorSettings() {
   const router = useRouter();
   const { logout, user } = useAuth();
   const [description, setDescription] = useState('');
@@ -41,13 +36,8 @@ export function InstructorSettings(): React.JSX.Element {
   const maxDescriptionLength = 250;
   const descriptionLength = description.length;
 
-  /**
-   * Обработчик сохранения настроек
-   */
   const handleSave = async (): Promise<void> => {
-    // TODO: Реализовать сохранение настроек через API
     try {
-      // Здесь будет вызов API для сохранения настроек
       console.log('Сохранить настройки', {
         adultTariff,
         breakDuration,
@@ -59,25 +49,18 @@ export function InstructorSettings(): React.JSX.Element {
         phone,
         sport,
       });
-
-      // После успешного сохранения возвращаемся назад
       router.back();
     } catch (error) {
       console.error('Ошибка при сохранении настроек:', error);
-      // TODO: Показать сообщение об ошибке пользователю
     }
   };
 
-  /**
-   * Обработчик выхода из системы
-   */
   const handleLogout = async (): Promise<void> => {
     await logout();
   };
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
-      {/* Кнопка назад и заголовок */}
       <div className="flex items-center justify-center px-4 pt-4 pb-6">
         <div className="w-full max-w-[400px] flex items-center gap-4">
           <button
@@ -103,10 +86,8 @@ export function InstructorSettings(): React.JSX.Element {
         </div>
       </div>
 
-      {/* Форма настроек */}
       <div className="flex flex-1 flex-col items-center px-4 py-6">
         <div className="w-full max-w-[380px] flex flex-col gap-6">
-          {/* Описание */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="description">Описание</Label>
@@ -129,7 +110,6 @@ export function InstructorSettings(): React.JSX.Element {
             />
           </div>
 
-          {/* Групповые занятия */}
           <div className="flex items-center justify-between">
             <Label htmlFor="groupClasses">Групповые занятия</Label>
             <Toggle
@@ -139,7 +119,6 @@ export function InstructorSettings(): React.JSX.Element {
             />
           </div>
 
-          {/* Детский тариф */}
           <div className="flex items-center justify-between">
             <Label htmlFor="childrenTariff">Детский тариф</Label>
             <Toggle
@@ -149,7 +128,6 @@ export function InstructorSettings(): React.JSX.Element {
             />
           </div>
 
-          {/* Взрослый тариф */}
           <div className="flex items-center justify-between">
             <Label htmlFor="adultTariff">Взрослый тариф</Label>
             <Toggle
@@ -159,7 +137,6 @@ export function InstructorSettings(): React.JSX.Element {
             />
           </div>
 
-          {/* Вид спорта */}
           <div className="flex items-center justify-between gap-4 border-r border-secondary pr-4">
             <Label className="flex-shrink-0" htmlFor="sport">
               Вид спорта
@@ -176,7 +153,6 @@ export function InstructorSettings(): React.JSX.Element {
             </Select>
           </div>
 
-          {/* Перерывы между бронями */}
           <div className="flex items-center justify-between border-t border-border pt-2">
             <Label htmlFor="breaksEnabled">Перерывы между бронями</Label>
             <Toggle
@@ -186,7 +162,6 @@ export function InstructorSettings(): React.JSX.Element {
             />
           </div>
 
-          {/* Длительность перерыва */}
           {breaksEnabled && (
             <div className="flex items-center justify-between gap-4">
               <Label className="flex-shrink-0" htmlFor="breakDuration">
@@ -206,7 +181,6 @@ export function InstructorSettings(): React.JSX.Element {
             </div>
           )}
 
-          {/* Электронная почта */}
           <div className="flex flex-col gap-2 border-t border-border pt-2">
             <Label htmlFor="email">Электронная почта</Label>
             <Input
@@ -217,43 +191,42 @@ export function InstructorSettings(): React.JSX.Element {
             />
           </div>
 
-          {/* Номер телефона */}
           <div className="flex flex-col gap-2">
             <Label htmlFor="phone">Номер телефона</Label>
             <Input id="phone" onChange={(e) => setPhone(e.target.value)} type="tel" value={phone} />
           </div>
 
-          {/* Пользовательские соглашения */}
           <Link className="text-left font-light" href="/terms">
             Пользовательские соглашения
           </Link>
 
-          {/* Кнопка выхода */}
-          <Button
-            className={cn(
-              'bg-button-delete text-destructive hover:bg-button-delete/90',
-              'w-auto self-center px-8',
-            )}
-            onClick={handleLogout}
-            size="default"
-            variant="custom"
-          >
-            Выйти
-          </Button>
+          <div className="px-[25px] max-w-md mx-auto w-full">
+            <Button
+              className={cn(
+                'bg-button-delete text-destructive hover:bg-button-delete/90',
+                'w-full',
+              )}
+              onClick={handleLogout}
+              size="default"
+              variant="custom"
+            >
+              Выйти
+            </Button>
+          </div>
 
-          {/* Кнопка сохранения */}
-          <Button
-            className="bg-orange text-white hover:bg-orange/90 w-full"
-            onClick={handleSave}
-            size="default"
-            variant="custom"
-          >
-            Сохранить
-          </Button>
+          <div className="px-[25px] max-w-md mx-auto w-full">
+            <Button
+              className="bg-orange text-white hover:bg-orange/90 w-full"
+              onClick={handleSave}
+              size="default"
+              variant="custom"
+            >
+              Сохранить
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Навбар */}
       <Navbar
         numberOfMessages={0}
         paths={{

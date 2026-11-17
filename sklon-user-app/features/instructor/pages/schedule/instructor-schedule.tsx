@@ -24,14 +24,9 @@ interface InstructorScheduleProps {
   instructorType?: InstructorType;
 }
 
-/**
- * Компонент расписания инструктора
- * @param props - Свойства компонента
- * @returns JSX элемент расписания
- */
 export function InstructorSchedule({
   instructorType = 'open',
-}: InstructorScheduleProps): React.JSX.Element {
+}: InstructorScheduleProps) {
   const router = useRouter();
   const [days, setDays] = React.useState<ScheduleDay[]>(() => structuredClone(mockInstructorDays));
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
@@ -55,7 +50,6 @@ export function InstructorSchedule({
   const columnCount = days.length;
   const isOpen = instructorType === 'open';
 
-  // Получаем выбранные слоты (оранжевые, booked)
   const selectedSlots = React.useMemo(() => {
     const slots: Array<{ day: ScheduleDay; slotIndex: number; timeLabel: string }> = [];
     for (const day of days) {
@@ -90,18 +84,15 @@ export function InstructorSchedule({
     // Модальное окно остается открытым с новым номером занятия
   }, []);
 
-  // Функция для нахождения индекса слота по времени
   const findSlotIndex = React.useCallback((time: string): number => {
     return timeLabels15min.indexOf(time);
   }, []);
 
-  // Функция для преобразования длительности в количество слотов (15 минут = 1 слот)
   const durationToSlots = React.useCallback((duration: string): number => {
     const hours = Number.parseFloat(duration);
-    return Math.round(hours * 4); // 4 слота в час (15 минут каждый)
+    return Math.round(hours * 4);
   }, []);
 
-  // Функция для форматирования даты в формат subLabel (например "18 Января")
   const formatDateForSubLabel = React.useCallback((dateStr: string): string | null => {
     const parts = dateStr.split('.');
     if (parts.length !== 3) {
@@ -129,7 +120,6 @@ export function InstructorSchedule({
     return `${date.getDate()} ${months[date.getMonth()]}`;
   }, []);
 
-  // Обработчик сохранения занятия из модального окна (одно занятие)
   const handleSaveAssignedLesson = React.useCallback(
     (data: {
       date: string;
@@ -139,13 +129,11 @@ export function InstructorSchedule({
       adults?: number;
       children?: number;
     }) => {
-      // Эта функция вызывается для каждого занятия отдельно
       const formattedDate = formatDateForSubLabel(data.date);
       if (!formattedDate) {
         return;
       }
 
-      // Находим индекс дня в расписании по subLabel
       const dayIndex = days.findIndex((day) => day.subLabel === formattedDate);
 
       if (dayIndex === -1) {
@@ -160,7 +148,6 @@ export function InstructorSchedule({
       const slotsCount = durationToSlots(data.duration);
       const slotIndices: Array<{ dayIndex: number; slotIndex: number }> = [];
 
-      // Помечаем слоты как booked
       setDays((prevDays) => {
         const newDays = structuredClone(prevDays);
         const targetDay = newDays[dayIndex];
@@ -179,7 +166,6 @@ export function InstructorSchedule({
         return newDays;
       });
 
-      // Сохраняем информацию о назначенном занятии
       setAssignedLessons((prev) => [
         ...prev,
         {
@@ -196,7 +182,6 @@ export function InstructorSchedule({
     [days, findSlotIndex, durationToSlots, formatDateForSubLabel],
   );
 
-  // Обработчик сохранения всех занятий сразу из модального окна
   const handleSaveAllAssignedLessons = React.useCallback(
     (
       lessons: Array<{
@@ -220,7 +205,6 @@ export function InstructorSchedule({
 
       setDays((prevDays) => {
         const newDays = structuredClone(prevDays);
-        // Сбрасываем все booked слоты в available (кроме reserved)
         for (const day of newDays) {
           for (const slot of day.slots) {
             if (slot && slot.status === 'booked') {
@@ -229,7 +213,6 @@ export function InstructorSchedule({
           }
         }
 
-        // Применяем все занятия за один раз
         allSlotIndices = [];
 
         for (const lesson of lessons) {
@@ -277,13 +260,11 @@ export function InstructorSchedule({
         return newDays;
       });
 
-      // Обновляем список назначенных занятий после обновления days
       setAssignedLessons(allSlotIndices);
     },
     [findSlotIndex, durationToSlots, formatDateForSubLabel],
   );
 
-  // Обработчик очистки назначенных слотов
   const handleClearAssignedSlots = React.useCallback(() => {
     setDays((prevDays) => {
       const newDays = structuredClone(prevDays);
@@ -291,7 +272,6 @@ export function InstructorSchedule({
         for (const { dayIndex, slotIndex } of lesson.slotIndices) {
           const slot = newDays[dayIndex]?.slots[slotIndex];
           if (slot && slot.status === 'booked') {
-            // Возвращаем только если слот был booked (не reserved)
             slot.status = 'available';
           }
         }
@@ -301,9 +281,7 @@ export function InstructorSchedule({
     setAssignedLessons([]);
   }, [assignedLessons]);
 
-  // Обработчик продолжения
   const handleContinue = React.useCallback(() => {
-    // Преобразуем assignedLessons в формат для корзины
     const lessonsToCart = assignedLessons.map((lesson) => ({
       adults: lesson.adults,
       children: lesson.children,
@@ -313,10 +291,7 @@ export function InstructorSchedule({
       startTime: lesson.startTime,
     }));
 
-    // Сохраняем данные в sessionStorage для передачи на страницу корзины
     sessionStorage.setItem('instructor-cart-lessons', JSON.stringify(lessonsToCart));
-
-    // Переходим на страницу корзины
     router.push('/instructor/schedule/cart');
   }, [assignedLessons, router]);
 
@@ -324,19 +299,12 @@ export function InstructorSchedule({
     setIsInstructionModalOpen(true);
   }, []);
 
-  /**
-   * Обработчик клика по слоту расписания
-   * В режиме редактирования: переключает между available/unavailable
-   * В обычном режиме: переключает между available и booked (оранжевый)
-   */
   const handleScheduleSlotClick = React.useCallback(
     (payload: ScheduleSlotClickPayload) => {
       const { dayIndex, slotIndex } = payload;
       const slot = payload.slot;
 
       if (isEditMode) {
-        // В режиме редактирования: клик по слотам делает их оранжевыми (booked - выбранными)
-        // Нельзя изменять забронированные слоты
         if (slot.status === 'reserved') {
           return;
         }
@@ -347,31 +315,25 @@ export function InstructorSchedule({
           const targetSlot = targetDay.slots[slotIndex];
 
           if (targetSlot) {
-            // Переключаем: available -> booked (оранжевый), booked -> available
             switch (targetSlot.status) {
               case 'available': {
                 targetSlot.status = 'booked';
-
                 break;
               }
               case 'booked': {
                 targetSlot.status = 'available';
-
                 break;
               }
               case 'unavailable': {
                 targetSlot.status = 'booked';
-
                 break;
               }
-              // No default
             }
           }
 
           return newDays;
         });
       } else {
-        // В обычном режиме: переключаем между available и booked (оранжевый)
         if (slot.status !== 'available' && slot.status !== 'booked') {
           return;
         }
@@ -382,7 +344,6 @@ export function InstructorSchedule({
           const targetSlot = targetDay.slots[slotIndex];
 
           if (targetSlot) {
-            // Переключаем статус: available -> booked, booked -> available
             targetSlot.status = targetSlot.status === 'available' ? 'booked' : 'available';
           }
 
@@ -393,17 +354,11 @@ export function InstructorSchedule({
     [isEditMode],
   );
 
-  /**
-   * Обработчик закрытия выбранных слотов (открывает модальное окно)
-   */
   const handleCloseSlots = React.useCallback(() => {
     setSlotsModalMode('close');
     setIsOpenSlotsModalOpen(true);
   }, []);
 
-  /**
-   * Обработчик открытия модального окна с выбранными слотами
-   */
   const handleOpenSlots = React.useCallback(() => {
     setSlotsModalMode('open');
     setIsOpenSlotsModalOpen(true);
@@ -411,7 +366,6 @@ export function InstructorSchedule({
 
   return (
     <section className="relative pt-4 pb-8 w-full max-w-[400px] mx-auto min-h-screen bg-background">
-      {/* Заголовок с навигацией */}
       <div className="relative flex items-center justify-between gap-2 px-5 mb-4">
         <BackLink />
 
@@ -437,7 +391,6 @@ export function InstructorSchedule({
         {!isOpen && <div className="w-8" />}
       </div>
 
-      {/* Сетка расписания */}
       <div className="pl-2.5 pb-40">
         <ScheduleGrid
           columnCount={columnCount}
@@ -447,7 +400,6 @@ export function InstructorSchedule({
         />
       </div>
 
-      {/* Легенда - показываем всегда, но кнопки скрываем если есть назначенные слоты */}
       <ScheduleLegend>
         {assignedLessons.length === 0 && (
           <>
@@ -522,9 +474,6 @@ export function InstructorSchedule({
         )}
       </ScheduleLegend>
 
-      {/* Кнопка Сохранить только когда открыто модальное окно "Открыть слоты" - теперь внутри модального окна */}
-
-      {/* Модальное окно с инструкцией для открытого инструктора */}
       {isOpen && (
         <ScheduleInstructionModal
           onOpenChange={setIsInstructionModalOpen}
@@ -532,7 +481,6 @@ export function InstructorSchedule({
         />
       )}
 
-      {/* Модальное окно для открытия слотов */}
       {isOpen && isEditMode && (
         <OpenSlotsModal
           days={days}
@@ -544,7 +492,6 @@ export function InstructorSchedule({
         />
       )}
 
-      {/* Модальное окно для назначения ученика */}
       <AssignStudentModal
         lessonNumber={currentLessonNumber}
         onAddLesson={handleAddLesson}
@@ -563,10 +510,9 @@ export function InstructorSchedule({
         open={isAssignStudentModalOpen}
       />
 
-      {/* Кнопки Очистить и Продолжить - показываются когда есть назначенные слоты */}
       {assignedLessons.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
-          <div className="w-full max-w-md px-[29px] grid grid-cols-2 gap-2.5">
+          <div className="w-full max-w-md grid grid-cols-2 gap-2.5">
             <Button
               className="font-medium w-full bg-white border border-secondary text-secondary-foreground"
               onClick={handleClearAssignedSlots}

@@ -485,8 +485,12 @@ export function TemplateInstall(): React.JSX.Element {
 
       {/* install - fixed button at bottom */}
       <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center px-[25px] py-4 bg-background border-t border-secondary">
-        <div className="w-full max-w-md px-[29px]">
-          <Button className="w-full bg-primary text-white rounded-xl" onClick={handleInstall}>
+        <div className="w-full max-w-md mx-auto">
+          <Button
+            className="w-full bg-primary text-white"
+            onClick={handleInstall}
+            size="default"
+          >
             Установить
           </Button>
         </div>
@@ -592,7 +596,7 @@ export function TemplateInstall(): React.JSX.Element {
               </div>
 
               {/* Кнопка Сохранить */}
-              <div className="flex justify-center mt-6 pb-4">
+              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
                 <Button
                   className="bg-orange text-white hover:bg-orange/90 w-full"
                   onClick={handleSave}
@@ -709,12 +713,15 @@ export function TemplateInstall(): React.JSX.Element {
                   Хотите внести дополнительные изменения?
                 </Typography>
 
-                <Button
-                  className="w-full bg-primary text-white rounded-xl"
-                  onClick={handleEditSchedule}
-                >
-                  Редактировать расписание
-                </Button>
+                <div className="px-[25px] max-w-md mx-auto w-full">
+                  <Button
+                    className="w-full bg-primary text-white"
+                    onClick={handleEditSchedule}
+                    size="default"
+                  >
+                    Редактировать расписание
+                  </Button>
+                </div>
               </div>
             </div>
           </DrawerContent>

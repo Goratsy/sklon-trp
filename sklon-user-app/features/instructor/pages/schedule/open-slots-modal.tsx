@@ -148,7 +148,6 @@ export function OpenSlotsModal({
   const [periods, setPeriods] = React.useState<Period[]>([]);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
-  const drawerCloseRef = React.useRef<HTMLButtonElement>(null);
 
   React.useEffect(() => {
     setMounted(true);
@@ -195,11 +194,7 @@ export function OpenSlotsModal({
     [],
   );
 
-  /**
-   * Обработчик сохранения
-   */
   const handleSave = React.useCallback(() => {
-    // TODO: Реализовать отправку данных на бэкенд
     if (onSave) {
       onSave(periods);
     }
@@ -238,7 +233,7 @@ export function OpenSlotsModal({
           <DrawerTitle className="sr-only">
             {mode === 'open' ? 'Открыть слоты' : 'Закрыть слоты'}
           </DrawerTitle>
-          <DrawerClose className="hidden" ref={drawerCloseRef} />
+          <DrawerClose className="hidden" />
           <div className="flex flex-col gap-4 p-6">
             {/* Заголовок с кнопкой закрытия */}
             <div className="flex items-center justify-between shrink-0">
@@ -342,9 +337,9 @@ export function OpenSlotsModal({
 
             {/* Кнопка добавления периода */}
             <Button
-              className="w-full shrink-0 bg-button-primary"
+              className="w-full shrink-0 h-[65px] rounded-[22px] bg-button-primary"
               onClick={handleAddPeriod}
-              size="default"
+              size="custom"
               variant="confirm"
             >
               Добавить период +
@@ -361,19 +356,21 @@ export function OpenSlotsModal({
             className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[400px] z-[100] px-5 pb-5"
             style={{ pointerEvents: 'auto' }}
           >
-            <Button
-              className="w-full bg-orange text-white hover:bg-orange/90"
-              onClick={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                handleSave();
-              }}
-              size="default"
-              type="button"
-              variant="custom"
-            >
-              Сохранить
-            </Button>
+            <div className="px-[25px] max-w-md mx-auto w-full">
+              <Button
+                className="w-full bg-orange text-white hover:bg-orange/90"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  handleSave();
+                }}
+                size="default"
+                type="button"
+                variant="custom"
+              >
+                Сохранить
+              </Button>
+            </div>
           </div>,
           document.body,
         )}
