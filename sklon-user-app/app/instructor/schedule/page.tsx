@@ -12,6 +12,8 @@ import { ProtectedRoute, useIsClosedInstructor } from '@/shared/auth';
 function InstructorScheduleContent() {
   const isDevMode = process.env.NODE_ENV === 'development';
   const searchParams = useSearchParams();
+
+  // Всегда вызываем хук, чтобы соблюдать правила хуков
   const isClosedInstructor = useIsClosedInstructor();
 
   // Для тестирования можно использовать query параметр: ?type=closed или ?type=open
@@ -22,8 +24,8 @@ function InstructorScheduleContent() {
   if (typeParam) {
     // Query параметр имеет приоритет для тестирования
     instructorType = typeParam === 'closed' ? 'closed' : 'open';
-  } else {
-    // Определяем тип из данных пользователя
+  } else if (!isDevMode) {
+    // Определяем тип из данных пользователя только в продакшене
     instructorType = isClosedInstructor ? 'closed' : 'open';
   }
 
