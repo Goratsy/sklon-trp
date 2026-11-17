@@ -13,7 +13,7 @@ export default function HomePage() {
   }
 
   return (
-    <ProtectedRoute requiredRole={['Client', 'WeakClient']}>
+    <ProtectedRoute requiredRole={['Client']}>
       <Home />
     </ProtectedRoute>
   );

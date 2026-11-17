@@ -153,16 +153,16 @@ export function InstructorTemplates(): React.JSX.Element {
           variant="h2"
           weight="medium"
         >
-          Шаблоны
-        </Typography>
-        <button
-          aria-label="Информация о шаблонах"
+            Шаблоны
+          </Typography>
+          <button
+            aria-label="Информация о шаблонах"
           className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
-          onClick={handleInfoClick}
-          type="button"
-        >
-          <Info className="size-5" />
-        </button>
+            onClick={handleInfoClick}
+            type="button"
+          >
+            <Info className="size-5" />
+          </button>
       </div>
 
       {/* content - по центру */}

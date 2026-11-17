@@ -53,6 +53,7 @@ export interface LoginCredentials {
   password?: string;
   smsCode?: string;
   method: AuthMethod;
+  approvalId?: string;
 }
 
 // Данные для регистрации клиента
@@ -63,10 +64,11 @@ export interface RegisterClientData {
   middleName?: string;
   email: string;
   phoneNumber: string;
-  password: string;
-  confirmPassword: string;
+  password?: string;
+  confirmPassword?: string;
   gender?: string;
   age?: string;
+  approvalId?: string;
 }
 
 // Данные для временной регистрации

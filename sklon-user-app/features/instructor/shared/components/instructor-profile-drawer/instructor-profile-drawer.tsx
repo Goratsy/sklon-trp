@@ -200,9 +200,9 @@ export function InstructorProfileDrawer({
           {isDescriptionOpen && (
             <div className="px-4 pb-4">
               {description ? (
-                <Typography color="muted" variant="p" weight="light">
-                  {description}
-                </Typography>
+              <Typography color="muted" variant="p" weight="light">
+                {description}
+              </Typography>
               ) : (
                 <Typography color="muted" variant="p" weight="light">
                   Описание пока не добавлено

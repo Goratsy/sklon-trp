@@ -408,76 +408,76 @@ export function InstructorSchedule({
       </div>
 
       {assignedLessons.length === 0 && (
-        <ScheduleLegend>
-          {isOpen ? (
-            isEditMode ? (
-              <>
-                <div className="grid grid-cols-2 gap-2.5 w-full">
-                  <Button
-                    className="font-medium w-full"
-                    onClick={handleCloseSlots}
-                    variant="ghost"
-                  >
-                    Закрыть слоты
-                  </Button>
-                  <Button
-                    className="font-medium w-full"
-                    onClick={handleOpenSlots}
-                    variant="confirm"
-                  >
-                    Открыть слоты
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex flex-col gap-2.5 w-full">
+      <ScheduleLegend>
+            {isOpen ? (
+              isEditMode ? (
+                <>
                   <div className="grid grid-cols-2 gap-2.5 w-full">
                     <Button
                       className="font-medium w-full"
-                      onClick={handleEditSchedule}
-                      variant="confirm"
+                      onClick={handleCloseSlots}
+                      variant="ghost"
                     >
-                      Редактировать
+                      Закрыть слоты
                     </Button>
                     <Button
                       className="font-medium w-full"
-                      onClick={handleTemplates}
+                      onClick={handleOpenSlots}
                       variant="confirm"
                     >
-                      Шаблоны
+                      Открыть слоты
                     </Button>
                   </div>
-                  <Button
-                    className="font-medium w-full"
-                    onClick={handleAssignStudent}
-                    variant="confirm"
-                  >
-                    Назначить своего ученика
-                  </Button>
-                </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-2.5 w-full">
+                    <div className="grid grid-cols-2 gap-2.5 w-full">
+                      <Button
+                        className="font-medium w-full"
+                        onClick={handleEditSchedule}
+                        variant="confirm"
+                      >
+                        Редактировать
+                      </Button>
+                      <Button
+                        className="font-medium w-full"
+                        onClick={handleTemplates}
+                        variant="confirm"
+                      >
+                        Шаблоны
+                      </Button>
+                    </div>
+                    <Button
+                      className="font-medium w-full"
+                      onClick={handleAssignStudent}
+                      variant="confirm"
+                    >
+                      Назначить своего ученика
+                    </Button>
+                  </div>
+                </>
+              )
+            ) : (
+              <>
+                <Button
+                  className="text-[13px] w-full"
+                  onClick={handleAssignStudent}
+                  variant="confirm"
+                >
+                  Назначить своего ученика
+                </Button>
+                <button
+                  className="text-secondary-gray-light text-[10px] text-center w-full cursor-pointer duration-200 hover:opacity-70"
+                  onClick={handleInfoClick}
+                  type="button"
+                >
+                  Редактировать расписание → инфо
+                </button>
               </>
-            )
-          ) : (
-            <>
-              <Button
-                className="text-[13px] w-full"
-                onClick={handleAssignStudent}
-                variant="confirm"
-              >
-                Назначить своего ученика
-              </Button>
-              <button
-                className="text-secondary-gray-light text-[10px] text-center w-full cursor-pointer duration-200 hover:opacity-70"
-                onClick={handleInfoClick}
-                type="button"
-              >
-                Редактировать расписание → инфо
-              </button>
-            </>
-          )}
+            )}
         </ScheduleLegend>
-      )}
+        )}
 
       {isOpen && (
         <ScheduleInstructionModal

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, type ReactNode, useCallback, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useEffect, useState, useMemo } from 'react';
 
 import type { Role } from '@/shared/api/types.gen';
 
@@ -12,6 +12,23 @@ import type { AuthState, AuthTokens, LoginCredentials, RegisterClientData, User 
 import { normalizeAuthError } from './common/error-messages';
 import { authStorage } from './storage';
 import { normalizePhoneNumber } from './utils';
+
+/**
+ * Определяет URL по умолчанию для роли пользователя
+ */
+function getDefaultUrlForRole(role?: Role): string {
+  switch (role) {
+    case 'Instructor':
+      return '/instructor';
+    case 'Client':
+      return '/';
+    case 'Admin':
+    case 'Owner':
+      return '/instructor';
+    default:
+      return '/';
+  }
+}
 
 interface AuthContextValue extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
@@ -32,10 +49,6 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-/*
-  Провайдер авторизации
-  Управляет состоянием авторизации, токенами и пользователем
- */
 export function AuthProvider({ children }: AuthProviderProps) {
   const router = useRouter();
   const [state, setState] = useState<AuthState>({
@@ -45,8 +58,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     user: null,
   });
 
-  // Загружает данные пользователя из API
-
   const loadUser = useCallback(async (): Promise<void> => {
     try {
       const result = await api.users.getCurrent();
@@ -54,7 +65,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const error = 'error' in result ? result.error : null;
 
       if (error || !user) {
-        throw new Error(error ? String(error) : 'Не удалось загрузить данные пользователя');
+        const errorMessage = error ? String(error) : 'Не удалось загрузить данные пользователя';
+        const isCorsError =
+          errorMessage.includes('Failed to fetch') ||
+          errorMessage.includes('CORS') ||
+          errorMessage.includes('network');
+
+        if (isCorsError && process.env.NODE_ENV === 'development') {
+          console.warn('[Auth] CORS: Не удалось загрузить данные пользователя');
+        } else if (!isCorsError) {
+          console.error('[Auth] Ошибка загрузки пользователя:', errorMessage);
+        }
+        setState((prev) => ({
+          ...prev,
+          isLoading: false,
+        }));
+        return;
       }
 
       setState((prev) => ({
@@ -72,34 +98,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
           error.message.includes('CORS') ||
           error.message.includes('network'));
 
-      if (isCorsError) {
-        console.error('[Auth] ОШИБКА CORS: Не удалось загрузить данные пользователя');
-        console.error('[Auth] Детали ошибки CORS:', {
-          endpoint: '/api/users/current',
-          issue: 'Preflight OPTIONS запрос не прошел или отсутствуют CORS заголовки',
-          message: error instanceof Error ? error.message : String(error),
-          solution: 'Бэкенд должен настроить CORS для эндпоинта /api/users/current',
-          type: 'Нарушение политики CORS',
-        });
-      } else {
+      if (isCorsError && process.env.NODE_ENV === 'development') {
+        console.warn('[Auth] CORS: Не удалось загрузить данные пользователя');
+      } else if (!isCorsError) {
         console.error('[Auth] Ошибка загрузки пользователя:', error);
-        if (error instanceof Error) {
-          console.error('[Auth] Детали ошибки:', {
-            message: error.message,
-            name: error.name,
-            stack: error.stack,
-          });
-        }
       }
-      setState((prev) => ({
-        ...prev,
-        isLoading: false,
-      }));
-      throw error;
+      setState((prev) => ({ ...prev, isLoading: false }));
     }
   }, []);
-
-  // Инициализация: проверка сохраненных токенов
 
   useEffect(() => {
     const initAuth = async (): Promise<void> => {
@@ -118,7 +124,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
           user,
         });
         // Загружаем актуальные данные пользователя
-        await loadUser();
+        try {
+          await loadUser();
+        } catch (loadError) {
+          const isCorsError =
+            loadError instanceof TypeError &&
+            (loadError.message.includes('Failed to fetch') ||
+              loadError.message.includes('CORS') ||
+              loadError.message.includes('network'));
+
+          if (isCorsError && process.env.NODE_ENV === 'development') {
+            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя при инициализации');
+          } else if (!isCorsError) {
+            console.error('[Auth] Ошибка загрузки пользователя при инициализации:', loadError);
+          }
+        }
       } else {
         authStorage.clear();
         clearAccessToken();
@@ -133,8 +153,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     void initAuth();
   }, [loadUser]);
-
-  // Вход в систему
 
   const login = useCallback(
     async (credentials: LoginCredentials): Promise<void> => {
@@ -151,7 +169,119 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         const phoneNumber = normalizePhoneNumber(credentials.phoneNumber);
 
-        // Для phone-sms используем SMS код, для phone-password - пароль
+        // Для phone-sms с approvalId используем loginClient, иначе используем обычный login
+        if (credentials.method === 'phone-sms' && credentials.approvalId) {
+          // Используем loginClient для клиентов с подтверждением телефона
+          const result = await api.auth.loginClient({
+            body: {
+              phoneNumber: phoneNumber,
+              approvalId: credentials.approvalId,
+            },
+          });
+
+          if ('error' in result && result.error) {
+            const errorData = result.error;
+            let errorMessage = 'Ошибка входа';
+
+            if (typeof errorData === 'string') {
+              errorMessage = errorData;
+            } else if (errorData && typeof errorData === 'object') {
+              const errorObj = errorData as Record<string, unknown>;
+
+              // Обработка Problem Details for HTTP APIs (RFC 7807)
+              if ('detail' in errorObj && errorObj.detail) {
+                errorMessage = String(errorObj.detail);
+              } else if ('title' in errorObj && errorObj.title) {
+                errorMessage = String(errorObj.title);
+              } else if ('message' in errorObj && errorObj.message) {
+                errorMessage = String(errorObj.message);
+              } else if ('error' in errorObj && errorObj.error) {
+                errorMessage = String(errorObj.error);
+              }
+
+              // Проверяем на ошибку 403 с errorCode device_not_confirmed
+              if (
+                'errorCode' in errorObj &&
+                errorObj.errorCode === 'device_not_confirmed' &&
+                credentials.phoneNumber
+              ) {
+                // Перенаправляем на страницу подтверждения
+                router.push(`/verify-phone?phone=${encodeURIComponent(credentials.phoneNumber)}&mode=login`);
+                throw new Error('Требуется подтверждение телефона');
+              }
+            }
+
+            throw new Error(errorMessage);
+          }
+
+          const data = 'data' in result ? result.data : null;
+          if (!data) {
+            throw new Error('Ошибка входа. Сервер не вернул данные.');
+          }
+
+          const tokens: AuthTokens = {
+            accessToken: data.accessToken,
+            expiresInMinutes: data.expiresInMinutes,
+            tokenType: data.tokenType,
+          };
+
+          setAccessToken(data.accessToken);
+          authStorage.setAccessToken(data.accessToken);
+          if (data.expiresInMinutes) {
+            authStorage.setTokenExpiresAt(data.expiresInMinutes);
+          }
+
+          setState((prev) => ({
+            ...prev,
+            isAuthenticated: true,
+            isLoading: false,
+            tokens,
+          }));
+
+          try {
+            await loadUser();
+          } catch (loadError) {
+            const isCorsError =
+              loadError instanceof TypeError &&
+              (loadError.message.includes('Failed to fetch') ||
+                loadError.message.includes('CORS') ||
+                loadError.message.includes('network'));
+
+            if (isCorsError && process.env.NODE_ENV === 'development') {
+              console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+            } else if (!isCorsError) {
+              console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+            }
+          }
+
+          let currentUser: User | null = null;
+          try {
+            await loadUser();
+            currentUser = authStorage.getUser<User>();
+          } catch (loadError) {
+            const isCorsError =
+              loadError instanceof TypeError &&
+              (loadError.message.includes('Failed to fetch') ||
+                loadError.message.includes('CORS') ||
+                loadError.message.includes('network'));
+
+            if (isCorsError && process.env.NODE_ENV === 'development') {
+              console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+            } else if (!isCorsError) {
+              console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+            }
+          }
+
+          const returnUrl = sessionStorage.getItem('returnUrl');
+          const defaultUrl = getDefaultUrlForRole(currentUser?.role);
+          router.push(returnUrl || defaultUrl);
+          if (returnUrl) {
+            sessionStorage.removeItem('returnUrl');
+          }
+          return;
+        }
+
+        // Для phone-password или phone-sms без approvalId используем обычный login
         const passwordOrCode =
           credentials.method === 'phone-sms' ? credentials.smsCode : credentials.password;
 
@@ -239,31 +369,37 @@ export function AuthProvider({ children }: AuthProviderProps) {
               loadError.message.includes('CORS') ||
               loadError.message.includes('network'));
 
-          if (isCorsError) {
-            console.error(
-              '[Auth] ОШИБКА CORS: Не удалось загрузить данные пользователя после входа',
-            );
-            console.error(
-              '[Auth] Вход выполнен успешно, но данные пользователя не могут быть загружены из-за CORS',
-            );
-            console.error('[Auth] Бэкенд должен исправить CORS для: GET /api/users/current');
-            console.error('[Auth] Пользователь аутентифицирован, но данные профиля недоступны');
-          } else {
-            console.error(
-              '[Auth] Не удалось загрузить данные пользователя после входа:',
-              loadError,
-            );
-            if (loadError instanceof Error) {
-              console.error('[Auth] Детали ошибки загрузки:', {
-                message: loadError.message,
-                name: loadError.name,
-                stack: loadError.stack,
-              });
-            }
+          if (isCorsError && process.env.NODE_ENV === 'development') {
+            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+          } else if (!isCorsError) {
+            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
           }
         }
 
-        router.push('/');
+        let currentUser: User | null = null;
+        try {
+          await loadUser();
+          currentUser = authStorage.getUser<User>();
+        } catch (loadError) {
+          const isCorsError =
+            loadError instanceof TypeError &&
+            (loadError.message.includes('Failed to fetch') ||
+              loadError.message.includes('CORS') ||
+              loadError.message.includes('network'));
+
+          if (isCorsError && process.env.NODE_ENV === 'development') {
+            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+          } else if (!isCorsError) {
+            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+          }
+        }
+
+        const returnUrl = sessionStorage.getItem('returnUrl');
+        const defaultUrl = getDefaultUrlForRole(currentUser?.role);
+        router.push(returnUrl || defaultUrl);
+        if (returnUrl) {
+          sessionStorage.removeItem('returnUrl');
+        }
       } catch (error) {
         setState((prev) => ({
           ...prev,
@@ -275,16 +411,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [loadUser, router],
   );
 
-  // Регистрация клиента
-
   const register = useCallback(
     async (data: RegisterClientData): Promise<void> => {
       try {
         setState((prev) => ({ ...prev, isLoading: true }));
-
-        if (data.password !== data.confirmPassword) {
-          throw new Error('Пароли не совпадают');
-        }
 
         const phoneNumber = normalizePhoneNumber(data.phoneNumber);
 
@@ -299,21 +429,35 @@ export function AuthProvider({ children }: AuthProviderProps) {
           throw new Error('Возраст должен быть положительным числом');
         }
 
-        const queryParams: {
-          Email: string;
-          FirstName: string;
-          LastName?: string;
-          Password: string;
-          PhoneNumber: string;
-          Gender: 'Male' | 'Female' | 'NotStated';
-          Age?: number;
+        const bodyParams: {
+          firstName: string;
+          lastName?: string | null;
+          email?: string;
+          age?: number | null;
+          gender?: 'Male' | 'Female' | 'NotStated';
+          phoneNumber: string;
+          approvalId?: string;
         } = {
-          Email: data.email.trim(),
-          FirstName: data.firstName.trim(),
-          Gender: genderMap[data.gender || 'not-stated'] || 'NotStated',
-          Password: data.password,
-          PhoneNumber: phoneNumber,
+          firstName: data.firstName.trim(),
+          phoneNumber: phoneNumber,
         };
+
+        // Добавляем approvalId если он передан
+        if (data.approvalId) {
+          bodyParams.approvalId = data.approvalId;
+        }
+
+        if (data.email && data.email.trim()) {
+          bodyParams.email = data.email.trim();
+        }
+
+        if (data.gender) {
+          bodyParams.gender = genderMap[data.gender] || 'NotStated';
+        }
+
+        if (ageNumber && ageNumber > 0) {
+          bodyParams.age = ageNumber;
+        }
 
         // Если есть отчество, добавляем его к фамилии через пробел
         if (data.lastName && data.lastName.trim()) {
@@ -321,18 +465,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
             data.middleName && data.middleName.trim()
               ? `${data.lastName.trim()} ${data.middleName.trim()}`
               : data.lastName.trim();
-          queryParams.LastName = lastNameWithMiddle;
+          bodyParams.lastName = lastNameWithMiddle;
         } else if (data.middleName && data.middleName.trim()) {
           // Если есть только отчество без фамилии, отправляем его как фамилию
-          queryParams.LastName = data.middleName.trim();
-        }
-
-        if (ageNumber && ageNumber > 0) {
-          queryParams.Age = ageNumber;
+          bodyParams.lastName = data.middleName.trim();
         }
 
         const result = await api.auth.registerClient({
-          query: queryParams,
+          body: bodyParams,
         });
 
         if ('error' in result && result.error) {
@@ -393,31 +533,37 @@ export function AuthProvider({ children }: AuthProviderProps) {
               loadError.message.includes('CORS') ||
               loadError.message.includes('network'));
 
-          if (isCorsError) {
-            console.error(
-              '[Auth] ОШИБКА CORS: Не удалось загрузить данные пользователя после регистрации',
-            );
-            console.error(
-              '[Auth] Регистрация выполнена успешно, но данные пользователя не могут быть загружены из-за CORS',
-            );
-            console.error('[Auth] Бэкенд должен исправить CORS для: GET /api/users/current');
-            console.error('[Auth] Пользователь аутентифицирован, но данные профиля недоступны');
-          } else {
-            console.error(
-              '[Auth] Не удалось загрузить данные пользователя после регистрации:',
-              loadError,
-            );
-            if (loadError instanceof Error) {
-              console.error('[Auth] Детали ошибки загрузки:', {
-                message: loadError.message,
-                name: loadError.name,
-                stack: loadError.stack,
-              });
-            }
+          if (isCorsError && process.env.NODE_ENV === 'development') {
+            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после регистрации');
+          } else if (!isCorsError) {
+            console.error('[Auth] Не удалось загрузить данные пользователя после регистрации:', loadError);
           }
         }
 
-        router.push('/');
+        let currentUser: User | null = null;
+        try {
+          await loadUser();
+          currentUser = authStorage.getUser<User>();
+        } catch (loadError) {
+          const isCorsError =
+            loadError instanceof TypeError &&
+            (loadError.message.includes('Failed to fetch') ||
+              loadError.message.includes('CORS') ||
+              loadError.message.includes('network'));
+
+          if (isCorsError && process.env.NODE_ENV === 'development') {
+            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+          } else if (!isCorsError) {
+            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+          }
+        }
+
+        const returnUrl = sessionStorage.getItem('returnUrl');
+        const defaultUrl = getDefaultUrlForRole(currentUser?.role);
+        router.push(returnUrl || defaultUrl);
+        if (returnUrl) {
+          sessionStorage.removeItem('returnUrl');
+        }
       } catch (error) {
         setState((prev) => ({
           ...prev,
@@ -429,7 +575,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [loadUser, router],
   );
 
-  // Отправка SMS кода (для входа или регистрации)
   const sendSmsCode = useCallback(
     async (
       phoneNumber: string,
@@ -439,18 +584,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setState((prev) => ({ ...prev, isLoading: true }));
         const normalizedPhone = normalizePhoneNumber(phoneNumber);
 
-        // Временно используем registerTemporary для отправки SMS
-        // TODO: Добавить отдельный эндпоинт для отправки SMS кода
-        const result = await api.auth.registerTemporary({
-          query: {
-            Email: options?.email || '',
-            FirstName: options?.firstName || '',
-            PhoneNumber: normalizedPhone,
+        const result = await api.auth.phoneApprovals.create({
+          body: {
+            phoneNumber: normalizedPhone,
           },
         });
 
         if ('error' in result && result.error) {
-          // Используем normalizeAuthError для нормализации ошибок
           const normalizedError = normalizeAuthError(result.error, 'register');
           throw new Error(normalizedError.message);
         }
@@ -464,37 +604,67 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [],
   );
 
-  // Временная регистрация (телефон + SMS)
-
   const registerTemporary = useCallback(
     async (phoneNumber: string): Promise<void> => {
       try {
         setState((prev) => ({ ...prev, isLoading: true }));
 
-        const result = await api.auth.registerTemporary({
-          query: {
-            Email: '',
-            FirstName: '',
-            PhoneNumber: phoneNumber,
+        const normalizedPhone = normalizePhoneNumber(phoneNumber);
+
+        const createResult = await api.auth.phoneApprovals.create({
+          body: {
+            phoneNumber: normalizedPhone,
           },
         });
-        const response = 'data' in result ? result.data : null;
-        const error = 'error' in result ? result.error : null;
 
-        if (error || !response) {
-          throw new Error('Ошибка регистрации');
+        if ('error' in createResult && createResult.error) {
+          throw new Error('Ошибка создания подтверждения телефона');
+        }
+
+        const approvalId = 'data' in createResult ? createResult.data : undefined;
+
+        const loginResult = await api.auth.loginClient({
+          body: {
+            phoneNumber: normalizedPhone,
+            approvalId: approvalId,
+          },
+        });
+
+        if ('error' in loginResult && loginResult.error) {
+          const errorData = loginResult.error;
+          let errorMessage = 'Ошибка входа';
+
+          if (typeof errorData === 'string') {
+            errorMessage = errorData;
+          } else if (errorData && typeof errorData === 'object') {
+            const errorObj = errorData as Record<string, unknown>;
+            if ('detail' in errorObj && errorObj.detail) {
+              errorMessage = String(errorObj.detail);
+            } else if ('title' in errorObj && errorObj.title) {
+              errorMessage = String(errorObj.title);
+            } else if ('message' in errorObj && errorObj.message) {
+              errorMessage = String(errorObj.message);
+            }
+          }
+
+          throw new Error(errorMessage);
+        }
+
+        const data = 'data' in loginResult ? loginResult.data : null;
+        if (!data) {
+          throw new Error('Ошибка входа. Сервер не вернул данные.');
         }
 
         const tokens: AuthTokens = {
-          accessToken: response.accessToken,
-          expiresInMinutes: response.expiresInMinutes,
-          tokenType: response.tokenType,
+          accessToken: data.accessToken,
+          expiresInMinutes: data.expiresInMinutes,
+          tokenType: data.tokenType,
         };
 
-        setAccessToken(response.accessToken);
-        authStorage.setAccessToken(response.accessToken);
-        if (response.expiresInMinutes) {
-          authStorage.setTokenExpiresAt(response.expiresInMinutes);
+        setAccessToken(data.accessToken);
+        authStorage.setAccessToken(data.accessToken);
+        if (data.expiresInMinutes) {
+          authStorage.setTokenExpiresAt(data.expiresInMinutes);
         }
 
         setState((prev) => ({
@@ -513,23 +683,37 @@ export function AuthProvider({ children }: AuthProviderProps) {
               loadError.message.includes('CORS') ||
               loadError.message.includes('network'));
 
-          if (isCorsError) {
-            console.error(
-              '[Auth] ОШИБКА CORS: Не удалось загрузить данные пользователя после временной регистрации',
-            );
-            console.error(
-              '[Auth] Временная регистрация выполнена успешно, но данные пользователя не могут быть загружены из-за CORS',
-            );
-            console.error('[Auth] Бэкенд должен исправить CORS для: GET /api/users/current');
-          } else {
-            console.warn(
-              '[Auth] Не удалось загрузить данные пользователя после временной регистрации:',
-              loadError,
-            );
+          if (isCorsError && process.env.NODE_ENV === 'development') {
+            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после временной регистрации');
+          } else if (!isCorsError) {
+            console.error('[Auth] Не удалось загрузить данные пользователя после временной регистрации:', loadError);
           }
         }
 
-        router.push('/');
+        let currentUser: User | null = null;
+        try {
+          await loadUser();
+          currentUser = authStorage.getUser<User>();
+        } catch (loadError) {
+          const isCorsError =
+            loadError instanceof TypeError &&
+            (loadError.message.includes('Failed to fetch') ||
+              loadError.message.includes('CORS') ||
+              loadError.message.includes('network'));
+
+          if (isCorsError && process.env.NODE_ENV === 'development') {
+            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+          } else if (!isCorsError) {
+            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+          }
+        }
+
+        const returnUrl = sessionStorage.getItem('returnUrl');
+        const defaultUrl = getDefaultUrlForRole(currentUser?.role);
+        router.push(returnUrl || defaultUrl);
+        if (returnUrl) {
+          sessionStorage.removeItem('returnUrl');
+        }
       } catch (error) {
         setState((prev) => ({
           ...prev,
@@ -540,8 +724,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     },
     [loadUser, router],
   );
-
-  // Выход из системы
 
   const logout = useCallback(async (): Promise<void> => {
     try {
@@ -560,8 +742,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       router.push('/login');
     }
   }, [router]);
-
-  // Обновление сессии через refresh токен
 
   const refreshSession = useCallback(async (): Promise<void> => {
     try {

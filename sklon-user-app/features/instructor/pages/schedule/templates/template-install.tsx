@@ -402,14 +402,14 @@ export function TemplateInstall(): React.JSX.Element {
         >
           Шаблоны
         </Typography>
-        <button
-          aria-label="Информация"
+          <button
+            aria-label="Информация"
           className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
-          onClick={handleInfoClick}
-          type="button"
-        >
-          <Info className="size-5" />
-        </button>
+            onClick={handleInfoClick}
+            type="button"
+          >
+            <Info className="size-5" />
+          </button>
       </div>
 
       {/* template selector */}
@@ -421,11 +421,11 @@ export function TemplateInstall(): React.JSX.Element {
                 ${currentTemplateId === template.id ? 'bg-orange' : 'bg-white border border-secondary'}`}
               key={template.id}
             >
-              <button
+            <button
                 className="flex-1 flex items-center h-full"
-                onClick={() => handleTemplateChange(template.id)}
-                type="button"
-              >
+              onClick={() => handleTemplateChange(template.id)}
+              type="button"
+            >
                 <Typography
                   className={currentTemplateId === template.id ? 'text-white' : 'text-secondary-foreground'}
                   weight="medium"
@@ -444,7 +444,7 @@ export function TemplateInstall(): React.JSX.Element {
                 <FilePen
                   className={`size-5 ${currentTemplateId === template.id ? 'text-white' : 'text-black'}`}
                 />
-              </button>
+            </button>
             </div>
           ))}
         </div>
@@ -492,9 +492,9 @@ export function TemplateInstall(): React.JSX.Element {
           mode={mode === 'period' ? 'range' : 'multiple'}
           month={currentMonth}
           onChange={handleDateChange}
-          onMonthChange={setCurrentMonth}
+            onMonthChange={setCurrentMonth}
           value={mode === 'period' ? selectedRange : selectedDates}
-        />
+          />
       </div>
 
       {/* selected */}
@@ -748,19 +748,19 @@ export function TemplateInstall(): React.JSX.Element {
                   type="button"
                 >
                   <Typography className="text-primary" weight="light">
-                    Хотите внести дополнительные изменения?
-                  </Typography>
+                  Хотите внести дополнительные изменения?
+                </Typography>
                 </button>
 
                 <div className="px-[25px] max-w-md mx-auto w-full">
-                  <Button
+                <Button
                     className="w-full"
-                    onClick={handleEditSchedule}
+                  onClick={handleEditSchedule}
                     size="default"
                     variant="confirm"
-                  >
-                    Редактировать расписание
-                  </Button>
+                >
+                  Редактировать расписание
+                </Button>
                 </div>
               </div>
             </div>

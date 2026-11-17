@@ -20,7 +20,7 @@ export default function ClientSchedulePage() {
   }
 
   return (
-    <ProtectedRoute requiredRole={['Client', 'WeakClient']}>
+    <ProtectedRoute requiredRole={['Client']}>
       <Suspense fallback={<div>Загрузка...</div>}>
         <ClientSchedule />
       </Suspense>

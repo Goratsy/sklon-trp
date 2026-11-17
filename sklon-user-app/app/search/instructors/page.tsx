@@ -13,7 +13,7 @@ export default function SearchInstructorsPage() {
   }
 
   return (
-    <ProtectedRoute requiredRole={['Client', 'WeakClient']}>
+    <ProtectedRoute requiredRole={['Client']}>
       <SearchInstructors />
     </ProtectedRoute>
   );

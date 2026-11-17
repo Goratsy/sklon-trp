@@ -50,7 +50,6 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     PERMISSIONS.MANAGE_USERS,
     PERMISSIONS.MANAGE_ALL,
   ],
-  WeakClient: [PERMISSIONS.BOOK_LESSONS],
 };
 
 /**

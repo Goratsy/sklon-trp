@@ -2,6 +2,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useState } from 'react';
 
+import { api } from '@/shared/api';
 import { useAuth } from '@/shared/auth';
 import { normalizePhoneNumber } from '@/shared/auth/utils';
 
@@ -14,36 +15,23 @@ interface UseVerifyPhoneReturn {
   handleVerify: (code: string) => Promise<void>;
 }
 
-/**
- * Хук для управления подтверждением номера телефона через SMS код
- * @param phoneNumber - Номер телефона для подтверждения
- * @returns Объект с состоянием и обработчиками подтверждения
- */
 export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
   const searchParams = useSearchParams();
-  const mode = searchParams.get('mode'); // 'register' или 'login'
-  const { login, register, sendSmsCode } = useAuth();
+  const mode = searchParams.get('mode');
+  const { login, register, registerTemporary } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingSms, setIsSendingSms] = useState(false);
+  const [approvalId, setApprovalId] = useState<string | null>(null);
 
-  // Автоматически запрашиваем отправку SMS при загрузке страницы только для регистрации
-  // Для входа (login) бэкенд отправляет SMS автоматически при попытке входа, не вызываем sendSmsCode
-  // При автоматической отправке не показываем ошибки (showErrors = false)
   useEffect(() => {
-    if (phoneNumber && mode === 'register') {
-      void handleSendSms(false);
+    if (phoneNumber) {
+      void handleCreateApproval(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phoneNumber, mode]);
+  }, [phoneNumber]);
 
-  /**
-   * Запрашивает повторную отправку SMS кода на бэкенде
-   * Для режима login вызываем login API с пустым кодом, чтобы бэкенд отправил SMS
-   * Для режима регистрации используем sendSmsCode
-   * @param showErrors - Показывать ли ошибки (false для автоматической отправки при загрузке)
-   */
-  const handleSendSms = async (showErrors = true): Promise<void> => {
+  const handleCreateApproval = async (showErrors = true): Promise<void> => {
     if (!phoneNumber) {
       return;
     }
@@ -56,34 +44,33 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
     try {
       const normalizedPhone = normalizePhoneNumber(phoneNumber);
 
-      if (mode === 'login') {
-        // Для режима login вызываем login API с пустым кодом
-        // Бэкенд должен отправить SMS автоматически
-        try {
-          await login({
-            method: 'phone-sms',
-            phoneNumber: normalizedPhone,
-            smsCode: '', // Пустой код, чтобы бэкенд отправил SMS
-          });
-        } catch (loginError) {
-          // Ожидаем ошибку, так как код пустой, но SMS должен быть отправлен
-          const errorMessage = loginError instanceof Error ? loginError.message : '';
+      const result = await api.auth.phoneApprovals.create({
+        body: {
+          phoneNumber: normalizedPhone,
+        },
+      });
 
-          // Если ошибка связана с отсутствием кода/пароля, это нормально - SMS отправлен
-          if (
-            showErrors &&
-            !errorMessage.includes('код') &&
-            !errorMessage.includes('SMS') &&
-            !errorMessage.includes('пароль') &&
-            !errorMessage.includes('Password')
-          ) {
-            // Если другая ошибка, показываем её только если showErrors = true
-            setError(errorMessage || 'Не удалось отправить SMS код. Попробуйте снова.');
-          }
+      if ('error' in result && result.error) {
+        if (showErrors) {
+          const errorMessage =
+            result.error instanceof Error
+              ? result.error.message
+              : 'Не удалось создать подтверждение телефона. Попробуйте снова.';
+          setError(errorMessage);
         }
+        return;
+      }
+
+      // Сохраняем approvalId из ответа (это строка)
+      const approvalIdValue = 'data' in result ? result.data : null;
+      if (approvalIdValue && typeof approvalIdValue === 'string') {
+        setApprovalId(approvalIdValue);
+        // Сохраняем в sessionStorage для использования при регистрации/входе
+        sessionStorage.setItem('phoneApprovalId', approvalIdValue);
       } else {
-        // Для режима регистрации используем стандартный sendSmsCode
-        await sendSmsCode(normalizedPhone);
+        if (showErrors) {
+          setError('Не удалось получить ID подтверждения телефона');
+        }
       }
     } catch (error_) {
       // Показываем ошибку только если это явный запрос пользователя
@@ -91,7 +78,7 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
         setError(
           error_ instanceof Error
             ? error_.message
-            : 'Не удалось отправить SMS код. Попробуйте снова.',
+            : 'Не удалось создать подтверждение телефона. Попробуйте снова.',
         );
       }
     } finally {
@@ -123,6 +110,62 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
     try {
       const normalizedPhone = normalizePhoneNumber(phoneNumber);
 
+      const currentApprovalId = approvalId || sessionStorage.getItem('phoneApprovalId');
+      if (!currentApprovalId) {
+        setError('ID подтверждения не найден. Пожалуйста, запросите код повторно.');
+        setIsLoading(false);
+        return;
+      }
+
+      const approvalCode = Number.parseInt(code, 10);
+      if (Number.isNaN(approvalCode)) {
+        setError('Неверный формат кода');
+        setIsLoading(false);
+        return;
+      }
+
+      const approveResult = await api.auth.phoneApprovals.approve({
+        body: {
+          approvalId: currentApprovalId,
+          approvalCode: approvalCode,
+          phoneNumber: normalizedPhone,
+        },
+      });
+
+      if ('error' in approveResult && approveResult.error) {
+        const errorData = approveResult.error;
+        let errorMessage = 'Код введен неверно';
+
+        if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        } else if (errorData && typeof errorData === 'object') {
+          const errorObj = errorData as Record<string, unknown>;
+          if ('detail' in errorObj && errorObj.detail) {
+            errorMessage = String(errorObj.detail);
+          } else if ('message' in errorObj && errorObj.message) {
+            errorMessage = String(errorObj.message);
+          }
+        }
+
+        setError(errorMessage);
+        setIsLoading(false);
+        return;
+      }
+
+      if ('response' in approveResult) {
+        if (!approveResult.response.ok) {
+          const status = approveResult.response.status;
+          if (status === 404) {
+            setError('Код подтверждения не найден или истек. Запросите новый код.');
+          } else {
+            setError('Ошибка подтверждения кода');
+          }
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      // После успешного подтверждения используем approvalId для регистрации/входа
       if (mode === 'register') {
         // Режим регистрации - получаем данные из sessionStorage и завершаем регистрацию
         const registerDataStr = sessionStorage.getItem('registerData');
@@ -185,30 +228,34 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
           return;
         }
 
-        // Используем SMS код как пароль для регистрации (временно, пока не будет отдельного API)
+        // Регистрируем с approvalId
         await register({
           age: registerData.age || undefined,
-          confirmPassword: code,
           email: registerData.email.trim(),
           firstName: firstName.trim(),
           gender: registerData.gender || undefined,
           lastName: lastName.trim() || undefined,
           middleName: middleName.trim() || undefined,
-          password: code,
           phoneNumber: normalizedPhone,
+          approvalId: currentApprovalId,
         });
 
-        // Очищаем данные регистрации
+        // Очищаем данные регистрации и approvalId
         sessionStorage.removeItem('registerData');
+        sessionStorage.removeItem('phoneApprovalId');
+        setApprovalId(null);
       } else {
-        // Режим входа - используем SMS код для входа
+        // Режим входа - используем loginClient с approvalId
         await login({
           method: 'phone-sms',
           phoneNumber: normalizedPhone,
           smsCode: code,
+          approvalId: currentApprovalId,
         });
+
+        sessionStorage.removeItem('phoneApprovalId');
+        setApprovalId(null);
       }
-      // После успешного входа/регистрации редирект произойдет автоматически в контексте авторизации
     } catch (error_) {
       // Показываем понятное сообщение об ошибке
       const errorMessage = error_ instanceof Error ? error_.message : 'Ошибка подтверждения кода';
@@ -231,7 +278,7 @@ export function useVerifyPhone(phoneNumber: string): UseVerifyPhoneReturn {
 
   const handleResend = async (): Promise<void> => {
     // При явном запросе пользователя показываем ошибки
-    await handleSendSms(true);
+    await handleCreateApproval(true);
   };
 
   const handleErrorClose = (): void => {

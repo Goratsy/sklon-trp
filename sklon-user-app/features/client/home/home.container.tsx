@@ -17,7 +17,7 @@ export function withHomeData<TProps extends object>(
       let cancelled = false;
 
       const load = async () => {
-        const futureRes = (await api.instructions.getFuture()) as ApiResult<{ items?: unknown[] }>;
+        const futureRes = (await api.orders.getFuture()) as ApiResult<{ items?: unknown[] }>;
 
         const items = futureRes.data?.items ?? [];
         if (!Array.isArray(items) || items.length === 0) {

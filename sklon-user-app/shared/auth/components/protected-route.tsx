@@ -1,14 +1,11 @@
 'use client';
 
-// TODO: ВРЕМЕННО ОТКЛЮЧЕНО - раскомментировать перед продакшеном
-// import { useRouter } from 'next/navigation';
-// import { type ReactNode, useEffect } from 'react';
-import { type ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { type ReactNode, useEffect } from 'react';
 
 import type { RoleCheck } from '../types';
 
-// TODO: ВРЕМЕННО ОТКЛЮЧЕНО - раскомментировать перед продакшеном
-// import { useAuth, useRole } from '../hooks';
+import { useAuth, useRole } from '../hooks';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -19,41 +16,39 @@ interface ProtectedRouteProps {
 
 /**
  * Компонент для защиты роутов по авторизации и ролям
- *
- *
- * TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить авторизацию обратно перед продакшеном
  */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 export function ProtectedRoute({
   children,
-  fallback: _fallback,
-  redirectTo: _redirectTo = '/login',
-  requiredRole: _requiredRole,
+  fallback,
+  redirectTo = '/login',
+  requiredRole,
 }: ProtectedRouteProps) {
-  // TODO: ВРЕМЕННО ОТКЛЮЧЕНО - раскомментировать перед продакшеном
-  // const { isAuthenticated, isLoading } = useAuth();
-  // const hasRequiredRole = useRole(requiredRole || (() => true));
-  // const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
+  const hasRequiredRole = useRole(requiredRole || (() => true));
+  const router = useRouter();
+  const pathname = usePathname();
 
-  // useEffect(() => {
-  //   if (!isLoading && !isAuthenticated) {
-  //     router.push(redirectTo);
-  //   }
-  // }, [isAuthenticated, isLoading, redirectTo, router]);
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      // Сохраняем текущий URL для редиректа после авторизации
+      if (pathname && pathname !== '/login' && pathname !== '/register') {
+        sessionStorage.setItem('returnUrl', pathname);
+      }
+      router.push(redirectTo);
+    }
+  }, [isAuthenticated, isLoading, redirectTo, router, pathname]);
 
-  // if (isLoading) {
-  //   return fallback || <div>Загрузка...</div>;
-  // }
+  if (isLoading) {
+    return fallback || <div>Загрузка...</div>;
+  }
 
-  // if (!isAuthenticated) {
-  //   return fallback || null;
-  // }
+  if (!isAuthenticated) {
+    return fallback || null;
+  }
 
-  // if (requiredRole && !hasRequiredRole) {
-  //   return fallback || <div>Недостаточно прав доступа</div>;
-  // }
+  if (requiredRole && !hasRequiredRole) {
+    return fallback || <div>Недостаточно прав доступа</div>;
+  }
 
-  // Временно возвращаем children без проверок
   return <>{children}</>;
 }
-/* eslint-enable @typescript-eslint/no-unused-vars */

@@ -1,10 +1,11 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import OtpInput from 'react-otp-input';
 
 import { AuthError } from '@/shared/auth';
+import { BackLink } from '@/shared/ui/backButton/backButton';
 import { Typography } from '@/shared/ui/typography/typography';
 
 import { useVerifyPhone } from './hooks/use-verify-phone';
@@ -14,7 +15,6 @@ import { useVerifyPhone } from './hooks/use-verify-phone';
  * @returns JSX элемент с формой подтверждения SMS кода
  */
 export function VerifyPhoneForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const phoneNumber = searchParams.get('phone') || '';
   // Форматируем номер телефона как на макете: +7******56-58
@@ -68,32 +68,18 @@ export function VerifyPhoneForm() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white p-4">
-      <button
-        className="mb-8 mt-8 flex items-center self-start text-link transition-opacity hover:opacity-70"
-        onClick={() => router.back()}
-        type="button"
-      >
-        <svg
-          className="h-8 w-8"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          viewBox="0 0 24 24"
-        >
-          <path
-            d="M15 18l-6-6 6-6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2.5"
-          />
-        </svg>
-        Назад
-      </button>
-      <div className="flex flex-1 items-center justify-center">
-        <div className="w-full max-w-md space-y-8">
+    <div className="flex min-h-screen flex-col bg-background pb-24">
+      <div className="flex flex-1 flex-col items-center px-4 pt-4">
+        <div className="w-full max-w-[400px] flex flex-col flex-1">
+          <div className="flex items-center gap-4 mb-6 w-full">
+            <BackLink />
+            <div className="flex-1" />
+            <div className="w-[60px]" />
+          </div>
+          <div className="flex flex-1 items-center justify-center">
+        <div className="w-full space-y-8">
           <div className="text-center">
-            <Typography className="mb-10 text-2xl regular sm:text-2xl" color="orange" variant="h2">
+            <Typography className="text-2xl regular sm:text-2xl mb-6" color="orange" variant="h2">
               Подтвердите номер телефона
             </Typography>
             <div className="space-y-1 text-center">
@@ -106,6 +92,11 @@ export function VerifyPhoneForm() {
               <Typography className="text-sm" variant="p">
                 введите 6-значный код подтверждения
               </Typography>
+              {process.env.NODE_ENV === 'development' && (
+                <Typography className="text-xs mt-2 text-gray-500" variant="p">
+                  (Для тестирования используйте код: 123456)
+                </Typography>
+              )}
             </div>
           </div>
 
@@ -161,6 +152,8 @@ export function VerifyPhoneForm() {
             >
               {isSendingSms ? 'Отправка...' : 'Отправить еще раз'}
             </button>
+          </div>
+        </div>
           </div>
         </div>
       </div>
