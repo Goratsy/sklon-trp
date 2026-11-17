@@ -160,7 +160,7 @@ export function InstructorCart(): React.JSX.Element {
       {/* Белая область контента */}
       <div className="w-full max-w-[400px] mx-auto bg-white min-h-screen">
         {/* Навигация */}
-        <div className="relative flex items-center justify-between gap-2 px-5 pt-top pb-2 mb-6 mt-4">
+        <div className="relative flex items-center justify-between gap-2 px-5 pt-top pb-2 mb-6">
           <BackLink />
           <Typography
             className="absolute left-1/2 -translate-x-1/2 text-center"

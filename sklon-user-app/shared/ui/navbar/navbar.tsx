@@ -73,8 +73,9 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
               <HistoryIcon />
             </Link>
             <Link
-              className={`${pathname === paths.chat ? 'text-orange' : 'text-white'} relative`}
+              className={cn(pathname === paths.chat ? 'text-orange' : 'text-white', 'relative')}
               href={paths.chat}
+              onClick={handleChatClick}
             >
               <ChatIcon />
               {numberOfMessages > 0 && (

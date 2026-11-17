@@ -465,17 +465,27 @@ export function InstructorSchedule({
                 </>
               ) : (
                 <>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <Button className="font-medium" onClick={handleEditSchedule} variant="confirm">
-                      Редактировать
-                    </Button>
-                    <Button className="font-medium" onClick={handleTemplates} variant="confirm">
-                      Шаблоны
+                  <div className="flex flex-col gap-2.5">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <Button
+                        className="font-medium"
+                        onClick={handleEditSchedule}
+                        variant="confirm"
+                      >
+                        Редактировать
+                      </Button>
+                      <Button className="font-medium" onClick={handleTemplates} variant="confirm">
+                        Шаблоны
+                      </Button>
+                    </div>
+                    <Button
+                      className="font-medium w-full"
+                      onClick={handleAssignStudent}
+                      variant="confirm"
+                    >
+                      Назначить своего ученика
                     </Button>
                   </div>
-                  <Button className="font-medium" onClick={handleAssignStudent} variant="confirm">
-                    Назначить своего ученика
-                  </Button>
                 </>
               )
             ) : (

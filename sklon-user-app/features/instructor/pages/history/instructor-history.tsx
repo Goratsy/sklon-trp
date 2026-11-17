@@ -62,7 +62,7 @@ export function InstructorHistory(): React.JSX.Element {
           ) : (
             <>
               {/* Заголовок сверху по центру */}
-              <div className="text-center mb-6 mt-8">
+              <div className="text-center mb-6 pt-top">
                 <Typography color="primary" variant="h2" weight="medium">
                   История занятий
                 </Typography>

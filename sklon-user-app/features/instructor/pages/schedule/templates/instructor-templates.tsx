@@ -144,7 +144,7 @@ export function InstructorTemplates(): React.JSX.Element {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-32">
       {/* header */}
-      <div className="flex items-center justify-center px-4 pt-8 pb-6">
+      <div className="flex items-center justify-center px-4 pt-top pb-6">
         <div className="w-full max-w-[400px] flex items-center gap-4">
           <BackLink />
           <Typography className="flex-1 text-center" color="primary" variant="h2" weight="medium">
