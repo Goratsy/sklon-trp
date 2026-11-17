@@ -28,7 +28,7 @@ export type CalendarProps = {
 
 /**
  * Компонент календаря с поддержкой всех стандартных атрибутов
- * @param props - Свойства чекбокса
+ * @param props - Свойства календаря
  * @param props.disabledDates - Дни (Date или ISO-строки), которые нужно дополнительно отключить
  * @param props.mode - Режим выбора даты: single (одиночный) | multiple (множенственный) | range (диапазон)
  * @param props.value - Контролируемое значение

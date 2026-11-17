@@ -44,8 +44,8 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="ru">
-      <body className="antialiased">
+    <html className="no-scrollbar" lang="ru">
+      <body className="antialiased no-scrollbar">
         <AuthProvider>
           {children}
           <PushNotificationManager />

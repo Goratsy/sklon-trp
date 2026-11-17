@@ -10,6 +10,7 @@ interface ScheduleGridProps {
   timeLabels: string[];
   columnCount: number;
   onSlotClick?: (_payload: ScheduleSlotClickPayload) => void;
+  readonly?: boolean;
 }
 
 /**
@@ -49,7 +50,13 @@ function calculateSkipCounters(days: ScheduleDay[], timeLabels: string[]): numbe
  * @param props - Свойства компонента
  * @returns JSX элемент сетки расписания
  */
-export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: ScheduleGridProps) {
+export function ScheduleGrid({
+  columnCount,
+  days,
+  onSlotClick,
+  readonly = false,
+  timeLabels,
+}: ScheduleGridProps) {
   const skipCounters = React.useMemo(
     () => calculateSkipCounters(days, timeLabels),
     [days, timeLabels],
@@ -58,9 +65,8 @@ export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: Sch
   return (
     <div className="no-scrollbar -mx-2 overflow-x-auto">
       <div
-        className="inline-grid  justify-center min-w-full gap-1.5"
+        className="inline-grid justify-center min-w-full gap-1.5"
         style={{
-          gridAutoRows: 'minmax(1rem, auto)',
           gridTemplateColumns: `auto repeat(${columnCount}, minmax(96px, 1fr))`,
         }}
       >
@@ -71,7 +77,7 @@ export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: Sch
 
         {timeLabels.map((timeLabel, slotIndex) => (
           <React.Fragment key={`${timeLabel}-${slotIndex}`}>
-            <div className="flex items-start justify-end pr-[3px] text-[11px] font-medium leading-none text-secondary-gray-light sm:min-h-14 sm:text-sm -translate-y-2">
+            <div className="flex items-start justify-end pr-[3px] text-[11px] font-medium leading-none text-secondary-gray-light -translate-y-2">
               {timeLabel}
             </div>
 
@@ -89,7 +95,8 @@ export function ScheduleGrid({ columnCount, days, onSlotClick, timeLabels }: Sch
                   day={day}
                   dayIndex={dayIndex}
                   key={`${day.id}-${slotIndex}`}
-                  onClick={onSlotClick}
+                  onClick={readonly ? undefined : onSlotClick} // Не передаем обработчик в readonly режиме
+                  readonly={readonly} // Передаем параметр readonly
                   slot={slot}
                   slotIndex={slotIndex}
                   timeLabel={timeLabel}

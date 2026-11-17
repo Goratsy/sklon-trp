@@ -18,7 +18,7 @@ export function InstallPrompt() {
   }
 
   return (
-    <div className="fixed bottom-24 left-4 right-4 z-[100] max-w-sm mx-auto rounded-2xl bg-white/95 p-4 text-sm text-slate-900 shadow-lg backdrop-blur">
+    <div className="fixed bottom-24 left-4 right-4 z-40 max-w-sm mx-auto rounded-2xl bg-white/95 p-4 text-sm text-slate-900 shadow-lg backdrop-blur">
       <button
         aria-label="Закрыть"
         className="absolute right-2 top-2 flex items-center justify-center size-6 rounded-full hover:bg-slate-100 transition-colors"

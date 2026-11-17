@@ -29,12 +29,13 @@ function SelectTrigger({
       className={cn(
         `relative data-placeholder:text-block [&_svg:not([class*='text-'])]:text-black
          focus-visible:ring-primary/50 focus-visible:ring-1 focus-visible:ring-offset-1 aria-invalid:ring-red 
-         flex min-w-12 items-center justify-between gap-2 rounded-[9px] bg-white pr-[35px] pl-5 py-[7px] text-sm font-light font-ga whitespace-nowrap shadow-sm outline-none
+         flex min-w-12 items-center justify-between gap-2 rounded-[9px] bg-white pr-[35px] pl-5 py-[7px] text-sm font-light font-ga whitespace-nowrap shadow-md outline-none
          transition-[color,box-shadow]
          disabled:cursor-not-allowed disabled:opacity-50
          *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 
          [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4
          [&[data-state=open]>svg]:rotate-180`,
+        'cursor-pointer',
         className,
       )}
       data-slot="select-trigger"

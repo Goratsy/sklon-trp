@@ -1,9 +1,20 @@
-import { LoginForm } from '@/features/auth';
+import { Home } from '@/features/client';
+import { ProtectedRoute } from '@/shared/auth';
 
 /**
  * Главная страница приложения
- * @returns JSX элемент с формой входа
+ * TODO: Убрать проверку DEV_MODE перед продакшеном
  */
-export default function Home() {
-  return <LoginForm />;
+export default function HomePage() {
+  const isDevMode = process.env.NODE_ENV === 'development';
+
+  if (isDevMode) {
+    return <Home />;
+  }
+
+  return (
+    <ProtectedRoute requiredRole={['Client', 'WeakClient']}>
+      <Home />
+    </ProtectedRoute>
+  );
 }

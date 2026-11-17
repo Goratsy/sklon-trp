@@ -16,6 +16,7 @@ const typographyVariants = cva('', {
       destructive: 'text-destructive',
       foreground: 'text-foreground',
       grey: 'text-secondary-foreground',
+      greyDark: 'text-secondary-gray-dark',
       greyLight: 'text-secondary-gray-light',
       inherit: 'text-inherit',
       muted: 'text-secondary-foreground',

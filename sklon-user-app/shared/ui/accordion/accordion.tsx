@@ -1,6 +1,7 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { ComponentProps, FC, ReactNode } from 'react';
 
+import { cn } from '@/shared/lib/utils';
 import {
   AccordionContent,
   AccordionItem,
@@ -17,12 +18,13 @@ const accordionStyle: Record<variantsDisplay, string> = {
 
 const accordionItemsStyle: Record<variantsDisplay, string> = {
   asCard: 'bg-white border-none shadow-xs rounded-[19px] px-5 text-foreground font-light',
-  default: 'border-b-2 border-secondary text-secondary-foreground',
+  default:
+    'relative after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-0 after:h-px after:w-[calc(100%-100px)] after:rounded-full after:bg-secondary last:after:hidden border-none text-secondary-foreground',
 };
 
 const accordionTriggerStyle: Record<variantsDisplay, string> = {
   asCard: 'py-3 font-light',
-  default: 'py-[15px] font-light justify-center gap-1.5',
+  default: 'py-[15px] mx-[25px] font-light justify-center gap-1.5',
 };
 
 const accordionContentStyle: Record<variantsDisplay, string> = {
@@ -30,9 +32,10 @@ const accordionContentStyle: Record<variantsDisplay, string> = {
   default: 'font-light',
 };
 
-type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {
-  accordionItems: { title: string; content: ReactNode }[];
+export type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {
+  accordionItems: { title: string | ReactNode; content: ReactNode }[];
   variant?: variantsDisplay;
+  triggerClassName?: string;
 };
 
 /**
@@ -42,12 +45,17 @@ type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {
  * @param props.variant - Разное отображение 'asCard' | 'default'
  * @returns JSX элемент аккордеона
  */
-export const Accordion: FC<TypeAccordion> = ({ accordionItems, variant = 'default', ...props }) => {
+export const Accordion: FC<TypeAccordion> = ({
+  accordionItems,
+  triggerClassName,
+  variant = 'default',
+  ...props
+}) => {
   return (
     <AccordionShadcn className={accordionStyle[variant]} {...props}>
       {accordionItems.map((item, index) => (
         <AccordionItem className={accordionItemsStyle[variant]} key={index} value={`item-${index}`}>
-          <AccordionTrigger className={accordionTriggerStyle[variant]}>
+          <AccordionTrigger className={cn(accordionTriggerStyle[variant], triggerClassName)}>
             {item.title}
           </AccordionTrigger>
           <AccordionContent className={accordionContentStyle[variant]}>

@@ -1,7 +1,6 @@
-export { Accordion } from './accordion/accordion';
+export { type TypeAccordion, Accordion } from './accordion/accordion';
 export { Button } from './button/button';
-// TODO: Установить embla-carousel-react перед использованием
-// export { Carousel } from './carousel/carousel';
+export { Carousel } from './carousel/carousel';
 export { default as Calendar } from './calendar';
 export { Checkbox } from './checkbox/checkbox';
 export { DevelopmentModal } from './development-modal';
@@ -10,6 +9,7 @@ export {
   DrawerPortal,
   DrawerOverlay,
   DrawerTrigger,
+  DrawerLayout,
   DrawerClose,
   DrawerContent,
   DrawerHeader,
@@ -22,6 +22,7 @@ export { Input } from './input/input';
 export { Label } from './label/label';
 export { Link } from './link/link';
 export { Navbar } from './navbar/navbar';
+export { QuantitiesButton } from './quantitiesButton/quantitiesButton';
 export {
   Select,
   SelectGroup,

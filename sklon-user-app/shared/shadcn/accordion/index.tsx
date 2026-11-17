@@ -33,9 +33,9 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         className={cn(
           `focus-visible:border-ring focus-visible:ring-ring/50 flex flex-1 items-center 
-          justify-between gap-4 rounded-md py-4 text-left text-sm
+          justify-between gap-4 rounded-md py-4 text-left text-sm duration-200 ease-in-out
           transition-all hover:opacity-70 outline-none focus-visible:ring-[3px] 
-          disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180`,
+          disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180 cursor-pointer`,
           className,
         )}
         data-slot="accordion-trigger"

@@ -50,43 +50,48 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
 
     return (
       <>
-        <nav className={cn('fixed bottom-5 left-0 right-0 z-50', className)} ref={ref} {...props}>
-          <div className="w-full max-w-[450px] mx-auto px-[25px]">
-            <div className="w-full h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
-              <Link
-                className={cn(pathname === paths.home ? 'text-orange' : 'text-white')}
-                href={paths.home}
-              >
-                <HomeIcon />
-              </Link>
-              <Link
-                className={cn(pathname === paths.history ? 'text-orange' : 'text-white')}
-                href={paths.history}
-              >
-                <HistoryIcon />
-              </Link>
-              <Link
-                className={cn(pathname === paths.chat ? 'text-orange' : 'text-white', 'relative')}
-                href={paths.chat}
-                onClick={handleChatClick}
-              >
-                <ChatIcon />
-                {numberOfMessages > 0 && (
-                  <div className="absolute top-0 right-0 flex justify-center items-center bg-destructive text-white size-4 text-[10px] font-medium text-center rounded-full translate-x-2 -translate-y-2">
-                    {numberOfMessages > 9 ? '9+' : numberOfMessages}
-                  </div>
-                )}
-              </Link>
-              <Link
-                className={cn(
-                  isProfileDrawerOpen || pathname === paths.profile ? 'text-orange' : 'text-white',
-                )}
-                href={paths.profile}
-                onClick={handleProfileClick}
-              >
-                <ProfileIcon />
-              </Link>
-            </div>
+        <nav
+          className={cn(
+            'fixed bottom-5 left-0 right-0 z-50 px-[25px] max-w-maximum mx-auto',
+            className,
+          )}
+          ref={ref}
+          {...props}
+        >
+          <div className="w-full max-w-maximum h-[65px] flex justify-between items-center rounded-[22px] px-[29px] bg-primary">
+            {/* TODO: разобраться с перекрашиваением иконок */}
+            <Link
+              className={pathname === paths.home ? 'text-orange' : 'text-white'}
+              href={paths.home}
+            >
+              <HomeIcon />
+            </Link>
+            <Link
+              className={pathname === paths.history ? 'text-orange' : 'text-white'}
+              href={paths.history}
+            >
+              <HistoryIcon />
+            </Link>
+            <Link
+              className={`${pathname === paths.chat ? 'text-orange' : 'text-white'} relative`}
+              href={paths.chat}
+            >
+              <ChatIcon />
+              {numberOfMessages > 0 && (
+                <div className="absolute top-0 right-0 flex justify-center items-center bg-destructive text-white size-4 text-[10px] font-medium text-center rounded-full translate-x-2 -translate-y-2">
+                  {numberOfMessages > 9 ? '9+' : numberOfMessages}
+                </div>
+              )}
+            </Link>
+            <Link
+              className={cn(
+                isProfileDrawerOpen || pathname === paths.profile ? 'text-orange' : 'text-white',
+              )}
+              href={paths.profile}
+              onClick={handleProfileClick}
+            >
+              <ProfileIcon />
+            </Link>
           </div>
         </nav>
 

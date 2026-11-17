@@ -24,6 +24,7 @@ interface ScheduleSlotProps {
   timeLabel: string;
   timeLabels: string[];
   onClick?: (_payload: ScheduleSlotClickPayload) => void;
+  readonly?: boolean;
 }
 
 /**
@@ -35,6 +36,7 @@ export function ScheduleSlot({
   day,
   dayIndex,
   onClick,
+  readonly = false,
   slot: originalSlot,
   slotIndex,
   timeLabel,
@@ -45,28 +47,60 @@ export function ScheduleSlot({
   const availableSpan = calculateAvailableSpan(span, slotIndex, timeLabels.length);
   const resolvedStatus = slot.status;
   const ariaLabel = createSlotAriaLabel(day, timeLabel, slot, statusLabels[resolvedStatus]);
+
+  // Определяем, должен ли слот быть отключен
   const shouldDisable =
-    resolvedStatus === 'unavailable' || resolvedStatus === 'reserved' || !onClick;
+    readonly || resolvedStatus === 'unavailable' || resolvedStatus === 'reserved' || !onClick;
+
+  // Определяем классы в зависимости от режима readonly
+  const getStatusClasses = () => {
+    const baseClasses = cn(
+      'flex h-5 w-full items-center justify-center rounded-[3px] border border-transparent bg-schedule-unavailable text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+      statusClasses[resolvedStatus],
+    );
+
+    if (readonly) {
+      // В режиме только для чтения убираем все интерактивные классы
+      return cn(
+        baseClasses,
+        'cursor-default opacity-100', // Явно задаем opacity
+      );
+    }
+
+    // В интерактивном режиме
+    return cn(
+      baseClasses,
+      !shouldDisable
+        ? 'cursor-pointer duration-200 ease-in-out hover:opacity-70 active:opacity-50'
+        : 'cursor-default opacity-100',
+    );
+  };
 
   return (
     <button
-      aria-label={ariaLabel}
-      className={cn(
-        'flex h-5 w-full items-center justify-center rounded-[3px] duration-200 ease-in-out hover:opacity-70 active:opacity-50 bg-schedule-unavailable border border-transparent hover: text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
-        !shouldDisable ? 'cursor-pointer' : 'cursor-default hover:opacity-100 active:opacity-100',
-        statusClasses[resolvedStatus],
-      )}
+      aria-label={readonly ? `${ariaLabel} (только для просмотра)` : ariaLabel}
+      className={getStatusClasses()}
+      data-readonly={readonly}
       data-status={resolvedStatus}
       disabled={shouldDisable}
-      onClick={() =>
-        onClick?.({
-          day,
-          dayIndex,
-          slot,
-          slotIndex,
-          timeLabel,
-        })
-      }
+      onClick={(event) => {
+        // Если режим readonly, полностью блокируем клик
+        if (readonly) {
+          event.preventDefault();
+          return;
+        }
+
+        // В обычном режиме вызываем обработчик
+        if (!shouldDisable && onClick) {
+          onClick?.({
+            day,
+            dayIndex,
+            slot,
+            slotIndex,
+            timeLabel,
+          });
+        }
+      }}
       style={
         availableSpan > 1
           ? ({
