@@ -1,0 +1,47 @@
+stages:
+    - build
+    - deploy
+
+variables:
+    IMAGE_NAME: front
+    IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+    DEPLOY_USER: deploy
+    DEPLOY_HOST: test.sklon.app
+    DOCKER_REGISTRY: registry.gitlab.com/instructorsorder/frontend/sklon-next
+    DOCKER_APP_NAME: sklon-front
+
+build:
+    stage: build
+    tags:
+        - test
+    script:
+        - echo "🔧 Building Docker image..."
+        - docker build --cache-from $DOCKER_REGISTRY/$IMAGE_NAME:latest -f sklon-user-app/Dockerfile -t $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG .
+        - echo "📤 Pushing image to registry..."
+        - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" "$CI_REGISTRY" --password-stdin
+        - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG
+    only:
+        - merge_requests
+
+deploy:
+    stage: deploy
+    tags:
+        - test
+    before_script:
+        - apt-get update -y && apt-get install -y openssh-client
+        - mkdir -p ~/.ssh
+        - echo "$SSH_PRIVATE_KEY" | base64 -d | tr -d '\r' > ~/.ssh/id_rsa
+        - chmod 600 ~/.ssh/id_rsa
+        - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
+    script:
+        - echo "🚀 Deploying to server..."
+        - ssh -t $DEPLOY_USER@$DEPLOY_HOST "bash -lic '
+            echo \"$CI_REGISTRY_PASSWORD\" | docker login registry.gitlab.com -u \"$CI_REGISTRY_USER\" --password-stdin &&
+            docker pull $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG &&
+            docker stop \"$DOCKER_APP_NAME\" || true &&
+            docker rm \"$DOCKER_APP_NAME\" || true &&
+            docker run -d -p 4200:3000 --name \"$DOCKER_APP_NAME\" \"$DOCKER_REGISTRY\"/\"$IMAGE_NAME\":\"$IMAGE_TAG\"
+            '"
+    only:
+        - merge_requests
+    when: manual

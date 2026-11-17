@@ -124,7 +124,7 @@
   /* Ширина */
   --spacing-maximum: 400px;
   --spacing-navbar: 120px;
-  --spacing-top: 20px;
+  --spacing-top: 10vh;
   --spacing-bottom-padding: 50px;
 
   /* Кастомные отступы */
