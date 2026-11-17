@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { cn } from '@/shared/lib/utils';
@@ -30,6 +31,8 @@ export function InstructorChart({
   data,
   id,
 }: InstructorChartProps) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
   const tooltipFormatter = (value: number, lessons: number) => (
     <div className="font-light text-sm flex flex-col gap-2.5 leading-none">
       <span>Кол-во занятий: {lessons}</span>
@@ -44,7 +47,7 @@ export function InstructorChart({
   return (
     <div className={cn('w-full min-w-0', className)}>
       <ChartContainer
-        className={cn('w-full h-[40vw] -translate-x-5', classNameChartContainer)}
+        className={cn('w-full h-[60vw] -translate-x-5', classNameChartContainer)}
         config={chartConfig}
         id={id}
       >
@@ -82,13 +85,27 @@ export function InstructorChart({
                 nameKey="day"
               />
             }
+            cursor={false}
             labelClassName="bg-transparent"
           />
 
           <Bar dataKey="earnings" isAnimationActive={false} name="Заработок" radius={9}>
-            {normalizedData.map((entry, index) => (
-              <Cell fill={getCellColor(entry.earnings, averageEarnings)} key={`cell-${index}`} />
-            ))}
+            {normalizedData.map((entry, index) => {
+              const isHovered = hoveredIndex === index;
+              const fillColor = isHovered
+                ? 'var(--color-primary-foreground)'
+                : getCellColor(entry.earnings, averageEarnings);
+
+              return (
+                <Cell
+                  fill={fillColor}
+                  key={`cell-${index}`}
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  style={{ cursor: 'pointer', transition: 'fill 0.2s ease-in-out' }}
+                />
+              );
+            })}
           </Bar>
         </BarChart>
       </ChartContainer>

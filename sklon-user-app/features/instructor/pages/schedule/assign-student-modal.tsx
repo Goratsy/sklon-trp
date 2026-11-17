@@ -199,10 +199,10 @@ export function AssignStudentModal({
 
   return (
     <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-      <DrawerContent className="max-h-[90vh] rounded-t-2xl px-5 flex flex-col overflow-hidden">
+      <DrawerContent className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
         <DrawerTitle className="sr-only">Назначить ученика</DrawerTitle>
 
-        <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="flex flex-col pt-6">
           {/* Крестик в правом верхнем углу - sticky */}
           <div className="sticky top-0 bg-background z-10 flex justify-end mb-2 h-8">
             <button
@@ -412,21 +412,27 @@ export function AssignStudentModal({
                   Длительность занятия в часах
                 </Typography>
                 <div className="grid grid-cols-3 gap-2 max-w-[280px] mx-auto pb-4">
-                  {durations.map((d) => (
-                    <button
-                      className={`h-10 py-2 px-6 rounded-lg shadow-md transition-colors font-semibold
-                      ${
-                        duration === d
-                          ? 'bg-orange text-white border-orange'
-                          : 'bg-white border-secondary text-secondary-foreground hover:opacity-70'
-                      }`}
-                      key={d}
-                      onClick={() => setDuration(d)}
-                      type="button"
-                    >
-                      <span className="">{d}</span>
-                    </button>
-                  ))}
+                  {durations.map((d) => {
+                    const isDisabled = d === '5' || d === '6';
+                    return (
+                      <button
+                        className={`h-10 py-2 px-6 rounded-lg shadow-md transition-colors font-semibold
+                        ${
+                          isDisabled
+                            ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-50'
+                            : duration === d
+                              ? 'bg-orange text-white border-orange'
+                              : 'bg-white border-secondary text-secondary-foreground hover:opacity-70'
+                        }`}
+                        disabled={isDisabled}
+                        key={d}
+                        onClick={() => !isDisabled && setDuration(d)}
+                        type="button"
+                      >
+                        <span className="">{d}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -481,13 +487,8 @@ export function AssignStudentModal({
         </div>
 
         {/* Кнопка Сохранить - всегда внизу */}
-        <div className="flex justify-center pb-4 pt-4 shrink-0 border-t border-secondary px-[25px] max-w-md mx-auto w-full">
-          <Button
-            className="bg-orange text-white hover:bg-orange/90 w-full"
-            onClick={handleSave}
-            size="default"
-            variant="custom"
-          >
+        <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
+          <Button className="w-full" onClick={handleSave} size="default" variant="orange">
             Сохранить
           </Button>
         </div>

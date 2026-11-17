@@ -34,6 +34,7 @@ const typographyVariants = cva('', {
       title: 'text-[16px] leading-[19px]',
     },
     variant: {
+      h1: 'font-ga text-[26px] leading-[20px]',
       h2: 'font-nl text-[16px] leading-[19px]',
       h3: 'font-ga text-[16px] leading-[20px]',
       interpunct: 'text-[5px] font-light',

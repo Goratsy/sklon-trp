@@ -16,10 +16,15 @@ interface UseInstallPromptReturn {
  * Хук для управления установкой PWA приложения
  * @returns Объект с состоянием и обработчиками установки
  */
+const DISMISSED_KEY = 'pwa-install-prompt-dismissed';
+
 export function useInstallPrompt(): UseInstallPromptReturn {
   const [deferredPrompt, setDeferredPrompt] = useState<PromptEvent | undefined>(undefined);
   const [showIosInstructions, setShowIosInstructions] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(() => {
+    if (globalThis.window === undefined) return false;
+    return localStorage.getItem(DISMISSED_KEY) === 'true';
+  });
 
   useEffect(() => {
     if (globalThis.window === undefined) return;
@@ -58,6 +63,9 @@ export function useInstallPrompt(): UseInstallPromptReturn {
     setIsDismissed(true);
     setDeferredPrompt(undefined);
     setShowIosInstructions(false);
+    if (globalThis.window !== undefined) {
+      localStorage.setItem(DISMISSED_KEY, 'true');
+    }
   };
 
   return {

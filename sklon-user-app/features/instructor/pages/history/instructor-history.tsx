@@ -50,7 +50,7 @@ export function InstructorHistory() {
             </div>
           ) : (
             <>
-              <div className="text-center mb-6 pt-4">
+              <div className="text-center mb-6 pt-4 px-5">
                 <Typography color="primary" variant="h2" weight="medium">
                   История занятий
                 </Typography>

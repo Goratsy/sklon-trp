@@ -366,8 +366,15 @@ export function InstructorSchedule({
 
   return (
     <section className="relative pt-4 pb-8 w-full max-w-[400px] mx-auto min-h-screen bg-background">
-      <div className="relative flex items-center justify-between gap-2 px-5 mb-4">
-        <BackLink />
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+        <BackLink
+          href={isEditMode ? undefined : '/instructor'}
+          onClick={() => {
+            if (isEditMode) {
+              setIsEditMode(false);
+            }
+          }}
+        />
 
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
@@ -391,88 +398,86 @@ export function InstructorSchedule({
         {!isOpen && <div className="w-8" />}
       </div>
 
-      <div className="pl-2.5 pb-40">
+      <div className={`pl-2.5 ${assignedLessons.length > 0 ? 'pb-48' : 'pb-40'} max-h-[calc(100vh-200px)] overflow-y-auto`}>
         <ScheduleGrid
           columnCount={columnCount}
           days={days}
-          onSlotClick={handleScheduleSlotClick}
+          readonly
           timeLabels={timeLabels15min}
         />
       </div>
 
-      <ScheduleLegend>
-        {assignedLessons.length === 0 && (
-          <>
-            {isOpen ? (
-              isEditMode ? (
-                <>
+      {assignedLessons.length === 0 && (
+        <ScheduleLegend>
+          {isOpen ? (
+            isEditMode ? (
+              <>
+                <div className="grid grid-cols-2 gap-2.5 w-full">
+                  <Button
+                    className="font-medium w-full"
+                    onClick={handleCloseSlots}
+                    variant="ghost"
+                  >
+                    Закрыть слоты
+                  </Button>
+                  <Button
+                    className="font-medium w-full"
+                    onClick={handleOpenSlots}
+                    variant="confirm"
+                  >
+                    Открыть слоты
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-2.5 w-full">
                   <div className="grid grid-cols-2 gap-2.5 w-full">
                     <Button
                       className="font-medium w-full"
-                      onClick={handleCloseSlots}
-                      variant="ghost"
+                      onClick={handleEditSchedule}
+                      variant="confirm"
                     >
-                      Закрыть слоты
+                      Редактировать
                     </Button>
                     <Button
                       className="font-medium w-full"
-                      onClick={handleOpenSlots}
+                      onClick={handleTemplates}
                       variant="confirm"
                     >
-                      Открыть слоты
+                      Шаблоны
                     </Button>
                   </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex flex-col gap-2.5 w-full">
-                    <div className="grid grid-cols-2 gap-2.5 w-full">
-                      <Button
-                        className="font-medium w-full"
-                        onClick={handleEditSchedule}
-                        variant="confirm"
-                      >
-                        Редактировать
-                      </Button>
-                      <Button
-                        className="font-medium w-full"
-                        onClick={handleTemplates}
-                        variant="confirm"
-                      >
-                        Шаблоны
-                      </Button>
-                    </div>
-                    <Button
-                      className="font-medium w-full"
-                      onClick={handleAssignStudent}
-                      variant="confirm"
-                    >
-                      Назначить своего ученика
-                    </Button>
-                  </div>
-                </>
-              )
-            ) : (
-              <>
-                <Button
-                  className="text-[13px] w-full"
-                  onClick={handleAssignStudent}
-                  variant="confirm"
-                >
-                  Назначить своего ученика
-                </Button>
-                <button
-                  className="text-secondary-gray-light text-[10px] text-center w-full cursor-pointer duration-200 hover:opacity-70"
-                  onClick={handleInfoClick}
-                  type="button"
-                >
-                  Редактировать расписание → инфо
-                </button>
+                  <Button
+                    className="font-medium w-full"
+                    onClick={handleAssignStudent}
+                    variant="confirm"
+                  >
+                    Назначить своего ученика
+                  </Button>
+                </div>
               </>
-            )}
-          </>
-        )}
-      </ScheduleLegend>
+            )
+          ) : (
+            <>
+              <Button
+                className="text-[13px] w-full"
+                onClick={handleAssignStudent}
+                variant="confirm"
+              >
+                Назначить своего ученика
+              </Button>
+              <button
+                className="text-secondary-gray-light text-[10px] text-center w-full cursor-pointer duration-200 hover:opacity-70"
+                onClick={handleInfoClick}
+                type="button"
+              >
+                Редактировать расписание → инфо
+              </button>
+            </>
+          )}
+        </ScheduleLegend>
+      )}
 
       {isOpen && (
         <ScheduleInstructionModal
@@ -485,7 +490,12 @@ export function InstructorSchedule({
         <OpenSlotsModal
           days={days}
           mode={slotsModalMode}
-          onOpenChange={setIsOpenSlotsModalOpen}
+          onOpenChange={(open) => {
+            setIsOpenSlotsModalOpen(open);
+            if (!open) {
+              setIsEditMode(false);
+            }
+          }}
           open={isOpenSlotsModalOpen}
           selectedSlots={selectedSlots}
           timeLabels={timeLabels15min}
@@ -495,7 +505,12 @@ export function InstructorSchedule({
       <AssignStudentModal
         lessonNumber={currentLessonNumber}
         onAddLesson={handleAddLesson}
-        onOpenChange={setIsAssignStudentModalOpen}
+        onOpenChange={(open) => {
+          setIsAssignStudentModalOpen(open);
+          if (!open && isEditMode) {
+            setIsEditMode(false);
+          }
+        }}
         onSave={(data) => {
           handleSaveAssignedLesson({
             adults: data.adults,

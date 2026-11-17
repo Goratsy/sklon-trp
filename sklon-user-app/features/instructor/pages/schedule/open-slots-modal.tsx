@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -227,18 +227,18 @@ export function OpenSlotsModal({
     <>
       <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
         <DrawerContent
-          className="h-[80vh] md:max-w-md md:mx-auto pb-20 overflow-y-auto"
+          className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
           shouldDisplayCloser={false}
         >
           <DrawerTitle className="sr-only">
             {mode === 'open' ? 'Открыть слоты' : 'Закрыть слоты'}
           </DrawerTitle>
           <DrawerClose className="hidden" />
-          <div className="flex flex-col gap-4 p-6">
+          <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
             {/* Заголовок с кнопкой закрытия */}
-            <div className="flex items-center justify-between shrink-0">
+            <div className="flex items-center justify-center shrink-0 relative mb-6">
               <Typography
-                className="flex-1 text-center"
+                className="text-center"
                 color="black"
                 size="title"
                 variant="p"
@@ -248,7 +248,7 @@ export function OpenSlotsModal({
               </Typography>
               <button
                 aria-label="Закрыть"
-                className="flex items-center justify-center size-8 text-primary cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                className="absolute right-0 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
                 onClick={handleCloseClick}
                 type="button"
               >
@@ -259,10 +259,7 @@ export function OpenSlotsModal({
             {/* Список периодов */}
             <div className="flex flex-col gap-4">
               {periods.map((period) => (
-                <div
-                  className="flex flex-col gap-4 rounded-lg border border-secondary p-4"
-                  key={period.id}
-                >
+                <div className="flex flex-col gap-4" key={period.id}>
                   {/* Поля редактирования периода */}
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center justify-between">
@@ -271,7 +268,7 @@ export function OpenSlotsModal({
                         onValueChange={(value) => handlePeriodChange(period.id, 'date', value)}
                         value={period.date}
                       >
-                        <SelectTrigger className="w-[140px] h-[32px] shadow-none text-[14px]">
+                        <SelectTrigger className="w-[140px] h-[32px] shadow-sm text-[14px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -290,7 +287,7 @@ export function OpenSlotsModal({
                         onValueChange={(value) => handlePeriodChange(period.id, 'startTime', value)}
                         value={period.startTime}
                       >
-                        <SelectTrigger className="w-[140px] h-[32px] shadow-none text-[14px]">
+                        <SelectTrigger className="w-[100px] h-[32px] shadow-sm text-[14px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -309,7 +306,7 @@ export function OpenSlotsModal({
                         onValueChange={(value) => handlePeriodChange(period.id, 'endTime', value)}
                         value={period.endTime}
                       >
-                        <SelectTrigger className="w-[140px] h-[32px] shadow-none text-[14px]">
+                        <SelectTrigger className="w-[100px] h-[32px] shadow-sm text-[14px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -324,56 +321,42 @@ export function OpenSlotsModal({
                   </div>
 
                   {/* Кнопка удаления */}
-                  <button
-                    className="w-full text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 py-2"
-                    onClick={() => handleRemovePeriod(period.id)}
-                    type="button"
-                  >
-                    Удалить
-                  </button>
+                  <div className="pt-2 flex justify-center pb-4 border-b border-secondary">
+                    <Button
+                      className="w-auto px-8 rounded-lg"
+                      onClick={() => handleRemovePeriod(period.id)}
+                      size="md"
+                      variant="delete"
+                    >
+                      Удалить
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
 
             {/* Кнопка добавления периода */}
-            <Button
-              className="w-full shrink-0 h-[65px] rounded-[22px] bg-button-primary"
-              onClick={handleAddPeriod}
-              size="custom"
-              variant="confirm"
-            >
-              Добавить период +
-            </Button>
-          </div>
-        </DrawerContent>
-      </Drawer>
-
-      {/* Кнопка Сохранить под модальным окном */}
-      {open &&
-        mounted &&
-        createPortal(
-          <div
-            className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[400px] z-[100] px-5 pb-5"
-            style={{ pointerEvents: 'auto' }}
-          >
-            <div className="px-[25px] max-w-md mx-auto w-full">
+            <div className="flex justify-center">
               <Button
-                className="w-full bg-orange text-white hover:bg-orange/90"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  handleSave();
-                }}
-                size="default"
-                type="button"
+                className="bg-button-blue text-white hover:opacity-90 w-auto"
+                onClick={handleAddPeriod}
+                size="md"
                 variant="custom"
               >
+                <span>Добавить период</span>
+                <Plus className="size-5 ml-1" />
+              </Button>
+            </div>
+
+            {/* Кнопка Сохранить */}
+            <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
+              <Button className="w-full" onClick={handleSave} size="default" variant="orange">
                 Сохранить
               </Button>
             </div>
-          </div>,
-          document.body,
-        )}
+          </div>
+        </DrawerContent>
+      </Drawer>
 
       {/* Модальное окно подтверждения выхода */}
       {isConfirmDialogOpen && mounted && (

@@ -157,8 +157,7 @@ export function InstructorCart(): React.JSX.Element {
     <div className="min-h-screen bg-background">
       {/* Белая область контента */}
       <div className="w-full max-w-[400px] mx-auto bg-white min-h-screen">
-        {/* Навигация */}
-        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-2 mb-6">
+        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
           <BackLink />
           <Typography
             className="absolute left-1/2 -translate-x-1/2 text-center"
@@ -298,11 +297,7 @@ export function InstructorCart(): React.JSX.Element {
         <div className="fixed bottom-0 left-0 right-0 px-[25px] pb-8 pt-4 bg-white border-t border-secondary">
           <div className="w-full max-w-md mx-auto">
             <Button
-              className={`w-full ${
-                isLinkCopied
-                  ? 'bg-white text-primary border border-primary hover:bg-white'
-                  : 'bg-primary text-white hover:bg-primary/90'
-              }`}
+              className="w-full"
               onClick={handleCopyPaymentLink}
               size="default"
               variant={isLinkCopied ? 'ghost' : 'confirm'}

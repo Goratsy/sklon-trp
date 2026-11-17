@@ -19,6 +19,7 @@ import {
   Toggle,
   Typography,
 } from '@/shared/ui';
+import { BackLink } from '@/shared/ui/backButton/backButton';
 
 export function InstructorSettings() {
   const router = useRouter();
@@ -61,29 +62,17 @@ export function InstructorSettings() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
-      <div className="flex items-center justify-center px-4 pt-4 pb-6">
-        <div className="w-full max-w-[400px] flex items-center gap-4">
-          <button
-            className="flex items-center gap-2 text-link font-light transition-opacity hover:opacity-70"
-            onClick={() => router.back()}
-            type="button"
-          >
-            <svg
-              className="h-8 w-8"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-            >
-              <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Назад
-          </button>
-          <Typography className="flex-1 text-center" color="primary" variant="h2" weight="medium">
-            Настройки
-          </Typography>
-          <div className="w-[70px]" />
-        </div>
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+        <BackLink />
+        <Typography
+          className="absolute left-1/2 -translate-x-1/2 text-center"
+          color="primary"
+          variant="h2"
+          weight="medium"
+        >
+          Настройки
+        </Typography>
+        <div className="w-8" />
       </div>
 
       <div className="flex flex-1 flex-col items-center px-4 py-6">
@@ -215,12 +204,7 @@ export function InstructorSettings() {
           </div>
 
           <div className="px-[25px] max-w-md mx-auto w-full">
-            <Button
-              className="bg-orange text-white hover:bg-orange/90 w-full"
-              onClick={handleSave}
-              size="default"
-              variant="custom"
-            >
+            <Button className="w-full" onClick={handleSave} size="default" variant="orange">
               Сохранить
             </Button>
           </div>

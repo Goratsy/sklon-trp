@@ -2,13 +2,14 @@
 
 import type { DateRange } from 'react-day-picker';
 
-import { Info, Plus, X } from 'lucide-react';
+import { FilePen, Info, Plus, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
 import {
   Button,
+  Calendar,
   Drawer,
   DrawerContent,
   DrawerTitle,
@@ -25,7 +26,7 @@ import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { timeLabels15min } from '../mock';
 import { ScheduleInstructionModal } from '../schedule-instruction-modal';
-import { TemplateCalendar } from './template-calendar';
+import '../calendar.css';
 
 type Mode = 'period' | 'single';
 
@@ -328,6 +329,15 @@ export function TemplateInstall(): React.JSX.Element {
     return '';
   }, [mode, selectedRange, selectedDates]);
 
+  const openEdit = React.useCallback((template: Template) => {
+    // Закрываем модалку подтверждения, если она была открыта
+    setIsConfirmDialogOpen(false);
+    setTemplateName(template.name);
+    setPeriods([{ date: '18.01.2026', endTime: '11:00', id: '1', startTime: '09:00' }]);
+    setEditingId(template.id);
+    setIsCreatingNew(false);
+  }, []);
+
   const handleAddTemplate = React.useCallback(() => {
     setTemplateName('');
     setPeriods([
@@ -381,35 +391,61 @@ export function TemplateInstall(): React.JSX.Element {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-24 relative">
-      {/* header with buttons */}
-      <div className="flex flex-col items-center px-4 pt-4 mb-4">
-        <div className="w-full max-w-[400px] flex items-center justify-between">
-          <BackLink />
-          <button
-            aria-label="Информация"
-            className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-            onClick={handleInfoClick}
-            type="button"
-          >
-            <Info className="size-5" />
-          </button>
-        </div>
+    <div className="flex min-h-screen flex-col bg-background pb-24 relative w-full max-w-[400px] mx-auto">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+        <BackLink href="/instructor/schedule/templates" />
+        <Typography
+          className="absolute left-1/2 -translate-x-1/2 text-center"
+          color="primary"
+          variant="h2"
+          weight="medium"
+        >
+          Шаблоны
+        </Typography>
+        <button
+          aria-label="Информация"
+          className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+          onClick={handleInfoClick}
+          type="button"
+        >
+          <Info className="size-5" />
+        </button>
       </div>
 
       {/* template selector */}
       <div className="flex flex-col items-center px-4 mb-4">
         <div className="w-full max-w-[400px] flex flex-col gap-3">
           {templates.map((template) => (
-            <button
-              className={`flex items-center justify-between rounded-xl px-4 py-4 transition-colors
-                ${currentTemplateId === template.id ? 'bg-orange text-white' : 'bg-white border border-secondary text-secondary-foreground'}`}
+            <div
+              className={`flex items-center justify-between rounded-xl px-4 h-[47px] transition-colors
+                ${currentTemplateId === template.id ? 'bg-orange' : 'bg-white border border-secondary'}`}
               key={template.id}
-              onClick={() => handleTemplateChange(template.id)}
-              type="button"
             >
-              <Typography weight="medium">{template.name}</Typography>
-            </button>
+              <button
+                className="flex-1 flex items-center h-full"
+                onClick={() => handleTemplateChange(template.id)}
+                type="button"
+              >
+                <Typography
+                  className={currentTemplateId === template.id ? 'text-white' : 'text-secondary-foreground'}
+                  weight="medium"
+                >
+                  {template.name}
+                </Typography>
+              </button>
+              <button
+                className="size-8 flex items-center justify-center rounded-md shrink-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openEdit(template);
+                }}
+                type="button"
+              >
+                <FilePen
+                  className={`size-5 ${currentTemplateId === template.id ? 'text-white' : 'text-black'}`}
+                />
+              </button>
+            </div>
           ))}
         </div>
         {/* add button - по центру */}
@@ -427,13 +463,13 @@ export function TemplateInstall(): React.JSX.Element {
       </div>
 
       {/* segmented */}
-      <div className="flex flex-col items-center px-4 mb-4">
-        <div className="w-full max-w-[400px]">
+      <div className="flex flex-col items-center px-4 mb-4 w-full max-w-[400px] mx-auto">
+        <div className="w-full">
           <div className="flex gap-2">
             {(['period', 'single'] as Mode[]).map((m) => (
               <button
                 className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors
-                  ${mode === m ? 'bg-primary text-white' : 'bg-white border border-secondary text-secondary-foreground'}`}
+                  ${mode === m ? 'bg-primary text-white' : 'bg-white border border-black text-black'}`}
                 key={m}
                 onClick={() => setMode(m)}
                 type="button"
@@ -446,18 +482,19 @@ export function TemplateInstall(): React.JSX.Element {
       </div>
 
       {/* calendar */}
-      <div className="flex flex-col items-center px-4 mb-6">
-        <div className="w-full max-w-[400px]">
-          <TemplateCalendar
-            currentMonth={currentMonth}
-            currentTemplateId={currentTemplateId}
-            mode={mode}
-            onDateChange={handleDateChange}
-            onMonthChange={setCurrentMonth}
-            selectedDates={selectedDates}
-            selectedRange={selectedRange}
-          />
-        </div>
+      <div className="w-full mb-6 justify-items-center">
+        <Calendar
+          className="calendar-range-fix [&_.rdp-day_button]:p-3"
+          classNames={{
+            range_middle: 'rounded-none !bg-transparent',
+          }}
+          disablePastDates={false}
+          mode={mode === 'period' ? 'range' : 'multiple'}
+          month={currentMonth}
+          onChange={handleDateChange}
+          onMonthChange={setCurrentMonth}
+          value={mode === 'period' ? selectedRange : selectedDates}
+        />
       </div>
 
       {/* selected */}
@@ -484,12 +521,13 @@ export function TemplateInstall(): React.JSX.Element {
       </div>
 
       {/* install - fixed button at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center px-[25px] py-4 bg-background border-t border-secondary">
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center px-[25px] py-4 bg-background">
         <div className="w-full max-w-md mx-auto">
           <Button
-            className="w-full bg-primary text-white"
+            className="w-full"
             onClick={handleInstall}
             size="default"
+            variant="confirm"
           >
             Установить
           </Button>
@@ -508,7 +546,7 @@ export function TemplateInstall(): React.JSX.Element {
             open
           >
             <DrawerContent className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-              <div className="flex items-center justify-center mb-6 shrink-0 relative">
+              <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
                 <Typography className="text-center" variant="h3">
                   {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
                 </Typography>
@@ -597,12 +635,7 @@ export function TemplateInstall(): React.JSX.Element {
 
               {/* Кнопка Сохранить */}
               <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
-                <Button
-                  className="bg-orange text-white hover:bg-orange/90 w-full"
-                  onClick={handleSave}
-                  size="default"
-                  variant="custom"
-                >
+                <Button className="w-full" onClick={handleSave} size="default" variant="orange">
                   Сохранить
                 </Button>
               </div>
@@ -687,7 +720,7 @@ export function TemplateInstall(): React.JSX.Element {
       {/* Success Modal */}
       {mounted && isSuccessModalOpen && (
         <Drawer direction="bottom" onOpenChange={setIsSuccessModalOpen} open={isSuccessModalOpen}>
-          <DrawerContent className="rounded-t-2xl px-5 pb-6" shouldDisplayCloser={false}>
+          <DrawerContent className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto" shouldDisplayCloser={false}>
             <DrawerTitle className="sr-only">Шаблон успешно применен</DrawerTitle>
             <div className="flex flex-col gap-6 pt-6">
               <Typography className="text-center" variant="h3" weight="semibold">
@@ -709,15 +742,22 @@ export function TemplateInstall(): React.JSX.Element {
               </button>
 
               <div className="flex flex-col gap-4">
-                <Typography className="text-center" weight="light">
-                  Хотите внести дополнительные изменения?
-                </Typography>
+                <button
+                  className="text-center text-primary hover:opacity-70 active:opacity-50 transition-opacity"
+                  onClick={() => setIsSuccessModalOpen(false)}
+                  type="button"
+                >
+                  <Typography className="text-primary" weight="light">
+                    Хотите внести дополнительные изменения?
+                  </Typography>
+                </button>
 
                 <div className="px-[25px] max-w-md mx-auto w-full">
                   <Button
-                    className="w-full bg-primary text-white"
+                    className="w-full"
                     onClick={handleEditSchedule}
                     size="default"
+                    variant="confirm"
                   >
                     Редактировать расписание
                   </Button>

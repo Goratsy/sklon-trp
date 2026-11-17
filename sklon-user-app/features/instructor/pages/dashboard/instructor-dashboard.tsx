@@ -35,7 +35,7 @@ export function InstructorDashboard() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
-      <div className="flex flex-1 flex-col items-center justify-center p-4">
+      <div className="flex flex-1 flex-col items-center px-4 pt-8">
         <div className="w-full max-w-[380px] flex flex-col flex-1">
           <ErrorMessage message={error} />
 
@@ -47,13 +47,13 @@ export function InstructorDashboard() {
             </div>
           ) : (
             <>
-              <div className="text-center mb-6 pt-4">
+              <div className="text-center mb-4">
                 <Typography color="primary" variant="h2" weight="medium">
                   Предстоящие занятия
                 </Typography>
               </div>
 
-              <div className="flex-1 flex flex-col overflow-y-auto">
+              <div className="flex-1 flex flex-col">
                 <UpcomingClassesList classes={classes} />
               </div>
             </>
@@ -61,7 +61,7 @@ export function InstructorDashboard() {
         </div>
       </div>
 
-      <div className="px-[25px] max-w-md mx-auto w-full mt-2">
+      <div className="px-[25px] max-w-md mx-auto w-full py-2">
         <Button
           className="w-full"
           onClick={handleEditSchedule}

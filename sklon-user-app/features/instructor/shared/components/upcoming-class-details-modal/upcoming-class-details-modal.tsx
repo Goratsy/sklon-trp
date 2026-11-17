@@ -277,10 +277,10 @@ export function UpcomingClassDetailsModal({
         {/* Кнопки действий */}
         <DrawerFooter className="gap-3 border-none pt-0">
           <Button
-            className="bg-primary text-white hover:bg-primary/90"
+            className="w-full"
             onClick={handleOpenChat}
             size="default"
-            variant="custom"
+            variant="confirm"
           >
             Открыть чат с учеником
           </Button>

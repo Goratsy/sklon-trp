@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 
 import { InstallPromptContent } from './install-prompt/components/install-prompt-content';
@@ -7,13 +8,22 @@ import { useInstallPrompt } from './install-prompt/hooks/use-install-prompt';
 
 /**
  * Компонент для отображения подсказки об установке PWA приложения
+ * Показывается только на главных страницах инструктора и клиента
  * @returns JSX элемент с подсказкой об установке или undefined
  */
 export function InstallPrompt() {
+  const pathname = usePathname();
   const { deferredPrompt, handleDismiss, handleInstallClick, isDismissed, showIosInstructions } =
     useInstallPrompt();
 
-  if (isDismissed || (!deferredPrompt && !showIosInstructions)) {
+  // Показываем только на главных страницах
+  const isMainPage = pathname === '/' || pathname === '/instructor';
+
+  if (
+    !isMainPage ||
+    isDismissed ||
+    (!deferredPrompt && !showIosInstructions)
+  ) {
     return undefined;
   }
 

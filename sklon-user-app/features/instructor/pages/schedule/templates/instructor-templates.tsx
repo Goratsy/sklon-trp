@@ -1,6 +1,6 @@
 'use client';
 
-import { FileEdit, Info, Plus, X } from 'lucide-react';
+import { FilePen, Info, Plus, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
@@ -38,7 +38,6 @@ interface Period {
 export function InstructorTemplates(): React.JSX.Element {
   const router = useRouter();
 
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = React.useState(false);
   const [templateName, setTemplateName] = React.useState('');
@@ -85,6 +84,8 @@ export function InstructorTemplates(): React.JSX.Element {
   ];
 
   const openEdit = (template: Template) => {
+    // Закрываем модалку подтверждения, если она была открыта
+    setIsConfirmDialogOpen(false);
     setTemplateName(template.name);
     setPeriods([{ date: '18.01.2026', endTime: '11:00', id: '1', startTime: '09:00' }]);
     setEditingId(template.id);
@@ -92,6 +93,8 @@ export function InstructorTemplates(): React.JSX.Element {
   };
 
   const handleAddTemplate = React.useCallback(() => {
+    // Закрываем модалку подтверждения, если она была открыта
+    setIsConfirmDialogOpen(false);
     setTemplateName('');
     setPeriods([{ date: getTodayDate(), endTime: '11:00', id: '1', startTime: '09:00' }]);
     setIsCreatingNew(true);
@@ -141,23 +144,25 @@ export function InstructorTemplates(): React.JSX.Element {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-32">
-      {/* header */}
-      <div className="flex items-center justify-center px-4 pt-4 pb-6">
-        <div className="w-full max-w-[400px] flex items-center gap-4">
-          <BackLink />
-          <Typography className="flex-1 text-center" color="primary" variant="h2" weight="medium">
-            Шаблоны
-          </Typography>
-          <button
-            aria-label="Информация о шаблонах"
-            className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-            onClick={handleInfoClick}
-            type="button"
-          >
-            <Info className="size-5" />
-          </button>
-        </div>
+    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-[400px] mx-auto">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+        <BackLink href="/instructor/schedule" />
+        <Typography
+          className="absolute left-1/2 -translate-x-1/2 text-center"
+          color="primary"
+          variant="h2"
+          weight="medium"
+        >
+          Шаблоны
+        </Typography>
+        <button
+          aria-label="Информация о шаблонах"
+          className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+          onClick={handleInfoClick}
+          type="button"
+        >
+          <Info className="size-5" />
+        </button>
       </div>
 
       {/* content - по центру */}
@@ -166,22 +171,20 @@ export function InstructorTemplates(): React.JSX.Element {
           {/* list */}
           {templates.map((t) => (
             <div
-              className={`flex items-center justify-between rounded-xl px-4 py-4 cursor-pointer transition
-                ${selectedId === t.id ? 'bg-orange text-white' : 'bg-white border border-secondary'}`}
+              className="flex items-center justify-between rounded-xl px-4 h-[47px] bg-white border border-secondary cursor-pointer transition hover:opacity-70"
               key={t.id}
-              onClick={() => setSelectedId(t.id)}
+              onClick={() => router.push(`/instructor/schedule/templates/${t.id}/install`)}
             >
               <Typography weight="medium">{t.name}</Typography>
 
               <button
-                className={`size-8 flex items-center justify-center rounded-md
-                  ${selectedId === t.id ? 'text-white' : 'text-black'}`}
+                className="size-8 flex items-center justify-center rounded-md text-black shrink-0"
                 onClick={(e) => {
                   e.stopPropagation();
                   openEdit(t);
                 }}
               >
-                <FileEdit className="size-5" />
+                <FilePen className="size-5" />
               </button>
             </div>
           ))}
@@ -201,22 +204,6 @@ export function InstructorTemplates(): React.JSX.Element {
         </div>
       </div>
 
-      {/* continue button - в самом низу fixed */}
-      <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4">
-        <div className="w-full max-w-md mx-auto">
-          <Button
-            className="bg-orange text-white hover:bg-orange/90 disabled:opacity-30 w-full"
-            disabled={!selectedId}
-            onClick={() =>
-              selectedId && router.push(`/instructor/schedule/templates/${selectedId}/install`)
-            }
-            size="default"
-            variant="custom"
-          >
-            {selectedId ? 'Продолжить' : 'Выберите шаблон'}
-          </Button>
-        </div>
-      </div>
 
       {/* Модальное окно с инструкцией */}
       <ScheduleInstructionModal
@@ -236,7 +223,7 @@ export function InstructorTemplates(): React.JSX.Element {
             open
           >
             <DrawerContent className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-              <div className="flex items-center justify-center mb-6 shrink-0 relative">
+              <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
                 <Typography className="text-center" variant="h3">
                   {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
                 </Typography>
@@ -277,7 +264,7 @@ export function InstructorTemplates(): React.JSX.Element {
                           }
                           value={(p as unknown as Record<string, string>)[field]}
                         >
-                          <SelectTrigger className="w-[140px] h-8 text-[13px]">
+                        <SelectTrigger className="h-8 text-[13px]">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -299,7 +286,7 @@ export function InstructorTemplates(): React.JSX.Element {
 
                     <div className="pt-2 flex justify-center">
                       <Button
-                        className="w-auto px-8"
+                        className="w-auto px-8 rounded-md"
                         onClick={() => handleRemovePeriod(p.id)}
                         size="md"
                         variant="delete"
@@ -325,12 +312,7 @@ export function InstructorTemplates(): React.JSX.Element {
 
               {/* Кнопка Сохранить */}
               <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
-                <Button
-                  className="bg-orange text-white hover:bg-orange/90 w-full"
-                  onClick={handleSave}
-                  size="default"
-                  variant="custom"
-                >
+                <Button className="w-full" onClick={handleSave} size="default" variant="orange">
                   Сохранить
                 </Button>
               </div>

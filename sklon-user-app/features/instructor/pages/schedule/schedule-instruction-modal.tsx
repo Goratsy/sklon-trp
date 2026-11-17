@@ -41,7 +41,7 @@ export function ScheduleInstructionModal({
       <div className="absolute inset-0 bg-black/50" onClick={() => onOpenChange(false)} />
       {/* Dialog */}
       <div className="relative z-10 flex w-full max-w-[305px] flex-col rounded-2xl bg-white overflow-hidden">
-        <div className="flex flex-col gap-4 p-5">
+        <div className="flex flex-col gap-4 p-5 pt-6">
           <Typography
             className="text-center"
             color="black"

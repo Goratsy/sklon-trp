@@ -29,6 +29,7 @@ const buttonVariants = cva(
         disabled: 'text-[14px] text-secondary bg-white',
         ghost: 'font-medium text-secondary-foreground bg-white shadow-xl',
         icon: 'bg-transparent rounded-0',
+        orange: 'font-medium text-white bg-orange hover:bg-orange/90',
       },
     },
   },

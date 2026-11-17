@@ -24,6 +24,7 @@ export type CalendarProps = {
   month?: Date;
   onMonthChange?: (month: Date) => void;
   disablePastDates?: boolean; // Опция для отключения автоматической блокировки прошлых дат
+  classNames?: React.ComponentProps<typeof CalendarShadcn>['classNames'];
 };
 
 /**
@@ -38,6 +39,7 @@ export type CalendarProps = {
 
 const Calendar: React.FC<CalendarProps> = ({
   className,
+  classNames,
   disabledDates = [],
   disablePastDates = true, // По умолчанию блокируем прошлые даты
   mode = 'single',
@@ -118,6 +120,7 @@ const Calendar: React.FC<CalendarProps> = ({
     <div className={className}>
       {mode === 'single' && (
         <CalendarShadcn
+          classNames={classNames}
           disabled={disabled}
           formatters={{ formatCaption, formatWeekdayName }}
           mode="single"
@@ -131,6 +134,7 @@ const Calendar: React.FC<CalendarProps> = ({
 
       {mode === 'multiple' && (
         <CalendarShadcn
+          classNames={classNames}
           disabled={disabled}
           formatters={{ formatCaption, formatWeekdayName }}
           mode="multiple"
@@ -146,6 +150,7 @@ const Calendar: React.FC<CalendarProps> = ({
 
       {mode === 'range' && (
         <CalendarShadcn
+          classNames={classNames}
           disabled={disabled}
           formatters={{ formatCaption, formatWeekdayName }}
           mode="range"
