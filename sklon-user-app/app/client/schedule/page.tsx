@@ -1,4 +1,4 @@
-import { ClientSchedule } from '@/features/client/clientSchedule';
+import { ClientSchedule } from '@/features/client';
 import { ProtectedRoute } from '@/shared/auth';
 
 /**

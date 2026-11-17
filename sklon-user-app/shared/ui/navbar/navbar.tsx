@@ -38,10 +38,10 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
     const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
     const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
 
-    const handleChatClick = (e: React.MouseEvent<HTMLAnchorElement>): void => {
-      e.preventDefault();
-      setIsDevelopmentModalOpen(true);
-    };
+    // const handleChatClick = (e: React.MouseEvent<HTMLAnchorElement>): void => {
+    //   e.preventDefault();
+    //   setIsDevelopmentModalOpen(true);
+    // };
 
     const handleProfileClick = (e: React.MouseEvent<HTMLAnchorElement>): void => {
       e.preventDefault();
