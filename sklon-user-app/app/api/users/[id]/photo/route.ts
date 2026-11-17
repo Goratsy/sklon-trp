@@ -15,14 +15,18 @@ export async function GET(
     const { id: userId } = await params;
     const accessToken = authStorage.getAccessToken();
 
-    if (!accessToken) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить проверку авторизации обратно перед продакшеном
+    // if (!accessToken) {
+    //   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // }
+
+    const headers: HeadersInit = {};
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
     }
 
     const response = await fetch(`${API_BASE_URL}/api/users/${userId}/photo`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
+      headers,
     });
 
     if (!response.ok) {

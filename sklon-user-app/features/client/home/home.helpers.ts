@@ -16,7 +16,6 @@ export function toDateLabel(iso?: string): string {
 
 export function buildUserPhotoUrl(userId?: number | string): string | undefined {
   if (!userId) return undefined;
-  const base = process.env.NEXT_PUBLIC_API_URL;
-  if (!base) return undefined;
-  return `${base}/api/users/${userId}/photo`;
+  // Используем прокси через Next.js API route вместо прямого обращения к API
+  return `/api/users/${userId}/photo`;
 }
