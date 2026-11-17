@@ -19,6 +19,8 @@ interface ProtectedRouteProps {
 
 /**
  * Компонент для защиты роутов по авторизации и ролям
+ *
+ *
  * TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить авторизацию обратно перед продакшеном
  */
 /* eslint-disable @typescript-eslint/no-unused-vars */
