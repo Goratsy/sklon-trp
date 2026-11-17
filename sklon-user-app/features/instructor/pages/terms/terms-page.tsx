@@ -72,7 +72,7 @@ export function TermsPage(): React.JSX.Element {
             ? {
                 chat: '/instructor/chat',
                 history: '/instructor/history',
-                home: '/instructor/dashboard',
+                home: '/instructor',
                 profile: '/instructor/profile',
               }
             : undefined

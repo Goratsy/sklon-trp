@@ -24,6 +24,7 @@ import {
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { timeLabels15min } from '../mock';
+import { ScheduleInstructionModal } from '../schedule-instruction-modal';
 import { TemplateCalendar } from './template-calendar';
 
 type Mode = 'period' | 'single';
@@ -68,6 +69,7 @@ export function TemplateInstall(): React.JSX.Element {
   const [templateName, setTemplateName] = React.useState('');
   const [periods, setPeriods] = React.useState<Period[]>([]);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
+  const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
 
   // Получаем сегодняшнюю дату в формате DD.MM.YYYY
   const getTodayDate = React.useCallback(() => {
@@ -248,7 +250,7 @@ export function TemplateInstall(): React.JSX.Element {
 
   const handleGoToMain = React.useCallback(() => {
     setIsSuccessModalOpen(false);
-    router.push('/instructor/dashboard');
+    router.push('/instructor');
   }, [router]);
 
   const handleEditSchedule = React.useCallback(() => {
@@ -257,7 +259,7 @@ export function TemplateInstall(): React.JSX.Element {
   }, [router]);
 
   const handleInfoClick = React.useCallback(() => {
-    // TODO: Реализовать показ информации
+    setIsInstructionModalOpen(true);
   }, []);
 
   // Форматируем выбранный период
@@ -386,7 +388,7 @@ export function TemplateInstall(): React.JSX.Element {
           <BackLink />
           <button
             aria-label="Информация"
-            className="size-8 text-primary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+            className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
             onClick={handleInfoClick}
             type="button"
           >
@@ -482,8 +484,8 @@ export function TemplateInstall(): React.JSX.Element {
       </div>
 
       {/* install - fixed button at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center px-4 py-4 bg-background border-t border-secondary">
-        <div className="w-full max-w-[400px]">
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center px-[25px] py-4 bg-background border-t border-secondary">
+        <div className="w-full max-w-md px-[29px]">
           <Button className="w-full bg-primary text-white rounded-xl" onClick={handleInstall}>
             Установить
           </Button>
@@ -718,6 +720,12 @@ export function TemplateInstall(): React.JSX.Element {
           </DrawerContent>
         </Drawer>
       )}
+
+      {/* Модальное окно с инструкцией */}
+      <ScheduleInstructionModal
+        onOpenChange={setIsInstructionModalOpen}
+        open={isInstructionModalOpen}
+      />
     </div>
   );
 }

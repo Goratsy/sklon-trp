@@ -58,8 +58,8 @@ export function InstructorDashboard(): React.JSX.Element {
             </div>
           ) : (
             <>
-              {/* Заголовок сверху по центру с большим отступом */}
-              <div className="text-center mb-6 pt-top">
+              {/* Заголовок сверху по центру */}
+              <div className="text-center mb-6 pt-4">
                 <Typography color="primary" variant="h2" weight="medium">
                   Предстоящие занятия
                 </Typography>
@@ -92,7 +92,7 @@ export function InstructorDashboard(): React.JSX.Element {
         paths={{
           chat: '/instructor/chat',
           history: '/instructor/history',
-          home: '/instructor/dashboard',
+          home: '/instructor',
           profile: '/instructor/profile',
         }}
       />

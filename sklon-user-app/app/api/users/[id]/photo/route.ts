@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { authStorage } from '@/shared/auth/storage';
+// TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить авторизацию обратно перед продакшеном
+// import { authStorage } from '@/shared/auth/storage';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.test.sklon.app';
 
@@ -13,20 +14,18 @@ export async function GET(
 ): Promise<NextResponse> {
   try {
     const { id: userId } = await params;
-    const accessToken = authStorage.getAccessToken();
-
-    // TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить проверку авторизации обратно перед продакшеном
+    // TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить авторизацию обратно перед продакшеном
+    // const accessToken = authStorage.getAccessToken();
+    //
     // if (!accessToken) {
     //   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     // }
 
-    const headers: HeadersInit = {};
-    if (accessToken) {
-      headers.Authorization = `Bearer ${accessToken}`;
-    }
-
     const response = await fetch(`${API_BASE_URL}/api/users/${userId}/photo`, {
-      headers,
+      // TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить авторизацию обратно перед продакшеном
+      // headers: {
+      //   Authorization: `Bearer ${accessToken}`,
+      // },
     });
 
     if (!response.ok) {

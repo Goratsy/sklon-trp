@@ -410,7 +410,7 @@ export function InstructorSchedule({
   }, []);
 
   return (
-    <section className="relative pt-top pb-8 w-full max-w-[400px] mx-auto min-h-screen bg-background">
+    <section className="relative pt-4 pb-8 w-full max-w-[400px] mx-auto min-h-screen bg-background">
       {/* Заголовок с навигацией */}
       <div className="relative flex items-center justify-between gap-2 px-5 mb-4">
         <BackLink />
@@ -454,27 +454,39 @@ export function InstructorSchedule({
             {isOpen ? (
               isEditMode ? (
                 <>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <Button className="font-medium" onClick={handleCloseSlots} variant="ghost">
+                  <div className="grid grid-cols-2 gap-2.5 w-full">
+                    <Button
+                      className="font-medium w-full"
+                      onClick={handleCloseSlots}
+                      variant="ghost"
+                    >
                       Закрыть слоты
                     </Button>
-                    <Button className="font-medium" onClick={handleOpenSlots} variant="confirm">
+                    <Button
+                      className="font-medium w-full"
+                      onClick={handleOpenSlots}
+                      variant="confirm"
+                    >
                       Открыть слоты
                     </Button>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="flex flex-col gap-2.5">
-                    <div className="grid grid-cols-2 gap-2.5">
+                  <div className="flex flex-col gap-2.5 w-full">
+                    <div className="grid grid-cols-2 gap-2.5 w-full">
                       <Button
-                        className="font-medium"
+                        className="font-medium w-full"
                         onClick={handleEditSchedule}
                         variant="confirm"
                       >
                         Редактировать
                       </Button>
-                      <Button className="font-medium" onClick={handleTemplates} variant="confirm">
+                      <Button
+                        className="font-medium w-full"
+                        onClick={handleTemplates}
+                        variant="confirm"
+                      >
                         Шаблоны
                       </Button>
                     </div>
@@ -490,7 +502,11 @@ export function InstructorSchedule({
               )
             ) : (
               <>
-                <Button className="text-[13px]" onClick={handleAssignStudent} variant="confirm">
+                <Button
+                  className="text-[13px] w-full"
+                  onClick={handleAssignStudent}
+                  variant="confirm"
+                >
                   Назначить своего ученика
                 </Button>
                 <button
@@ -549,16 +565,16 @@ export function InstructorSchedule({
 
       {/* Кнопки Очистить и Продолжить - показываются когда есть назначенные слоты */}
       {assignedLessons.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-4 pb-8 bg-background pt-4 border-t border-secondary">
-          <div className="w-full max-w-[400px] grid grid-cols-2 gap-2.5">
+        <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
+          <div className="w-full max-w-md px-[29px] grid grid-cols-2 gap-2.5">
             <Button
-              className="font-medium bg-white border border-secondary text-secondary-foreground"
+              className="font-medium w-full bg-white border border-secondary text-secondary-foreground"
               onClick={handleClearAssignedSlots}
               variant="ghost"
             >
               Очистить
             </Button>
-            <Button className="font-medium" onClick={handleContinue} variant="confirm">
+            <Button className="font-medium w-full" onClick={handleContinue} variant="confirm">
               Продолжить
             </Button>
           </div>

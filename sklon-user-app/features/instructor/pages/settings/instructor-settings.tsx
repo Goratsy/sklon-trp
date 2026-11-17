@@ -78,7 +78,7 @@ export function InstructorSettings(): React.JSX.Element {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       {/* Кнопка назад и заголовок */}
-      <div className="flex items-center justify-center px-4 pt-top pb-6">
+      <div className="flex items-center justify-center px-4 pt-4 pb-6">
         <div className="w-full max-w-[400px] flex items-center gap-4">
           <button
             className="flex items-center gap-2 text-link font-light transition-opacity hover:opacity-70"
@@ -243,7 +243,7 @@ export function InstructorSettings(): React.JSX.Element {
 
           {/* Кнопка сохранения */}
           <Button
-            className="bg-orange text-white hover:bg-orange/90"
+            className="bg-orange text-white hover:bg-orange/90 w-full"
             onClick={handleSave}
             size="default"
             variant="custom"
@@ -259,7 +259,7 @@ export function InstructorSettings(): React.JSX.Element {
         paths={{
           chat: '/instructor/chat',
           history: '/instructor/history',
-          home: '/instructor/dashboard',
+          home: '/instructor',
           profile: '/instructor/profile',
         }}
       />

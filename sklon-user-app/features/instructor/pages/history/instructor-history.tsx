@@ -62,7 +62,7 @@ export function InstructorHistory(): React.JSX.Element {
           ) : (
             <>
               {/* Заголовок сверху по центру */}
-              <div className="text-center mb-6 pt-top">
+              <div className="text-center mb-6 pt-4">
                 <Typography color="primary" variant="h2" weight="medium">
                   История занятий
                 </Typography>
@@ -129,7 +129,7 @@ export function InstructorHistory(): React.JSX.Element {
         paths={{
           chat: '/instructor/chat',
           history: '/instructor/history',
-          home: '/instructor/dashboard',
+          home: '/instructor',
           profile: '/instructor/profile',
         }}
       />

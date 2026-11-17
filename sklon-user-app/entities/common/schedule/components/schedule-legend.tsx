@@ -39,7 +39,7 @@ export function ScheduleLegend({ children, childrenClassName, className }: Sched
           </div>
         ))}
       </div>
-      <div className={cn('flex flex-col gap-2.5', childrenClassName)}>{children}</div>
+      <div className={cn('flex flex-col gap-2.5 w-full', childrenClassName)}>{children}</div>
     </div>
   );
 }

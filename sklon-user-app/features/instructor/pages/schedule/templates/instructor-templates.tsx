@@ -144,7 +144,7 @@ export function InstructorTemplates(): React.JSX.Element {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-32">
       {/* header */}
-      <div className="flex items-center justify-center px-4 pt-top pb-6">
+      <div className="flex items-center justify-center px-4 pt-4 pb-6">
         <div className="w-full max-w-[400px] flex items-center gap-4">
           <BackLink />
           <Typography className="flex-1 text-center" color="primary" variant="h2" weight="medium">
@@ -203,10 +203,10 @@ export function InstructorTemplates(): React.JSX.Element {
       </div>
 
       {/* continue button - в самом низу fixed */}
-      <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-4 pb-8 bg-background pt-4">
-        <div className="w-full max-w-[400px]">
+      <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4">
+        <div className="w-full max-w-md px-[29px]">
           <Button
-            className="bg-orange text-white hover:bg-orange/90 disabled:opacity-30"
+            className="bg-orange text-white hover:bg-orange/90 disabled:opacity-30 w-full"
             disabled={!selectedId}
             onClick={() =>
               selectedId && router.push(`/instructor/schedule/templates/${selectedId}/install`)
