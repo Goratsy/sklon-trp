@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+
 import { ClientSchedule } from '@/features/client';
 import { ProtectedRoute } from '@/shared/auth';
 
@@ -10,12 +12,18 @@ export default function ClientSchedulePage() {
   const isDevMode = process.env.NODE_ENV === 'development';
 
   if (isDevMode) {
-    return <ClientSchedule />;
+    return (
+      <Suspense fallback={<div>Загрузка...</div>}>
+        <ClientSchedule />
+      </Suspense>
+    );
   }
 
   return (
     <ProtectedRoute requiredRole={['Client', 'WeakClient']}>
-      <ClientSchedule />
+      <Suspense fallback={<div>Загрузка...</div>}>
+        <ClientSchedule />
+      </Suspense>
     </ProtectedRoute>
   );
 }
