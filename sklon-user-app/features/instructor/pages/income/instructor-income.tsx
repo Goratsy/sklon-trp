@@ -1,14 +1,15 @@
 'use client';
 
 import type { DateRange } from 'react-day-picker';
+
 import { X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { InstructorChart, type DayData } from '@/entities/instructor/chart';
+import { type DayData, InstructorChart } from '@/entities/instructor/chart';
 import { cn } from '@/shared/lib/utils';
-import { BackLink } from '@/shared/ui/backButton/backButton';
 import { Button, Calendar, Drawer, DrawerContent, DrawerTitle, ErrorMessage, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Typography } from '@/shared/ui';
+import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import '../schedule/calendar.css';
 
@@ -17,10 +18,10 @@ const mockChartData: DayData[] = [
   { day: 'Пн', earnings: 5000, lessons: 3 },
   { day: 'Вт', earnings: 7500, lessons: 5 },
   { day: 'Ср', earnings: 3000, lessons: 2 },
-  { day: 'Чт', earnings: 10000, lessons: 6 },
-  { day: 'Пт', earnings: 20500, lessons: 5 },
-  { day: 'Сб', earnings: 20500, lessons: 5 },
-  { day: 'Вс', earnings: 15000, lessons: 8 },
+  { day: 'Чт', earnings: 10_000, lessons: 6 },
+  { day: 'Пт', earnings: 20_500, lessons: 5 },
+  { day: 'Сб', earnings: 20_500, lessons: 5 },
+  { day: 'Вс', earnings: 15_000, lessons: 8 },
 ];
 
 type TabType = 'week' | 'period';
@@ -182,7 +183,7 @@ export function InstructorIncome() {
                   <Typography color="black" variant="h3" weight="medium">
                     {totalEarnings.toLocaleString('ru-RU')}₽
                   </Typography>
-                  <Typography color="secondary" variant="span" weight="light" className="text-sm">
+                  <Typography className="text-sm" color="secondary" variant="span" weight="light">
                     Итого за {daysCount} дней
                   </Typography>
                 </div>

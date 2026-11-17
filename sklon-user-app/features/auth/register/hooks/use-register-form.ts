@@ -141,6 +141,15 @@ export function useRegisterForm(): UseRegisterFormReturn {
         firstName: trimmedFirstName,
       });
 
+      // Проверяем, что approvalId действительно сохранился перед редиректом
+      // Это гарантирует, что при переходе на страницу verify-phone approvalId уже будет в sessionStorage
+      const approvalId = sessionStorage.getItem('phoneApprovalId');
+      if (!approvalId) {
+        setError('Не удалось создать подтверждение телефона. Попробуйте снова.');
+        setIsLoading(false);
+        return;
+      }
+
       // Редиректим на страницу ввода SMS кода только после успешной отправки SMS
       router.push(`/verify-phone?phone=${encodeURIComponent(normalizedPhone)}&mode=register`);
     } catch (error_) {

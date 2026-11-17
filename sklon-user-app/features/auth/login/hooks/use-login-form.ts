@@ -27,7 +27,7 @@ interface UseLoginFormReturn {
  */
 export function useLoginForm(): UseLoginFormReturn {
   const router = useRouter();
-  const { isLoading, login } = useAuth();
+  const { isLoading, login, sendSmsCode } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -69,10 +69,19 @@ export function useLoginForm(): UseLoginFormReturn {
     }
 
     try {
-      // Для метода phone-sms просто редиректим на страницу ввода SMS кода
-      // Бэкенд отправит SMS автоматически при попытке входа с номером телефона
+      // Для метода phone-sms создаем approval и редиректим на страницу ввода SMS кода
       if (authMethod === 'phone-sms') {
         const normalizedPhone = normalizePhoneNumber(phoneNumber);
+        await sendSmsCode(normalizedPhone);
+        
+        // Проверяем, что approvalId действительно сохранился перед редиректом
+        // Это гарантирует, что при переходе на страницу verify-phone approvalId уже будет в sessionStorage
+        const approvalId = sessionStorage.getItem('phoneApprovalId');
+        if (!approvalId) {
+          setError('Не удалось создать подтверждение телефона. Попробуйте снова.');
+          return;
+        }
+        
         // Редирект на страницу ввода SMS кода
         router.push(`/verify-phone?phone=${encodeURIComponent(normalizedPhone)}&mode=login`);
         return;

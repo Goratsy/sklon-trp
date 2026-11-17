@@ -5,10 +5,11 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import CheckMark from '@/public/reactSVG/CheckMark';
+import type { InstructorReviewData } from '@/entities/instructor/review/instructor-review';
+
 import { InstructorRating, type RatingsDistribution } from '@/entities/instructor/rating';
 import { InstructorReview } from '@/entities/instructor/review';
-import type { InstructorReviewData } from '@/entities/instructor/review/instructor-review';
+import CheckMark from '@/public/reactSVG/CheckMark';
 import { useUser } from '@/shared/auth';
 import { cn } from '@/shared/lib/utils';
 import { Button, Drawer, DrawerContent, DrawerFooter, DrawerTitle, Typography } from '@/shared/ui';
@@ -128,8 +129,8 @@ export function InstructorProfileDrawer({
   open,
   photoUrl,
   rating = 4.7,
-  reviews = mockReviews,
   ratingsDistribution = mockRatingsDistribution,
+  reviews = mockReviews,
   sport = 'Сноуборд',
 }: InstructorProfileDrawerProps): React.JSX.Element {
   const router = useRouter();

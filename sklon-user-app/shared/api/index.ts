@@ -2,14 +2,3 @@
 
 export type * from './types.gen';
 export * from './sdk.gen';
-
-// Re-export API client wrapper
-export {
-  api,
-  clearAccessToken,
-  createApiClient,
-  getApiClient,
-  initApiClient,
-  setAccessToken,
-} from './api-client';
-export type { Client, Options, TDataShape } from './api-client';

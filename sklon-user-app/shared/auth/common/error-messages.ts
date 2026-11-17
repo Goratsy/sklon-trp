@@ -168,25 +168,26 @@ export function normalizeAuthError(
     // No default
   }
 
-  // Проверяем на сетевые ошибки
-  if (
-    lowerMessage.includes('network') ||
-    lowerMessage.includes('fetch') ||
-    lowerMessage.includes('cors') ||
-    lowerMessage.includes('сеть')
-  ) {
-    errorType = 'NETWORK_ERROR';
-    errorMessage = AUTH_ERROR_MESSAGES.NETWORK_ERROR;
-  }
-
-  // Проверяем на ошибки сервера
+  // Проверяем на ошибки сервера СНАЧАЛА (500 ошибки - это ошибки сервера, а не сети)
   if (
     lowerMessage.includes('server') ||
     lowerMessage.includes('500') ||
-    lowerMessage.includes('сервер')
+    lowerMessage.includes('сервер') ||
+    lowerMessage.includes('internal server error')
   ) {
     errorType = 'SERVER_ERROR';
     errorMessage = AUTH_ERROR_MESSAGES.SERVER_ERROR;
+  }
+  // Проверяем на сетевые ошибки (только если это не ошибка сервера)
+  else if (
+    lowerMessage.includes('network') ||
+    lowerMessage.includes('fetch') ||
+    lowerMessage.includes('cors') ||
+    lowerMessage.includes('сеть') ||
+    lowerMessage.includes('failed to fetch')
+  ) {
+    errorType = 'NETWORK_ERROR';
+    errorMessage = AUTH_ERROR_MESSAGES.NETWORK_ERROR;
   }
 
   // Если не определили тип, используем оригинальное сообщение или дефолтное

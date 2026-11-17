@@ -1,18 +1,19 @@
 'use client';
 
 import type { DateRange } from 'react-day-picker';
+
 import { X } from 'lucide-react';
 import { useState } from 'react';
 
-import { BackLink } from '@/shared/ui/backButton/backButton';
 import { Button, Calendar, Drawer, DrawerContent, DrawerTitle, Typography } from '@/shared/ui';
+import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import '../schedule/calendar.css';
 
 export function InstructorIncomeStatistics() {
   const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<DateRange | undefined>(() => {
-    if (typeof window !== 'undefined') {
+    if (globalThis.window !== undefined) {
       const saved = sessionStorage.getItem('instructor-income-selected-period');
       if (saved) {
         try {
@@ -122,7 +123,7 @@ export function InstructorIncomeStatistics() {
                         <Typography color="black" variant="h3" weight="medium">
                           228.320₽
                         </Typography>
-                        <Typography color="secondary" variant="span" weight="light" className="text-sm">
+                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
                           Итого за {getDaysCount(selectedPeriod)} день
                         </Typography>
                       </div>
@@ -131,7 +132,7 @@ export function InstructorIncomeStatistics() {
                         <Typography color="black" variant="h3" weight="medium">
                           31 занятие
                         </Typography>
-                        <Typography color="secondary" variant="span" weight="light" className="text-sm">
+                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
                           Количество проведенных занятий
                         </Typography>
                       </div>
@@ -140,7 +141,7 @@ export function InstructorIncomeStatistics() {
                         <Typography color="black" variant="h3" weight="medium">
                           73 часа
                         </Typography>
-                        <Typography color="secondary" variant="span" weight="light" className="text-sm">
+                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
                           Количество проведенных часов
                         </Typography>
                       </div>
@@ -149,7 +150,7 @@ export function InstructorIncomeStatistics() {
                         <Typography color="black" variant="h3" weight="medium">
                           22 урока
                         </Typography>
-                        <Typography color="secondary" variant="span" weight="light" className="text-sm">
+                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
                           Количество индивидуальных занятий
                         </Typography>
                       </div>
@@ -158,7 +159,7 @@ export function InstructorIncomeStatistics() {
                         <Typography color="black" variant="h3" weight="medium">
                           9 уроков
                         </Typography>
-                        <Typography color="secondary" variant="span" weight="light" className="text-sm">
+                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
                           Количество групповых занятий
                         </Typography>
                       </div>
@@ -167,7 +168,7 @@ export function InstructorIncomeStatistics() {
                         <Typography color="black" variant="h3" weight="medium">
                           12 уроков
                         </Typography>
-                        <Typography color="secondary" variant="span" weight="light" className="text-sm">
+                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
                           Количество детских занятий
                         </Typography>
                       </div>
