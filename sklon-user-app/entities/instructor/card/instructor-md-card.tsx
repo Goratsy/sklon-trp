@@ -40,6 +40,7 @@ export const InstructorMdCard = forwardRef<HTMLDivElement, InstructorMdCardProps
             className="size-[75px] shrink-0 rounded-[15px] object-cover"
             height={75}
             src={imageUrl}
+            unoptimized
             width={75}
           />
           <div>

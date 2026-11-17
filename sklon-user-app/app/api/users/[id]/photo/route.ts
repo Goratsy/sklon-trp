@@ -14,6 +14,11 @@ export async function GET(
 ): Promise<NextResponse> {
   try {
     const { id: userId } = await params;
+
+    if (!userId) {
+      return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
+    }
+
     // TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить авторизацию обратно перед продакшеном
     // const accessToken = authStorage.getAccessToken();
     //
@@ -21,7 +26,9 @@ export async function GET(
     //   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     // }
 
-    const response = await fetch(`${API_BASE_URL}/api/users/${userId}/photo`, {
+    const photoUrl = `${API_BASE_URL}/api/users/${userId}/photo`;
+
+    const response = await fetch(photoUrl, {
       // TODO: ВРЕМЕННО ОТКЛЮЧЕНО - включить авторизацию обратно перед продакшеном
       // headers: {
       //   Authorization: `Bearer ${accessToken}`,
@@ -29,7 +36,22 @@ export async function GET(
     });
 
     if (!response.ok) {
-      return NextResponse.json({ error: 'Failed to fetch photo' }, { status: response.status });
+      console.error(
+        `Failed to fetch photo for user ${userId}:`,
+        response.status,
+        response.statusText,
+      );
+      // Возвращаем прозрачный 1x1 PNG вместо ошибки, чтобы изображение не ломало верстку
+      const transparentPng = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        'base64',
+      );
+      return new NextResponse(transparentPng, {
+        headers: {
+          'Cache-Control': 'public, max-age=3600',
+          'Content-Type': 'image/png',
+        },
+      });
     }
 
     const imageBuffer = await response.arrayBuffer();
@@ -43,6 +65,16 @@ export async function GET(
     });
   } catch (error) {
     console.error('Error fetching user photo:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    // Возвращаем прозрачный 1x1 PNG при ошибке
+    const transparentPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    return new NextResponse(transparentPng, {
+      headers: {
+        'Cache-Control': 'public, max-age=3600',
+        'Content-Type': 'image/png',
+      },
+    });
   }
 }

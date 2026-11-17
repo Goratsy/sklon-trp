@@ -106,6 +106,7 @@ export function InstructorProfileDrawer({
               className="size-[75px] shrink-0 rounded-[15px] object-cover"
               height={75}
               src={instructorPhotoUrl}
+              unoptimized
               width={75}
             />
             <div className="flex flex-col items-center gap-2">

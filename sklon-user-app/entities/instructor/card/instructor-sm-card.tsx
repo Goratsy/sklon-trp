@@ -31,6 +31,7 @@ export const InstructorSmCard = React.forwardRef<HTMLDivElement, InstructorCardP
             className="size-[75px] shrink-0 rounded-[15px] object-cover"
             height={75}
             src={imageUrl}
+            unoptimized
             width={75}
           />
           <div className="flex flex-col gap-[3px]">

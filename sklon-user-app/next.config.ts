@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
         protocol: 'https',
       },
     ],
+    // Разрешаем неоптимизированные изображения для локальных API роутов
+    unoptimized: false,
   },
 
   pageExtensions: ['page.tsx', 'page.ts', 'tsx', 'ts'],

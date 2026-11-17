@@ -138,6 +138,7 @@ export function PastClassDetailsModal({
                 className="size-[75px] shrink-0 rounded-[15px] object-cover"
                 height={75}
                 src={classData.studentPhotoUrl}
+                unoptimized
                 width={75}
               />
             </div>
