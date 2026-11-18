@@ -15,7 +15,7 @@ export const ClientHistoryPage = () => {
   return (
     <section className="relative pt-top pb-navbar max-w-maximum mx-auto no-scrollbar">
       <Typography className="block text-center leading-none mb-[7px]" color="primary" variant="h2">
-        Выберете инструктора
+        История занятий
       </Typography>
 
       {/* Предстоящие и прошедшие занятия занятия */}

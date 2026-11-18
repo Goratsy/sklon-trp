@@ -45,6 +45,7 @@ export const HighRated: Story = {
     rating: 4.9,
     resort: 'Красная Поляна',
     sport: 'Сноуборд',
+    studentName: 'Василий Пупкин',
     time: '11:00 - 13:00',
   },
 };
