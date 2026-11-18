@@ -44,7 +44,7 @@ export const SearchForm = () => {
   const handleShowInstructor = () => {
     handleSubmit(onSubmit)();
 
-    router.push('/search/instructors');
+    router.push('/client/search/instructors');
   };
 
   return (
