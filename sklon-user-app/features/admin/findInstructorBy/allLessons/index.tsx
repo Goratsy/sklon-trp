@@ -26,7 +26,6 @@ export function FindInstructorByLessons() {
               numberReviews={254}
               rating={5}
               resort="Домбай"
-              shouldHideButton
               sport="Фрирайд"
               studentName="Мария Горова"
               time="09:00 - 16:00"
@@ -44,7 +43,6 @@ export function FindInstructorByLessons() {
               numberReviews={254}
               rating={5}
               resort="Домбай"
-              shouldHideButton
               sport="Фрирайд"
               studentName="Мария Горова"
               time="09:00 - 16:00"
@@ -62,7 +60,6 @@ export function FindInstructorByLessons() {
               numberReviews={254}
               rating={5}
               resort="Домбай"
-              shouldHideButton
               sport="Фрирайд"
               studentName="Мария Горова"
               time="09:00 - 16:00"

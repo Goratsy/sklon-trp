@@ -26,7 +26,6 @@ export type InstructorLgCardData = {
   studentName?: string;
   imageUrl: string;
   action?: () => void;
-  shouldHideButton?: boolean;
 };
 
 type InstructorLgCardProps = DivAttributes & InstructorLgCardData;
@@ -44,7 +43,6 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
       numberReviews,
       rating,
       resort,
-      shouldHideButton = false,
       sport,
       studentName,
       time,
@@ -139,7 +137,7 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
             </div>
           )}
         </section>
-        {!shouldHideButton && (
+        {!studentName && (
           <footer className="px-[30px]">
             <Button className="text-[12px]" onClick={action} size="sm" variant="confirm">
               Перейти в чат
