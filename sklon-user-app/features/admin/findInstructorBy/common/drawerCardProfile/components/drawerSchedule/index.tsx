@@ -23,11 +23,7 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({ className = '' }) => {
   const columnCount = mockDays.length;
 
   const handleSchedule = () => {
-    router.push('/admin/schedule?from=schedule');
-  };
-
-  const handleTariffs = () => {
-    router.push('/admin/schedule?from=tariffs');
+    router.push('/admin/findInstructorBy/schedule');
   };
 
   return (
@@ -47,7 +43,7 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({ className = '' }) => {
           </Button>
           <Button
             className="bg-white text-primary text-[13px] border border-secondary"
-            onClick={handleTariffs}
+            onClick={handleSchedule}
             size="md"
             variant="custom"
           >

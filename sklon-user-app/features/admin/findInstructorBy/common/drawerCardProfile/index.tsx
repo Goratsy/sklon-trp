@@ -29,7 +29,7 @@ export const DrawerCardProfile: FC<DrawerCardProps> = ({ children }) => {
   const router = useRouter();
 
   const handleSchedule = () => {
-    router.push('/admin/findInstructorBy/schedule?from=schedule');
+    router.push('/admin/findInstructorBy/schedule');
   };
 
   return (
