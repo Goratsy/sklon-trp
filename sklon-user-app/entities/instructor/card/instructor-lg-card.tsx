@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, User } from 'lucide-react';
 import { Clock } from 'lucide-react';
 import { MapPin } from 'lucide-react';
 import Image from 'next/image';
@@ -23,8 +23,9 @@ export type InstructorLgCardData = {
   date: string;
   time: string;
   location: string;
+  studentName?: string;
   imageUrl: string;
-  action: () => void;
+  action?: () => void;
 };
 
 type InstructorLgCardProps = DivAttributes & InstructorLgCardData;
@@ -43,6 +44,7 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
       rating,
       resort,
       sport,
+      studentName,
       time,
       ...props
     },
@@ -126,12 +128,22 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
               {time}
             </Typography>
           </div>
+          {studentName && (
+            <div className="flex gap-[5px] items-center">
+              <User className="inline-block size-[17px] shrink-0" color="var(--primary)" />
+              <Typography as="div" color="black" variant="span" weight="medium">
+                {studentName}
+              </Typography>
+            </div>
+          )}
         </section>
-        <footer className="px-[30px]">
-          <Button className="text-[12px]" onClick={action} size="sm" variant="confirm">
-            Перейти в чат
-          </Button>
-        </footer>
+        {!studentName && (
+          <footer className="px-[30px]">
+            <Button className="text-[12px]" onClick={action} size="sm" variant="confirm">
+              Перейти в чат
+            </Button>
+          </footer>
+        )}
       </article>
     );
   },
