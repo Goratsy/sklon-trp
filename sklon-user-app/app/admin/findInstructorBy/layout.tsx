@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 
-import { FindInstructorByLayout as Layout } from '@/features/admin/findInstructorBy';
 import { ProtectedRoute } from '@/shared/auth';
 
 /**
@@ -15,12 +14,8 @@ export default function FindInstructorByLayout({
   const isDevMode = process.env.NODE_ENV === 'development';
 
   if (isDevMode) {
-    return <Layout>{children}</Layout>;
+    return children;
   }
 
-  return (
-    <ProtectedRoute requiredRole={['Admin']}>
-      <Layout>{children}</Layout>
-    </ProtectedRoute>
-  );
+  return <ProtectedRoute requiredRole={['Admin']}>{children}</ProtectedRoute>;
 }
