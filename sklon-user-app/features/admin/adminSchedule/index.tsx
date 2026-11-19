@@ -22,9 +22,13 @@ export const AdminSchedule = () => {
 
   const [page, setPage] = useState<PageType>(fromPage);
 
+  const isSchedulePage = page === 'schedule';
+
   return (
-    <section className="relative pt-top pb-8 max-w-maximum mx-auto no-scrollbar overflow-y-hidden">
-      <div className="relative flex items-center justify-between gap-2 pr-5 overflow-y-hidden">
+    <section
+      className={`relative pt-top max-w-maximum mx-auto no-scrollbar ${isSchedulePage ? 'flex flex-col h-screen pb-schedule-legend-1-row' : 'pb-bottom-padding'}`}
+    >
+      <div className="relative flex items-center justify-between gap-2 pr-5 overflow-y-hidden shrink-0">
         <BackLink />
 
         <Typography
@@ -38,7 +42,7 @@ export const AdminSchedule = () => {
         <DrawerEdit page={page} />
       </div>
 
-      <div className="pt-2.5 pb-[15px]">
+      <div className="pt-2.5 pb-[15px] shrink-0">
         <div className="flex gap-[5px] px-[78px]">
           <Button
             className={page === 'schedule' ? stylePrimaryButton : styleGhostButton}
@@ -59,8 +63,15 @@ export const AdminSchedule = () => {
         </div>
       </div>
 
-      {page === 'schedule' && <Schedule />}
-      {page === 'tariffs' && <Tariffs />}
+      <div className="flex-1 min-h-0">
+        {isSchedulePage && <Schedule />}
+
+        {!isSchedulePage && (
+          <div className="h-full">
+            <Tariffs />
+          </div>
+        )}
+      </div>
     </section>
   );
 };

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { InstructorMainInfoResponse } from '@/shared/api';
 
 import { InstructorLgCard } from '@/entities';
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 import { TypeAccordion } from '@/shared/ui/';
 
 import { mockAccordionData } from './clientHistory.mock';

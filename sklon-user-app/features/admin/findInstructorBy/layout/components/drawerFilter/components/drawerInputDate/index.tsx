@@ -9,6 +9,7 @@ import { useFormContext } from 'react-hook-form';
 
 import {
   Button,
+  Calendar,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -25,7 +26,6 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
-import Calendar from '@/shared/ui/calendar';
 
 const time = [
   '4:00',

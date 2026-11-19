@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
 import {
   Button,
@@ -15,7 +15,7 @@ import {
 } from '@/shared/ui';
 
 interface DevelopmentModalProps {
-  children: ReactNode;
+  children?: ReactNode;
   /**
    * Заголовок модального окна
    */
@@ -24,6 +24,14 @@ interface DevelopmentModalProps {
    * Текст сообщения
    */
   message?: string;
+  /**
+   * Контролируемое состояние открытия модального окна
+   */
+  open?: boolean;
+  /**
+   * Обработчик изменения состояния открытия
+   */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -34,18 +42,41 @@ interface DevelopmentModalProps {
 export function DevelopmentModal({
   children,
   message = 'Чат находится в разработке. Мы скоро его добавим!',
-
+  onOpenChange,
+  open: controlledOpen,
   title = 'Функция в разработке',
 }: DevelopmentModalProps): React.JSX.Element | null {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  const handleCancel = () => {
-    setIsDrawerOpen(false);
+  const [mounted, setMounted] = useState(false);
+  
+  // Предотвращаем ошибки гидратации, рендерим только на клиенте
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  
+  // Используем контролируемое состояние, если оно предоставлено, иначе используем внутреннее
+  const isOpen = controlledOpen !== undefined ? controlledOpen : isDrawerOpen;
+  
+  const handleOpenChange = (open: boolean) => {
+    if (onOpenChange) {
+      onOpenChange(open);
+    } else {
+      setIsDrawerOpen(open);
+    }
   };
 
+  const handleCancel = () => {
+    handleOpenChange(false);
+  };
+
+  // Не рендерим Drawer на сервере, чтобы избежать ошибок гидратации
+  if (!mounted) {
+    return children ? <>{children}</> : null;
+  }
+
   return (
-    <Drawer onOpenChange={handleCancel} open={isDrawerOpen}>
-      <DrawerTrigger onClick={() => setIsDrawerOpen(true)}>{children}</DrawerTrigger>
+    <Drawer onOpenChange={handleOpenChange} open={isOpen}>
+      {children && <DrawerTrigger onClick={() => handleOpenChange(true)}>{children}</DrawerTrigger>}
 
       <DrawerContent shouldDisplayCloser>
         <DrawerLayout

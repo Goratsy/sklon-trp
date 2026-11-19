@@ -17,7 +17,7 @@ function Schedule() {
         timeLabels={timeLabels15min}
       />
 
-      <ScheduleLegend childrenClassName="grid grid-cols-2 gap-2.5">
+      <ScheduleLegend childrenClassName="flex-row">
         <Button variant="ghost">Очистить</Button>
         <DrawerVenue />
       </ScheduleLegend>

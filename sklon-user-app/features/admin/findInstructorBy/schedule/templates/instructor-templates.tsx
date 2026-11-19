@@ -21,7 +21,7 @@ import {
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { timeLabels15min } from '../mock';
-import { ScheduleInstructionModal } from '../schedule-instruction-modal';
+import { ScheduleInstructionModal } from '../schedule-modal';
 
 interface Template {
   id: string;
@@ -223,7 +223,7 @@ export function InstructorTemplates(): React.JSX.Element {
             }}
             open
           >
-            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
+            <DrawerContent className="max-h-[85vh] max-w-maximum mx-auto rounded-t-2xl px-5 overflow-y-auto">
               <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
                 <Typography className="text-center" variant="h3">
                   {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}

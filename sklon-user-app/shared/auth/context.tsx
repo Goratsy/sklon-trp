@@ -293,20 +293,204 @@ export function AuthProvider({ children }: AuthProviderProps) {
           return;
         }
 
-        // Для phone-password или phone-sms без approvalId используем обычный login
-        const passwordOrCode =
-          credentials.method === 'phone-sms' ? credentials.smsCode : credentials.password;
+        // Для phone-password используем login с body вместо query
+        // После обновления API login принимает body с LoginRequest (password и email)
+        // Для phone-sms без approvalId нужно создать approvalId и использовать loginClient
+        if (credentials.method === 'phone-password') {
+          const password = credentials.password;
 
-        if (!passwordOrCode) {
-          throw new Error(
-            credentials.method === 'phone-sms' ? 'SMS код обязателен' : 'Пароль обязателен',
-          );
+          if (!password) {
+            throw new Error('Пароль обязателен');
+          }
+
+          // Передаем телефон как email в body (API может поддерживать такой формат)
+          const result = await api.auth.login({
+            body: {
+              email: phoneNumber,
+              password: password,
+            },
+          });
+
+          if ('error' in result && result.error) {
+            const errorData = result.error;
+            let errorMessage = 'Ошибка входа';
+
+            if (typeof errorData === 'string') {
+              errorMessage = errorData;
+            } else if (errorData && typeof errorData === 'object') {
+              const errorObj = errorData as Record<string, unknown>;
+
+              // Обработка Problem Details for HTTP APIs (RFC 7807)
+              if ('detail' in errorObj && errorObj.detail) {
+                errorMessage = String(errorObj.detail);
+              } else if ('title' in errorObj && errorObj.title) {
+                errorMessage = String(errorObj.title);
+              } else if ('message' in errorObj && errorObj.message) {
+                errorMessage = String(errorObj.message);
+              } else if ('error' in errorObj && errorObj.error) {
+                errorMessage = String(errorObj.error);
+              }
+
+              // Проверяем на ошибку 403 с errorCode device_not_confirmed
+              if (
+                'errorCode' in errorObj &&
+                errorObj.errorCode === 'device_not_confirmed' &&
+                credentials.phoneNumber
+              ) {
+                // Перенаправляем на страницу подтверждения
+                router.push(
+                  `/verify-phone?phone=${encodeURIComponent(credentials.phoneNumber)}&mode=login`,
+                );
+                throw new Error('Требуется подтверждение телефона');
+              }
+            }
+
+            throw new Error(errorMessage);
+          }
+
+          const data = 'data' in result ? result.data : null;
+          if (!data) {
+            throw new Error('Ошибка входа. Сервер не вернул данные.');
+          }
+
+          const tokens: AuthTokens = {
+            accessToken: data.accessToken,
+            expiresInMinutes: data.expiresInMinutes,
+            tokenType: data.tokenType,
+          };
+
+          setAccessToken(data.accessToken);
+          authStorage.setAccessToken(data.accessToken);
+          if (data.expiresInMinutes) {
+            authStorage.setTokenExpiresAt(data.expiresInMinutes);
+          }
+
+          setState((prev) => ({
+            ...prev,
+            isAuthenticated: true,
+            isLoading: false,
+            tokens,
+          }));
+
+          try {
+            await loadUser();
+          } catch (loadError) {
+            const isCorsError =
+              loadError instanceof TypeError &&
+              (loadError.message.includes('Failed to fetch') ||
+                loadError.message.includes('CORS') ||
+                loadError.message.includes('network'));
+
+            if (isCorsError && process.env.NODE_ENV === 'development') {
+              console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+            } else if (!isCorsError) {
+              console.error(
+                '[Auth] Не удалось загрузить данные пользователя после входа:',
+                loadError,
+              );
+            }
+          }
+
+          let currentUser: User | null = null;
+          try {
+            await loadUser();
+            currentUser = authStorage.getUser<User>();
+          } catch (loadError) {
+            const isCorsError =
+              loadError instanceof TypeError &&
+              (loadError.message.includes('Failed to fetch') ||
+                loadError.message.includes('CORS') ||
+                loadError.message.includes('network'));
+
+            if (isCorsError && process.env.NODE_ENV === 'development') {
+              console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
+            } else if (!isCorsError) {
+              console.error(
+                '[Auth] Не удалось загрузить данные пользователя после входа:',
+                loadError,
+              );
+            }
+          }
+
+          const returnUrl = sessionStorage.getItem('returnUrl');
+          const defaultUrl = getDefaultUrlForRole(currentUser?.role);
+          router.push(returnUrl || defaultUrl);
+          if (returnUrl) {
+            sessionStorage.removeItem('returnUrl');
+          }
+          return;
         }
 
-        const result = await api.auth.login({
-          query: {
-            Password: passwordOrCode,
-            PhoneNumber: phoneNumber,
+        // Для phone-sms без approvalId нужно создать approvalId и использовать loginClient
+        const smsCode = credentials.smsCode;
+
+        if (!smsCode) {
+          throw new Error('SMS код обязателен');
+        }
+
+        // Создаем approvalId для SMS входа
+        const createResult = await api.auth.phoneApprovals.create({
+          body: {
+            phoneNumber: phoneNumber,
+          },
+        });
+
+        if ('error' in createResult && createResult.error) {
+          const errorData = createResult.error;
+          let errorMessage = 'Не удалось создать подтверждение телефона';
+
+          if (typeof errorData === 'string') {
+            errorMessage = errorData;
+          } else if (errorData && typeof errorData === 'object') {
+            const errorObj = errorData as Record<string, unknown>;
+            if ('detail' in errorObj && errorObj.detail) {
+              errorMessage = String(errorObj.detail);
+            } else if ('message' in errorObj && errorObj.message) {
+              errorMessage = String(errorObj.message);
+            }
+          }
+
+          throw new Error(errorMessage);
+        }
+
+        const approvalId = 'data' in createResult ? createResult.data : undefined;
+
+        if (!approvalId) {
+          throw new Error('Не удалось получить ID подтверждения телефона');
+        }
+
+        // Подтверждаем SMS код
+        const approveResult = await api.auth.phoneApprovals.approve({
+          body: {
+            approvalId: approvalId,
+            approvalCode: Number.parseInt(smsCode, 10),
+            phoneNumber: phoneNumber,
+          },
+        });
+
+        if ('error' in approveResult && approveResult.error) {
+          const errorData = approveResult.error;
+          let errorMessage = 'Неверный код';
+
+          if (typeof errorData === 'string') {
+            errorMessage = errorData;
+          } else if (errorData && typeof errorData === 'object') {
+            const errorObj = errorData as Record<string, unknown>;
+            if ('detail' in errorObj && errorObj.detail) {
+              errorMessage = String(errorObj.detail);
+            } else if ('message' in errorObj && errorObj.message) {
+              errorMessage = String(errorObj.message);
+            }
+          }
+
+          throw new Error(errorMessage);
+        }
+
+        // Используем loginClient после подтверждения кода
+        const result = await api.auth.loginClient({
+          body: {
+            approvalId: approvalId,
+            phoneNumber: phoneNumber,
           },
         });
 

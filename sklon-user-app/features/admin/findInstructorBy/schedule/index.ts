@@ -1,2 +1,2 @@
 export { InstructorCart } from './cart/instructor-cart';
-export { InstructorSchedule } from './instructor-schedule';
+export { InstructorSchedule } from './schedule';

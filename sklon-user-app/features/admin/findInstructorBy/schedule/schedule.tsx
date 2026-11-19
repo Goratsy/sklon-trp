@@ -4,10 +4,7 @@ import { Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import type {
-  ScheduleDay,
-  // ScheduleSlotClickPayload,
-} from '@/entities/common/schedule/helpers/schedule.types';
+import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
 import { Button, Typography } from '@/shared/ui';
@@ -16,7 +13,7 @@ import { BackLink } from '@/shared/ui/backButton/backButton';
 import { AssignStudentModal } from './assign-student-modal';
 import { mockInstructorDays, timeLabels15min } from './mock';
 import { OpenSlotsModal } from './open-slots-modal';
-import { ScheduleInstructionModal } from './schedule-instruction-modal';
+import { ScheduleInstructionModal } from './schedule-modal';
 
 type InstructorType = 'open' | 'closed';
 
@@ -69,7 +66,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   }, []);
 
   const handleTemplates = React.useCallback(() => {
-    router.push('/admin/findInstructorBy/schedule/templates');
+    router.push('/instructor/schedule/templates');
   }, [router]);
 
   const handleAssignStudent = React.useCallback(() => {
@@ -290,7 +287,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     }));
 
     sessionStorage.setItem('instructor-cart-lessons', JSON.stringify(lessonsToCart));
-    router.push('/admin/findInstructorBy/schedule/cart');
+    router.push('/instructor/schedule/cart');
   }, [assignedLessons, router]);
 
   const handleInfoClick = React.useCallback(() => {
@@ -363,15 +360,16 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   }, []);
 
   return (
-    <section className="relative pb-8 w-full max-w-maximum mx-auto min-h-screen bg-background">
-      <div className="relative flex items-center justify-between gap-2 px-5 pt-top pb-4">
+    <section
+      className={`relative h-screen flex flex-col pt-4 ${isEditMode ? 'pb-schedule-legend-1-row' : 'pb-schedule-legend-2-rows'} max-w-maximum mx-auto bg-background no-scrollbar overflow-hidden`}
+    >
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0">
         <BackLink
+          href={isEditMode ? undefined : '/instructor'}
           onClick={() => {
             if (isEditMode) {
               setIsEditMode(false);
             }
-
-            router.back();
           }}
         />
 
@@ -397,9 +395,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         {!isOpen && <div className="w-8" />}
       </div>
 
-      <div
-        className={`pl-2.5 ${assignedLessons.length > 0 ? 'pb-48' : 'pb-40'} max-h-[calc(100vh-200px)] overflow-y-auto no-scrollbar`}
-      >
+      <div className="pl-2.5 flex-1 min-h-0">
         <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={timeLabels15min} />
       </div>
 
