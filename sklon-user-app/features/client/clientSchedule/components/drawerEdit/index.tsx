@@ -194,9 +194,8 @@ export const DrawerEdit = ({ page }: { page: string }) => {
                     //   onClick={decChildren}
                   />
                   <span
-                    className={`w-4 text-center duration-200 transition-colors ease-in-out 
-                      `}
-                    //                       ${type === 'adults' ? 'text-secondary' : ''}
+                    className={`w-4 text-center duration-200 transition-colors ease-in-out `}
+                    // ${type === 'adults' ? 'text-secondary' : ''}
                   >
                     {/* {children} */}0
                   </span>
