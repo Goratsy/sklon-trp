@@ -13,7 +13,7 @@ export type SearchFormData = {
     adults: number;
     children: number;
   };
-  bookingNumber: number;
+  bookingNumber: number | null;
   fullNameInstructor: string;
   fullNameStudent: string;
 };

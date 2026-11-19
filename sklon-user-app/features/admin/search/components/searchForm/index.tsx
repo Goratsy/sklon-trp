@@ -21,7 +21,7 @@ export const SearchForm = () => {
 
   const methods = useForm<SearchFormData>({
     defaultValues: {
-      bookingNumber: 0,
+      bookingNumber: null,
       dateData: {
         date: null,
         endTime: null,
@@ -94,10 +94,10 @@ export const SearchForm = () => {
           <DrawerInputResort />
           <div className="flex gap-2.5">
             <div className="flex-1">
-              <DrawerInputSport />
+              <DrawerInputStudent />
             </div>
             <div className="flex-1">
-              <DrawerInputStudent />
+              <DrawerInputSport />
             </div>
           </div>
           <Button onClick={findInstructors}>Найти</Button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Trophy } from 'lucide-react';
+import { User } from 'lucide-react';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
@@ -83,7 +83,7 @@ export const DrawerInputStudent = () => {
     <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
       <DrawerTrigger>
         <Input
-          icon={<Trophy className="size-[17px] translate-x-px" />}
+          icon={<User className="size-[17px] translate-x-px" />}
           placeholder="Ученики"
           readOnly
           value={inputValue ?? ''}
