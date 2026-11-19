@@ -1,0 +1,27 @@
+.calendar-range-fix .rdp-day_button {
+  width: 35px;
+  height: 35px;
+  padding: 0 !important;
+  line-height: 35px;
+  box-sizing: border-box;
+}
+
+/* Убираем рамку у текущего дня */
+.calendar-range-fix .rdp-day_today .rdp-day_button::before {
+  display: none !important;
+}
+
+/* Темно-оранжевый только у кнопок крайних дней */
+.calendar-range-fix .rdp-day_range_start .rdp-day_button,
+.calendar-range-fix .rdp-day_range_end .rdp-day_button {
+  background-color: #f97316 !important;
+  background: #f97316 !important;
+  color: #fff !important;
+}
+
+/* Светло-оранжевый только у кнопок средних дней */
+.calendar-range-fix .rdp-day_range_middle .rdp-day_button {
+  background-color: #fed7aa !important;
+  background: #fed7aa !important;
+  color: #000 !important;
+}

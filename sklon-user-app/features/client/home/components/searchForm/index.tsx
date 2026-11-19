@@ -82,10 +82,10 @@ export const SearchForm = () => {
           <DrawerInputResort />
           <div className="flex gap-2.5">
             <div className="flex-1">
-              <DrawerInputSport />
+              <DrawerInputStudent />
             </div>
             <div className="flex-1">
-              <DrawerInputStudent />
+              <DrawerInputSport />
             </div>
           </div>
           <Button onClick={handleFormSubmit}>Показать инструктора</Button>

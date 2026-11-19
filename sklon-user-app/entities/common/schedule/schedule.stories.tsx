@@ -120,9 +120,11 @@ export const BasicSchedule: Story = {
     timeLabels: defaultTimeLabels,
   },
   render: (args) => (
-    <div className="p-6 max-w-4xl">
+    <div className="p-6 max-w-4xl overflow-hidden">
       <h2 className="text-xl font-bold mb-4">Расписание занятий</h2>
-      <ScheduleGrid {...args} />
+      <div className="pb-[410px] overflow-auto">
+        <ScheduleGrid {...args} />
+      </div>
       <ScheduleLegend>
         <Button variant="ghost">Очистить</Button>
         <Button variant="confirm">Продолжить</Button>

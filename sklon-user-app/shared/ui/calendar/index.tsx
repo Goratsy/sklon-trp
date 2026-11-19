@@ -37,7 +37,7 @@ export type CalendarProps = {
  * @returns JSX элемент календаря
  */
 
-const Calendar: React.FC<CalendarProps> = ({
+export const Calendar: React.FC<CalendarProps> = ({
   className,
   classNames,
   disabledDates = [],
@@ -167,5 +167,3 @@ const Calendar: React.FC<CalendarProps> = ({
     </div>
   );
 };
-
-export default Calendar;

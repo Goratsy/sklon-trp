@@ -27,7 +27,7 @@ export function TermsPage(): React.JSX.Element {
     <div className="flex min-h-screen flex-col bg-background pb-24">
       {/* Кнопка назад и заголовок */}
       <div className="flex items-start justify-center pr-8 pt-8 pb-6">
-        <div className="w-full max-w-[400px] flex items-start gap-6">
+        <div className="w-full max-w-maximum flex items-start gap-6">
           <button
             className="flex items-center text-link font-light transition-opacity hover:opacity-70"
             onClick={() => router.back()}
@@ -55,7 +55,7 @@ export function TermsPage(): React.JSX.Element {
 
       {/* Список соглашений */}
       <div className="flex flex-1 flex-col items-center px-4 py-6">
-        <div className="w-full max-w-[400px] flex flex-col gap-4">
+        <div className="w-full max-w-maximum flex flex-col gap-4">
           {agreements.map((agreement) => (
             <Link className="text-left font-light" href={agreement.href} key={agreement.id}>
               {agreement.title}

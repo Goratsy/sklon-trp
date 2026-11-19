@@ -20,7 +20,7 @@ export function RegisterForm() {
   return (
     <div className="flex min-h-screen flex-col p-4">
       <div className="flex flex-1 items-center justify-center">
-        <div className="w-full max-w-md space-y-6 rounded-lg bg-white p-6">
+        <div className="w-full max-w-maximum space-y-6 rounded-lg bg-white p-6">
           <div className="text-center">
             <Typography className="text-2xl regular sm:text-2xl" color="orange" variant="h2">
               Регистрация

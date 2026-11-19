@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 import { Button, ErrorMessage, Navbar, Typography } from '@/shared/ui';
 
 import { UpcomingClassesList } from '../../shared/components/upcoming-classes-list';
@@ -61,13 +61,8 @@ export function InstructorDashboard() {
         </div>
       </div>
 
-      <div className="px-[25px] max-w-md mx-auto w-full py-2">
-        <Button
-          className="w-full"
-          onClick={handleEditSchedule}
-          size="default"
-          variant="default"
-        >
+      <div className="px-[25px] max-w-maximum mx-auto w-full py-2">
+        <Button className="w-full" onClick={handleEditSchedule} size="default" variant="default">
           Редактировать расписание
         </Button>
       </div>

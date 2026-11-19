@@ -189,7 +189,7 @@ export function InstructorSettings() {
             Пользовательские соглашения
           </Link>
 
-          <div className="px-[25px] max-w-md mx-auto w-full">
+          <div className="px-[25px] max-w-maximum mx-auto w-full">
             <Button
               className={cn(
                 'bg-button-delete text-destructive hover:bg-button-delete/90',
@@ -203,7 +203,7 @@ export function InstructorSettings() {
             </Button>
           </div>
 
-          <div className="px-[25px] max-w-md mx-auto w-full">
+          <div className="px-[25px] max-w-maximum mx-auto w-full">
             <Button className="w-full" onClick={handleSave} size="default" variant="orange">
               Сохранить
             </Button>

@@ -1,20 +1,20 @@
-import { ClientHistoryPage } from '@/features/client';
+import { ClientHistory } from '@/features/client';
 import { ProtectedRoute } from '@/shared/auth';
 
 /**
  * Страница истории заказов с предстоящими и прошедшими занятиями
  * TODO: Убрать проверку DEV_MODE перед продакшеном
  */
-export default function ClientHistory() {
+export default function ClientHistoryPage() {
   const isDevMode = process.env.NODE_ENV === 'development';
 
   if (isDevMode) {
-    return <ClientHistoryPage />;
+    return <ClientHistory />;
   }
 
   return (
     <ProtectedRoute requiredRole={['Client']}>
-      <ClientHistoryPage />
+      <ClientHistory />
     </ProtectedRoute>
   );
 }

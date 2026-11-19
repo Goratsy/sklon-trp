@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiChatsGetUnreadData, GetApiChatsGetUnreadResponses, GetApiInstructorsByIdData, GetApiInstructorsByIdErrors, GetApiInstructorsByIdResponses, GetApiInstructorsSearchData, GetApiInstructorsSearchResponses, GetApiInstructorsTopData, GetApiInstructorsTopResponses, GetApiOrdersFutureData, GetApiOrdersFutureResponses, GetApiRatingsByUserIdData, GetApiRatingsByUserIdResponses, GetApiResortsData, GetApiResortsResponses, GetApiSportsData, GetApiSportsResponses, GetApiUsersByIdPhotoData, GetApiUsersByIdPhotoErrors, GetApiUsersCurrentData, GetApiUsersCurrentErrors, GetApiUsersCurrentResponses, PostApiAuthLoginClientData, PostApiAuthLoginClientErrors, PostApiAuthLoginClientResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogOutData, PostApiAuthLogOutErrors, PostApiAuthLogOutResponses, PostApiAuthPhoneApprovalsApproveData, PostApiAuthPhoneApprovalsApproveErrors, PostApiAuthPhoneApprovalsApproveResponses, PostApiAuthPhoneApprovalsCreateData, PostApiAuthPhoneApprovalsCreateResponses, PostApiAuthRefreshData, PostApiAuthRefreshResponses, PostApiAuthRegisterClientData, PostApiAuthRegisterClientErrors, PostApiAuthRegisterClientResponses, PostApiInstructorsFilterData, PostApiInstructorsFilterErrors, PostApiInstructorsFilterResponses, PostApiOrdersData, PostApiOrdersErrors, PostApiOrdersResponses } from './types.gen';
+import type { GetApiChatsGetUnreadData, GetApiChatsGetUnreadResponses, GetApiInstructorsByIdData, GetApiInstructorsByIdErrors, GetApiInstructorsByIdResponses, GetApiInstructorsSearchData, GetApiInstructorsSearchResponses, GetApiInstructorsTopData, GetApiInstructorsTopResponses, GetApiOrdersFutureData, GetApiOrdersFutureResponses, GetApiRatingsByUserIdData, GetApiRatingsByUserIdResponses, GetApiResortsData, GetApiResortsResponses, GetApiSportsData, GetApiSportsResponses, GetApiUsersByIdPhotoData, GetApiUsersByIdPhotoErrors, GetApiUsersCurrentData, GetApiUsersCurrentErrors, GetApiUsersCurrentResponses, PostApiAuthLoginClientData, PostApiAuthLoginClientErrors, PostApiAuthLoginClientResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogOutData, PostApiAuthLogOutErrors, PostApiAuthLogOutResponses, PostApiAuthPhoneApprovalsApproveData, PostApiAuthPhoneApprovalsApproveErrors, PostApiAuthPhoneApprovalsApproveResponses, PostApiAuthPhoneApprovalsCreateData, PostApiAuthPhoneApprovalsCreateResponses, PostApiAuthRefreshData, PostApiAuthRefreshResponses, PostApiAuthRegisterClientData, PostApiAuthRegisterClientErrors, PostApiAuthRegisterClientResponses, PostApiAuthRegisterData, PostApiAuthRegisterResponses, PostApiInstructorsFilterData, PostApiInstructorsFilterErrors, PostApiInstructorsFilterResponses, PostApiOrdersData, PostApiOrdersErrors, PostApiOrdersResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -75,12 +75,30 @@ export const postApiAuthPhoneApprovalsApprove = <ThrowOnError extends boolean = 
 };
 
 /**
+ * Зарегистрироваться как инструктор
+ */
+export const postApiAuthRegister = <ThrowOnError extends boolean = false>(options: Options<PostApiAuthRegisterData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiAuthRegisterResponses, unknown, ThrowOnError>({
+        url: '/api/auth/register',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
  * Войти в систему
  */
 export const postApiAuthLogin = <ThrowOnError extends boolean = false>(options: Options<PostApiAuthLoginData, ThrowOnError>) => {
     return (options.client ?? client).post<PostApiAuthLoginResponses, PostApiAuthLoginErrors, ThrowOnError>({
         url: '/api/auth/login',
-        ...options
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
     });
 };
 

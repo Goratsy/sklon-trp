@@ -1,7 +1,7 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 import { InstallPromptContent } from './install-prompt/components/install-prompt-content';
 import { useInstallPrompt } from './install-prompt/hooks/use-install-prompt';
@@ -19,11 +19,7 @@ export function InstallPrompt() {
   // Показываем только на главных страницах
   const isMainPage = pathname === '/' || pathname === '/instructor';
 
-  if (
-    !isMainPage ||
-    isDismissed ||
-    (!deferredPrompt && !showIosInstructions)
-  ) {
+  if (!isMainPage || isDismissed || (!deferredPrompt && !showIosInstructions)) {
     return undefined;
   }
 
