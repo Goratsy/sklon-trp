@@ -199,7 +199,7 @@ export function AssignStudentModal({
 
   return (
     <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-      <DrawerContent className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
+      <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
         <DrawerTitle className="sr-only">Назначить ученика</DrawerTitle>
 
         <div className="flex flex-col pt-6">
@@ -487,7 +487,7 @@ export function AssignStudentModal({
         </div>
 
         {/* Кнопка Сохранить - всегда внизу */}
-        <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
+        <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
           <Button className="w-full" onClick={handleSave} size="default" variant="orange">
             Сохранить
           </Button>

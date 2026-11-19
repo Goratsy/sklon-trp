@@ -144,7 +144,7 @@ export function InstructorTemplates(): React.JSX.Element {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-[400px] mx-auto">
+    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto">
       <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
         <BackLink href="/instructor/schedule" />
         <Typography
@@ -153,21 +153,21 @@ export function InstructorTemplates(): React.JSX.Element {
           variant="h2"
           weight="medium"
         >
-            Шаблоны
-          </Typography>
-          <button
-            aria-label="Информация о шаблонах"
+          Шаблоны
+        </Typography>
+        <button
+          aria-label="Информация о шаблонах"
           className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
-            onClick={handleInfoClick}
-            type="button"
-          >
-            <Info className="size-5" />
-          </button>
+          onClick={handleInfoClick}
+          type="button"
+        >
+          <Info className="size-5" />
+        </button>
       </div>
 
       {/* content - по центру */}
       <div className="flex flex-1 flex-col items-center px-4">
-        <div className="w-full max-w-[400px] flex flex-col gap-3">
+        <div className="w-full max-w-maximum flex flex-col gap-3">
           {/* list */}
           {templates.map((t) => (
             <div
@@ -204,7 +204,6 @@ export function InstructorTemplates(): React.JSX.Element {
         </div>
       </div>
 
-
       {/* Модальное окно с инструкцией */}
       <ScheduleInstructionModal
         onOpenChange={setIsInstructionModalOpen}
@@ -222,7 +221,7 @@ export function InstructorTemplates(): React.JSX.Element {
             }}
             open
           >
-            <DrawerContent className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
+            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
               <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
                 <Typography className="text-center" variant="h3">
                   {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
@@ -264,7 +263,7 @@ export function InstructorTemplates(): React.JSX.Element {
                           }
                           value={(p as unknown as Record<string, string>)[field]}
                         >
-                        <SelectTrigger className="h-8 text-[13px]">
+                          <SelectTrigger className="h-8 text-[13px]">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -311,7 +310,7 @@ export function InstructorTemplates(): React.JSX.Element {
               </div>
 
               {/* Кнопка Сохранить */}
-              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
+              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
                 <Button className="w-full" onClick={handleSave} size="default" variant="orange">
                   Сохранить
                 </Button>

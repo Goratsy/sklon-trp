@@ -15,16 +15,16 @@ npm run generate:api
 ### Базовое использование
 
 ```typescript
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 
 // Вход в систему
 const { data, error, response } = await api.auth.login({
   params: {
     query: {
       PhoneNumber: '+79991234567',
-      Password: 'password123'
-    }
-  }
+      Password: 'password123',
+    },
+  },
 });
 
 if (error) {
@@ -39,7 +39,7 @@ if (error) {
 ### Получение текущего пользователя
 
 ```typescript
-import { api, setAccessToken } from '@/shared/api/client';
+import { api, setAccessToken } from '@/shared/api';
 
 // Устанавливаем токен перед запросом
 setAccessToken('your-access-token');
@@ -56,14 +56,14 @@ if (error) {
 ### Поиск инструкторов
 
 ```typescript
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 
 const { data, error } = await api.instructors.search({
   params: {
     query: {
-      query: 'Иван Иванов'
-    }
-  }
+      query: 'Иван Иванов',
+    },
+  },
 });
 
 if (data) {
@@ -74,15 +74,15 @@ if (data) {
 ### Работа с ошибками
 
 ```typescript
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 
 const { data, error, response } = await api.auth.login({
   params: {
     query: {
       PhoneNumber: '+79991234567',
-      Password: 'wrong-password'
-    }
-  }
+      Password: 'wrong-password',
+    },
+  },
 });
 
 if (error) {
@@ -96,12 +96,12 @@ if (error) {
 ### Инициализация клиента с токеном
 
 ```typescript
-import { initApiClient, api } from '@/shared/api/client';
+import { initApiClient, api } from '@/shared/api';
 
 // Инициализация при старте приложения
 initApiClient({
   accessToken: 'your-access-token',
-  baseUrl: 'https://api.test.sklon.app' // опционально
+  baseUrl: 'https://api.test.sklon.app', // опционально
 });
 
 // Теперь все запросы будут использовать этот токен
@@ -111,7 +111,7 @@ const { data } = await api.users.getCurrent();
 ### Управление токенами
 
 ```typescript
-import { setAccessToken, clearAccessToken, api } from '@/shared/api/client';
+import { setAccessToken, clearAccessToken, api } from '@/shared/api';
 
 // Установка токена
 setAccessToken('new-access-token');
@@ -120,23 +120,19 @@ setAccessToken('new-access-token');
 clearAccessToken();
 
 // Создание отдельного клиента с токеном
-import { createApiClient } from '@/shared/api/client';
+import { createApiClient } from '@/shared/api';
 const customClient = createApiClient({
   accessToken: 'custom-token',
-  baseUrl: 'https://custom-api.com'
+  baseUrl: 'https://custom-api.com',
 });
 ```
 
 ## Типы
 
-Все типы экспортируются из `@/shared/api/client`:
+Все типы экспортируются из `@/shared/api`:
 
 ```typescript
-import type { 
-  UserResponse, 
-  AccessTokenResponse, 
-  InstructorMainInfoResponse 
-} from '@/shared/api/client';
+import type { UserResponse, AccessTokenResponse, InstructorMainInfoResponse } from '@/shared/api';
 ```
 
 ## Переменные окружения
@@ -146,4 +142,3 @@ import type {
 ```env
 NEXT_PUBLIC_API_URL=https://api.production.sklon.app
 ```
-

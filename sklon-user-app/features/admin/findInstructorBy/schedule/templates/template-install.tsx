@@ -525,7 +525,7 @@ export function TemplateInstall(): React.JSX.Element {
 
       {/* install - fixed button at bottom */}
       <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center px-[25px] py-4 bg-background">
-        <div className="w-full max-w-md mx-auto">
+        <div className="w-full max-w-maximum mx-auto">
           <Button className="w-full" onClick={handleInstall} size="default" variant="confirm">
             Установить
           </Button>
@@ -543,7 +543,7 @@ export function TemplateInstall(): React.JSX.Element {
             }}
             open
           >
-            <DrawerContent className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
+            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
               <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
                 <Typography className="text-center" variant="h3">
                   {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
@@ -632,7 +632,7 @@ export function TemplateInstall(): React.JSX.Element {
               </div>
 
               {/* Кнопка Сохранить */}
-              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-md mx-auto w-full">
+              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
                 <Button className="w-full" onClick={handleSave} size="default" variant="orange">
                   Сохранить
                 </Button>
@@ -719,7 +719,7 @@ export function TemplateInstall(): React.JSX.Element {
       {mounted && isSuccessModalOpen && (
         <Drawer direction="bottom" onOpenChange={setIsSuccessModalOpen} open={isSuccessModalOpen}>
           <DrawerContent
-            className="max-h-[85vh] md:max-w-md md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
+            className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
             shouldDisplayCloser={false}
           >
             <DrawerTitle className="sr-only">Шаблон успешно применен</DrawerTitle>
@@ -753,7 +753,7 @@ export function TemplateInstall(): React.JSX.Element {
                   </Typography>
                 </button>
 
-                <div className="px-[25px] max-w-md mx-auto w-full">
+                <div className="px-[25px] max-w-maximum mx-auto w-full">
                   <Button
                     className="w-full"
                     onClick={handleEditSchedule}

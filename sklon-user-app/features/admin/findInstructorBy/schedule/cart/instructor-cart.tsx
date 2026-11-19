@@ -295,7 +295,7 @@ export function InstructorCart(): React.JSX.Element {
 
         {/* Кнопка копирования ссылки на оплату или уведомление о копировании */}
         <div className="fixed bottom-0 left-0 right-0 px-[25px] pb-8 pt-4 bg-white border-t border-secondary">
-          <div className="w-full max-w-md mx-auto">
+          <div className="w-full max-w-maximum mx-auto">
             <Button
               className="w-full"
               onClick={handleCopyPaymentLink}

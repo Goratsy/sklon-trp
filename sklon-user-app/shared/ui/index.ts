@@ -1,6 +1,6 @@
 export { type TypeAccordion, Accordion } from './accordion/accordion';
 export { Button } from './button/button';
-export { default as Calendar } from './calendar';
+export { Calendar } from './calendar';
 export { Carousel } from './carousel/carousel';
 export { Checkbox } from './checkbox/checkbox';
 export { DevelopmentModal } from './development-modal';

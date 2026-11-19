@@ -9,7 +9,7 @@ import { mockMessages } from './home.mock';
 
 const paths = {
   chat: '/chat',
-  home: '/',
+  home: '/admin',
   profile: '/admin/profile',
   search: '/admin/search',
 };

@@ -308,6 +308,17 @@ export type LessonSmallApiModel = {
  */
 export type LessonStatus = 'Created' | 'WaitingForStart' | 'Started' | 'Ended' | 'Canceled';
 
+export type LoginRequest = {
+    /**
+     * Пароль
+     */
+    password?: string;
+    /**
+     * Email
+     */
+    email?: string;
+};
+
 export type MeetingPlaceResponse = {
     /**
      * Id
@@ -454,6 +465,34 @@ export type RegisterClientRequest = {
      * Id подтверждения
      */
     approvalId?: string;
+    /**
+     * Номер телефона
+     */
+    phoneNumber: string;
+};
+
+export type RegisterRequest = {
+    /**
+     * Пароль
+     */
+    password?: string;
+    /**
+     * Имя
+     */
+    firstName: string;
+    /**
+     * Фамилия
+     */
+    lastName?: string | null;
+    /**
+     * Почта
+     */
+    email?: string;
+    /**
+     * Возраст
+     */
+    age?: number | null;
+    gender?: Gender;
     /**
      * Номер телефона
      */
@@ -746,19 +785,24 @@ export type PostApiAuthPhoneApprovalsApproveResponses = {
     200: unknown;
 };
 
-export type PostApiAuthLoginData = {
-    body?: never;
+export type PostApiAuthRegisterData = {
+    body: RegisterRequest;
     path?: never;
-    query: {
-        /**
-         * Пароль
-         */
-        Password: string;
-        /**
-         * Номер телефона
-         */
-        PhoneNumber: string;
-    };
+    query?: never;
+    url: '/api/auth/register';
+};
+
+export type PostApiAuthRegisterResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PostApiAuthLoginData = {
+    body: LoginRequest;
+    path?: never;
+    query?: never;
     url: '/api/auth/login';
 };
 
@@ -855,8 +899,10 @@ export type GetApiUsersByIdPhotoErrors = {
     /**
      * Not Found
      */
-    404: unknown;
+    404: string;
 };
+
+export type GetApiUsersByIdPhotoError = GetApiUsersByIdPhotoErrors[keyof GetApiUsersByIdPhotoErrors];
 
 export type GetApiInstructorsTopData = {
     body?: never;

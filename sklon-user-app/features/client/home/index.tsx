@@ -10,7 +10,7 @@ import { HomePageViewProps } from './home.types';
 const paths = {
   chat: '/chat',
   history: '/client/history',
-  home: '/',
+  home: '/client',
   profile: '/profile',
 };
 

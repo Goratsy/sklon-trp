@@ -96,7 +96,7 @@ export const DrawerDuration = () => {
             </Typography>
 
             <div className="grid grid-cols-3 gap-2.5">
-              {[1.5, 2, 3, 4, 5, 6].map((value) => (
+              {[1, 1.5, 2, 3, 4, 5].map((value) => (
                 <Button
                   className={`${value === localDuration ? 'bg-button-tertiary text-white' : 'bg-white text-secondary-foreground shadow-sm'}`}
                   key={value}

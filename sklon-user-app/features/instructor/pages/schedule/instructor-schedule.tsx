@@ -4,10 +4,7 @@ import { Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import type {
-  ScheduleDay,
-  ScheduleSlotClickPayload,
-} from '@/entities/common/schedule/helpers/schedule.types';
+import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
 import { Button, Typography } from '@/shared/ui';
@@ -24,9 +21,7 @@ interface InstructorScheduleProps {
   instructorType?: InstructorType;
 }
 
-export function InstructorSchedule({
-  instructorType = 'open',
-}: InstructorScheduleProps) {
+export function InstructorSchedule({ instructorType = 'open' }: InstructorScheduleProps) {
   const router = useRouter();
   const [days, setDays] = React.useState<ScheduleDay[]>(() => structuredClone(mockInstructorDays));
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
@@ -299,60 +294,60 @@ export function InstructorSchedule({
     setIsInstructionModalOpen(true);
   }, []);
 
-  const handleScheduleSlotClick = React.useCallback(
-    (payload: ScheduleSlotClickPayload) => {
-      const { dayIndex, slotIndex } = payload;
-      const slot = payload.slot;
+  // const handleScheduleSlotClick = React.useCallback(
+  //   (payload: ScheduleSlotClickPayload) => {
+  //     const { dayIndex, slotIndex } = payload;
+  //     const slot = payload.slot;
 
-      if (isEditMode) {
-        if (slot.status === 'reserved') {
-          return;
-        }
+  //     if (isEditMode) {
+  //       if (slot.status === 'reserved') {
+  //         return;
+  //       }
 
-        setDays((prevDays) => {
-          const newDays = structuredClone(prevDays);
-          const targetDay = newDays[dayIndex];
-          const targetSlot = targetDay.slots[slotIndex];
+  //       setDays((prevDays) => {
+  //         const newDays = structuredClone(prevDays);
+  //         const targetDay = newDays[dayIndex];
+  //         const targetSlot = targetDay.slots[slotIndex];
 
-          if (targetSlot) {
-            switch (targetSlot.status) {
-              case 'available': {
-                targetSlot.status = 'booked';
-                break;
-              }
-              case 'booked': {
-                targetSlot.status = 'available';
-                break;
-              }
-              case 'unavailable': {
-                targetSlot.status = 'booked';
-                break;
-              }
-            }
-          }
+  //         if (targetSlot) {
+  //           switch (targetSlot.status) {
+  //             case 'available': {
+  //               targetSlot.status = 'booked';
+  //               break;
+  //             }
+  //             case 'booked': {
+  //               targetSlot.status = 'available';
+  //               break;
+  //             }
+  //             case 'unavailable': {
+  //               targetSlot.status = 'booked';
+  //               break;
+  //             }
+  //           }
+  //         }
 
-          return newDays;
-        });
-      } else {
-        if (slot.status !== 'available' && slot.status !== 'booked') {
-          return;
-        }
+  //         return newDays;
+  //       });
+  //     } else {
+  //       if (slot.status !== 'available' && slot.status !== 'booked') {
+  //         return;
+  //       }
 
-        setDays((prevDays) => {
-          const newDays = structuredClone(prevDays);
-          const targetDay = newDays[dayIndex];
-          const targetSlot = targetDay.slots[slotIndex];
+  //       setDays((prevDays) => {
+  //         const newDays = structuredClone(prevDays);
+  //         const targetDay = newDays[dayIndex];
+  //         const targetSlot = targetDay.slots[slotIndex];
 
-          if (targetSlot) {
-            targetSlot.status = targetSlot.status === 'available' ? 'booked' : 'available';
-          }
+  //         if (targetSlot) {
+  //           targetSlot.status = targetSlot.status === 'available' ? 'booked' : 'available';
+  //         }
 
-          return newDays;
-        });
-      }
-    },
-    [isEditMode],
-  );
+  //         return newDays;
+  //       });
+  //     }
+  //   },
+  //   [isEditMode],
+  // );
 
   const handleCloseSlots = React.useCallback(() => {
     setSlotsModalMode('close');
@@ -365,7 +360,7 @@ export function InstructorSchedule({
   }, []);
 
   return (
-    <section className="relative pt-4 pb-8 w-full max-w-[400px] mx-auto min-h-screen bg-background">
+    <section className="relative pt-4 pb-8 w-full max-w-maximum mx-auto min-h-screen bg-background">
       <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
         <BackLink
           href={isEditMode ? undefined : '/instructor'}
@@ -398,86 +393,79 @@ export function InstructorSchedule({
         {!isOpen && <div className="w-8" />}
       </div>
 
-      <div className={`pl-2.5 ${assignedLessons.length > 0 ? 'pb-48' : 'pb-40'} max-h-[calc(100vh-200px)] overflow-y-auto`}>
-        <ScheduleGrid
-          columnCount={columnCount}
-          days={days}
-          readonly
-          timeLabels={timeLabels15min}
-        />
+      <div
+        className={`pl-2.5 ${assignedLessons.length > 0 ? 'pb-48' : 'pb-40'} max-h-[calc(100vh-200px)] overflow-y-auto`}
+      >
+        <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={timeLabels15min} />
       </div>
 
       {assignedLessons.length === 0 && (
-      <ScheduleLegend>
-            {isOpen ? (
-              isEditMode ? (
-                <>
+        <ScheduleLegend>
+          {isOpen ? (
+            isEditMode ? (
+              <>
+                <div className="grid grid-cols-2 gap-2.5 w-full">
+                  <Button className="font-medium w-full" onClick={handleCloseSlots} variant="ghost">
+                    Закрыть слоты
+                  </Button>
+                  <Button
+                    className="font-medium w-full"
+                    onClick={handleOpenSlots}
+                    variant="confirm"
+                  >
+                    Открыть слоты
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-2.5 w-full">
                   <div className="grid grid-cols-2 gap-2.5 w-full">
                     <Button
                       className="font-medium w-full"
-                      onClick={handleCloseSlots}
-                      variant="ghost"
+                      onClick={handleEditSchedule}
+                      variant="confirm"
                     >
-                      Закрыть слоты
+                      Редактировать
                     </Button>
                     <Button
                       className="font-medium w-full"
-                      onClick={handleOpenSlots}
+                      onClick={handleTemplates}
                       variant="confirm"
                     >
-                      Открыть слоты
+                      Шаблоны
                     </Button>
                   </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex flex-col gap-2.5 w-full">
-                    <div className="grid grid-cols-2 gap-2.5 w-full">
-                      <Button
-                        className="font-medium w-full"
-                        onClick={handleEditSchedule}
-                        variant="confirm"
-                      >
-                        Редактировать
-                      </Button>
-                      <Button
-                        className="font-medium w-full"
-                        onClick={handleTemplates}
-                        variant="confirm"
-                      >
-                        Шаблоны
-                      </Button>
-                    </div>
-                    <Button
-                      className="font-medium w-full"
-                      onClick={handleAssignStudent}
-                      variant="confirm"
-                    >
-                      Назначить своего ученика
-                    </Button>
-                  </div>
-                </>
-              )
-            ) : (
-              <>
-                <Button
-                  className="text-[13px] w-full"
-                  onClick={handleAssignStudent}
-                  variant="confirm"
-                >
-                  Назначить своего ученика
-                </Button>
-                <button
-                  className="text-secondary-gray-light text-[10px] text-center w-full cursor-pointer duration-200 hover:opacity-70"
-                  onClick={handleInfoClick}
-                  type="button"
-                >
-                  Редактировать расписание → инфо
-                </button>
+                  <Button
+                    className="font-medium w-full"
+                    onClick={handleAssignStudent}
+                    variant="confirm"
+                  >
+                    Назначить своего ученика
+                  </Button>
+                </div>
               </>
-            )}
+            )
+          ) : (
+            <>
+              <Button
+                className="text-[13px] w-full"
+                onClick={handleAssignStudent}
+                variant="confirm"
+              >
+                Назначить своего ученика
+              </Button>
+              <button
+                className="text-secondary-gray-light text-[10px] text-center w-full cursor-pointer duration-200 hover:opacity-70"
+                onClick={handleInfoClick}
+                type="button"
+              >
+                Редактировать расписание → инфо
+              </button>
+            </>
+          )}
         </ScheduleLegend>
-        )}
+      )}
 
       {isOpen && (
         <ScheduleInstructionModal
@@ -527,7 +515,7 @@ export function InstructorSchedule({
 
       {assignedLessons.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
-          <div className="w-full max-w-md grid grid-cols-2 gap-2.5">
+          <div className="w-full max-w-maximum grid grid-cols-2 gap-2.5">
             <Button
               className="font-medium w-full bg-white border border-secondary text-secondary-foreground"
               onClick={handleClearAssignedSlots}

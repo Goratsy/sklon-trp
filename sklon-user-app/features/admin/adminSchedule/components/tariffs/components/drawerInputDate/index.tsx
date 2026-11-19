@@ -6,6 +6,7 @@ import { useFormContext } from 'react-hook-form';
 
 import {
   Button,
+  Calendar,
   Drawer,
   DrawerClose,
   DrawerContent,
@@ -16,7 +17,6 @@ import {
   DrawerTrigger,
   Input,
 } from '@/shared/ui';
-import Calendar from '@/shared/ui/calendar';
 
 type DrawerDateData = Date;
 

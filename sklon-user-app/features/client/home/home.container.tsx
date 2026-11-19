@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { api, GetApiInstructorsByIdData } from '@/shared/api/client';
+import { api, GetApiInstructorsByIdData } from '@/shared/api';
 
 import { buildUserPhotoUrl, toDateLabel, toTimeRange } from './home.helpers';
 import { mockInstructorsData } from './home.mock';

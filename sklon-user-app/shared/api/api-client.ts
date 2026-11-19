@@ -95,7 +95,7 @@ export function clearAccessToken() {
  *
  * @example
  * ```ts
- * import { api } from '@/shared/api/client';
+ * import { api } from '@/shared/api';
  *
  * // Вход в систему
  * const { data, error, response } = await api.auth.login({
@@ -123,20 +123,19 @@ export const api = {
     logout: (params?: Parameters<typeof sdk.postApiAuthLogOut>[0]) =>
       sdk.postApiAuthLogOut({ ...params, client: getApiClient() }),
 
+    phoneApprovals: {
+      approve: (params: Parameters<typeof sdk.postApiAuthPhoneApprovalsApprove>[0]) =>
+        sdk.postApiAuthPhoneApprovalsApprove({ ...params, client: getApiClient() }),
+
+      create: (params: Parameters<typeof sdk.postApiAuthPhoneApprovalsCreate>[0]) =>
+        sdk.postApiAuthPhoneApprovalsCreate({ ...params, client: getApiClient() }),
+    },
+
     refresh: (params?: Parameters<typeof sdk.postApiAuthRefresh>[0]) =>
       sdk.postApiAuthRefresh({ ...params, client: getApiClient() }),
 
     registerClient: (params: Parameters<typeof sdk.postApiAuthRegisterClient>[0]) =>
       sdk.postApiAuthRegisterClient({ ...params, client: getApiClient() }),
-
-
-    phoneApprovals: {
-      create: (params: Parameters<typeof sdk.postApiAuthPhoneApprovalsCreate>[0]) =>
-        sdk.postApiAuthPhoneApprovalsCreate({ ...params, client: getApiClient() }),
-
-      approve: (params: Parameters<typeof sdk.postApiAuthPhoneApprovalsApprove>[0]) =>
-        sdk.postApiAuthPhoneApprovalsApprove({ ...params, client: getApiClient() }),
-    },
   },
 
   // Chats
@@ -144,16 +143,6 @@ export const api = {
     getUnread: (params?: Parameters<typeof sdk.getApiChatsGetUnread>[0]) =>
       sdk.getApiChatsGetUnread({ ...params, client: getApiClient() }),
   },
-
-  // Orders
-  orders: {
-    getFuture: (params?: Parameters<typeof sdk.getApiOrdersFuture>[0]) =>
-      sdk.getApiOrdersFuture({ ...params, client: getApiClient() }),
-
-    create: (params: Parameters<typeof sdk.postApiOrders>[0]) =>
-      sdk.postApiOrders({ ...params, client: getApiClient() }),
-  },
-
 
   // Instructors
   instructors: {
@@ -171,6 +160,15 @@ export const api = {
 
     search: (params: Parameters<typeof sdk.getApiInstructorsSearch>[0]) =>
       sdk.getApiInstructorsSearch({ ...params, client: getApiClient() }),
+  },
+
+  // Orders
+  orders: {
+    create: (params: Parameters<typeof sdk.postApiOrders>[0]) =>
+      sdk.postApiOrders({ ...params, client: getApiClient() }),
+
+    getFuture: (params?: Parameters<typeof sdk.getApiOrdersFuture>[0]) =>
+      sdk.getApiOrdersFuture({ ...params, client: getApiClient() }),
   },
 
   // Ratings
@@ -205,4 +203,3 @@ export type { Client } from './client/index';
 export type { Options, TDataShape } from './client/types.gen';
 // Экспортируем все типы
 export type * from './types.gen';
-

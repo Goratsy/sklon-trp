@@ -6,7 +6,7 @@ import { SearchForm } from './components/searchForm';
 
 const paths = {
   chat: '/chat',
-  home: '/',
+  home: '/admin',
   profile: '/admin/profile',
   search: '/admin/search',
 };

@@ -519,7 +519,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
 
       {assignedLessons.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
-          <div className="w-full max-w-md grid grid-cols-2 gap-2.5">
+          <div className="w-full max-w-maximum grid grid-cols-2 gap-2.5">
             <Button
               className="font-medium w-full bg-white border border-secondary text-secondary-foreground"
               onClick={handleClearAssignedSlots}

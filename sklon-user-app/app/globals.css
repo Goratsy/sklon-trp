@@ -126,6 +126,8 @@
   --spacing-navbar: 120px;
   --spacing-top: 10vh;
   --spacing-bottom-padding: 50px;
+  --spacing-schedule-legend-1-row: 160px;
+  --spacing-schedule-legend-2-rows: 216px;
 
   /* Кастомные отступы */
   --spacing-top-value: var(--spacing-top);

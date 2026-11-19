@@ -1,11 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, type ReactNode, useCallback, useEffect, useState, useMemo } from 'react';
+import { createContext, type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import type { Role } from '@/shared/api/types.gen';
 
-import { api, clearAccessToken, setAccessToken } from '@/shared/api/client';
+import { api, clearAccessToken, setAccessToken } from '@/shared/api';
 
 import type { AuthState, AuthTokens, LoginCredentials, RegisterClientData, User } from './types';
 
@@ -18,15 +18,19 @@ import { normalizePhoneNumber } from './utils';
  */
 function getDefaultUrlForRole(role?: Role): string {
   switch (role) {
-    case 'Instructor':
+    case 'Instructor': {
       return '/instructor';
-    case 'Client':
+    }
+    case 'Client': {
       return '/';
+    }
     case 'Admin':
-    case 'Owner':
+    case 'Owner': {
       return '/instructor';
-    default:
+    }
+    default: {
       return '/';
+    }
   }
 }
 
@@ -174,8 +178,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           // Используем loginClient для клиентов с подтверждением телефона
           const result = await api.auth.loginClient({
             body: {
-              phoneNumber: phoneNumber,
               approvalId: credentials.approvalId,
+              phoneNumber: phoneNumber,
             },
           });
 
@@ -206,7 +210,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 credentials.phoneNumber
               ) {
                 // Перенаправляем на страницу подтверждения
-                router.push(`/verify-phone?phone=${encodeURIComponent(credentials.phoneNumber)}&mode=login`);
+                router.push(
+                  `/verify-phone?phone=${encodeURIComponent(credentials.phoneNumber)}&mode=login`,
+                );
                 throw new Error('Требуется подтверждение телефона');
               }
             }
@@ -250,7 +256,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
             if (isCorsError && process.env.NODE_ENV === 'development') {
               console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
             } else if (!isCorsError) {
-              console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+              console.error(
+                '[Auth] Не удалось загрузить данные пользователя после входа:',
+                loadError,
+              );
             }
           }
 
@@ -268,7 +277,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
             if (isCorsError && process.env.NODE_ENV === 'development') {
               console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
             } else if (!isCorsError) {
-              console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+              console.error(
+                '[Auth] Не удалось загрузить данные пользователя после входа:',
+                loadError,
+              );
             }
           }
 
@@ -372,7 +384,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (isCorsError && process.env.NODE_ENV === 'development') {
             console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
           } else if (!isCorsError) {
-            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+            console.error(
+              '[Auth] Не удалось загрузить данные пользователя после входа:',
+              loadError,
+            );
           }
         }
 
@@ -390,7 +405,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (isCorsError && process.env.NODE_ENV === 'development') {
             console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
           } else if (!isCorsError) {
-            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+            console.error(
+              '[Auth] Не удалось загрузить данные пользователя после входа:',
+              loadError,
+            );
           }
         }
 
@@ -536,7 +554,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (isCorsError && process.env.NODE_ENV === 'development') {
             console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после регистрации');
           } else if (!isCorsError) {
-            console.error('[Auth] Не удалось загрузить данные пользователя после регистрации:', loadError);
+            console.error(
+              '[Auth] Не удалось загрузить данные пользователя после регистрации:',
+              loadError,
+            );
           }
         }
 
@@ -554,7 +575,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (isCorsError && process.env.NODE_ENV === 'development') {
             console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
           } else if (!isCorsError) {
-            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+            console.error(
+              '[Auth] Не удалось загрузить данные пользователя после входа:',
+              loadError,
+            );
           }
         }
 
@@ -578,7 +602,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const sendSmsCode = useCallback(
     async (
       phoneNumber: string,
-      options?: { email?: string; firstName?: string },
+      // options?: { email?: string; firstName?: string },
     ): Promise<void> => {
       try {
         setState((prev) => ({ ...prev, isLoading: true }));
@@ -625,8 +649,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         const loginResult = await api.auth.loginClient({
           body: {
-            phoneNumber: normalizedPhone,
             approvalId: approvalId,
+            phoneNumber: normalizedPhone,
           },
         });
 
@@ -684,9 +708,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
               loadError.message.includes('network'));
 
           if (isCorsError && process.env.NODE_ENV === 'development') {
-            console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после временной регистрации');
+            console.warn(
+              '[Auth] CORS: Не удалось загрузить данные пользователя после временной регистрации',
+            );
           } else if (!isCorsError) {
-            console.error('[Auth] Не удалось загрузить данные пользователя после временной регистрации:', loadError);
+            console.error(
+              '[Auth] Не удалось загрузить данные пользователя после временной регистрации:',
+              loadError,
+            );
           }
         }
 
@@ -704,7 +733,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (isCorsError && process.env.NODE_ENV === 'development') {
             console.warn('[Auth] CORS: Не удалось загрузить данные пользователя после входа');
           } else if (!isCorsError) {
-            console.error('[Auth] Не удалось загрузить данные пользователя после входа:', loadError);
+            console.error(
+              '[Auth] Не удалось загрузить данные пользователя после входа:',
+              loadError,
+            );
           }
         }
 
