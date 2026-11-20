@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "generate:api": "openapi-ts -i https://api.test.sklon.app/openapi/v1.json -o ./shared/api",
+    "generate:api": "node -e \"(async()=>{const fs=await import('fs');const res=await fetch('https://api.test.sklon.app/openapi/v1.json');const text=await res.text();const fixed=text.replace(/#\\/components\\/schemas\\/#\\/properties\\/items\\/items\\/properties\\/applied\\/items/g,'#/components/schemas/DayTemplateApplyResultApiModel');fs.writeFileSync('openapi.json',fixed);})()\" && openapi-ts -i ./openapi.json -o ./shared/api",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "format": "prettier --write .",

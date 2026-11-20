@@ -1,0 +1,2684 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Instructors.Backend.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/auth/registerClient": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Зарегистрироваться в системе как пользователь",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterClientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/loginClient": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Войти в систему как клиент",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/phoneApprovals/create": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Создать подтверждение телефона",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneNumberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/phoneApprovals/approve": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Подтвердить номер телефона",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Зарегистрироваться как инструктор",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Войти в систему",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Обновить access-токен",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/auth/logOut": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Удалить refresh/access-токены",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/users/current": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Получить текущего пользователя",
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/users/{id}/photo": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Получить фото по id пользователя",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instructors/top": {
+      "get": {
+        "tags": [
+          "Instructors"
+        ],
+        "summary": "Получить инструкторов топ-рейтинга",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfInstructorMainInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instructors/search": {
+      "get": {
+        "tags": [
+          "Instructors"
+        ],
+        "summary": "Поиск по имени/фамилии",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "Имя+space+фамилия. Работает и при неполном указании имени/фамилии",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfInstructorMainInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instructors/{id}": {
+      "get": {
+        "tags": [
+          "Instructors"
+        ],
+        "summary": "Получить инструктора по Id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorMainInfoResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instructors/{id}/schedule": {
+      "get": {
+        "tags": [
+          "Instructors"
+        ],
+        "summary": "Получить распиание инструктора",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "scheduleStart",
+            "in": "query",
+            "description": "День начала сетки расписания (UTC)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "scheduleEnd",
+            "in": "query",
+            "description": "День окончания сетки расписания(включительно) (UTC)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfDayScheduleResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instructors/filter": {
+      "post": {
+        "tags": [
+          "Instructors"
+        ],
+        "summary": "Применить фильтр по инструкторам",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorFilterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Создать заказ",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/chats/getUnread": {
+      "get": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Получить количество непрочитанных пользователем сообщений",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/resorts": {
+      "get": {
+        "tags": [
+          "Resorts"
+        ],
+        "summary": "Получить все курорты",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfResortResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sports": {
+      "get": {
+        "tags": [
+          "Sports"
+        ],
+        "summary": "Получить виды спорта",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfSportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ratings/{userId}": {
+      "get": {
+        "tags": [
+          "Ratings"
+        ],
+        "summary": "Получить оценки о пользователе",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "Id пользователя",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfRatingResponseAndRatingMeta"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/templates": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Создать шаблон расписания",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Редактировать шаблон",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateEditRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/templates/school/{id}": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Получить шаблоны расписания для школы",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfTemplateResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/templates/instructor/{id}": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Получить шаблоны расписания для инструктора",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfTemplateResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/templates/apply": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Применить шиблон для инструкторов",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfTemplateApplyResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/lessons/future": {
+      "get": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Получить предстоящие занятия",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfLessonResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/lessons/history": {
+      "get": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Получить историю занятий",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfLessonResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/schedule/{id}": {
+      "delete": {
+        "tags": [
+          "Schedule"
+        ],
+        "summary": "Удалить слот расписания",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id слота расписания",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    },
+    "/api/schedule": {
+      "post": {
+        "tags": [
+          "Schedule"
+        ],
+        "summary": "Добавить слоты расписания",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemsRequestOfScheduleCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfDayScheduleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Schedule"
+        ],
+        "summary": "Редактировать слот расписания",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponseOfDayScheduleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "instructors-web"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessTokenResponse": {
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresInMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Access-токен"
+          },
+          "tokenType": {
+            "$ref": "#/components/schemas/TokenType"
+          },
+          "expiresInMinutes": {
+            "type": "integer",
+            "description": "Время истечения токена",
+            "format": "int32"
+          }
+        }
+      },
+      "Age": {
+        "enum": [
+          "GrownUp",
+          "Child"
+        ],
+        "description": "Для какого возраста тариф"
+      },
+      "AverageRatingApiModel": {
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": "number",
+            "description": "Рейтинг",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Количество оценок",
+            "format": "int32"
+          }
+        },
+        "description": "Рейтинг"
+      },
+      "BusySlot": {
+        "type": "object",
+        "properties": {
+          "isOccupiedByCurrent": {
+            "type": "boolean",
+            "description": "Забронирован ли текущим пользователем"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Начало слота",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Окончание слота",
+            "format": "date-time"
+          }
+        }
+      },
+      "ClientLoginRequest": {
+        "required": [
+          "phoneNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "approvalId": {
+            "type": "string",
+            "description": "Id подтверждения",
+            "format": "uuid"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          }
+        }
+      },
+      "Clients": {
+        "enum": [
+          "Single",
+          "Group"
+        ],
+        "description": "Количество клиентов в тарифе"
+      },
+      "DayScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "День",
+            "format": "date"
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotApiModel"
+            },
+            "description": "Ячейки открытого расписания"
+          },
+          "busySlots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusySlot"
+            },
+            "description": "Забронированные слоты"
+          }
+        }
+      },
+      "DayTemplateApplyResultApiModel": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Дата применения",
+            "format": "date"
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "description": "Результат применения"
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Ошибка если есть",
+            "nullable": true
+          }
+        }
+      },
+      "Gender": {
+        "enum": [
+          "Male",
+          "Female",
+          "NotStated"
+        ],
+        "description": "Пол"
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "InstructionApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "instructor": {
+            "$ref": "#/components/schemas/UserSmallApiModel"
+          },
+          "clientsCount": {
+            "type": "integer",
+            "description": "Количество других клиентов",
+            "format": "int32"
+          },
+          "clientsNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Имена других клиентов"
+          },
+          "resort": {
+            "$ref": "#/components/schemas/ResortOrderApiModel"
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TariffSmallApiModel"
+            },
+            "description": "Тарифы инструктажа"
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonSmallApiModel"
+            },
+            "description": "Занятия"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InstructionStatus"
+          },
+          "sport": {
+            "$ref": "#/components/schemas/SportApiModel"
+          },
+          "cancelReason": {
+            "type": "string",
+            "description": "Причина отмены",
+            "nullable": true
+          },
+          "price": {
+            "type": "integer",
+            "description": "Цена инструктажа",
+            "format": "int32"
+          }
+        }
+      },
+      "InstructionStatus": {
+        "enum": [
+          "Created",
+          "Actual",
+          "WaitingForRating",
+          "Closed",
+          "Canceled"
+        ],
+        "description": "Статус инструктажа"
+      },
+      "InstructorFilterRequest": {
+        "required": [
+          "resortId"
+        ],
+        "type": "object",
+        "properties": {
+          "resortId": {
+            "type": "integer",
+            "description": "Id курорта",
+            "format": "int32"
+          },
+          "sportId": {
+            "type": "integer",
+            "description": "Id спорта",
+            "format": "int32",
+            "nullable": true
+          },
+          "age": {
+            "$ref": "#/components/schemas/NullableOfAge"
+          },
+          "clientsAmount": {
+            "type": "integer",
+            "description": "Количество клиентов",
+            "format": "int32",
+            "nullable": true
+          },
+          "startWindows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotApiModel"
+            },
+            "description": "Временные окна начала занятия(может быть пустым массивом)"
+          },
+          "instructionDurationInMinutes": {
+            "type": "integer",
+            "description": "Длительность занятия в минутах(can be null в случае если указана длина абонемента)",
+            "format": "int32",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "InstructorMainInfoResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          },
+          "sports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Вид спорта"
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Тариф"
+          },
+          "description": {
+            "type": "string",
+            "description": "Описание"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/AverageRatingApiModel"
+          },
+          "experienceInMonths": {
+            "type": "integer",
+            "description": "Опыт",
+            "format": "int32"
+          }
+        }
+      },
+      "InstructorMainInfoResponse2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          },
+          "sports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Вид спорта"
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Тариф"
+          },
+          "description": {
+            "type": "string",
+            "description": "Описание"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/AverageRatingApiModel"
+          },
+          "experienceInMonths": {
+            "type": "integer",
+            "description": "Опыт",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "ItemsRequestOfScheduleCreateRequest": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleCreateRequest"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfDayScheduleResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayScheduleResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfInstructorMainInfoResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructorMainInfoResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfLessonResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfRatingResponseAndRatingMeta": {
+        "required": [
+          "items",
+          "meta"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatingResponse"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/RatingMeta"
+          }
+        }
+      },
+      "ItemsResponseOfResortResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResortResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfSportResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SportResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfTemplateApplyResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateApplyResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfTemplateResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateResponse"
+            }
+          }
+        }
+      },
+      "LessonResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "description": "Id заказа",
+            "format": "uuid"
+          },
+          "instructionId": {
+            "type": "string",
+            "description": "Id инструктажа",
+            "format": "uuid"
+          },
+          "instructor": {
+            "$ref": "#/components/schemas/UserSmallWithRatingApiModel"
+          },
+          "sport": {
+            "$ref": "#/components/schemas/SportApiModel"
+          },
+          "tariff": {
+            "$ref": "#/components/schemas/TariffSmallApiModel2"
+          },
+          "resort": {
+            "$ref": "#/components/schemas/ResortOrderApiModel2"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Время начала",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Время окончания",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "unreadMessagesCount": {
+            "type": "integer",
+            "description": "Количество непрочитанных клиентом сообщений",
+            "format": "int32"
+          }
+        }
+      },
+      "LessonSmallApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LessonStatus": {
+        "enum": [
+          "Created",
+          "WaitingForStart",
+          "Started",
+          "Ended",
+          "Canceled"
+        ],
+        "description": "Статус занятия"
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Пароль"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email"
+          }
+        }
+      },
+      "MeetingPlaceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "placeName": {
+            "type": "string",
+            "description": "Название места встречи"
+          },
+          "description": {
+            "type": "string",
+            "description": "Дополнительное описание",
+            "nullable": true
+          }
+        }
+      },
+      "NullableOfAge": {
+        "enum": [
+          "GrownUp",
+          "Child",
+          null
+        ],
+        "description": "Взрослый/детский тариф",
+        "nullable": true
+      },
+      "OrderCreateRequest": {
+        "type": "object",
+        "properties": {
+          "clientsNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Имена других клиентов"
+          },
+          "instructorId": {
+            "type": "integer",
+            "description": "Id инструктора",
+            "format": "int32"
+          },
+          "resortId": {
+            "type": "integer",
+            "description": "Id курорта",
+            "format": "int32"
+          },
+          "sportId": {
+            "type": "integer",
+            "description": "Вид спорта",
+            "format": "int32"
+          },
+          "meetingPlaceId": {
+            "type": "integer",
+            "description": "Id места встречи",
+            "format": "int32",
+            "nullable": true
+          },
+          "age": {
+            "$ref": "#/components/schemas/Age"
+          },
+          "clientsAmount": {
+            "type": "integer",
+            "description": "Количество клиентов",
+            "format": "int32"
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotApiModel"
+            },
+            "description": "Слоты"
+          }
+        }
+      },
+      "OrderResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructionApiModel"
+            },
+            "description": "Инструктажи"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "price": {
+            "type": "integer",
+            "description": "Цена заказа",
+            "format": "int32"
+          },
+          "cancelReason": {
+            "type": "string",
+            "description": "Причина отмены",
+            "nullable": true
+          }
+        }
+      },
+      "OrderStatus": {
+        "enum": [
+          "WaitingForPayment",
+          "Payed",
+          "Closed",
+          "Canceled"
+        ],
+        "description": "Статус брони"
+      },
+      "PhoneApprovalRequest": {
+        "required": [
+          "phoneNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "approvalId": {
+            "type": "string",
+            "description": "Id подтверждения",
+            "format": "uuid"
+          },
+          "approvalCode": {
+            "type": "integer",
+            "description": "Код подтверждения",
+            "format": "int32"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          }
+        }
+      },
+      "PhoneNumberRequest": {
+        "required": [
+          "phoneNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          }
+        }
+      },
+      "RatingMeta": {
+        "type": "object",
+        "properties": {
+          "average": {
+            "type": "number",
+            "description": "Рейтинг",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Количество оценок",
+            "format": "int32"
+          }
+        },
+        "nullable": true
+      },
+      "RatingResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "fromUser": {
+            "$ref": "#/components/schemas/UserSmallApiModel2"
+          },
+          "score": {
+            "type": "integer",
+            "description": "Оценка",
+            "format": "int32"
+          },
+          "dateOfCreate": {
+            "type": "string",
+            "description": "Дата создания",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Отзыв",
+            "nullable": true
+          }
+        }
+      },
+      "RegisterClientRequest": {
+        "required": [
+          "firstName",
+          "phoneNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "description": "Почта"
+          },
+          "age": {
+            "type": "integer",
+            "description": "Возраст",
+            "format": "int32",
+            "nullable": true
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "approvalId": {
+            "type": "string",
+            "description": "Id подтверждения",
+            "format": "uuid"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "required": [
+          "firstName",
+          "phoneNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Пароль"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "description": "Почта"
+          },
+          "age": {
+            "type": "integer",
+            "description": "Возраст",
+            "format": "int32",
+            "nullable": true
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          }
+        }
+      },
+      "ResortOrderApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название"
+          },
+          "meetingPlace": {
+            "type": "string",
+            "description": "Место встречи",
+            "nullable": true
+          }
+        },
+        "description": "Курорт"
+      },
+      "ResortOrderApiModel2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название"
+          },
+          "meetingPlace": {
+            "type": "string",
+            "description": "Место встречи",
+            "nullable": true
+          }
+        },
+        "description": "Информация о курорте"
+      },
+      "ResortResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название курорта"
+          },
+          "meetingPlaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeetingPlaceResponse"
+            },
+            "description": "Места встреч на курорте"
+          }
+        }
+      },
+      "ResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel": {
+        "required": [
+          "item",
+          "meta"
+        ],
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/InstructorMainInfoResponse2"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/SlotApiModel2"
+          }
+        }
+      },
+      "Role": {
+        "enum": [
+          "Client",
+          "Instructor",
+          "Admin",
+          "Owner"
+        ],
+        "description": "Роль в сервисе"
+      },
+      "ScheduleCreateRequest": {
+        "type": "object",
+        "properties": {
+          "resortId": {
+            "type": "integer",
+            "description": "Id курорта",
+            "format": "int32"
+          },
+          "instructorId": {
+            "type": "integer",
+            "description": "Id инструктора",
+            "format": "int32"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Время начала слота",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Время окончания слота",
+            "format": "date-time"
+          }
+        }
+      },
+      "ScheduleUpdateRequest": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id слота расписания",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Время начала слота",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Время окончания слота",
+            "format": "date-time"
+          }
+        }
+      },
+      "SlotApiModel": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Начало слота",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Окончание слота",
+            "format": "date-time"
+          }
+        }
+      },
+      "SlotApiModel2": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Начало слота",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Окончание слота",
+            "format": "date-time"
+          }
+        },
+        "nullable": true
+      },
+      "SportApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название спорта"
+          }
+        },
+        "description": "Вид спорта"
+      },
+      "SportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sportType": {
+            "$ref": "#/components/schemas/SportType"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SportType": {
+        "enum": [
+          "Skiing",
+          "Board"
+        ]
+      },
+      "TariffSmallApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "clients": {
+            "$ref": "#/components/schemas/Clients"
+          }
+        }
+      },
+      "TariffSmallApiModel2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "clients": {
+            "$ref": "#/components/schemas/Clients"
+          }
+        },
+        "description": "Тариф"
+      },
+      "TemplateApplyRequest": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Id шаблона",
+            "format": "uuid"
+          },
+          "resortId": {
+            "type": "integer",
+            "description": "Id курорта",
+            "format": "int32"
+          },
+          "instructorIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Id инструкторов для применения шаблона"
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Даты для применения шаблона"
+          }
+        }
+      },
+      "TemplateApplyResponse": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Id шаблона",
+            "format": "uuid"
+          },
+          "instructor": {
+            "$ref": "#/components/schemas/UserSmallApiModel3"
+          },
+          "applied": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayTemplateApplyResultApiModel"
+            },
+            "description": "Успешные применения шаблона"
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayTemplateApplyResultApiModel"
+            },
+            "description": "Неудачные применения шаблона"
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Текст ошибки(not null например при отстутствии инструктора в БД)",
+            "nullable": true
+          }
+        }
+      },
+      "TemplateCreateRequest": {
+        "required": [
+          "name",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Название шаблона"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeOnlySlotApiModel"
+            },
+            "description": "Слоты расписания"
+          },
+          "schoolId": {
+            "type": "integer",
+            "description": "Id школы",
+            "format": "int32",
+            "nullable": true
+          },
+          "instructorId": {
+            "type": "integer",
+            "description": "Id инструктора",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "description": "Модель создания шаблона. Важно, что можно указать либо школу, либо инструктора"
+      },
+      "TemplateEditRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название шаблона",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeOnlySlotApiModel"
+            },
+            "description": "Слоты расписания",
+            "nullable": true
+          }
+        }
+      },
+      "TemplateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "Название шаблона"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeOnlySlotApiModel"
+            },
+            "description": "Слоты расписания"
+          }
+        },
+        "description": "Шаблон расписания"
+      },
+      "TimeOnlySlotApiModel": {
+        "required": [
+          "startTime",
+          "endTime"
+        ],
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "type": "string",
+            "description": "Время начала слота",
+            "format": "time"
+          },
+          "endTime": {
+            "type": "string",
+            "description": "Время окончания слота",
+            "format": "time"
+          }
+        }
+      },
+      "TokenType": {
+        "enum": [
+          "Bearer"
+        ],
+        "description": "Тип токена"
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          },
+          "email": {
+            "type": "string",
+            "description": "Почта"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия",
+            "nullable": true
+          },
+          "age": {
+            "type": "integer",
+            "description": "Возраст",
+            "format": "int32",
+            "nullable": true
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          }
+        }
+      },
+      "UserSmallApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          }
+        },
+        "description": "Инструктор"
+      },
+      "UserSmallApiModel2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          }
+        },
+        "description": "От пользователя"
+      },
+      "UserSmallApiModel3": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          }
+        },
+        "description": "Инструктор",
+        "nullable": true
+      },
+      "UserSmallWithRatingApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/AverageRatingApiModel"
+          }
+        },
+        "description": "Инструктор"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "JWT-токен, полученный на /auth/login",
+        "scheme": "Bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Instructors"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "Chats"
+    },
+    {
+      "name": "Resorts"
+    },
+    {
+      "name": "Sports"
+    },
+    {
+      "name": "Ratings"
+    },
+    {
+      "name": "Templates"
+    },
+    {
+      "name": "Lessons"
+    },
+    {
+      "name": "Schedule"
+    }
+  ]
+}
