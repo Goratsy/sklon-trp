@@ -43,13 +43,13 @@ export function ScheduleInstructionModal({
       <div className="relative z-10 flex w-full max-w-[305px] flex-col rounded-2xl bg-white overflow-hidden">
         <div className="flex flex-col gap-4 p-5 pt-6">
           <Typography
-            className="text-center"
+            className="text-center text-xl"
             color="black"
             size="title"
             variant="h2"
-            weight="regular"
+            weight="medium"
           >
-            Инструкция по работе <br />с расписанием
+            Инструкция по работе с расписанием
           </Typography>
 
           <div className="flex flex-col text-center gap-3">

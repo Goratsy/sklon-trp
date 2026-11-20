@@ -59,7 +59,7 @@ export const DrawerEdit = ({ page }: { page: string }) => {
     <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
       <DrawerTrigger>
         {page === 'schedule' && (
-          <div className="relative cursor-pointer after:absolute after:bg-destructive after:size-[7px] after:rounded-full after:-left-0.5 after:-top-0.5 duration-200 ease-in-out hover:opacity-70 active:opacity-50">
+          <div className="relative cursor-pointer duration-200 ease-in-out hover:opacity-70 active:opacity-50">
             <SquarePen className="relative size-[17px] text-link" />
           </div>
         )}
