@@ -13,6 +13,8 @@ import {
   Drawer,
   DrawerContent,
   DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
   DrawerTitle,
   Typography,
 } from '@/shared/ui';
@@ -163,20 +165,44 @@ export function UpcomingClassDetailsModal({
       preventScrollRestoration
     >
       <DrawerContent
-        className={cn(
-          'max-h-[90vh] md:max-w-2xl md:mx-auto',
-          isCancelDialogOpen && 'pointer-events-none',
-        )}
+        className={cn('max-h-[90vh] max-w-maximum mx-auto', isCancelDialogOpen && 'pointer-events-none')}
         shouldDisplayCloser
       >
-        <DrawerTitle className="sr-only">Детали предстоящего занятия</DrawerTitle>
-        <div className="flex flex-col gap-6 overflow-y-auto px-5 pt-6 pb-6">
-          {/* Номер заказа сверху по центру над фоткой */}
-          <div className="flex flex-col gap-4">
-            <Typography className="text-center" color="primary" variant="p" weight="medium">
-              N° {orderNumber}
-            </Typography>
-            <div className="flex items-center gap-4">
+        <DrawerLayout
+          contentClassName="px-5 pt-6 pb-0 !max-w-none !mx-0"
+          footer={
+            <DrawerFooter className="gap-3 border-none pt-0">
+              <Button
+                className="w-full"
+                onClick={handleOpenChat}
+                size="default"
+                variant="confirm"
+              >
+                Открыть чат с учеником
+              </Button>
+              <div className="flex gap-3">
+                <Button
+                  className="flex-1 text-primary shadow-xs"
+                  onClick={handleSupport}
+                  size="default"
+                  variant="ghost"
+                >
+                  Поддержка
+                </Button>
+                <Button
+                  className="flex-1 text-black bg-muted cursor-not-allowed pointer-events-none shadow-xs"
+                  disabled
+                  size="default"
+                  variant="ghost"
+                >
+                  Отменить занятие
+                </Button>
+              </div>
+            </DrawerFooter>
+          }
+          header={
+            <DrawerHeader className="grid grid-cols-3 items-start pt-[17px] pb-0 !max-w-none !mx-0 px-5">
+              <DrawerTitle className="sr-only">Детали предстоящего занятия</DrawerTitle>
               <Image
                 alt={classData.studentName}
                 className="size-[75px] shrink-0 rounded-[15px] object-cover"
@@ -185,124 +211,100 @@ export function UpcomingClassDetailsModal({
                 unoptimized
                 width={75}
               />
-            </div>
-          </div>
+              <Typography className="text-center" color="primary" variant="p" weight="medium">
+                N° {orderNumber}
+              </Typography>
+            </DrawerHeader>
+          }
+        >
+          <div className="flex flex-col gap-6 pb-6">
 
-          {/* Информация об ученике */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Typography color="black" variant="span" weight="light">
-                Ученик:
-              </Typography>
-              <Typography color="black" variant="span" weight="light">
-                {classData.studentName}
-              </Typography>
+            {/* Информация об ученике */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <Typography color="black" variant="span" weight="light">
+                  Ученик:
+                </Typography>
+                <Typography color="black" variant="span" weight="light">
+                  {classData.studentName}
+                </Typography>
+              </div>
+              <div className="flex items-center gap-2">
+                <Typography color="black" variant="span" weight="light">
+                  Тариф:
+                </Typography>
+                <Typography color="black" variant="span" weight="light">
+                  {tariff}
+                </Typography>
+              </div>
+              <div className="flex items-center gap-2">
+                <Typography color="black" variant="span" weight="light">
+                  Количество учеников:
+                </Typography>
+                <Typography color="black" variant="span" weight="light">
+                  {studentsCount}
+                </Typography>
+              </div>
+              <div className="flex items-center gap-2">
+                <Typography color="black" variant="span" weight="light">
+                  Статус:
+                </Typography>
+                <Typography color="black" variant="span" weight="light">
+                  {status}
+                </Typography>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Typography color="black" variant="span" weight="light">
-                Тариф:
-              </Typography>
-              <Typography color="black" variant="span" weight="light">
-                {tariff}
-              </Typography>
-            </div>
-            <div className="flex items-center gap-2">
-              <Typography color="black" variant="span" weight="light">
-                Количество учеников:
-              </Typography>
-              <Typography color="black" variant="span" weight="light">
-                {studentsCount}
-              </Typography>
-            </div>
-            <div className="flex items-center gap-2">
-              <Typography color="black" variant="span" weight="light">
-                Статус:
-              </Typography>
-              <Typography color="black" variant="span" weight="light">
-                {status}
-              </Typography>
-            </div>
-          </div>
 
-          {/* Список занятий */}
-          <div className="flex flex-col gap-2.5">
-            <Typography color="black" variant="p" weight="light">
-              Занятия:
-            </Typography>
-            <Accordion
-              accordionItems={defaultSessions.map((session) => ({
-                content: (
-                  <div className="flex flex-col gap-2 pb-4">
-                    <div className="flex items-center gap-2">
-                      <Typography color="black" variant="span" weight="light">
-                        Количество часов:
-                      </Typography>
-                      <Typography color="black" variant="span" weight="light">
-                        {session.hours} часа
-                      </Typography>
+            {/* Список занятий */}
+            <div className="flex flex-col gap-2.5">
+              <Typography color="black" variant="p" weight="light">
+                Занятия:
+              </Typography>
+              <Accordion
+                accordionItems={defaultSessions.map((session) => ({
+                  content: (
+                    <div className="flex flex-col gap-2 pb-4">
+                      <div className="flex items-center gap-2">
+                        <Typography color="black" variant="span" weight="light">
+                          Количество часов:
+                        </Typography>
+                        <Typography color="black" variant="span" weight="light">
+                          {session.hours} часа
+                        </Typography>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Typography color="black" variant="span" weight="light">
+                          Место встречи: {session.meetingPlace}
+                        </Typography>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Typography color="black" variant="span" weight="light">
+                          Дата: {session.date}
+                        </Typography>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Typography color="black" variant="span" weight="light">
+                          Время занятия: {session.time}
+                        </Typography>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Typography color="black" variant="span" weight="light">
+                          Стоимость:
+                        </Typography>
+                        <Typography color="black" variant="span" weight="light">
+                          {session.cost.toLocaleString('ru-RU')}₽
+                        </Typography>
+                      </div>
                     </div>
-                    <div className="flex items-start gap-2">
-                      <Typography color="black" variant="span" weight="light">
-                        Место встречи: {session.meetingPlace}
-                      </Typography>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Typography color="black" variant="span" weight="light">
-                        Дата: {session.date}
-                      </Typography>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Typography color="black" variant="span" weight="light">
-                        Время занятия: {session.time}
-                      </Typography>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Typography color="black" variant="span" weight="light">
-                        Стоимость:
-                      </Typography>
-                      <Typography color="black" variant="span" weight="light">
-                        {session.cost.toLocaleString('ru-RU')}₽
-                      </Typography>
-                    </div>
-                  </div>
-                ),
-                title: `Занятие ${session.date} в ${session.time.split(' – ')[0]}`,
-              }))}
-              type="single"
-              variant="asCard"
-            />
+                  ),
+                  title: `Занятие ${session.date} в ${session.time.split(' – ')[0]}`,
+                }))}
+                type="single"
+                variant="asCard"
+              />
+            </div>
           </div>
-        </div>
-
-        {/* Кнопки действий */}
-        <DrawerFooter className="gap-3 border-none pt-0">
-          <Button
-            className="w-full"
-            onClick={handleOpenChat}
-            size="default"
-            variant="confirm"
-          >
-            Открыть чат с учеником
-          </Button>
-          <div className="flex gap-3">
-            <Button
-              className="flex-1 text-primary shadow-xs"
-              onClick={handleSupport}
-              size="default"
-              variant="ghost"
-            >
-              Поддержка
-            </Button>
-            <Button
-              className="flex-1 text-black bg-muted cursor-not-allowed pointer-events-none shadow-xs"
-              disabled
-              size="default"
-              variant="ghost"
-            >
-              Отменить занятие
-            </Button>
-          </div>
-        </DrawerFooter>
+        </DrawerLayout>
       </DrawerContent>
 
       {/* Модальное окно подтверждения отмены */}

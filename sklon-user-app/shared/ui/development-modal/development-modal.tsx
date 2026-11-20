@@ -78,7 +78,10 @@ export function DevelopmentModal({
     <Drawer onOpenChange={handleOpenChange} open={isOpen}>
       {children && <DrawerTrigger onClick={() => handleOpenChange(true)}>{children}</DrawerTrigger>}
 
-      <DrawerContent shouldDisplayCloser>
+      <DrawerContent
+        className="max-w-maximum mx-auto"
+        shouldDisplayCloser
+      >
         <DrawerLayout
           footer={
             <DrawerFooter>

@@ -60,7 +60,7 @@ export function ClientProfileDrawer({
   return (
     <Drawer onOpenChange={handleCancel} open={isDrawerOpen}>
       <DrawerTrigger onClick={() => setIsDrawerOpen(true)}>{children}</DrawerTrigger>
-      <DrawerContent shouldDisplayCloser>
+      <DrawerContent className="max-w-maximum mx-auto" shouldDisplayCloser>
         <DrawerLayout
           contentClassName="w-full pb-[100px]"
           footer={
