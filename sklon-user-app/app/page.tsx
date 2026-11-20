@@ -1,20 +1,21 @@
-import { Home } from '@/features/client';
-import { ProtectedRoute } from '@/shared/auth';
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+
+import { Role } from '@/shared/api';
 
 /**
  * Главная страница приложения
- * TODO: Убрать проверку DEV_MODE перед продакшеном
  */
 export default function HomePage() {
-  const isDevMode = process.env.NODE_ENV === 'development';
+  // todo: настроить редирект для нормальный) пока заглушка
+  const router = useRouter();
+  const role: Role = 'Client';
 
-  if (isDevMode) {
-    return <Home />;
-  }
-
-  return (
-    <ProtectedRoute requiredRole={['Client']}>
-      <Home />
-    </ProtectedRoute>
-  );
+  useEffect(() => {
+    if (role == 'Client') router.push('/client');
+    else if (role == 'Admin') router.push('/admin');
+    else router.push('/instructor');
+  });
 }

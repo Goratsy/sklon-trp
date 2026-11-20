@@ -198,4 +198,3 @@ export const api = {
 };
 
 export type { Client, Options, TDataShape } from './client/index';
-

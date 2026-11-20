@@ -1,18 +1,21 @@
 'use client';
 
-import * as React from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
-import { Button, Drawer, DrawerContent, DrawerTitle, Typography } from '@/shared/ui';
+import {
+  Button,
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
+  DrawerTitle,
+  DrawerTrigger,
+  Typography,
+} from '@/shared/ui';
 
 interface DevelopmentModalProps {
-  /**
-   * Открыто ли модальное окно
-   */
-  open: boolean;
-  /**
-   * Обработчик закрытия модального окна
-   */
-  onOpenChange: (open: boolean) => void;
+  children?: ReactNode;
   /**
    * Заголовок модального окна
    */
@@ -21,6 +24,14 @@ interface DevelopmentModalProps {
    * Текст сообщения
    */
   message?: string;
+  /**
+   * Контролируемое состояние открытия модального окна
+   */
+  open?: boolean;
+  /**
+   * Обработчик изменения состояния открытия
+   */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -29,29 +40,64 @@ interface DevelopmentModalProps {
  * @returns JSX элемент модального окна
  */
 export function DevelopmentModal({
+  children,
   message = 'Чат находится в разработке. Мы скоро его добавим!',
   onOpenChange,
-  open,
+  open: controlledOpen,
   title = 'Функция в разработке',
 }: DevelopmentModalProps): React.JSX.Element | null {
-  if (!open) {
-    return null;
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  
+  // Предотвращаем ошибки гидратации, рендерим только на клиенте
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  
+  // Используем контролируемое состояние, если оно предоставлено, иначе используем внутреннее
+  const isOpen = controlledOpen !== undefined ? controlledOpen : isDrawerOpen;
+  
+  const handleOpenChange = (open: boolean) => {
+    if (onOpenChange) {
+      onOpenChange(open);
+    } else {
+      setIsDrawerOpen(open);
+    }
+  };
+
+  const handleCancel = () => {
+    handleOpenChange(false);
+  };
+
+  // Не рендерим Drawer на сервере, чтобы избежать ошибок гидратации
+  if (!mounted) {
+    return children ? <>{children}</> : null;
   }
 
   return (
-    <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-      <DrawerContent className="max-h-[50vh] md:max-w-md md:mx-auto" shouldDisplayCloser>
-        <DrawerTitle className="sr-only">{title}</DrawerTitle>
-        <div className="flex flex-col gap-6 p-6">
-          <Typography
-            className="text-center"
-            color="black"
-            size="title"
-            variant="p"
-            weight="medium"
-          >
-            {title}
-          </Typography>
+    <Drawer onOpenChange={handleOpenChange} open={isOpen}>
+      {children && <DrawerTrigger onClick={() => handleOpenChange(true)}>{children}</DrawerTrigger>}
+
+      <DrawerContent shouldDisplayCloser>
+        <DrawerLayout
+          footer={
+            <DrawerFooter>
+              <Button
+                className="bg-primary text-white hover:bg-primary/90"
+                onClick={handleCancel}
+                size="default"
+                variant="custom"
+              >
+                Понятно
+              </Button>
+            </DrawerFooter>
+          }
+          header={
+            <DrawerHeader>
+              <DrawerTitle>{title}</DrawerTitle>
+            </DrawerHeader>
+          }
+        >
           <Typography
             className="text-center leading-relaxed"
             color="black"
@@ -61,15 +107,7 @@ export function DevelopmentModal({
           >
             {message}
           </Typography>
-          <Button
-            className="bg-primary text-white hover:bg-primary/90"
-            onClick={() => onOpenChange(false)}
-            size="default"
-            variant="custom"
-          >
-            Понятно
-          </Button>
-        </div>
+        </DrawerLayout>
       </DrawerContent>
     </Drawer>
   );

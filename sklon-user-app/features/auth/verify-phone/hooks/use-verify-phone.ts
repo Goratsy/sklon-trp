@@ -19,7 +19,6 @@ export function useVerifyPhone(
   flow: 'login' | 'register' = 'login',
 ): UseVerifyPhoneReturn {
   const { login, register } = useAuth();
-  
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingSms, setIsSendingSms] = useState(false);

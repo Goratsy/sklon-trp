@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 
 import type { UpcomingClass } from '../components/upcoming-classes-list';
 

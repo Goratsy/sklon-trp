@@ -11,7 +11,7 @@ interface ScheduleDayHeaderProps {
  */
 export function ScheduleDayHeader({ day }: ScheduleDayHeaderProps) {
   return (
-    <div className="flex flex-col items-center gap-1 py-3 leading-[15px] text-xs text-center text-secondary-foreground font-light">
+    <div className="flex flex-col items-center gap-1 leading-[15px] text-xs text-center text-secondary-foreground font-light pb-2 bg-white">
       <span>{day.label}</span>
       {day.subLabel && <span>{day.subLabel}</span>}
     </div>

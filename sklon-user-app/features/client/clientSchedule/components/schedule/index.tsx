@@ -8,15 +8,16 @@ function Schedule() {
   const columnCount = mockDays.length;
 
   return (
-    <div className="pl-2.5 pb-32">
+    <div className="pl-2.5 h-full">
       <ScheduleGrid
+        className="h-full"
         columnCount={columnCount}
         days={mockDays}
         onSlotClick={handleScheduleSlotClick}
         timeLabels={timeLabels15min}
       />
 
-      <ScheduleLegend>
+      <ScheduleLegend childrenClassName="flex-row">
         <Button variant="ghost">Очистить</Button>
         <DrawerVenue />
       </ScheduleLegend>

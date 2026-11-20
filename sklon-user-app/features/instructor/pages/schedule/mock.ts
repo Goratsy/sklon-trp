@@ -88,9 +88,7 @@ const createMockDays = (): ScheduleDay[] => {
               status = 'unavailable';
             }
             // Остальное время свободно
-            else {
-              status = 'available';
-            }
+            status = 'available';
 
             break;
           }

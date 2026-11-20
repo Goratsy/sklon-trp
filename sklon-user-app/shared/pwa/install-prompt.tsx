@@ -19,11 +19,7 @@ export function InstallPrompt() {
   // Показываем только на главных страницах
   const isMainPage = pathname === '/' || pathname === '/instructor';
 
-  if (
-    !isMainPage ||
-    isDismissed ||
-    (!deferredPrompt && !showIosInstructions)
-  ) {
+  if (!isMainPage || isDismissed || (!deferredPrompt && !showIosInstructions)) {
     return undefined;
   }
 

@@ -218,7 +218,7 @@ export const Controlled: Story = {
 // 9. Форма с несколькими селектами
 export const FormExample: Story = {
   render: () => (
-    <div className="space-y-6 p-4 border rounded-lg max-w-md">
+    <div className="space-y-6 p-4 border rounded-lg max-w-maximum">
       <h3 className="text-lg font-medium">Регистрация</h3>
       <div className="space-y-4">
         <div className="space-y-2">

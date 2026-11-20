@@ -35,6 +35,7 @@ export const DrawerInputResort = () => {
     <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
       <DrawerTrigger>
         <Input
+          className="cursor-pointer"
           icon={<MapPin className="size-[17px] translate-x-px" />}
           placeholder="Курорт"
           readOnly

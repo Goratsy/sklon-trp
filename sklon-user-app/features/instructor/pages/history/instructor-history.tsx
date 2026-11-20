@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/shadcn';
 import { ErrorMessage, Navbar, Typography } from '@/shared/ui';
 
@@ -39,7 +39,7 @@ export function InstructorHistory() {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <div className="flex flex-1 flex-col items-center justify-center p-4">
-        <div className="w-full max-w-[400px] flex flex-col flex-1 min-h-0">
+        <div className="w-full max-w-maximum flex flex-col flex-1 min-h-0">
           <ErrorMessage message={hasError} />
 
           {isLoading ? (

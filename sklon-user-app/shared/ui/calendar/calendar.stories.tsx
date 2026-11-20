@@ -3,7 +3,7 @@ import type { DateRange } from 'react-day-picker';
 
 import { useState } from 'react';
 
-import Calendar from './';
+import { Calendar } from './';
 
 const meta: Meta<typeof Calendar> = {
   argTypes: {

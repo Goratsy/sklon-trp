@@ -156,7 +156,7 @@ export function InstructorCart(): React.JSX.Element {
   return (
     <div className="min-h-screen bg-background">
       {/* Белая область контента */}
-      <div className="w-full max-w-[400px] mx-auto bg-white min-h-screen">
+      <div className="w-full max-w-maximum mx-auto bg-white min-h-screen">
         <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
           <BackLink />
           <Typography
@@ -295,7 +295,7 @@ export function InstructorCart(): React.JSX.Element {
 
         {/* Кнопка копирования ссылки на оплату или уведомление о копировании */}
         <div className="fixed bottom-0 left-0 right-0 px-[25px] pb-8 pt-4 bg-white border-t border-secondary">
-          <div className="w-full max-w-md mx-auto">
+          <div className="w-full max-w-maximum mx-auto">
             <Button
               className="w-full"
               onClick={handleCopyPaymentLink}

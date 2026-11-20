@@ -76,7 +76,7 @@ export function VerifyPhoneForm() {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <div className="flex flex-1 flex-col items-center px-4 pt-4">
-        <div className="w-full max-w-[400px] flex flex-col flex-1">
+        <div className="w-full max-w-maximum flex flex-col flex-1">
           <div className="flex items-center gap-4 mb-6 w-full">
             <BackLink />
             <div className="flex-1" />
@@ -94,9 +94,12 @@ export function VerifyPhoneForm() {
                   Подтвердите номер телефона
                 </Typography>
 
-                <div className="space-y-1">
+                <div className="space-y-1 text-center">
                   <Typography className="text-sm" variant="p">
-                    Для подтверждения номера телефона {maskedPhone}
+                    Для подтверждения
+                  </Typography>
+                  <Typography className="text-sm" variant="p">
+                    номера телефона {maskedPhone}
                   </Typography>
                   <Typography className="text-sm" variant="p">
                     введите 6-значный код подтверждения
@@ -104,7 +107,7 @@ export function VerifyPhoneForm() {
 
                   {process.env.NODE_ENV === 'development' && (
                     <Typography className="text-xs mt-2 text-gray-500" variant="p">
-                      (Тестовый код: 123456)
+                      (Для тестирования используйте код: 123456)
                     </Typography>
                   )}
                 </div>
@@ -145,12 +148,12 @@ export function VerifyPhoneForm() {
 
               <div className="text-center">
                 <button
-                  className="text-sm text-link hover:underline disabled:opacity-50"
+                  className="text-sm text-link hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isSendingSms || isLoading}
                   onClick={handleResendClick}
                   type="button"
                 >
-                  {isSendingSms ? 'Отправка...' : 'Отправить ещё раз'}
+                  {isSendingSms ? 'Отправка...' : 'Отправить еще раз'}
                 </button>
               </div>
             </div>

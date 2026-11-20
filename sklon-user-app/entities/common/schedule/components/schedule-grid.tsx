@@ -1,5 +1,7 @@
 import * as React from 'react';
 
+import { cn } from '@/shared/lib/utils';
+
 import type { ScheduleDay, ScheduleSlotClickPayload } from '../helpers/schedule.types';
 
 import { ScheduleDayHeader } from './schedule-day-header';
@@ -11,6 +13,7 @@ interface ScheduleGridProps {
   columnCount: number;
   onSlotClick?: (_payload: ScheduleSlotClickPayload) => void;
   readonly?: boolean;
+  className?: string;
 }
 
 /**
@@ -45,12 +48,16 @@ function calculateSkipCounters(days: ScheduleDay[], timeLabels: string[]): numbe
   return skipCounters;
 }
 
+const TIME_COL_CLASS = 'w-11';
+const HEADER_CLASS = 'h-[42px]';
+
 /**
  * Компонент сетки расписания
  * @param props - Свойства компонента
  * @returns JSX элемент сетки расписания
  */
 export function ScheduleGrid({
+  className,
   columnCount,
   days,
   onSlotClick,
@@ -63,49 +70,87 @@ export function ScheduleGrid({
   );
 
   return (
-    <div className="no-scrollbar -mx-2 overflow-x-auto">
-      <div
-        className="inline-grid justify-center min-w-full gap-1.5"
-        style={{
-          gridTemplateColumns: `auto repeat(${columnCount}, minmax(96px, 1fr))`,
-        }}
-      >
-        <div className="h-full" />
-        {days.map((day) => (
-          <ScheduleDayHeader day={day} key={day.id} />
-        ))}
+    <div className={cn('h-full min-h-0 max-h-screen', className)}>
+      {/* единый скролл по X и Y */}
+      <div className="h-full min-h-0 overflow-auto no-scrollbar relative">
+        {/* внутренний контент может быть шире — для горизонтального скролла */}
+        <div className="min-w-max">
+          {/* ===== Sticky header bar (фикс по Y, но НЕ по X) ===== */}
+          <div className="sticky top-0 z-30 bg-white">
+            <div className="flex">
+              {/* левый верхний угол: фикс по X + по Y */}
+              <div className={cn(TIME_COL_CLASS, HEADER_CLASS, 'sticky left-0 z-40 bg-white')} />
 
-        {timeLabels.map((timeLabel, slotIndex) => (
-          <React.Fragment key={`${timeLabel}-${slotIndex}`}>
-            <div className="flex items-start justify-end pr-[3px] text-[11px] font-medium leading-none text-secondary-gray-light -translate-y-2">
-              {timeLabel}
+              {/* хедеры дней: едут по X, но фиксируются по Y (за счёт sticky bar) */}
+              <div
+                className={cn('grid gap-1.5', HEADER_CLASS)}
+                style={{
+                  gridTemplateColumns: `repeat(${columnCount}, minmax(96px, 1fr))`,
+                }}
+              >
+                {days.map((day) => (
+                  <ScheduleDayHeader day={day} key={day.id} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ===== Body ===== */}
+          <div className="flex h-full">
+            {/* Левая колонка времени: фикс по X, но скроллится по Y */}
+            <div className={cn(TIME_COL_CLASS, 'sticky left-0 z-20 bg-white self-stretch h-full')}>
+              {/* чтобы метки стартовали ровно под контентом (после header bar),
+                  мы НЕ делаем второй header spacer — он уже в sticky bar выше */}
+              <div className="pt-2.5 h-full flex flex-col gap-1.5">
+                {timeLabels.map((timeLabel, slotIndex) => (
+                  <div
+                    className="h-5 flex items-start text-right justify-end pr-2 text-[11px] font-medium leading-none text-secondary-gray-light -translate-y-2"
+                    key={`${timeLabel}-${slotIndex}-timelabel`}
+                  >
+                    {timeLabel}
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {days.map((day, dayIndex) => {
-              const skip = skipCounters[dayIndex][slotIndex];
+            {/* Слоты: скроллятся и по X и по Y (общий контейнер) */}
+            <div
+              className="grid gap-1.5 pt-2.5"
+              style={{
+                gridAutoRows: 'min-content',
+                gridTemplateColumns: `repeat(${columnCount}, minmax(96px, 1fr))`,
+              }}
+            >
+              {timeLabels.map((timeLabel, slotIndex) => (
+                <React.Fragment key={`${timeLabel}-${slotIndex}`}>
+                  {days.map((day, dayIndex) => {
+                    const skip = skipCounters[dayIndex][slotIndex];
 
-              if (skip > 0) {
-                return <React.Fragment key={`${day.id}-${slotIndex}-placeholder`} />;
-              }
+                    if (skip > 0) {
+                      return <React.Fragment key={`${day.id}-${slotIndex}-placeholder`} />;
+                    }
 
-              const slot = day.slots[slotIndex] ?? undefined;
+                    const slot = day.slots[slotIndex] ?? undefined;
 
-              return (
-                <ScheduleSlot
-                  day={day}
-                  dayIndex={dayIndex}
-                  key={`${day.id}-${slotIndex}`}
-                  onClick={readonly ? undefined : onSlotClick} // Не передаем обработчик в readonly режиме
-                  readonly={readonly} // Передаем параметр readonly
-                  slot={slot}
-                  slotIndex={slotIndex}
-                  timeLabel={timeLabel}
-                  timeLabels={timeLabels}
-                />
-              );
-            })}
-          </React.Fragment>
-        ))}
+                    return (
+                      <ScheduleSlot
+                        day={day}
+                        dayIndex={dayIndex}
+                        key={`${day.id}-${slotIndex}`}
+                        onClick={readonly ? undefined : onSlotClick}
+                        readonly={readonly}
+                        slot={slot}
+                        slotIndex={slotIndex}
+                        timeLabel={timeLabel}
+                        timeLabels={timeLabels}
+                      />
+                    );
+                  })}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
