@@ -1,3 +1,4 @@
+import { useRouter } from 'next/navigation';
 import { FC, ReactNode } from 'react';
 
 import { useUser } from '@/shared/auth';
@@ -13,9 +14,20 @@ type ProfileDrawerProps = {
 export const ProfileDrawer: FC<ProfileDrawerProps> = ({ children }) => {
   const user = useUser();
   const role = user?.role;
+  const router = useRouter();
 
-  const isDevMode = process.env.NODE_ENV === 'development';
-  if (isDevMode) return <AdminProfileDrawer>{children}</AdminProfileDrawer>;
+  // Если пользователь не авторизован, перенаправляем на страницу авторизации
+  if (!role) {
+    return (
+      <div
+        onClick={() => {
+          router.push('/login');
+        }}
+      >
+        {children}
+      </div>
+    );
+  }
 
   switch (role) {
     case 'Client': {
