@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import { InstructorMdCardData } from '@/entities/instructor/card/instructor-md-card';
-import { Button, Input, Typography } from '@/shared/ui';
+import { Button, Input, Navbar, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { DrawerCard } from './components/drawerCard';
@@ -13,6 +13,13 @@ import { DrawerFilter } from './components/drawerFilter';
 import { defaultFormValues, isSameDate, onSubmit } from './searchInstructor.helpers';
 import { SearchFormData } from './searchInstructor.types';
 import { formatDateToDisplay, mockDates, mockInstructors } from './searchInstructors.mock';
+
+const paths = {
+  chat: '/chat',
+  home: '/admin',
+  profile: '/admin/profile',
+  search: '/admin/search',
+};
 
 export const SearchInstructors = () => {
   const methods = useForm<SearchFormData>({
@@ -103,11 +110,13 @@ export const SearchInstructors = () => {
         </div>
 
         {/* Карточки инструкторов */}
-        <div className="flex flex-col gap-[15px] px-5">
+        <div className="flex flex-col gap-[15px] px-5 pb-[calc(var(--spacing-navbar)+60px)]">
           {mockInstructors.map((mock, index) => (
             <DrawerCard data={mock} key={index} />
           ))}
         </div>
+
+        <Navbar paths={paths} temporaryIsAdmin />
       </section>
     </FormProvider>
   );

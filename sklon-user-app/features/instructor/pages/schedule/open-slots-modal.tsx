@@ -12,6 +12,7 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerTitle,
+  InstructorSelect,
   Label,
   Select,
   SelectContent,
@@ -63,6 +64,7 @@ interface Period {
   date: string;
   startTime: string;
   endTime: string;
+  instructorIds?: string[];
 }
 
 /**
@@ -139,6 +141,7 @@ export function OpenSlotsModal({
         date: day ? formatDate(day) : getDefaultDate(),
         endTime,
         id: `period-${dayId}-${index}`,
+        instructorIds: [],
         startTime,
       };
     });
@@ -162,6 +165,23 @@ export function OpenSlotsModal({
     }
   }, [open, initializePeriods]);
 
+  // Моковые данные для инструкторов (в реальном приложении должны приходить из API)
+  const mockInstructors = React.useMemo(
+    () => [
+      { id: '1', name: 'Петросян Гор Каренович' },
+      { id: '2', name: 'Птицын Савелий Алексеевич' },
+      { id: '3', name: 'Солженицын Вячеслав Павлович' },
+      { id: '4', name: 'Степанко Ярослав Юрьевич' },
+      { id: '5', name: 'Уталиев Абдула Рахимович' },
+      { id: '6', name: 'Наумов Степан Николаевич' },
+      { id: '7', name: 'Рамазанов Марат Рамзанович' },
+      { id: '8', name: 'Редих Макар Алексеевич' },
+      { id: '9', name: 'Сиротин Олег Юрьевич' },
+      { id: '10', name: 'Трухин Павел Валерьевич' },
+    ],
+    [],
+  );
+
   /**
    * Обработчик добавления нового периода
    */
@@ -170,6 +190,7 @@ export function OpenSlotsModal({
       date: getDefaultDate(),
       endTime: timeLabels[0] || '',
       id: `period-new-${Date.now()}`,
+      instructorIds: [],
       startTime: timeLabels[0] || '',
     };
     setPeriods((prev) => [...prev, newPeriod]);
@@ -186,7 +207,7 @@ export function OpenSlotsModal({
    * Обработчик изменения периода
    */
   const handlePeriodChange = React.useCallback(
-    (periodId: string, field: keyof Period, value: string) => {
+    (periodId: string, field: keyof Period, value: string | string[]) => {
       setPeriods((prev) =>
         prev.map((period) => (period.id === periodId ? { ...period, [field]: value } : period)),
       );
@@ -318,6 +339,18 @@ export function OpenSlotsModal({
                         </SelectContent>
                       </Select>
                     </div>
+
+                    {/* Поле выбора инструкторов */}
+                    <div className="flex items-center justify-between">
+                      <Label className="text-[14px] font-normal">Инструкторы</Label>
+                      <InstructorSelect
+                        instructors={mockInstructors}
+                        selectedInstructorIds={period.instructorIds || []}
+                        onSelectionChange={(instructorIds) =>
+                          handlePeriodChange(period.id, 'instructorIds', instructorIds)
+                        }
+                      />
+                    </div>
                   </div>
 
                   {/* Кнопка удаления */}
@@ -359,77 +392,68 @@ export function OpenSlotsModal({
       </Drawer>
 
       {/* Модальное окно подтверждения выхода */}
-      {isConfirmDialogOpen && mounted && (
-        <>
-          {/* Блокируем overlay Drawer */}
-          <style>{`
-            [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-              pointer-events: none !important;
-            }
-          `}</style>
-          {createPortal(
+      {isConfirmDialogOpen && mounted &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[10001] flex items-center justify-center p-4"
+            onClick={handleCancelExit}
+            style={{ pointerEvents: 'auto' }}
+          >
+            {/* Overlay */}
+            <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
+            {/* Dialog */}
             <div
-              className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-              onClick={handleCancelExit}
+              className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
               style={{ pointerEvents: 'auto' }}
             >
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-              {/* Dialog */}
-              <div
-                className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-                style={{ pointerEvents: 'auto' }}
+              <Typography
+                className="text-center"
+                color="black"
+                size="title"
+                variant="p"
+                weight="medium"
               >
-                <Typography
-                  className="text-center"
-                  color="black"
-                  size="title"
-                  variant="p"
-                  weight="medium"
+                Выйти без сохранения?
+              </Typography>
+              <Typography
+                className="mb-2 text-center leading-relaxed"
+                color="black"
+                size="md"
+                variant="p"
+                weight="light"
+              >
+                Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
+                сохранения?
+              </Typography>
+              <div className="-mx-6 -mb-6 flex border-t border-secondary">
+                <button
+                  className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    handleConfirmExit();
+                  }}
+                  type="button"
                 >
-                  Выйти без сохранения?
-                </Typography>
-                <Typography
-                  className="mb-2 text-center leading-relaxed"
-                  color="black"
-                  size="md"
-                  variant="p"
-                  weight="light"
+                  Выйти
+                </button>
+                <button
+                  className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    handleCancelExit();
+                  }}
+                  type="button"
                 >
-                  Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
-                  сохранения?
-                </Typography>
-                <div className="-mx-6 -mb-6 flex border-t border-secondary">
-                  <button
-                    className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      handleConfirmExit();
-                    }}
-                    type="button"
-                  >
-                    Выйти
-                  </button>
-                  <button
-                    className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      handleCancelExit();
-                    }}
-                    type="button"
-                  >
-                    Отмена
-                  </button>
-                </div>
+                  Отмена
+                </button>
               </div>
-            </div>,
-            document.body,
-          )}
-        </>
-      )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

@@ -6,7 +6,7 @@ export function ButtonToSchedule() {
   const router = useRouter();
 
   const handleClick = () => {
-    router.push('/admin/heatSchedule');
+    router.push('/admin/schedule');
   };
 
   return (
