@@ -1,15 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
-import type { InstructorMainInfoResponse } from '@/shared/api';
+import type { TypeAccordion } from '@/shared/ui';
 
 import { InstructorLgCard } from '@/entities';
-import { api } from '@/shared/api';
-import { TypeAccordion } from '@/shared/ui/';
 
 import { mockAccordionData } from './clientHistory.mock';
+import { useClientHistoryInstructors } from './hooks/useClientHistoryInstructors';
 
 type InjectedProps = {
   accordionData: TypeAccordion | null;
@@ -20,28 +19,7 @@ const toUserPhotoUrl = (userId?: number) => (userId ? `/api/users/${userId}/phot
 
 export function withClientHistoryInstructors(Component: React.ComponentType<InjectedProps>) {
   return function ClientHistoryInstructorsContainer() {
-    const [instructors, setInstructors] = useState<InstructorMainInfoResponse[]>([]);
-
-    useEffect(() => {
-      let cancelled = false;
-
-      const load = async () => {
-        const res = await api.instructors.getTop();
-
-        if (!('data' in res) || !res.data?.items) {
-          if (!cancelled) setInstructors([]);
-          return;
-        }
-
-        if (!cancelled) setInstructors(res.data.items);
-      };
-
-      void load();
-
-      return () => {
-        cancelled = true;
-      };
-    }, []);
+    const { instructors } = useClientHistoryInstructors();
 
     let accordionData: TypeAccordion | null = useMemo(() => {
       if (instructors.length === 0) return null;
@@ -54,14 +32,14 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
                 {instructors.map((i) => (
                   <InstructorLgCard
                     action={() => {}}
-                    category={i.instructionTypes?.[0] ?? ''}
+                    category={i.tariffs?.[0] ?? ''}
                     date=""
                     imageUrl={toUserPhotoUrl(i.id) ?? ''}
                     key={i.id}
                     location=""
                     name={[i.firstName, i.lastName].filter(Boolean).join(' ') || 'Инструктор'}
-                    numberReviews={i.rating?.feedbackCount ?? 0}
-                    rating={i.rating?.rating ?? 0}
+                    numberReviews={i.rating?.count ?? 0}
+                    rating={i.rating?.average ?? 0}
                     resort=""
                     sport={i.sports?.[0] ?? ''}
                     time=""
@@ -79,12 +57,10 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
       };
     }, [instructors]);
 
-    const isDevMode = process.env.NODE_ENV === 'development';
-
-    if (isDevMode) {
+    if (process.env.NODE_ENV === 'development') {
       accordionData = mockAccordionData;
     }
 
-    return <Component accordionData={accordionData} isInstructors={!!instructors} />;
+    return <Component accordionData={accordionData} isInstructors={instructors.length > 0} />;
   };
 }

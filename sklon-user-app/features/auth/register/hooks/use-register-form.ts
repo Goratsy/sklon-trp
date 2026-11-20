@@ -1,8 +1,8 @@
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
-import { useAuth } from '@/shared/auth';
-import { normalizePhoneNumber } from '@/shared/auth/utils';
+import { useAuth } from '@/shared/store/auth';
+import { normalizePhoneNumber } from '@/shared/store/auth/utils';
 
 import type { RegisterFormData } from '../types';
 

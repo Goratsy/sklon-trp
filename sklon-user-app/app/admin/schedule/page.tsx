@@ -1,5 +1,5 @@
 import { AdminSchedule } from '@/features/admin';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница (для админа) для просмотра тепловой сетки расписания

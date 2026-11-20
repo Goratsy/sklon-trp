@@ -1,5 +1,5 @@
 import { Home } from '@/features/admin';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Главная страница приложения для админа

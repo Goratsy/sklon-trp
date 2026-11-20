@@ -8,7 +8,7 @@ import type { InstructorReviewData } from '@/entities/instructor/review/instruct
 import { InstructorRating, type RatingsDistribution } from '@/entities/instructor/rating';
 import { InstructorReview } from '@/entities/instructor/review';
 import CheckMark from '@/public/reactSVG/CheckMark';
-import { useUser } from '@/shared/auth';
+import { useUser } from '@/shared/store/auth';
 import {
   Accordion,
   Avatar,
@@ -182,12 +182,7 @@ export function InstructorProfileDrawer({
           <div className="w-full flex flex-col gap-6">
             {/* Профиль инструктора */}
             <div className="flex flex-col items-center gap-4">
-              <Avatar
-                alt={instructorName}
-                className="size-[100px]"
-                size={100}
-                src={photoUrl}
-              />
+              <Avatar alt={instructorName} className="size-[100px]" size={100} src={photoUrl} />
               <div className="flex flex-col items-center gap-2">
                 <div className="flex items-center gap-[5px]">
                   <Typography color="primary" variant="h2">

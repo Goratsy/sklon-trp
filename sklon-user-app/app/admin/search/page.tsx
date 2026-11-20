@@ -1,5 +1,5 @@
 import { Search } from '@/features/admin';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница поиска инструктора с фильтром и строкой поиска

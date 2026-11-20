@@ -1,8 +1,12 @@
 'use client';
 
 import { SquarePen } from 'lucide-react';
-import { useState } from 'react';
+import { FC, useState } from 'react';
 
+import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
+import { DURATIONS, MAX_STUDENTS, MIN_STUDENTS } from '@/features/common/instructorForms/constants';
+import { SearchFormData } from '@/features/common/instructorForms/types';
+import { InstructorMainInfoResponse } from '@/shared/api';
 import {
   Button,
   Drawer,
@@ -22,59 +26,61 @@ import {
   Typography,
 } from '@/shared/ui';
 
-// const time = [
-//   '4:00',
-//   '5:00',
-//   '6:00',
-//   '7:00',
-//   '8:00',
-//   '9:00',
-//   '10:00',
-//   '11:00',
-//   '12:00',
-//   '13:00',
-//   '14:00',
-//   '15:00',
-//   '16:00',
-//   '17:00',
-//   '18:00',
-//   '19:00',
-//   '20:00',
-//   '21:00',
-//   '22:00',
-//   '23:00',
-// ] as const;
+import { useDrawerEditState } from './hooks';
 
-export const DrawerEdit = ({ page }: { page: string }) => {
+type DrawerEditProps = {
+  scheduleDays: ScheduleDay[];
+  setScheduleDays: (days: ScheduleDay[]) => void;
+  searchFormData: Partial<SearchFormData>;
+  page: string;
+  resetBookedSlots: () => void;
+  instructorData: InstructorMainInfoResponse | undefined;
+  isInstructorDataLoading: boolean;
+};
+
+export const DrawerEdit: FC<DrawerEditProps> = ({
+  instructorData,
+  page,
+  resetBookedSlots,
+  scheduleDays,
+  setScheduleDays,
+}) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const handleCancel = () => {
-    setIsDrawerOpen(false);
-  };
-
-  const localDuration = 1.5;
-  const type = 'children';
+  const {
+    apply,
+    availableDurations,
+    availableSlots,
+    canSave,
+    decrementStudentCount,
+    incrementStudentCount,
+    selectDay,
+    selectDuration,
+    selectResort,
+    selectSlot,
+    selectSport,
+    selectStudentType,
+    state,
+  } = useDrawerEditState(scheduleDays, setScheduleDays, resetBookedSlots);
 
   return (
     <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
       <DrawerTrigger>
         {page === 'schedule' && (
           <div className="relative cursor-pointer after:absolute after:bg-destructive after:size-[7px] after:rounded-full after:-left-0.5 after:-top-0.5 duration-200 ease-in-out hover:opacity-70 active:opacity-50">
-            <SquarePen className="relative size-[17px] text-link" />
+            <SquarePen className="size-[17px] text-link" />
           </div>
         )}
       </DrawerTrigger>
 
-      <DrawerContent
-        className="data-[vaul-drawer-direction=bottom]:max-h-[90vh] data-[vaul-drawer-direction=bottom]:mt-12"
-        shouldDisplayCloser
-      >
+      <DrawerContent shouldDisplayCloser>
         <DrawerLayout
-          contentClassName="w-[100vw]"
           footer={
             <DrawerFooter>
               <DrawerClose asChild>
-                <Button onClick={handleCancel}>Сохранить</Button>
+                <Button disabled={!canSave} onClick={apply}>
+                  Сохранить
+                </Button>
               </DrawerClose>
             </DrawerFooter>
           }
@@ -87,7 +93,7 @@ export const DrawerEdit = ({ page }: { page: string }) => {
           <div className="flex justify-between items-center mb-[25px]">
             <Typography variant="h3">Занятие №1</Typography>
 
-            <Button className="w-1/3" size="md" variant="delete">
+            <Button className="w-1/3" disabled size="md" variant="delete">
               Удалить
             </Button>
           </div>
@@ -95,12 +101,12 @@ export const DrawerEdit = ({ page }: { page: string }) => {
           <div className="flex justify-between items-center mb-3.5">
             <Typography variant="h3">Курорт</Typography>
 
-            <Select disabled>
+            <Select onValueChange={selectResort}>
               <SelectTrigger className="shadow-sm">
-                <SelectValue placeholder="smt" />
+                <SelectValue placeholder="Выберите курорт" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="smt">Архыз</SelectItem>
+                <SelectItem value="Архыз">Архыз</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -108,12 +114,16 @@ export const DrawerEdit = ({ page }: { page: string }) => {
           <div className="flex justify-between items-center mb-3.5">
             <Typography variant="h3">Вид спорта</Typography>
 
-            <Select>
+            <Select onValueChange={selectSport}>
               <SelectTrigger className="shadow-sm">
-                <SelectValue placeholder="smt" />
+                <SelectValue placeholder="Выберите спорт" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="smt">Горные лыжи</SelectItem>
+                {instructorData?.sports?.map((sport) => (
+                  <SelectItem key={`${instructorData.id}-${sport}`} value="smt">
+                    {sport}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -121,36 +131,50 @@ export const DrawerEdit = ({ page }: { page: string }) => {
           <div className="flex justify-between items-center mb-3.5">
             <Typography variant="h3">Дата занятия</Typography>
 
-            <Select>
+            <Select onValueChange={selectDay} value={state.selectedDayId ?? undefined}>
               <SelectTrigger className="shadow-sm">
-                <SelectValue placeholder="smt" />
+                <SelectValue placeholder="Выберите дату" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="smt">18.01.2026</SelectItem>
+                {scheduleDays.map((day) => (
+                  <SelectItem key={day.id} value={day.id}>
+                    {day.label} {day.subLabel?.slice(0, 3)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
 
           <div className="flex justify-between items-center mb-6">
-            <Typography variant="h3">Время начала занятия</Typography>
+            <Typography variant="h3">Время начала</Typography>
 
-            <Select>
+            <Select
+              disabled={!state.selectedDayId || availableSlots.length === 0}
+              onValueChange={(id) => {
+                const slot = availableSlots.find((s) => s.id === id);
+                if (slot) selectSlot(slot);
+              }}
+              value={state.selectedSlotId ?? undefined}
+            >
               <SelectTrigger className="shadow-sm">
-                <SelectValue defaultValue="14:00" placeholder="mst:00" />
+                <SelectValue placeholder="Выберите время" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="14:00">14:00</SelectItem>
+                {availableSlots.map((slot) => (
+                  <SelectItem key={slot.id} value={slot.id}>
+                    {slot.start.split('T')[1].slice(0, 5)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div>
+          <div className="mb-[35px]">
             <Typography className="mb-5" variant="h3">
               Ученики
             </Typography>
 
             <div className="flex flex-col gap-[18px] pl-2.5">
-              {/* Взрослые */}
               <div className="flex justify-between items-center">
                 <div className="flex flex-col gap-2">
                   <Typography className="leading-none" variant="p">
@@ -162,22 +186,30 @@ export const DrawerEdit = ({ page }: { page: string }) => {
                 </div>
                 <div className="flex gap-[22px] items-center">
                   <QuantitiesButton
-                    //   disabled={type === 'children'}
+                    disabled={
+                      (state.studentType === 'Child' && state.studentCount > 0) ||
+                      state.studentCount === MIN_STUDENTS
+                    }
                     isIncrement={false}
-                    //   onClick={decAdults}
+                    onClick={decrementStudentCount}
                   />
-                  <span
-                    className={`w-4 text-center duration-200 transition-colors ease-in-out ${type === 'children' ? 'text-secondary' : ''}`}
-                  >
-                    {/* {adults} */}1
+                  <span className="w-4 text-center">
+                    {state.studentType === 'Child' ? 0 : state.studentCount}
                   </span>
                   <QuantitiesButton
-                  // disabled={type === 'children'} isIncrement onClick={incAdults}
+                    disabled={
+                      (state.studentType === 'Child' && state.studentCount > 0) ||
+                      state.studentCount >= MAX_STUDENTS
+                    }
+                    isIncrement
+                    onClick={() => {
+                      selectStudentType('GrownUp');
+                      incrementStudentCount();
+                    }}
                   />
                 </div>
               </div>
 
-              {/* Дети */}
               <div className="flex justify-between items-center">
                 <div className="flex flex-col gap-2">
                   <Typography className="leading-none" variant="p">
@@ -189,40 +221,48 @@ export const DrawerEdit = ({ page }: { page: string }) => {
                 </div>
                 <div className="flex gap-[22px] items-center">
                   <QuantitiesButton
-                    //   disabled={type === 'adults'}
+                    disabled={
+                      (state.studentType === 'GrownUp' && state.studentCount > 0) ||
+                      state.studentCount === MIN_STUDENTS
+                    }
                     isIncrement={false}
-                    //   onClick={decChildren}
+                    onClick={decrementStudentCount}
                   />
-                  <span
-                    className={`w-4 text-center duration-200 transition-colors ease-in-out `}
-                    // ${type === 'adults' ? 'text-secondary' : ''}
-                  >
-                    {/* {children} */}0
+                  <span className="w-4 text-center">
+                    {state.studentType === 'GrownUp' ? 0 : state.studentCount}
                   </span>
                   <QuantitiesButton
-                  // disabled={type === 'adults'} isIncrement onClick={incChildren}
+                    disabled={
+                      (state.studentType === 'GrownUp' && state.studentCount > 0) ||
+                      state.studentCount >= MAX_STUDENTS
+                    }
+                    isIncrement
+                    onClick={() => {
+                      selectStudentType('Child');
+                      incrementStudentCount();
+                    }}
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Выбор длительности */}
           <div className="px-[66px]">
-            <Typography
-              className="mb-[15px] mt-4 text-center"
-              color="grey"
-              variant="p"
-              weight="light"
-            >
+            <Typography className="mb-4 text-center" color="grey" variant="p" weight="light">
               Длительность занятия в часах
             </Typography>
 
             <div className="grid grid-cols-3 gap-2.5">
-              {[1, 1.5, 2, 3, 4, 5].map((value) => (
+              {DURATIONS.map((value) => (
                 <Button
-                  className={`${value === localDuration ? 'bg-button-tertiary text-white' : 'bg-white text-secondary-foreground shadow-sm'}`}
+                  className={
+                    value === state.durationHours
+                      ? 'bg-button-tertiary text-white'
+                      : 'bg-white text-secondary-foreground shadow-sm'
+                  }
+                  disabled={!availableDurations.includes(value)}
                   key={value}
+                  onClick={() => selectDuration(value)}
                   size="md"
                   type="button"
                   variant="custom"

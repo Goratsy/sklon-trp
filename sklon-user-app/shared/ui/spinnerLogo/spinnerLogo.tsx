@@ -1,3 +1,4 @@
+import AnimateSpinnerLogo from '@/public/reactSVG/AnimateSpinnerLogo';
 import { cn } from '@/shared/lib/utils';
 
 export function SpinnerLogo({
@@ -14,7 +15,7 @@ export function SpinnerLogo({
         className,
       )}
     >
-      <SpinnerLogo className={cn('size-full', logoClassName)} />
+      <AnimateSpinnerLogo className={cn('size-full', logoClassName)} />
     </div>
   );
 }

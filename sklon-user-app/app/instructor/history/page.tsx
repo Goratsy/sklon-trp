@@ -1,5 +1,5 @@
 import { InstructorHistory } from '@/features/instructor';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница истории занятий инструктора

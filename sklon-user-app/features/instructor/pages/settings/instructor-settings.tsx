@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { useAuth } from '@/shared/auth';
 import { cn } from '@/shared/lib/utils';
+import { useAuth } from '@/shared/store/auth';
 import {
   Button,
   Input,

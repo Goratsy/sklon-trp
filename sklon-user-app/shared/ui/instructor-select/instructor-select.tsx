@@ -3,8 +3,8 @@
 import { Search } from 'lucide-react';
 import * as React from 'react';
 
-import { Checkbox, Input, Label } from '@/shared/ui';
 import { cn } from '@/shared/lib/utils';
+import { Checkbox, Input, Label } from '@/shared/ui';
 
 interface Instructor {
   id: string;
@@ -19,10 +19,10 @@ interface InstructorSelectProps {
 }
 
 export function InstructorSelect({
-  instructors,
-  selectedInstructorIds,
-  onSelectionChange,
   className,
+  instructors,
+  onSelectionChange,
+  selectedInstructorIds,
 }: InstructorSelectProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -38,32 +38,41 @@ export function InstructorSelect({
 
   // Проверка, все ли инструкторы выбраны
   const allSelected = React.useMemo(() => {
-    return filteredInstructors.length > 0 && filteredInstructors.every((inst) => selectedInstructorIds.includes(inst.id));
+    return (
+      filteredInstructors.length > 0 &&
+      filteredInstructors.every((inst) => selectedInstructorIds.includes(inst.id))
+    );
   }, [filteredInstructors, selectedInstructorIds]);
 
   // Обработчик выбора/снятия всех инструкторов
-  const handleSelectAll = React.useCallback((checked: boolean) => {
-    if (checked) {
-      // Добавляем всех отфильтрованных инструкторов
-      const filteredIds = filteredInstructors.map((inst) => inst.id);
-      const newSelection = [...new Set([...selectedInstructorIds, ...filteredIds])];
-      onSelectionChange(newSelection);
-    } else {
-      // Убираем всех отфильтрованных инструкторов
-      const filteredIds = filteredInstructors.map((inst) => inst.id);
-      const newSelection = selectedInstructorIds.filter((id) => !filteredIds.includes(id));
-      onSelectionChange(newSelection);
-    }
-  }, [filteredInstructors, selectedInstructorIds, onSelectionChange]);
+  const handleSelectAll = React.useCallback(
+    (checked: boolean) => {
+      if (checked) {
+        // Добавляем всех отфильтрованных инструкторов
+        const filteredIds = filteredInstructors.map((inst) => inst.id);
+        const newSelection = [...new Set([...selectedInstructorIds, ...filteredIds])];
+        onSelectionChange(newSelection);
+      } else {
+        // Убираем всех отфильтрованных инструкторов
+        const filteredIds = new Set(filteredInstructors.map((inst) => inst.id));
+        const newSelection = selectedInstructorIds.filter((id) => !filteredIds.has(id));
+        onSelectionChange(newSelection);
+      }
+    },
+    [filteredInstructors, selectedInstructorIds, onSelectionChange],
+  );
 
   // Обработчик выбора/снятия отдельного инструктора
-  const handleToggleInstructor = React.useCallback((instructorId: string, checked: boolean) => {
-    if (checked) {
-      onSelectionChange([...selectedInstructorIds, instructorId]);
-    } else {
-      onSelectionChange(selectedInstructorIds.filter((id) => id !== instructorId));
-    }
-  }, [selectedInstructorIds, onSelectionChange]);
+  const handleToggleInstructor = React.useCallback(
+    (instructorId: string, checked: boolean) => {
+      if (checked) {
+        onSelectionChange([...selectedInstructorIds, instructorId]);
+      } else {
+        onSelectionChange(selectedInstructorIds.filter((id) => id !== instructorId));
+      }
+    },
+    [selectedInstructorIds, onSelectionChange],
+  );
 
   // Форматирование текста для триггера
   const triggerText = React.useMemo(() => {
@@ -73,7 +82,7 @@ export function InstructorSelect({
     }
     const lastDigit = count % 10;
     const lastTwoDigits = count % 100;
-    
+
     let word = 'человек';
     if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
       word = 'человек';
@@ -82,7 +91,7 @@ export function InstructorSelect({
     } else if (lastDigit >= 2 && lastDigit <= 4) {
       word = 'человека';
     }
-    
+
     return `Выбрано ${count} ${word}`;
   }, [selectedInstructorIds.length]);
 
@@ -104,9 +113,9 @@ export function InstructorSelect({
   return (
     <div className={cn('relative', className)} data-instructor-select>
       <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
         className="w-[140px] h-[32px] shadow-sm text-[14px] flex items-center justify-between px-3 rounded-[9px] bg-white border border-muted cursor-pointer hover:opacity-80 transition-opacity"
+        onClick={() => setIsOpen(!isOpen)}
+        type="button"
       >
         <span className="text-[14px] font-light truncate">{triggerText}</span>
         <svg
@@ -115,7 +124,7 @@ export function InstructorSelect({
           stroke="currentColor"
           viewBox="0 0 24 24"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
         </svg>
       </button>
 
@@ -125,11 +134,11 @@ export function InstructorSelect({
           <div className="p-2 border-b border-secondary">
             <div className="relative">
               <Input
-                type="text"
-                placeholder="Поиск инструктора"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pr-8 h-8 text-[14px]"
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Поиск инструктора"
+                type="text"
+                value={searchQuery}
               />
               <Search className="absolute right-2 top-1/2 -translate-y-1/2 size-4 text-secondary-gray-light" />
             </div>
@@ -140,12 +149,12 @@ export function InstructorSelect({
             <div className="flex items-center gap-2">
               <Checkbox
                 checked={allSelected}
-                onCheckedChange={handleSelectAll}
                 id="select-all-instructors"
+                onCheckedChange={handleSelectAll}
               />
               <Label
-                htmlFor="select-all-instructors"
                 className="text-[14px] font-light cursor-pointer"
+                htmlFor="select-all-instructors"
               >
                 Выбрать всех
               </Label>
@@ -161,19 +170,19 @@ export function InstructorSelect({
             ) : (
               filteredInstructors.map((instructor) => (
                 <div
-                  key={instructor.id}
                   className="p-2 hover:bg-link/20 cursor-pointer flex items-center gap-2"
+                  key={instructor.id}
                 >
                   <Checkbox
                     checked={selectedInstructorIds.includes(instructor.id)}
+                    id={`instructor-${instructor.id}`}
                     onCheckedChange={(checked) =>
                       handleToggleInstructor(instructor.id, checked === true)
                     }
-                    id={`instructor-${instructor.id}`}
                   />
                   <Label
-                    htmlFor={`instructor-${instructor.id}`}
                     className="text-[14px] font-light cursor-pointer flex-1"
+                    htmlFor={`instructor-${instructor.id}`}
                   >
                     {instructor.name}
                   </Label>

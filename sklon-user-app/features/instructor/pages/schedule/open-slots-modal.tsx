@@ -345,10 +345,10 @@ export function OpenSlotsModal({
                       <Label className="text-[14px] font-normal">Инструкторы</Label>
                       <InstructorSelect
                         instructors={mockInstructors}
-                        selectedInstructorIds={period.instructorIds || []}
                         onSelectionChange={(instructorIds) =>
                           handlePeriodChange(period.id, 'instructorIds', instructorIds)
                         }
+                        selectedInstructorIds={period.instructorIds || []}
                       />
                     </div>
                   </div>
@@ -392,7 +392,8 @@ export function OpenSlotsModal({
       </Drawer>
 
       {/* Модальное окно подтверждения выхода */}
-      {isConfirmDialogOpen && mounted &&
+      {isConfirmDialogOpen &&
+        mounted &&
         createPortal(
           <div
             className="fixed inset-0 z-[10001] flex items-center justify-center p-4"

@@ -1,10 +1,10 @@
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
-import type { AuthMethod } from '@/shared/auth/types';
+import type { AuthMethod } from '@/shared/store/auth/types';
 
-import { useAuth } from '@/shared/auth';
-import { normalizePhoneNumber } from '@/shared/auth/utils';
+import { useAuth } from '@/shared/store/auth';
+import { normalizePhoneNumber } from '@/shared/store/auth/utils';
 
 interface UseLoginFormReturn {
   email: string;
@@ -73,7 +73,7 @@ export function useLoginForm(): UseLoginFormReturn {
 
         const normalizedPhone = normalizePhoneNumber(phoneNumber);
         await sendSmsCode(normalizedPhone);
-        
+
         // Проверяем, что approvalId действительно сохранился перед редиректом
         // Это гарантирует, что при переходе на страницу verify-phone approvalId уже будет в sessionStorage
         const approvalId = sessionStorage.getItem('phoneApprovalId');
@@ -81,7 +81,7 @@ export function useLoginForm(): UseLoginFormReturn {
           setError('Не удалось создать подтверждение телефона. Попробуйте снова.');
           return;
         }
-        
+
         // Редирект на страницу ввода SMS кода
         router.push(`/verify-phone?phone=${encodeURIComponent(normalizedPhone)}&mode=login`);
         return;

@@ -1,8 +1,11 @@
 'use client';
 
 import { ComponentProps, FC, useState } from 'react';
+import { useFormContext } from 'react-hook-form';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
+import { OrderDraftFormValues } from '@/features/common/order';
+import { InstructorMainInfoResponse, MeetingPlaceResponse } from '@/shared/api';
 import {
   Button,
   Drawer,
@@ -17,20 +20,45 @@ import {
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { DrawerOrder } from './components/drawerOrder';
+import { MEETING_PLACES } from './constants';
 
-type DrawerVenueProps = ComponentProps<typeof DrawerPrimitive.Root> & {};
+type DrawerVenueProps = ComponentProps<typeof DrawerPrimitive.Root> & {
+  disableContinueButton: boolean;
+  instructorData: InstructorMainInfoResponse | undefined;
+};
 
-export const DrawerVenue: FC<DrawerVenueProps> = () => {
+export const DrawerVenue: FC<DrawerVenueProps> = ({ disableContinueButton, instructorData }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
+  const { setValue, watch } = useFormContext<OrderDraftFormValues>();
+
+  // Получаем текущее значение meetingPlaceId из формы
+  const meetingPlaceId = watch('meetingPlaceId');
+
+  // Проверяем, выбран ли meetingPlaceId
+  const isMeetingPlaceSelected = !!meetingPlaceId;
 
   const handleCancel = () => {
     setIsDrawerOpen(false);
   };
 
+  const handlePlaceSelect = (place: MeetingPlaceResponse) => {
+    // Устанавливаем ID выбранного места встречи
+    setSelectedPlaceId(place.id ?? null);
+
+    // Обновляем форму - сохраняем ID места встречи
+    setValue('meetingPlaceId', place.id);
+
+    // Можно также сохранить название места, если это нужно
+    // setValue('meetingPlaceName', place.name);
+  };
+
   return (
     <Drawer direction="right" onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
       <DrawerTrigger asChild>
-        <Button variant="confirm">Продолжить</Button>
+        <Button disabled={disableContinueButton} variant="confirm">
+          Продолжить
+        </Button>
       </DrawerTrigger>
 
       <DrawerContent className="data-[vaul-drawer-direction=right]:sm:max-w-screen data-[vaul-drawer-direction=right]:w-screen block">
@@ -43,8 +71,13 @@ export const DrawerVenue: FC<DrawerVenueProps> = () => {
                 *Место встречи можно будет изменить
               </Typography>
               <div className="flex gap-2.5 mt-5">
-                <Button variant="ghost">Карта курорта</Button>
-                <DrawerOrder />
+                <Button disabled variant="ghost">
+                  Карта курорта
+                </Button>
+                <DrawerOrder
+                  disableContinueButton={!isMeetingPlaceSelected}
+                  instructorData={instructorData}
+                />
               </div>
             </DrawerFooter>
           }
@@ -60,11 +93,18 @@ export const DrawerVenue: FC<DrawerVenueProps> = () => {
           }
         >
           <div className="flex flex-col gap-2.5">
-            <Button variant="default">Здание администрации</Button>
-            <Button variant="ghost">Канатная дорога «Лунная»</Button>
-            <Button variant="ghost">Канатная дорога «Млечный путь»</Button>
-            <Button variant="ghost">Канатная дорога «Северный склон»</Button>
-            <Button variant="ghost">Договорюсь с инструктором позже</Button>
+            {MEETING_PLACES.map((place) => (
+              <Button
+                key={place.id}
+                onClick={() => handlePlaceSelect(place)}
+                type="button"
+                variant={
+                  selectedPlaceId === place.id || meetingPlaceId === place.id ? 'default' : 'ghost'
+                }
+              >
+                {place.placeName}
+              </Button>
+            ))}
           </div>
         </DrawerLayout>
       </DrawerContent>

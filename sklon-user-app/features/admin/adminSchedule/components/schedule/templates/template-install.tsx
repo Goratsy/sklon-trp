@@ -7,14 +7,16 @@ import { useParams, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
+import { timeLabels15min } from '@/features/instructor/pages/schedule/mock';
+import { ScheduleInstructionModal } from '@/features/instructor/pages/schedule/schedule-instruction-modal';
 import {
   Button,
   Calendar,
   Drawer,
   DrawerContent,
   DrawerTitle,
-  InstructorSelect,
   Input,
+  InstructorSelect,
   Label,
   Select,
   SelectContent,
@@ -24,9 +26,6 @@ import {
   Typography,
 } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
-
-import { timeLabels15min } from '@/features/instructor/pages/schedule/mock';
-import { ScheduleInstructionModal } from '@/features/instructor/pages/schedule/schedule-instruction-modal';
 import '@/features/instructor/pages/schedule/calendar.css';
 
 type Mode = 'period' | 'single';
@@ -487,8 +486,8 @@ export function AdminTemplateInstall(): React.JSX.Element {
           <Label className="text-[14px] font-normal">Инструкторы</Label>
           <InstructorSelect
             instructors={mockInstructors}
-            selectedInstructorIds={mainSelectedInstructorIds}
             onSelectionChange={setMainSelectedInstructorIds}
+            selectedInstructorIds={mainSelectedInstructorIds}
           />
         </div>
       </div>
@@ -603,8 +602,8 @@ export function AdminTemplateInstall(): React.JSX.Element {
                   <Label className="text-[14px] font-normal">Инструкторы</Label>
                   <InstructorSelect
                     instructors={mockInstructors}
-                    selectedInstructorIds={selectedInstructorIds}
                     onSelectionChange={setSelectedInstructorIds}
+                    selectedInstructorIds={selectedInstructorIds}
                   />
                 </div>
 

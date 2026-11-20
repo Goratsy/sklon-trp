@@ -10,8 +10,8 @@ import ChatIcon from '@/public/reactSVG/Chat';
 import HistoryIcon from '@/public/reactSVG/History';
 import HomeIcon from '@/public/reactSVG/Home';
 import ProfileIcon from '@/public/reactSVG/Profile';
-import { useUser } from '@/shared/auth';
 import { cn } from '@/shared/lib/utils';
+import { useUser } from '@/shared/store/auth';
 import { DevelopmentModal } from '@/shared/ui';
 
 import { normalizedPaths } from './navbar.helpers';

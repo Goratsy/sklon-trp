@@ -24,11 +24,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           className={cn(
             `flex h-10 w-full ${isIcon ? 'pl-[35px]' : 'pl-[15px]'} rounded-xl border border-input 
-            bg-white pr-[15px] py-2 font-ga tracking-[0.25px] font-light text-sm text-accent-foreground outline-none duration-200 ease-in-out
+            bg-white pr-[15px] py-2 font-ga tracking-[0.25px] font-light text-sm text-accent-foreground outline-none duration-300 ease-in-out
             file:border-0 file:bg-transparent file:text-sm file:font-medium 
-            placeholder:text-secondary 
+            placeholder:text-secondary
             focus:border-primary
-            disabled:cursor-not-allowed disabled:border-input disabled:opacity-50
+            disabled:cursor-not-allowed disabled:border-input disabled:opacity-50 disabled:bg-secondary-gray-light/50 disabled:placeholder:text-accent-foreground 
             hover:border-border`,
             className,
           )}

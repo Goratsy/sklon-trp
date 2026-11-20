@@ -1,14 +1,23 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
 
+import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
+import { parseSearchParamsToForm } from '@/features/common/instructorForms/query';
+import { SearchFormData } from '@/features/common/instructorForms/types';
+import { OrderFormProvider } from '@/features/common/order';
+import { CREATE_DEFAULT_ORDER_FORM } from '@/features/common/order/constants';
+import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
+import { useInstructorSchedule } from '@/features/common/schedule/hook';
+import { useUser } from '@/shared/store/auth';
 import { Button, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { DrawerEdit } from './components/drawerEdit';
 import { Schedule } from './components/schedule';
 import { Tariffs } from './components/tariffs';
+import { useInstructor } from './hook';
 
 const stylePrimaryButton = 'bg-primary text-white text-[13px]';
 const styleGhostButton = 'bg-white text-primary text-[13px] border border-secondary';
@@ -16,62 +25,108 @@ const styleGhostButton = 'bg-white text-primary text-[13px] border border-second
 type PageType = 'schedule' | 'tariffs';
 
 export const ClientSchedule = () => {
+  const pathname = usePathname();
+  const instructorId = Number(pathname.split('/')[2]);
+
   const searchParams = useSearchParams();
-  const pageParam = searchParams.get('from');
-  const fromPage = (pageParam === 'tariffs' ? 'tariffs' : 'schedule') as PageType;
+  const qs = useMemo(() => searchParams.toString(), [searchParams]);
 
-  const [page, setPage] = useState<PageType>(fromPage);
+  const currentUser = useUser();
+  const initialValues = CREATE_DEFAULT_ORDER_FORM(
+    instructorId,
+    `${currentUser?.firstName} ${currentUser?.lastName}`,
+  );
 
+  const [scheduleDays, setScheduleDays] = useState<ScheduleDay[]>([]);
+  const [searchFormData, setSearchFormData] = useState<Partial<SearchFormData>>({});
+
+  const [page, setPage] = useState<PageType>('schedule');
   const isSchedulePage = page === 'schedule';
 
+  // Запрос на получение данных инструктора
+  const { instructor: instructorData, isLoading: isInstructorDataLoading } = useInstructor({
+    instructorId: instructorId,
+  });
+
+  // Запрос на получение расписания инструктора
+  const { days: scheduleMappedDays, isLoading: scheduleIsLoading } = useInstructorSchedule({
+    instructorId: instructorId,
+    scheduleEnd,
+    scheduleStart,
+  });
+
+  const resetBookedSlots = () => {
+    setScheduleDays(scheduleMappedDays);
+  };
+
+  useEffect(() => {
+    const partial = parseSearchParamsToForm(new URLSearchParams(qs));
+    setSearchFormData(partial);
+  }, [qs]);
+
+  useEffect(() => {
+    setScheduleDays(scheduleMappedDays);
+  }, [scheduleMappedDays]);
+
   return (
-    <section
-      className={`relative pt-top max-w-maximum mx-auto no-scrollbar ${isSchedulePage ? 'flex flex-col h-screen pb-schedule-legend-1-row' : 'pb-bottom-padding'}`}
-    >
-      <div className="relative flex items-center justify-between gap-2 pr-5 overflow-y-hidden shrink-0">
-        <BackLink />
+    <OrderFormProvider initialValues={initialValues}>
+      <section
+        className={`relative pt-top max-w-maximum mx-auto no-scrollbar ${isSchedulePage ? 'flex flex-col h-screen' : 'pb-bottom-padding'}`}
+      >
+        <div className="relative flex items-center justify-between gap-2 pr-5 overflow-y-hidden shrink-0">
+          <BackLink />
 
-        <Typography
-          className="absolute left-1/2 -translate-x-1/2 text-center"
-          color="primary"
-          variant="h2"
-        >
-          Расписание
-        </Typography>
-
-        <DrawerEdit page={page} />
-      </div>
-
-      <div className="pt-2.5 pb-[15px] shrink-0">
-        <div className="flex gap-[5px] px-[78px]">
-          <Button
-            className={page === 'schedule' ? stylePrimaryButton : styleGhostButton}
-            onClick={() => setPage('schedule')}
-            size="md"
-            variant="custom"
+          <Typography
+            className="absolute left-1/2 -translate-x-1/2 text-center"
+            color="primary"
+            variant="h2"
           >
             Расписание
-          </Button>
-          <Button
-            className={page === 'tariffs' ? stylePrimaryButton : styleGhostButton}
-            onClick={() => setPage('tariffs')}
-            size="md"
-            variant="custom"
-          >
-            Тарифы
-          </Button>
+          </Typography>
+
+          <DrawerEdit
+            instructorData={instructorData}
+            isInstructorDataLoading={isInstructorDataLoading}
+            page={page}
+            resetBookedSlots={resetBookedSlots}
+            scheduleDays={scheduleMappedDays}
+            searchFormData={searchFormData}
+            setScheduleDays={setScheduleDays}
+          />
         </div>
-      </div>
 
-      <div className="flex-1 min-h-0">
-        {isSchedulePage && <Schedule />}
-
-        {!isSchedulePage && (
-          <div className="h-full">
-            <Tariffs />
+        <div className="pt-2.5 pb-[15px] shrink-0">
+          <div className="flex gap-[5px] px-[78px]">
+            <Button
+              className={page === 'schedule' ? stylePrimaryButton : styleGhostButton}
+              onClick={() => setPage('schedule')}
+              size="md"
+              variant="custom"
+            >
+              Расписание
+            </Button>
+            <Button
+              className={page === 'tariffs' ? stylePrimaryButton : styleGhostButton}
+              onClick={() => setPage('tariffs')}
+              size="md"
+              variant="custom"
+            >
+              Тарифы
+            </Button>
           </div>
+        </div>
+
+        {isSchedulePage && (
+          <Schedule
+            days={scheduleDays}
+            instructorData={instructorData}
+            isLoading={scheduleIsLoading}
+            resetBookedSlots={resetBookedSlots}
+          />
         )}
-      </div>
-    </section>
+
+        {!isSchedulePage && <Tariffs instructorId={instructorId} />}
+      </section>
+    </OrderFormProvider>
   );
 };

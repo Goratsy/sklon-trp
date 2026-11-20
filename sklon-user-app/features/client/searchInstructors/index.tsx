@@ -1,50 +1,92 @@
 'use client';
 
 import { Search } from 'lucide-react';
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
-import { InstructorMdCardData } from '@/entities/instructor/card/instructor-md-card';
+// import { IS_DEV_MODE } from '@/features/common/common.utils';
+import { DEFAULT_SEARCH_FORM_DATA } from '@/features/common/instructorForms/constants';
+import { isSameDate } from '@/features/common/instructorForms/helpers';
+import { parseSearchParamsToForm } from '@/features/common/instructorForms/query';
+import { MapToCardArg, SearchFormData } from '@/features/common/instructorForms/types';
 import { Button, Input, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
+import type { InstructorFilterMappedResponse } from './searchInstructor.types';
+
+import { buildUserPhotoUrl } from '../home/home.helpers';
 import { DrawerCard } from './components/drawerCard';
 import { DrawerFilter } from './components/drawerFilter';
-import { defaultFormValues, isSameDate, onSubmit } from './searchInstructor.helpers';
-import { SearchFormData } from './searchInstructor.types';
-import { formatDateToDisplay, mockDates, mockInstructors } from './searchInstructors.mock';
+import { formatDateToDisplay, TWO_WEEK_DATES } from './searchInstructor.helpers';
+import { useInstructorsByFilter } from './searchInstructor.hooks';
+// import { mockInstructors } from './searchInstructors.mock';
 
 export const SearchInstructors = () => {
-  const methods = useForm<SearchFormData>({
-    defaultValues: defaultFormValues,
+  const [appliedFilter, setAppliedFilter] = useState<SearchFormData | null>(null);
+
+  const searchParams = useSearchParams();
+  const qs = useMemo(() => searchParams.toString(), [searchParams]);
+
+  const methods = useForm<SearchFormData>({ defaultValues: DEFAULT_SEARCH_FORM_DATA });
+  const { getValues, handleSubmit, register, reset, setValue } = methods;
+
+  // Запрос на получение инструкторов по фильтру
+  const mapToCard = useCallback(
+    (x: MapToCardArg): InstructorFilterMappedResponse => ({
+      ...x,
+      imageURL: buildUserPhotoUrl(x.instructorId) ?? '',
+    }),
+    [],
+  );
+
+  const {
+    data: instructors,
+    isError,
+    isLoading,
+  } = useInstructorsByFilter<InstructorFilterMappedResponse>({
+    filter: appliedFilter,
+    mapToCard,
   });
 
-  // const [instructors, setInstructors] = useState<InstructorCardProps[]>([]);
-  const setInstructors = useState<InstructorMdCardData[]>([])[1];
-
-  const { handleSubmit, register, setValue } = methods;
-
+  // Выбор даты из списка кнопок
   const selectedDate = useWatch({
     control: methods.control,
-    defaultValue: mockDates[0],
+    defaultValue: TWO_WEEK_DATES[0],
     name: 'dateData.date',
   });
 
-  const updateFilter = () => {
-    handleSubmit(onSubmit)();
-
-    console.group('UpdateFilter');
-    console.log('Selected date:', selectedDate);
-    console.log('Date in format:', selectedDate?.toLocaleDateString('ru-RU'));
-    console.groupEnd();
-
-    setInstructors([]);
-  };
-
   const changeDate = (date: Date) => {
     setValue('dateData.date', date, { shouldValidate: true });
-    updateFilter();
+    setAppliedFilter(getValues());
   };
+
+  // Функция применение фильтра
+  const applyFilter = useCallback(() => {
+    return handleSubmit((data) => setAppliedFilter(data))();
+  }, [handleSubmit]);
+
+  // init из query + автозапрос
+  useEffect(() => {
+    const partial = parseSearchParamsToForm(new URLSearchParams(qs));
+
+    const nextValues: SearchFormData = {
+      ...DEFAULT_SEARCH_FORM_DATA,
+      ...partial,
+      dateData: { ...DEFAULT_SEARCH_FORM_DATA.dateData, ...partial.dateData },
+      students: { ...DEFAULT_SEARCH_FORM_DATA.students, ...partial.students },
+    };
+
+    reset(nextValues);
+
+    queueMicrotask(() => {
+      setAppliedFilter(nextValues);
+    });
+  }, [qs, reset]);
+
+  const shouldShowTextNotFound = !isLoading && instructors.length === 0 && !isError;
+  const shouldShowDrawerCards = !isLoading && instructors.length > 0;
 
   return (
     <FormProvider {...methods}>
@@ -53,7 +95,6 @@ export const SearchInstructors = () => {
           Выберете инструктора
         </Typography>
 
-        {/* Поиск по инструкторам */}
         <div className="pr-5">
           <div className="flex items-center gap-[13px]">
             <BackLink className="shrink-0" />
@@ -66,22 +107,23 @@ export const SearchInstructors = () => {
                   placeholder="Поиск инструктора"
                 />
               </div>
+
               <Button
                 className="flex-none w-[42px] h-[27px] rounded-[10px] p-0 rounded-l-none text-secondary bg-white border border-input border-l-0 shadow-none duration-200 ease-in-out focus:bg-primary hover:bg-primary hover:border-primary hover:text-white active:opacity-80"
-                onClick={updateFilter}
+                disabled={isLoading}
+                onClick={() => void applyFilter()}
                 variant="ghost"
               >
                 <Search className="size-4 " />
               </Button>
             </div>
 
-            <DrawerFilter updateFilter={updateFilter} />
+            <DrawerFilter updateFilter={() => void applyFilter()} />
           </div>
         </div>
 
-        {/* Кнопки с датами */}
         <div className="px-5 py-5 flex gap-[5px] overflow-x-auto no-scrollbar">
-          {mockDates.map((date, index) => {
+          {TWO_WEEK_DATES.map((date, index) => {
             const isSelected = isSameDate(date, selectedDate);
 
             return (
@@ -102,11 +144,25 @@ export const SearchInstructors = () => {
           })}
         </div>
 
-        {/* Карточки инструкторов */}
         <div className="flex flex-col gap-[15px] px-5">
-          {mockInstructors.map((mock, index) => (
-            <DrawerCard data={mock} key={index} />
-          ))}
+          {shouldShowDrawerCards &&
+            instructors.map((item) => (
+              <DrawerCard data={item} key={String(item.instructorId)} query={qs} />
+            ))}
+
+          {isLoading && <SpinnerLogo className="size-16 mx-auto" />}
+
+          {shouldShowTextNotFound && (
+            <Typography className="text-center" color="greyLight" variant="p">
+              Инструкторы не найдены по выбранным фильтрам
+            </Typography>
+          )}
+
+          {/* todo убрать
+          {IS_DEV_MODE &&
+            mockInstructors.map((item) => (
+              <DrawerCard data={item} key={String(item.instructorId)} query={qs} />
+            ))} */}
         </div>
       </section>
     </FormProvider>

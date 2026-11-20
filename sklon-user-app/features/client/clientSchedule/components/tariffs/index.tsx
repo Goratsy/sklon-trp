@@ -1,4 +1,4 @@
-import { FormEvent } from 'react';
+import { FC, FormEvent } from 'react';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 
 import { TariffCard } from '@/entities';
@@ -16,7 +16,11 @@ const onSubmit: SubmitHandler<TariffsFormData> = (data) => {
   console.groupEnd();
 };
 
-export function Tariffs() {
+type TariffsProps = {
+  instructorId: number;
+};
+
+export const Tariffs: FC<TariffsProps> = () => {
   const tariffForm = useForm({ defaultValues: defaultTariffsFormValues });
   const { handleSubmit } = tariffForm;
 
@@ -118,4 +122,4 @@ export function Tariffs() {
       </div>
     </div>
   );
-}
+};

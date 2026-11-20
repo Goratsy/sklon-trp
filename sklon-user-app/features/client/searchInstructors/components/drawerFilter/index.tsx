@@ -3,6 +3,7 @@
 import { Funnel } from 'lucide-react';
 import { FC, useState } from 'react';
 
+import { SearchInstructorFilterDrawers } from '@/features/common/instructorForms/components/SearchInstructorFilterDrawers';
 import {
   Button,
   Drawer,
@@ -15,13 +16,9 @@ import {
 } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { DrawerFilterProps } from '../../searchInstructor.types';
-import { DrawerInputDate } from './components/drawerInputDate';
-import { DrawerInputResort } from './components/drawerInputResort';
-import { DrawerInputSport } from './components/drawerInputSport';
-import { DrawerInputStudent } from './components/drawerInputStudent';
+type DrawerFilterProps = { updateFilter: () => void; disableFilters?: boolean };
 
-export const DrawerFilter: FC<DrawerFilterProps> = ({ updateFilter }) => {
+export const DrawerFilter: FC<DrawerFilterProps> = ({ disableFilters, updateFilter }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const handleSave = () => {
@@ -36,7 +33,7 @@ export const DrawerFilter: FC<DrawerFilterProps> = ({ updateFilter }) => {
 
   return (
     <Drawer direction="right" onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
-      <DrawerTrigger>
+      <DrawerTrigger disabled={!!disableFilters}>
         <Funnel
           className="size-5 mx-5 mr-2.5 shrink-0 cursor-pointer duration-200 ease-in-out hover:opacity-70 active:opacity-50"
           color="var(--color-link)"
@@ -59,12 +56,7 @@ export const DrawerFilter: FC<DrawerFilterProps> = ({ updateFilter }) => {
             </DrawerHeader>
           }
         >
-          <DrawerInputDate />
-          <DrawerInputResort />
-          <div className="flex gap-2.5">
-            <DrawerInputSport />
-            <DrawerInputStudent />
-          </div>
+          <SearchInstructorFilterDrawers disableFilters={!!disableFilters} />
         </DrawerLayout>
       </DrawerContent>
     </Drawer>

@@ -3,9 +3,10 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ReactNode } from 'react';
 
-import { AuthProvider } from '@/shared/auth';
 import { InstallPrompt } from '@/shared/pwa/install-prompt';
 import { PushNotificationManager } from '@/shared/pwa/push-notification-manager';
+import { AppStorageProvider } from '@/shared/store/app';
+import { AuthProvider } from '@/shared/store/auth';
 
 const APP_TITLE = 'Sklon';
 const APP_DESCRIPTION =
@@ -47,9 +48,11 @@ export default function RootLayout({
     <html className="no-scrollbar" lang="ru">
       <body className="antialiased no-scrollbar">
         <AuthProvider>
-          {children}
-          <PushNotificationManager />
-          <InstallPrompt />
+          <AppStorageProvider>
+            {children}
+            <PushNotificationManager />
+            <InstallPrompt />
+          </AppStorageProvider>
         </AuthProvider>
       </body>
     </html>
