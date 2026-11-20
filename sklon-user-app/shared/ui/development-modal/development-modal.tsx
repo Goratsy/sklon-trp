@@ -48,15 +48,16 @@ export function DevelopmentModal({
 }: DevelopmentModalProps): React.JSX.Element | null {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  
+
   // Предотвращаем ошибки гидратации, рендерим только на клиенте
   useEffect(() => {
-    setMounted(true);
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
   }, []);
-  
+
   // Используем контролируемое состояние, если оно предоставлено, иначе используем внутреннее
   const isOpen = controlledOpen !== undefined ? controlledOpen : isDrawerOpen;
-  
+
   const handleOpenChange = (open: boolean) => {
     if (onOpenChange) {
       onOpenChange(open);
@@ -78,10 +79,7 @@ export function DevelopmentModal({
     <Drawer onOpenChange={handleOpenChange} open={isOpen}>
       {children && <DrawerTrigger onClick={() => handleOpenChange(true)}>{children}</DrawerTrigger>}
 
-      <DrawerContent
-        className="max-w-maximum mx-auto"
-        shouldDisplayCloser
-      >
+      <DrawerContent className="max-w-maximum mx-auto" shouldDisplayCloser>
         <DrawerLayout
           footer={
             <DrawerFooter>

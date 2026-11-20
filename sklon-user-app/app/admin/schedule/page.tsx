@@ -2,8 +2,7 @@ import { AdminSchedule } from '@/features/admin';
 import { ProtectedRoute } from '@/shared/auth';
 
 /**
- * Страница дешборда (для клиента) для просмотра расписания инстрктора,
- * редактирования и бронирования занятия
+ * Страница (для админа) для просмотра тепловой сетки расписания
  * TODO: Убрать проверку DEV_MODE перед продакшеном
  */
 export default function ClientSchedulePage() {

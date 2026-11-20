@@ -45,6 +45,14 @@
   --schedule-reserved: #6aa6ff;
   --schedule-unavailable: #efefef;
 
+  /* Цвета для тепловой таблицы расписания */
+  --heat-schedule-more-80: #ff0000;
+  --heat-schedule-more-60-less-80: #ffb700;
+  --heat-schedule-more-40-less-60: #f5f100;
+  --heat-schedule-more-20-less-40: #89e86c;
+  --heat-schedule-less-20: #28b700;
+  --heat-schedule-unavailable: #efefef;
+
   /* Дополнительные цвета из палитры */
   --link: #6aa6ff;
   --orange: #ff8c00;
@@ -108,6 +116,14 @@
   --color-schedule-available: var(--schedule-available);
   --color-schedule-reserved: var(--schedule-reserved);
   --color-schedule-unavailable: var(--schedule-unavailable);
+
+  /* Цвета для тепловой таблицы расписания */
+  --color-heat-schedule-more-80: var(--heat-schedule-more-80);
+  --color-heat-schedule-more-60-less-80: var(--heat-schedule-more-60-less-80);
+  --color-heat-schedule-more-40-less-60: var(--heat-schedule-more-40-less-60);
+  --color-heat-schedule-more-20-less-40: var(--heat-schedule-more-20-less-40);
+  --color-heat-schedule-less-20: var(--heat-schedule-less-20);
+  --color-heat-schedule-unavailable: var(--heat-schedule-unavailable);
 
   /* Дополнительные цвета из палитры */
   --color-link: var(--link);

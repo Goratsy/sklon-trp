@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import type { Role } from '@/shared/api/types.gen';
 
@@ -462,8 +462,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Подтверждаем SMS код
         const approveResult = await api.auth.phoneApprovals.approve({
           body: {
-            approvalId: approvalId,
             approvalCode: Number.parseInt(smsCode, 10),
+            approvalId: approvalId,
             phoneNumber: phoneNumber,
           },
         });
@@ -680,9 +680,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           });
         } catch (fetchError) {
           // Обработка CORS и сетевых ошибок при регистрации
-          const errorMessage = fetchError instanceof Error ? fetchError.message : 'Ошибка регистрации';
+          const errorMessage =
+            fetchError instanceof Error ? fetchError.message : 'Ошибка регистрации';
           const lowerErrorMessage = errorMessage.toLowerCase();
-          
+
           if (
             lowerErrorMessage.includes('cors') ||
             lowerErrorMessage.includes('blocked by cors') ||
@@ -691,7 +692,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
             fetchError instanceof TypeError
           ) {
             // Это CORS ошибка - показываем понятное сообщение
-            throw new Error('Ошибка регистрации. Проверьте подключение к интернету или попробуйте позже.');
+            throw new Error(
+              'Ошибка регистрации. Проверьте подключение к интернету или попробуйте позже.',
+            );
           }
           // Для других ошибок пробрасываем дальше
           throw fetchError;
@@ -744,7 +747,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
               }
             } catch {
               // Если не удалось прочитать текст - это может быть CORS
-              errorMessage = 'Ошибка регистрации. Проверьте подключение к интернету или попробуйте позже.';
+              errorMessage =
+                'Ошибка регистрации. Проверьте подключение к интернету или попробуйте позже.';
             }
           } else {
             try {
