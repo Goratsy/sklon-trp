@@ -122,43 +122,6 @@ export function InstructorIncomeStatistics() {
 
                   <div className="flex flex-col gap-3">
                     <div className="bg-white rounded-[15px] shadow-xs p-4">
-<<<<<<< HEAD
-                        <Typography color="black" variant="h3" weight="medium">
-                          228.320₽
-                        </Typography>
-                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
-                          Итого за {getDaysCount(selectedPeriod)} день
-                        </Typography>
-                      </div>
-
-                    <div className="bg-white rounded-[15px] shadow-xs p-4">
-                        <Typography color="black" variant="h3" weight="medium">
-                          31 занятие
-                        </Typography>
-                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
-                          Количество проведенных занятий
-                        </Typography>
-                      </div>
-
-                    <div className="bg-white rounded-[15px] shadow-xs p-4">
-                        <Typography color="black" variant="h3" weight="medium">
-                          73 часа
-                        </Typography>
-                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
-                          Количество проведенных часов
-                        </Typography>
-                      </div>
-
-                    <div className="bg-white rounded-[15px] shadow-xs p-4">
-                        <Typography color="black" variant="h3" weight="medium">
-                          22 урока
-                        </Typography>
-                        <Typography className="text-sm" color="secondary" variant="span" weight="light">
-                          Количество индивидуальных занятий
-                        </Typography>
-                      </div>
-
-                    <div className="bg-white rounded-[15px] shadow-xs p-4">
                       <Typography color="black" variant="h3" weight="medium">
                         228.320₽
                       </Typography>
@@ -241,7 +204,6 @@ export function InstructorIncomeStatistics() {
                         Количество детских занятий
                       </Typography>
                     </div>
->>>>>>> origin/main
                   </div>
                 </div>
               )}
