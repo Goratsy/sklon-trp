@@ -1,4 +1,5 @@
 export { type TypeAccordion, Accordion } from './accordion/accordion';
+export { Avatar } from './avatar/avatar';
 export { Button } from './button/button';
 export { Calendar } from './calendar';
 export { Carousel } from './carousel/carousel';

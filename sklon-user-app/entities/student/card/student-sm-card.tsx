@@ -1,9 +1,8 @@
-import Image from 'next/image';
 import * as React from 'react';
 
 import CheckMark from '@/public/reactSVG/CheckMark';
 import { cn } from '@/shared/lib/utils';
-import { Typography } from '@/shared/ui';
+import { Avatar, Typography } from '@/shared/ui';
 
 interface StudentCardProps extends React.HTMLAttributes<HTMLDivElement> {
   name: string;
@@ -27,13 +26,10 @@ export const StudentSmCard = React.forwardRef<HTMLDivElement, StudentCardProps>(
         ref={ref}
       >
         <header className="flex gap-3 ">
-          <Image
+          <Avatar
             alt={name}
-            className="size-[75px] shrink-0 rounded-[15px] object-cover"
-            height={75}
+            size={75}
             src={imageUrl}
-            unoptimized
-            width={75}
           />
           <div className="flex flex-col gap-[3px]">
             <div className="flex gap-[5px] items-center pt-0.5">

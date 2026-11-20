@@ -167,14 +167,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
           throw new Error('Поддерживается только вход по телефону');
         }
 
-        if (!credentials.phoneNumber) {
-          throw new Error('Номер телефона обязателен');
+        // Для phone-sms проверяем наличие телефона
+        if (credentials.method === 'phone-sms') {
+          if (!credentials.phoneNumber) {
+            throw new Error('Номер телефона обязателен');
+          }
         }
-
-        const phoneNumber = normalizePhoneNumber(credentials.phoneNumber);
 
         // Для phone-sms с approvalId используем loginClient, иначе используем обычный login
         if (credentials.method === 'phone-sms' && credentials.approvalId) {
+          if (!credentials.phoneNumber) {
+            throw new Error('Номер телефона обязателен');
+          }
+          
+          const phoneNumber = normalizePhoneNumber(credentials.phoneNumber);
+          
           // Используем loginClient для клиентов с подтверждением телефона
           const result = await api.auth.loginClient({
             body: {
@@ -303,10 +310,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
             throw new Error('Пароль обязателен');
           }
 
-          // Передаем телефон как email в body (API может поддерживать такой формат)
+          // Для инструкторов используем email, а не телефон
+          const email = credentials.email;
+          if (!email) {
+            throw new Error('Email обязателен для входа инструктора');
+          }
+
           const result = await api.auth.login({
             body: {
-              email: phoneNumber,
+              email: email,
               password: password,
             },
           });
@@ -422,6 +434,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
 
         // Для phone-sms без approvalId нужно создать approvalId и использовать loginClient
+        if (!credentials.phoneNumber) {
+          throw new Error('Номер телефона обязателен');
+        }
+        
+        const phoneNumber = normalizePhoneNumber(credentials.phoneNumber);
         const smsCode = credentials.smsCode;
 
         if (!smsCode) {
@@ -487,10 +504,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
 
         // Используем loginClient после подтверждения кода
+        // phoneNumber уже определен выше в этом блоке
         const result = await api.auth.loginClient({
           body: {
             approvalId: approvalId,
-            phoneNumber: phoneNumber,
+            phoneNumber: phoneNumber, // phoneNumber уже проверен и нормализован выше
           },
         });
 

@@ -3,13 +3,12 @@
 import { CalendarDays, User } from 'lucide-react';
 import { Clock } from 'lucide-react';
 import { MapPin } from 'lucide-react';
-import Image from 'next/image';
 import { forwardRef, HTMLAttributes } from 'react';
 
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
-import { Button, Typography } from '@/shared/ui';
+import { Avatar, Button, Typography } from '@/shared/ui';
 
 type DivAttributes = HTMLAttributes<HTMLDivElement>;
 
@@ -60,13 +59,10 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
         ref={ref}
       >
         <header className="flex gap-3 ">
-          <Image
+          <Avatar
             alt={name}
-            className="size-[75px] shrink-0 rounded-[15px] object-cover"
-            height={75}
+            size={75}
             src={imageUrl}
-            unoptimized
-            width={75}
           />
           <div>
             <div className="flex gap-[5px] items-center pt-0.5 mb-1.5">

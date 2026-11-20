@@ -1,11 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import * as React from 'react';
 
 import CheckMark from '@/public/reactSVG/CheckMark';
 import { useAuth } from '@/shared/auth';
 import {
+  Avatar,
   Button,
   Drawer,
   DrawerContent,
@@ -44,8 +44,6 @@ export function AdminProfileDrawer({
   // Получаем данные пользователя
   const clientName =
     name || (user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Иван Иванов');
-  // Пока используем мок данные для фотографий
-  const clientPhotoUrl = photoUrl || 'https://cataas.com/cat?width=150&height=150';
 
   const handleCancel = () => {
     setIsDrawerOpen(false);
@@ -75,15 +73,13 @@ export function AdminProfileDrawer({
           }
         >
           <div className="w-full flex flex-col gap-6">
-            {/* Профиль инструктора */}
+            {/* Профиль администратора */}
             <div className="w-full flex flex-col items-center gap-4">
-              <Image
+              <Avatar
                 alt={clientName}
-                className="size-[100px] shrink-0 rounded-[15px] object-cover"
-                height={100}
-                src={clientPhotoUrl}
-                unoptimized
-                width={100}
+                className="size-[100px]"
+                size={100}
+                src={photoUrl}
               />
 
               <div className="flex flex-col items-center gap-2">
