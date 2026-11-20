@@ -1,10 +1,9 @@
-import Image from 'next/image';
 import { forwardRef, HTMLAttributes } from 'react';
 
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
-import { Typography } from '@/shared/ui';
+import { Avatar, Typography } from '@/shared/ui';
 
 type DivAttributes = HTMLAttributes<HTMLDivElement>;
 
@@ -35,13 +34,10 @@ export const InstructorMdCard = forwardRef<HTMLDivElement, InstructorMdCardProps
         ref={ref}
       >
         <header className="flex gap-3 ">
-          <Image
+          <Avatar
             alt={name}
-            className="size-[75px] shrink-0 rounded-[15px] object-cover"
-            height={75}
+            size={75}
             src={imageUrl}
-            unoptimized
-            width={75}
           />
           <div>
             <div className="flex gap-[5px] items-center pt-0.5 mb-1.5">

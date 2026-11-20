@@ -62,15 +62,15 @@ export function useLoginForm(): UseLoginFormReturn {
     e.preventDefault();
     setError(null);
 
-    // Валидация обязательных полей
-    if (!phoneNumber || phoneNumber.trim() === '') {
-      setError('Введите номер телефона');
-      return;
-    }
-
     try {
       // Для метода phone-sms создаем approval и редиректим на страницу ввода SMS кода
       if (authMethod === 'phone-sms') {
+        // Валидация номера телефона для клиентов
+        if (!phoneNumber || phoneNumber.trim() === '') {
+          setError('Введите номер телефона');
+          return;
+        }
+
         const normalizedPhone = normalizePhoneNumber(phoneNumber);
         await sendSmsCode(normalizedPhone);
         
@@ -87,19 +87,24 @@ export function useLoginForm(): UseLoginFormReturn {
         return;
       }
 
-      // Для метода phone-password (инструкторы/админы) проверяем пароль
-      if (!password || password.trim() === '') {
-        setError('Введите пароль');
-        return;
-      }
+      // Для метода phone-password (инструкторы/админы) проверяем email и пароль
+      if (authMethod === 'phone-password') {
+        if (!email || email.trim() === '') {
+          setError('Введите email');
+          return;
+        }
+        if (!password || password.trim() === '') {
+          setError('Введите пароль');
+          return;
+        }
 
-      // Для метода phone-password (инструкторы/админы) используем стандартную логику входа
-      await login({
-        email: authMethod === 'email-password' ? email : undefined,
-        method: authMethod,
-        password,
-        phoneNumber: authMethod === 'phone-password' ? phoneNumber : undefined,
-      });
+        // Для метода phone-password (инструкторы/админы) используем стандартную логику входа
+        await login({
+          email: email,
+          method: authMethod,
+          password,
+        });
+      }
     } catch (error_) {
       setError(
         error_ instanceof Error

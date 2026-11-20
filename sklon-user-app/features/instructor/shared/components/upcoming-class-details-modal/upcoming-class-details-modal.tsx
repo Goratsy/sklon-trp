@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import * as React from 'react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { cn } from '@/shared/lib/utils';
 import {
   Accordion,
+  Avatar,
   Button,
   DevelopmentModal,
   Drawer,
@@ -203,13 +203,11 @@ export function UpcomingClassDetailsModal({
           header={
             <DrawerHeader className="grid grid-cols-3 items-start pt-[17px] pb-0 !max-w-none !mx-0 px-5">
               <DrawerTitle className="sr-only">Детали предстоящего занятия</DrawerTitle>
-              <Image
+              <Avatar
                 alt={classData.studentName}
-                className="size-[75px] shrink-0 rounded-[15px] object-cover"
-                height={75}
+                className="size-[75px]"
+                size={75}
                 src={classData.studentPhotoUrl}
-                unoptimized
-                width={75}
               />
               <Typography className="text-center" color="primary" variant="p" weight="medium">
                 N° {orderNumber}

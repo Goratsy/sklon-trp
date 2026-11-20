@@ -16,8 +16,10 @@ import { useLoginForm } from './hooks/use-login-form';
 export function LoginForm() {
   const {
     authMethod,
+    email,
     error,
     handleAuthMethodChange,
+    handleEmailChange,
     handlePasswordChange,
     handlePhoneChange,
     handleSubmit,
@@ -59,16 +61,31 @@ export function LoginForm() {
               </Button>
             </div>
 
-            {/* Поле телефона */}
-            <FormField
-              id="phoneNumber"
-              label="Номер телефона"
-              onChange={handlePhoneChange}
-              placeholder="Введите номер телефона"
-              required
-              type="tel"
-              value={phoneNumber}
-            />
+            {/* Поле телефона для клиентов */}
+            {!isInstructorMode && (
+              <FormField
+                id="phoneNumber"
+                label="Номер телефона"
+                onChange={handlePhoneChange}
+                placeholder="Введите номер телефона"
+                required
+                type="tel"
+                value={phoneNumber}
+              />
+            )}
+
+            {/* Поле email для инструкторов */}
+            {isInstructorMode && (
+              <FormField
+                id="email"
+                label="Email"
+                onChange={handleEmailChange}
+                placeholder="Введите email"
+                required
+                type="email"
+                value={email}
+              />
+            )}
 
             {/* Поле пароля для инструкторов */}
             {isInstructorMode && (

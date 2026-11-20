@@ -26,7 +26,7 @@ const MOCK_CLASSES: UpcomingClass[] = [
     resort: 'Горнолыжный курорт «Архыз»',
     sport: 'Сноуборд',
     studentName: 'Мария Чумакова',
-    studentPhotoUrl: 'https://cataas.com/cat?width=150&height=150',
+    studentPhotoUrl: '/placeholder-avatar.svg',
     studentsCount: 1,
     tariff: 'Детский тариф',
     time: '8:00 - 10:30',
@@ -40,7 +40,7 @@ const MOCK_CLASSES: UpcomingClass[] = [
     resort: 'Горнолыжный курорт «Архыз»',
     sport: 'Горные лыжи',
     studentName: 'Евгения Волкова',
-    studentPhotoUrl: 'https://cataas.com/cat?width=150&height=150',
+    studentPhotoUrl: '/placeholder-avatar.svg',
     studentsCount: 2,
     tariff: 'Взрослый тариф',
     time: '14:00 - 16:00',
@@ -54,7 +54,7 @@ const MOCK_CLASSES: UpcomingClass[] = [
     resort: 'Горнолыжный курорт «Архыз»',
     sport: 'Фрирайд',
     studentName: 'Дмитрий Смирнов',
-    studentPhotoUrl: 'https://cataas.com/cat?width=150&height=150',
+    studentPhotoUrl: '/placeholder-avatar.svg',
     studentsCount: 1,
     tariff: 'Взрослый тариф',
     time: '9:00 - 12:00',
@@ -169,7 +169,7 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
 
         const studentPhotoUrl = item.instructor?.id
           ? `/api/users/${item.instructor.id}/photo`
-          : '/placeholder-avatar.png';
+          : '/placeholder-avatar.svg';
 
         return {
           chatId: item.id,

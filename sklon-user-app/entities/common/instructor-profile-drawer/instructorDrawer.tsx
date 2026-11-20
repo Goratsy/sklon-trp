@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
@@ -12,6 +11,7 @@ import CheckMark from '@/public/reactSVG/CheckMark';
 import { useUser } from '@/shared/auth';
 import {
   Accordion,
+  Avatar,
   Button,
   Drawer,
   DrawerContent,
@@ -92,8 +92,6 @@ export function InstructorProfileDrawer({
   // Получаем данные пользователя
   const instructorName =
     name || (user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Иван Иванов');
-  // Пока используем мок данные для фотографий
-  const instructorPhotoUrl = photoUrl || 'https://cataas.com/cat?width=150&height=150';
 
   const handleSettings = (): void => {
     router.push('/instructor/settings');
@@ -184,13 +182,11 @@ export function InstructorProfileDrawer({
           <div className="w-full flex flex-col gap-6">
             {/* Профиль инструктора */}
             <div className="flex flex-col items-center gap-4">
-              <Image
+              <Avatar
                 alt={instructorName}
-                className="size-[100px] shrink-0 rounded-[15px] object-cover"
-                height={100}
-                src={instructorPhotoUrl}
-                unoptimized
-                width={100}
+                className="size-[100px]"
+                size={100}
+                src={photoUrl}
               />
               <div className="flex flex-col items-center gap-2">
                 <div className="flex items-center gap-[5px]">
