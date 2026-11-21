@@ -6,7 +6,6 @@ export interface ScheduleSlot {
   end?: string;
   status: ScheduleSlotStatus;
   span?: number;
-  meta?: Record<string, unknown>;
 }
 
 export interface ScheduleDay {

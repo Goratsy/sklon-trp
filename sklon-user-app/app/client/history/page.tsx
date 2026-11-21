@@ -1,5 +1,5 @@
 import { ClientHistory } from '@/features/client';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница истории заказов с предстоящими и прошедшими занятиями

@@ -26,7 +26,7 @@ export function createApiClient(options?: {
 /**
  * Дефолтный клиент API
  */
-let defaultClient: Client | undefined = undefined;
+let defaultClient: Client | undefined;
 
 /**
  * Инициализирует дефолтный клиент API
@@ -51,149 +51,168 @@ export function getApiClient(): Client {
 }
 
 /**
- * Устанавливает токен доступа для дефолтного клиента
+ * Устанавливает токен доступа
  */
 export function setAccessToken(token: string) {
   const client = getApiClient();
   const config = client.getConfig();
-  const currentHeaders = config.headers || {};
-  const headersObj =
-    currentHeaders instanceof Headers
-      ? Object.fromEntries(currentHeaders.entries())
-      : currentHeaders;
+  const headers =
+    config.headers instanceof Headers
+      ? Object.fromEntries(config.headers.entries())
+      : (config.headers ?? {});
 
   client.setConfig({
     headers: {
-      ...headersObj,
+      ...headers,
       Authorization: `Bearer ${token}`,
     },
   });
 }
 
 /**
- * Удаляет токен доступа из дефолтного клиента
+ * Очищает токен доступа
  */
 export function clearAccessToken() {
   const client = getApiClient();
   const config = client.getConfig();
-  const currentHeaders = config.headers || {};
-  const headersObj =
-    currentHeaders instanceof Headers
-      ? Object.fromEntries(currentHeaders.entries())
-      : (currentHeaders as Record<string, string>);
+  const headers =
+    config.headers instanceof Headers
+      ? Object.fromEntries(config.headers.entries())
+      : (config.headers ?? {});
 
-  const restHeaders = { ...headersObj };
-  delete restHeaders.Authorization;
+  const { ...rest } = headers;
 
   client.setConfig({
-    headers: restHeaders,
+    headers: rest,
   });
 }
 
+/* -------------------------------------------------------------------------- */
+/*                               SDK HELPERS                                   */
+/* -------------------------------------------------------------------------- */
+
 /**
- * API клиент с типизированными методами
- *
- * @example
- * ```ts
- * import { api } from '@/shared/api/client';
- *
- * // Вход в систему
- * const { data, error, response } = await api.auth.login({
- *   body: {
- *     email: '+79991234567',
- *     password: 'password123'
- *   }
- * });
- *
- * // Получение текущего пользователя
- * const { data: user } = await api.users.getCurrent();
- * ```
+ * Typed helper для sdk-методов
  */
+
+type SdkMethod<TArgs extends object, TResult> = (args: TArgs & { client: Client }) => TResult;
+
+/**
+ * Helper для sdk-методов с обязательными аргументами
+ */
+export function withClient<TArgs extends object, TResult>(fn: SdkMethod<TArgs, TResult>) {
+  return (args: TArgs): TResult =>
+    fn({
+      ...args,
+      client: getApiClient(),
+    });
+}
+
+/**
+ * Helper для sdk-методов с опциональными аргументами
+ */
+export function withOptionalClient<TArgs extends { client: Client }, TResult>(
+  fn: (args?: TArgs) => TResult,
+) {
+  return (args?: Omit<TArgs, 'client'>): TResult =>
+    fn({
+      ...args,
+      client: getApiClient(),
+    } as TArgs);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   API                                      */
+/* -------------------------------------------------------------------------- */
+
 export const api = {
-  // Auth
   auth: {
-    login: (params: Parameters<typeof sdk.postApiAuthLogin>[0]) =>
-      sdk.postApiAuthLogin({ ...params, client: getApiClient() }),
-
-    loginClient: (params: Parameters<typeof sdk.postApiAuthLoginClient>[0]) =>
-      sdk.postApiAuthLoginClient({ ...params, client: getApiClient() }),
-
-    logout: (params?: Parameters<typeof sdk.postApiAuthLogOut>[0]) =>
-      sdk.postApiAuthLogOut({ ...params, client: getApiClient() }),
-
+    login: withClient(sdk.postApiAuthLogin),
+    loginClient: withClient(sdk.postApiAuthLoginClient),
+    logout: withOptionalClient(sdk.postApiAuthLogOut),
     phoneApprovals: {
-      approve: (params: Parameters<typeof sdk.postApiAuthPhoneApprovalsApprove>[0]) =>
-        sdk.postApiAuthPhoneApprovalsApprove({ ...params, client: getApiClient() }),
-
-      create: (params: Parameters<typeof sdk.postApiAuthPhoneApprovalsCreate>[0]) =>
-        sdk.postApiAuthPhoneApprovalsCreate({ ...params, client: getApiClient() }),
+      approve: withClient(sdk.postApiAuthPhoneApprovalsApprove),
+      create: withClient(sdk.postApiAuthPhoneApprovalsCreate),
     },
 
-    refresh: (params?: Parameters<typeof sdk.postApiAuthRefresh>[0]) =>
-      sdk.postApiAuthRefresh({ ...params, client: getApiClient() }),
+    refresh: withOptionalClient(sdk.postApiAuthRefresh),
+    register: withClient(sdk.postApiAuthRegister),
 
-    registerClient: (params: Parameters<typeof sdk.postApiAuthRegisterClient>[0]) =>
-      sdk.postApiAuthRegisterClient({ ...params, client: getApiClient() }),
+    registerClient: withClient(sdk.postApiAuthRegisterClient),
   },
 
-  // Chats
   chats: {
-    getUnread: (params?: Parameters<typeof sdk.getApiChatsGetUnread>[0]) =>
-      sdk.getApiChatsGetUnread({ ...params, client: getApiClient() }),
+    getUnread: withOptionalClient(sdk.getApiChatsGetUnread),
   },
 
-  // Instructors
   instructors: {
-    filter: (params: Parameters<typeof sdk.postApiInstructorsFilter>[0]) =>
-      sdk.postApiInstructorsFilter({
-        ...params,
-        client: getApiClient(),
-      }),
-
-    getById: (params: Parameters<typeof sdk.getApiInstructorsById>[0]) =>
-      sdk.getApiInstructorsById({ ...params, client: getApiClient() }),
-
-    getTop: (params?: Parameters<typeof sdk.getApiInstructorsTop>[0]) =>
-      sdk.getApiInstructorsTop({ ...params, client: getApiClient() }),
-
-    search: (params: Parameters<typeof sdk.getApiInstructorsSearch>[0]) =>
-      sdk.getApiInstructorsSearch({ ...params, client: getApiClient() }),
+    filter: withClient(sdk.postApiInstructorsFilter),
+    getById: withClient(sdk.getApiInstructorsById),
+    getScheduleById: withClient(sdk.getApiInstructorsByIdSchedule),
+    getTariffsById: withClient(sdk.getApiInstructorsByIdTariffs),
+    getTop: withOptionalClient(sdk.getApiInstructorsTop),
+    search: withClient(sdk.getApiInstructorsSearch),
   },
 
-  // Orders
+  lessons: {
+    cancelPending: withClient(sdk.putApiLessonsCancelPending),
+    getFuture: withOptionalClient(sdk.getApiLessonsFuture),
+    getHistory: withOptionalClient(sdk.getApiLessonsHistory),
+    getPending: withOptionalClient(sdk.getApiLessonsPending),
+  },
+
   orders: {
-    create: (params: Parameters<typeof sdk.postApiOrders>[0]) =>
-      sdk.postApiOrders({ ...params, client: getApiClient() }),
-
-    getFuture: (params?: Parameters<typeof sdk.getApiOrdersFuture>[0]) =>
-      sdk.getApiOrdersFuture({ ...params, client: getApiClient() }),
+    create: withClient(sdk.postApiOrders),
+    getById: withClient(sdk.getApiOrdersById),
   },
 
-  // Ratings
   ratings: {
-    getByUserId: (params: Parameters<typeof sdk.getApiRatingsByUserId>[0]) =>
-      sdk.getApiRatingsByUserId({ ...params, client: getApiClient() }),
+    create: withClient(sdk.postApiRatings),
+    deleteById: withClient(sdk.deleteApiRatingsById),
+    getByUserId: withClient(sdk.getApiRatingsByUserId),
   },
 
-  // Resorts
   resorts: {
-    getAll: (params?: Parameters<typeof sdk.getApiResorts>[0]) =>
-      sdk.getApiResorts({ ...params, client: getApiClient() }),
+    getAll: withOptionalClient(sdk.getApiResorts),
   },
 
-  // Sports
+  schedule: {
+    createSlots: withClient(sdk.postApiSchedule),
+    deleteSlotById: withClient(sdk.deleteApiScheduleById),
+    updateSlot: withClient(sdk.putApiSchedule),
+  },
+
+  schools: {
+    getAll: withOptionalClient(sdk.getApiSchools),
+    getCurrent: withOptionalClient(sdk.getApiSchoolsCurrent),
+    getHeatMapById: withClient(sdk.getApiSchoolsByIdHeatMap),
+    getInstructors: withClient(sdk.getApiSchoolsInstructors),
+  },
+
   sports: {
-    getAll: (params?: Parameters<typeof sdk.getApiSports>[0]) =>
-      sdk.getApiSports({ ...params, client: getApiClient() }),
+    getAll: withOptionalClient(sdk.getApiSports),
   },
 
-  // Users
-  users: {
-    getCurrent: (params?: Parameters<typeof sdk.getApiUsersCurrent>[0]) =>
-      sdk.getApiUsersCurrent({ ...params, client: getApiClient() }),
+  tariffs: {
+    updateInstructorExcluded: withClient(sdk.putApiTariffsInstructorExcluded),
+    updateSchoolExcluded: withClient(sdk.putApiTariffsSchoolExcluded),
+  },
 
-    getPhoto: (params: Parameters<typeof sdk.getApiUsersByIdPhoto>[0]) =>
-      sdk.getApiUsersByIdPhoto({ ...params, client: getApiClient() }),
+  templates: {
+    apply: withClient(sdk.postApiTemplatesApply),
+    check: withClient(sdk.getApiTemplatesCheck),
+    create: withClient(sdk.postApiTemplates),
+
+    deleteById: withClient(sdk.deleteApiTemplatesById),
+    getInstructorById: withClient(sdk.getApiTemplatesInstructorById),
+
+    getSchoolById: withClient(sdk.getApiTemplatesSchoolById),
+    update: withClient(sdk.putApiTemplates),
+  },
+
+  users: {
+    getCurrent: withOptionalClient(sdk.getApiUsersCurrent),
+    getPhotoById: withClient(sdk.getApiUsersByIdPhoto),
   },
 };
 

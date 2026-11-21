@@ -1,5 +1,5 @@
 import { InstructorIncomeStatistics } from '@/features/instructor/pages/income/instructor-income-statistics';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница статистики доходов инструктора за выбранный период
@@ -22,4 +22,3 @@ export default function InstructorIncomeStatisticsPage() {
     </ProtectedRoute>
   );
 }
-

@@ -3,7 +3,7 @@
 import * as React from 'react';
 
 import CheckMark from '@/public/reactSVG/CheckMark';
-import { useAuth } from '@/shared/auth';
+import { useAuth } from '@/shared/store/auth';
 import {
   Avatar,
   Button,
@@ -82,12 +82,7 @@ export function ClientProfileDrawer({
           <div className="w-full flex flex-col gap-6">
             {/* Профиль клиента */}
             <div className="w-full flex flex-col items-center gap-4">
-              <Avatar
-                alt={clientName}
-                className="size-[100px]"
-                size={100}
-                src={photoUrl}
-              />
+              <Avatar alt={clientName} className="size-[100px]" size={100} src={photoUrl} />
 
               <div className="flex flex-col items-center gap-2">
                 <div className="flex items-center gap-[5px]">

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { api } from '@/shared/api/client';
-import { useAuth } from '@/shared/auth';
-import { normalizePhoneNumber } from '@/shared/auth/utils';
+import { useAuth } from '@/shared/store/auth';
+import { normalizePhoneNumber } from '@/shared/store/auth/utils';
 
 interface UseVerifyPhoneReturn {
   canVerify: boolean;
@@ -22,7 +22,7 @@ export function useVerifyPhone(
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingSms, setIsSendingSms] = useState(false);
-  
+
   // Один ref для защиты от всех повторных операций
   const isProcessingRef = useRef(false);
   // Ref для отслеживания последнего отправленного кода, чтобы не отправлять дважды
@@ -155,18 +155,21 @@ export function useVerifyPhone(
       if (createdAtStr) {
         const createdAt = Number.parseInt(createdAtStr, 10);
         const timeSinceCreation = Date.now() - createdAt;
-        
+
         // Увеличиваем минимальную задержку до 3 секунд для стабильности
         if (timeSinceCreation < 3000) {
           const waitTime = 3000 - timeSinceCreation;
-          
+
           if (process.env.NODE_ENV === 'development') {
+            console.log(
+              `[VerifyPhone] Ожидание ${waitTime}ms перед отправкой (с момента создания прошло ${timeSinceCreation}ms)`,
+            );
           }
-          
+
           await new Promise((resolve) => {
             setTimeout(resolve, waitTime);
           });
-          
+
           // Проверяем approvalId после ожидания
           const approvalIdAfterWait = sessionStorage.getItem('phoneApprovalId');
           if (!approvalIdAfterWait || approvalIdAfterWait !== approvalId) {
@@ -177,10 +180,28 @@ export function useVerifyPhone(
         }
       }
 
-      // Retry механизм для обработки race condition на бэкенде для обработки race condition на бэкенде
+      // Отправляем запрос на подтверждение с retry механизмом
+      // Логирование для отладки (только в development)
+      if (process.env.NODE_ENV === 'development') {
+        const createdAtStr = sessionStorage.getItem('phoneApprovalIdCreatedAt');
+        const timeSinceCreation = createdAtStr
+          ? Date.now() - Number.parseInt(createdAtStr, 10)
+          : null;
+
+        console.log('[VerifyPhone] Отправка approve запроса:', {
+          approvalCode,
+          approvalId,
+          codeLength: code.length,
+          codeValue: code,
+          phoneNumber: normalizedPhone,
+          timeSinceCreation: timeSinceCreation ? `${timeSinceCreation}ms` : 'unknown',
+        });
+      }
+
+      // Retry механизм для обработки race condition на бэкенде
       // Максимум 2 попытки (1 основная + 1 повторная), чтобы не делать слишком много запросов
       type ApproveResult = Awaited<ReturnType<typeof api.auth.phoneApprovals.approve>>;
-      
+
       const approveWithRetry = async (
         attempt = 1,
         maxAttempts = 2, // Уменьшено с 3 до 2 попыток
@@ -195,7 +216,7 @@ export function useVerifyPhone(
           });
 
           // Проверяем на успешный ответ (200 или 204)
-          const isSuccess = 
+          const isSuccess =
             ('response' in result && result.response.ok) ||
             ('data' in result && result.data !== null && result.data !== undefined);
 
@@ -205,7 +226,8 @@ export function useVerifyPhone(
           }
 
           // Проверяем на ошибку 500 в ответе
-          const hasResponseError = 'response' in result && !result.response.ok && result.response.status === 500;
+          const hasResponseError =
+            'response' in result && !result.response.ok && result.response.status === 500;
           let hasErrorStatus500 = false;
           if ('error' in result && result.error) {
             const error = result.error;
@@ -228,10 +250,16 @@ export function useVerifyPhone(
           // Повторяем только при ошибке 500 и если не превышен лимит попыток
           if (
             attempt < maxAttempts &&
-            (error instanceof Error && error.message === 'Server error 500')
+            error instanceof Error &&
+            error.message === 'Server error 500'
           ) {
             const waitTime = 1500; // Фиксированная задержка 1.5 секунды вместо экспоненциальной
-            
+
+            if (process.env.NODE_ENV === 'development') {
+              console.log(
+                `[VerifyPhone] Попытка ${attempt} не удалась (500). Повтор через ${waitTime}ms (попытка ${attempt + 1}/${maxAttempts})`,
+              );
+            }
             await new Promise((resolve) => {
               setTimeout(resolve, waitTime);
             });
@@ -293,8 +321,8 @@ export function useVerifyPhone(
             // Игнорируем ошибки парсинга
           }
 
-          errorMessage = 
-            errorMessage.toLowerCase().includes('неверный код') || 
+          errorMessage =
+            errorMessage.toLowerCase().includes('неверный код') ||
             errorMessage.toLowerCase().includes('неправильный код')
               ? 'Код введен неверно'
               : 'Ошибка сервера. Попробуйте позже.';
@@ -310,7 +338,9 @@ export function useVerifyPhone(
 
       // Проверяем успешность approve
       const approveSuccessful =
-        ('data' in approveResult && approveResult.data !== null && approveResult.data !== undefined) ||
+        ('data' in approveResult &&
+          approveResult.data !== null &&
+          approveResult.data !== undefined) ||
         ('response' in approveResult && approveResult.response.ok);
 
       if (!approveSuccessful) {
@@ -426,12 +456,12 @@ export function useVerifyPhone(
       lastSubmittedCodeRef.current = null;
 
       // Проверяем тип ошибки для более точного сообщения
-      const isCorsError = 
+      const isCorsError =
         lowerErrorMessage.includes('cors') ||
         lowerErrorMessage.includes('blocked by cors') ||
-        lowerErrorMessage.includes('no \'access-control-allow-origin\'');
-      
-      const isNetworkError = 
+        lowerErrorMessage.includes("no 'access-control-allow-origin'");
+
+      const isNetworkError =
         lowerErrorMessage.includes('network') ||
         lowerErrorMessage.includes('сеть') ||
         lowerErrorMessage.includes('failed to fetch') ||

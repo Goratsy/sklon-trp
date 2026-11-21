@@ -1,6 +1,6 @@
 'use client';
 
-import { AuthError } from '@/shared/auth';
+import { AuthError } from '@/shared/store/auth';
 import { Button } from '@/shared/ui/button/button';
 import { Link } from '@/shared/ui/link/link';
 import { Typography } from '@/shared/ui/typography/typography';

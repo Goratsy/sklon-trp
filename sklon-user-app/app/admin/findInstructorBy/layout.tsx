@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Шаблон страницы поиска инструктора с фильтром и строкой поиска. Сценарий "Администратор – Поиск занятия или профиля инструктора"

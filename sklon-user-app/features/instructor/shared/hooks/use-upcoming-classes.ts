@@ -2,16 +2,30 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import type { LessonResponse } from '@/shared/api';
-
-import { getApiClient } from '@/shared/api';
-import { useAuth } from '@/shared/auth';
+import { api } from '@/shared/api';
+import { useAuth } from '@/shared/store/auth';
 
 import type { UpcomingClass } from '../components/upcoming-classes-list';
 
 /** Ответ API /api/lessons/future */
 type LessonsFutureResponse = {
-  items: LessonResponse[];
+  items: Array<{
+    id?: string;
+    instructor?: {
+      id?: string;
+      firstName?: string;
+      lastName?: string;
+    };
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+    resort?: {
+      name?: string;
+      meetingPlace?: string;
+    };
+    sport?: string;
+    instructionType?: string;
+  }>;
 };
 
 interface UseUpcomingClassesReturn {
@@ -106,13 +120,46 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
         return;
       }
 
-      // Вызываем API /api/lessons/future (не /api/orders/future)
-      const result = await getApiClient().get<{ 200: LessonsFutureResponse }>({
-        url: '/api/lessons/future',
-      });
+      const result = await api.lessons.getFuture();
 
       if ('error' in result && result.error) {
-        setError('Не удалось загрузить предстоящие занятия');
+        let errorMessage = 'Не удалось загрузить предстоящие занятия';
+
+        // Нормализуем ошибку для пользователя
+        if (typeof result.error === 'string') {
+          const lowerError = result.error.toLowerCase();
+          // Проверяем на сетевые ошибки
+          if (
+            lowerError.includes('network') ||
+            lowerError.includes('fetch') ||
+            lowerError.includes('cors') ||
+            lowerError.includes('сеть')
+          ) {
+            errorMessage = 'Ошибка сети. Проверьте подключение к интернету';
+          }
+          // Проверяем на ошибки сервера
+          else if (
+            lowerError.includes('server') ||
+            lowerError.includes('500') ||
+            lowerError.includes('сервер')
+          ) {
+            errorMessage = 'Ошибка сервера. Попробуйте позже';
+          } else {
+            errorMessage = result.error;
+          }
+        } else if (result.error && typeof result.error === 'object') {
+          const errorObj = result.error as Record<string, unknown>;
+          // Извлекаем сообщение из объекта ошибки
+          if ('detail' in errorObj && errorObj.detail) {
+            errorMessage = String(errorObj.detail);
+          } else if ('title' in errorObj && errorObj.title) {
+            errorMessage = String(errorObj.title);
+          } else if ('message' in errorObj && errorObj.message) {
+            errorMessage = String(errorObj.message);
+          }
+        }
+
+        setError(errorMessage);
         setClasses([]);
         return;
       }
@@ -154,6 +201,8 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
               })}`
             : '';
 
+        const tariff = item.instructionType === 'Child' ? 'Детский тариф' : 'Взрослый тариф';
+
         const studentPhotoUrl = item.instructor?.id
           ? `/api/users/${item.instructor.id}/photo`
           : '/placeholder-avatar.svg';
@@ -165,11 +214,11 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
           isVerified: item.status === 'WaitingForStart' || item.status === 'Started',
           meetingPlace: item.resort?.meetingPlace || 'Место встречи не указано',
           resort: item.resort?.name || 'Курорт не указан',
-          sport: 'Не указано', // В LessonResponse нет поля sport
+          sport: item.sport || 'Не указано',
           studentName: studentName || 'Клиент',
           studentPhotoUrl,
           studentsCount: 1,
-          tariff: 'Тариф',
+          tariff,
           time: formattedTime,
         };
       });

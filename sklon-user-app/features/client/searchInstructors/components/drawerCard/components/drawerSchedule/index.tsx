@@ -1,34 +1,35 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { FC } from 'react';
 
 import { ScheduleGrid } from '@/entities/common/schedule';
+import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
+import { timeLabels15min } from '@/features/common/schedule/helpers';
+import { useInstructorSchedule } from '@/features/common/schedule/hook';
 import { cn } from '@/shared/lib/utils';
 import { Button, Typography } from '@/shared/ui';
 
-import { mockDays, timeLabels15min } from './mock';
-
 interface DrawerScheduleProps {
   className?: string;
+  redirect: () => void;
+  shouldGetSchedule: boolean;
+  instructorId: number;
 }
 
-/**
- * Компонент для отображения расписания в drawer/sidebar
- * Использует интервал 15 минут
- */
-export const DrawerSchedule: FC<DrawerScheduleProps> = ({ className = '' }) => {
-  const router = useRouter();
+export const DrawerSchedule: FC<DrawerScheduleProps> = ({
+  className = '',
+  instructorId,
+  redirect,
+  shouldGetSchedule,
+}) => {
+  const { days, isLoading } = useInstructorSchedule({
+    enabled: shouldGetSchedule,
+    instructorId,
+    scheduleEnd,
+    scheduleStart,
+  });
 
-  const columnCount = mockDays.length;
-
-  const handleSchedule = () => {
-    router.push('/client/schedule?from=schedule');
-  };
-
-  const handleTariffs = () => {
-    router.push('/client/schedule?from=tariffs');
-  };
+  const columnCount = days.length;
 
   return (
     <div className={cn('overflow-hidden', className)}>
@@ -36,10 +37,11 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({ className = '' }) => {
         <Typography className="text-center mb-2.5" color="primary" variant="h2">
           Расписание
         </Typography>
+
         <div className="flex gap-[5px] px-[78px]">
           <Button
             className="bg-primary text-white text-[13px]"
-            onClick={handleSchedule}
+            onClick={redirect}
             size="md"
             variant="custom"
           >
@@ -47,7 +49,7 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({ className = '' }) => {
           </Button>
           <Button
             className="bg-white text-primary text-[13px] border border-secondary"
-            onClick={handleTariffs}
+            onClick={redirect}
             size="md"
             variant="custom"
           >
@@ -58,15 +60,24 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({ className = '' }) => {
 
       <div
         className="pl-2.5 pt-[15px] cursor-pointer duration-200 active:opacity-70"
-        onClick={handleSchedule}
+        onClick={redirect}
       >
         <div className="pointer-events-none">
-          <ScheduleGrid
-            columnCount={columnCount}
-            days={mockDays}
-            readonly
-            timeLabels={timeLabels15min}
-          />
+          {!isLoading && columnCount > 0 && (
+            <ScheduleGrid
+              className="max-h-full"
+              columnCount={columnCount}
+              days={days}
+              readonly
+              timeLabels={timeLabels15min}
+            />
+          )}
+
+          {!isLoading && columnCount === 0 && (
+            <div className="text-center">Не удолось загрузить расписание</div>
+          )}
+
+          {isLoading && <div className="text-center">Загрузка расписания...</div>}
         </div>
       </div>
     </div>

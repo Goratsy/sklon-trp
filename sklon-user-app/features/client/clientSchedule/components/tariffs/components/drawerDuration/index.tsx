@@ -4,6 +4,7 @@ import { Timer } from 'lucide-react';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
+import { DURATIONS } from '@/features/common/instructorForms/constants';
 import {
   Button,
   Drawer,
@@ -96,7 +97,7 @@ export const DrawerDuration = () => {
             </Typography>
 
             <div className="grid grid-cols-3 gap-2.5">
-              {[1, 1.5, 2, 3, 4, 5].map((value) => (
+              {DURATIONS.map((value) => (
                 <Button
                   className={`${value === localDuration ? 'bg-button-tertiary text-white' : 'bg-white text-secondary-foreground shadow-sm'}`}
                   key={value}

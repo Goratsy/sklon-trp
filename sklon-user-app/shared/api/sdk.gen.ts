@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiChatsGetUnreadData, GetApiChatsGetUnreadResponses, GetApiInstructorsByIdData, GetApiInstructorsByIdErrors, GetApiInstructorsByIdResponses, GetApiInstructorsSearchData, GetApiInstructorsSearchResponses, GetApiInstructorsTopData, GetApiInstructorsTopResponses, GetApiOrdersFutureData, GetApiOrdersFutureResponses, GetApiRatingsByUserIdData, GetApiRatingsByUserIdResponses, GetApiResortsData, GetApiResortsResponses, GetApiSportsData, GetApiSportsResponses, GetApiUsersByIdPhotoData, GetApiUsersByIdPhotoErrors, GetApiUsersCurrentData, GetApiUsersCurrentErrors, GetApiUsersCurrentResponses, PostApiAuthLoginClientData, PostApiAuthLoginClientErrors, PostApiAuthLoginClientResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogOutData, PostApiAuthLogOutErrors, PostApiAuthLogOutResponses, PostApiAuthPhoneApprovalsApproveData, PostApiAuthPhoneApprovalsApproveErrors, PostApiAuthPhoneApprovalsApproveResponses, PostApiAuthPhoneApprovalsCreateData, PostApiAuthPhoneApprovalsCreateResponses, PostApiAuthRefreshData, PostApiAuthRefreshResponses, PostApiAuthRegisterClientData, PostApiAuthRegisterClientErrors, PostApiAuthRegisterClientResponses, PostApiAuthRegisterData, PostApiAuthRegisterResponses, PostApiInstructorsFilterData, PostApiInstructorsFilterErrors, PostApiInstructorsFilterResponses, PostApiOrdersData, PostApiOrdersErrors, PostApiOrdersResponses } from './types.gen';
+import type { DeleteApiRatingsByIdData, DeleteApiRatingsByIdErrors, DeleteApiRatingsByIdResponses, DeleteApiScheduleByIdData, DeleteApiScheduleByIdErrors, DeleteApiScheduleByIdResponses, DeleteApiTemplatesByIdData, DeleteApiTemplatesByIdErrors, DeleteApiTemplatesByIdResponses, GetApiChatsGetUnreadData, GetApiChatsGetUnreadResponses, GetApiInstructorsByIdData, GetApiInstructorsByIdErrors, GetApiInstructorsByIdResponses, GetApiInstructorsByIdScheduleData, GetApiInstructorsByIdScheduleErrors, GetApiInstructorsByIdScheduleResponses, GetApiInstructorsByIdTariffsData, GetApiInstructorsByIdTariffsErrors, GetApiInstructorsByIdTariffsResponses, GetApiInstructorsSearchData, GetApiInstructorsSearchErrors, GetApiInstructorsSearchResponses, GetApiInstructorsTopData, GetApiInstructorsTopResponses, GetApiLessonsFutureData, GetApiLessonsFutureResponses, GetApiLessonsHistoryData, GetApiLessonsHistoryResponses, GetApiLessonsPendingData, GetApiLessonsPendingResponses, GetApiOrdersByIdData, GetApiOrdersByIdErrors, GetApiOrdersByIdResponses, GetApiRatingsByUserIdData, GetApiRatingsByUserIdErrors, GetApiRatingsByUserIdResponses, GetApiResortsData, GetApiResortsResponses, GetApiSchoolsByIdHeatMapData, GetApiSchoolsByIdHeatMapErrors, GetApiSchoolsByIdHeatMapResponses, GetApiSchoolsCurrentData, GetApiSchoolsCurrentErrors, GetApiSchoolsCurrentResponses, GetApiSchoolsData, GetApiSchoolsInstructorsData, GetApiSchoolsInstructorsErrors, GetApiSchoolsInstructorsResponses, GetApiSchoolsResponses, GetApiSportsData, GetApiSportsResponses, GetApiTemplatesCheckData, GetApiTemplatesCheckErrors, GetApiTemplatesCheckResponses, GetApiTemplatesInstructorByIdData, GetApiTemplatesInstructorByIdResponses, GetApiTemplatesSchoolByIdData, GetApiTemplatesSchoolByIdResponses, GetApiUsersByIdPhotoData, GetApiUsersByIdPhotoErrors, GetApiUsersCurrentData, GetApiUsersCurrentErrors, GetApiUsersCurrentResponses, PostApiAuthLoginClientData, PostApiAuthLoginClientErrors, PostApiAuthLoginClientResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogOutData, PostApiAuthLogOutErrors, PostApiAuthLogOutResponses, PostApiAuthPhoneApprovalsApproveData, PostApiAuthPhoneApprovalsApproveErrors, PostApiAuthPhoneApprovalsApproveResponses, PostApiAuthPhoneApprovalsCreateData, PostApiAuthPhoneApprovalsCreateResponses, PostApiAuthRefreshData, PostApiAuthRefreshResponses, PostApiAuthRegisterClientData, PostApiAuthRegisterClientErrors, PostApiAuthRegisterClientResponses, PostApiAuthRegisterData, PostApiAuthRegisterErrors, PostApiAuthRegisterResponses, PostApiInstructorsFilterData, PostApiInstructorsFilterErrors, PostApiInstructorsFilterResponses, PostApiOrdersData, PostApiOrdersErrors, PostApiOrdersResponses, PostApiRatingsData, PostApiRatingsErrors, PostApiRatingsResponses, PostApiScheduleData, PostApiScheduleErrors, PostApiScheduleResponses, PostApiTemplatesApplyData, PostApiTemplatesApplyErrors, PostApiTemplatesApplyResponses, PostApiTemplatesData, PostApiTemplatesErrors, PostApiTemplatesResponses, PutApiLessonsCancelPendingData, PutApiLessonsCancelPendingErrors, PutApiLessonsCancelPendingResponses, PutApiScheduleData, PutApiScheduleErrors, PutApiScheduleResponses, PutApiTariffsInstructorExcludedData, PutApiTariffsInstructorExcludedErrors, PutApiTariffsInstructorExcludedResponses, PutApiTariffsSchoolExcludedData, PutApiTariffsSchoolExcludedErrors, PutApiTariffsSchoolExcludedResponses, PutApiTemplatesData, PutApiTemplatesErrors, PutApiTemplatesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -78,7 +78,7 @@ export const postApiAuthPhoneApprovalsApprove = <ThrowOnError extends boolean = 
  * Зарегистрироваться как инструктор
  */
 export const postApiAuthRegister = <ThrowOnError extends boolean = false>(options: Options<PostApiAuthRegisterData, ThrowOnError>) => {
-    return (options.client ?? client).post<PostApiAuthRegisterResponses, unknown, ThrowOnError>({
+    return (options.client ?? client).post<PostApiAuthRegisterResponses, PostApiAuthRegisterErrors, ThrowOnError>({
         url: '/api/auth/register',
         ...options,
         headers: {
@@ -129,6 +129,530 @@ export const postApiAuthLogOut = <ThrowOnError extends boolean = false>(options?
 };
 
 /**
+ * Получить количество непрочитанных пользователем сообщений
+ */
+export const getApiChatsGetUnread = <ThrowOnError extends boolean = false>(options?: Options<GetApiChatsGetUnreadData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiChatsGetUnreadResponses, unknown, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/chats/getUnread',
+        ...options
+    });
+};
+
+/**
+ * Получить инструкторов топ-рейтинга
+ */
+export const getApiInstructorsTop = <ThrowOnError extends boolean = false>(options?: Options<GetApiInstructorsTopData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiInstructorsTopResponses, unknown, ThrowOnError>({
+        url: '/api/instructors/top',
+        ...options
+    });
+};
+
+/**
+ * Поиск по имени/фамилии
+ */
+export const getApiInstructorsSearch = <ThrowOnError extends boolean = false>(options: Options<GetApiInstructorsSearchData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiInstructorsSearchResponses, GetApiInstructorsSearchErrors, ThrowOnError>({
+        url: '/api/instructors/search',
+        ...options
+    });
+};
+
+/**
+ * Получить инструктора по Id
+ */
+export const getApiInstructorsById = <ThrowOnError extends boolean = false>(options: Options<GetApiInstructorsByIdData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiInstructorsByIdResponses, GetApiInstructorsByIdErrors, ThrowOnError>({
+        url: '/api/instructors/{id}',
+        ...options
+    });
+};
+
+/**
+ * Получить расписание инструктора
+ */
+export const getApiInstructorsByIdSchedule = <ThrowOnError extends boolean = false>(options: Options<GetApiInstructorsByIdScheduleData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiInstructorsByIdScheduleResponses, GetApiInstructorsByIdScheduleErrors, ThrowOnError>({
+        url: '/api/instructors/{id}/schedule',
+        ...options
+    });
+};
+
+/**
+ * Применить фильтр по инструкторам
+ */
+export const postApiInstructorsFilter = <ThrowOnError extends boolean = false>(options: Options<PostApiInstructorsFilterData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiInstructorsFilterResponses, PostApiInstructorsFilterErrors, ThrowOnError>({
+        url: '/api/instructors/filter',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Получить тарифы инструктора
+ */
+export const getApiInstructorsByIdTariffs = <ThrowOnError extends boolean = false>(options: Options<GetApiInstructorsByIdTariffsData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiInstructorsByIdTariffsResponses, GetApiInstructorsByIdTariffsErrors, ThrowOnError>({
+        url: '/api/instructors/{id}/tariffs',
+        ...options
+    });
+};
+
+/**
+ * Получить предстоящие занятия
+ */
+export const getApiLessonsFuture = <ThrowOnError extends boolean = false>(options?: Options<GetApiLessonsFutureData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiLessonsFutureResponses, unknown, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/lessons/future',
+        ...options
+    });
+};
+
+/**
+ * Получить историю занятий
+ */
+export const getApiLessonsHistory = <ThrowOnError extends boolean = false>(options?: Options<GetApiLessonsHistoryData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiLessonsHistoryResponses, unknown, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/lessons/history',
+        ...options
+    });
+};
+
+/**
+ * Получить занятия, ожидающие отзыва
+ */
+export const getApiLessonsPending = <ThrowOnError extends boolean = false>(options?: Options<GetApiLessonsPendingData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiLessonsPendingResponses, unknown, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/lessons/pending',
+        ...options
+    });
+};
+
+/**
+ * Отменить ожидание оценки для занятия
+ */
+export const putApiLessonsCancelPending = <ThrowOnError extends boolean = false>(options: Options<PutApiLessonsCancelPendingData, ThrowOnError>) => {
+    return (options.client ?? client).put<PutApiLessonsCancelPendingResponses, PutApiLessonsCancelPendingErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/lessons/cancel-pending',
+        ...options
+    });
+};
+
+/**
+ * Создать заказ(в том числе назначение своего ученика)
+ */
+export const postApiOrders = <ThrowOnError extends boolean = false>(options: Options<PostApiOrdersData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiOrdersResponses, PostApiOrdersErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/orders',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Получить заказ
+ */
+export const getApiOrdersById = <ThrowOnError extends boolean = false>(options: Options<GetApiOrdersByIdData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiOrdersByIdResponses, GetApiOrdersByIdErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/orders/{id}',
+        ...options
+    });
+};
+
+/**
+ * Получить оценки о пользователе(инструктор/клиент)
+ */
+export const getApiRatingsByUserId = <ThrowOnError extends boolean = false>(options: Options<GetApiRatingsByUserIdData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiRatingsByUserIdResponses, GetApiRatingsByUserIdErrors, ThrowOnError>({
+        url: '/api/ratings/{userId}',
+        ...options
+    });
+};
+
+/**
+ * Добавить оценку о занятии
+ */
+export const postApiRatings = <ThrowOnError extends boolean = false>(options: Options<PostApiRatingsData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiRatingsResponses, PostApiRatingsErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/ratings',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Удалить оценку
+ */
+export const deleteApiRatingsById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiRatingsByIdData, ThrowOnError>) => {
+    return (options.client ?? client).delete<DeleteApiRatingsByIdResponses, DeleteApiRatingsByIdErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/ratings/{id}',
+        ...options
+    });
+};
+
+/**
+ * Получить все курорты
+ */
+export const getApiResorts = <ThrowOnError extends boolean = false>(options?: Options<GetApiResortsData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiResortsResponses, unknown, ThrowOnError>({
+        url: '/api/resorts',
+        ...options
+    });
+};
+
+/**
+ * Удалить слот расписания
+ */
+export const deleteApiScheduleById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiScheduleByIdData, ThrowOnError>) => {
+    return (options.client ?? client).delete<DeleteApiScheduleByIdResponses, DeleteApiScheduleByIdErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/schedule/{id}',
+        ...options
+    });
+};
+
+/**
+ * Добавить слоты расписания
+ */
+export const postApiSchedule = <ThrowOnError extends boolean = false>(options: Options<PostApiScheduleData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiScheduleResponses, PostApiScheduleErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/schedule',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Редактировать слот расписания
+ */
+export const putApiSchedule = <ThrowOnError extends boolean = false>(options: Options<PutApiScheduleData, ThrowOnError>) => {
+    return (options.client ?? client).put<PutApiScheduleResponses, PutApiScheduleErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/schedule',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Получить все школы
+ */
+export const getApiSchools = <ThrowOnError extends boolean = false>(options?: Options<GetApiSchoolsData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiSchoolsResponses, unknown, ThrowOnError>({
+        url: '/api/schools',
+        ...options
+    });
+};
+
+/**
+ * Получить школу текущего пользователя
+ */
+export const getApiSchoolsCurrent = <ThrowOnError extends boolean = false>(options?: Options<GetApiSchoolsCurrentData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiSchoolsCurrentResponses, GetApiSchoolsCurrentErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/schools/current',
+        ...options
+    });
+};
+
+/**
+ * Получить инструкторов школы с фильтром
+ */
+export const getApiSchoolsInstructors = <ThrowOnError extends boolean = false>(options: Options<GetApiSchoolsInstructorsData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiSchoolsInstructorsResponses, GetApiSchoolsInstructorsErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/schools/instructors',
+        ...options
+    });
+};
+
+/**
+ * Получить тепловую карту школы
+ */
+export const getApiSchoolsByIdHeatMap = <ThrowOnError extends boolean = false>(options: Options<GetApiSchoolsByIdHeatMapData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiSchoolsByIdHeatMapResponses, GetApiSchoolsByIdHeatMapErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/schools/{id}/heatMap',
+        ...options
+    });
+};
+
+/**
+ * Получить виды спорта
+ */
+export const getApiSports = <ThrowOnError extends boolean = false>(options?: Options<GetApiSportsData, ThrowOnError>) => {
+    return (options?.client ?? client).get<GetApiSportsResponses, unknown, ThrowOnError>({
+        url: '/api/sports',
+        ...options
+    });
+};
+
+/**
+ * Обновить исключенные тарифы у инструктора
+ */
+export const putApiTariffsInstructorExcluded = <ThrowOnError extends boolean = false>(options: Options<PutApiTariffsInstructorExcludedData, ThrowOnError>) => {
+    return (options.client ?? client).put<PutApiTariffsInstructorExcludedResponses, PutApiTariffsInstructorExcludedErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/tariffs/instructor-excluded',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Обновить исключенные тарифы у школы
+ */
+export const putApiTariffsSchoolExcluded = <ThrowOnError extends boolean = false>(options: Options<PutApiTariffsSchoolExcludedData, ThrowOnError>) => {
+    return (options.client ?? client).put<PutApiTariffsSchoolExcludedResponses, PutApiTariffsSchoolExcludedErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/tariffs/school-excluded',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Создать шаблон расписания
+ */
+export const postApiTemplates = <ThrowOnError extends boolean = false>(options: Options<PostApiTemplatesData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiTemplatesResponses, PostApiTemplatesErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/templates',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Редактировать шаблон
+ */
+export const putApiTemplates = <ThrowOnError extends boolean = false>(options: Options<PutApiTemplatesData, ThrowOnError>) => {
+    return (options.client ?? client).put<PutApiTemplatesResponses, PutApiTemplatesErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/templates',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Получить шаблоны расписания для школы
+ */
+export const getApiTemplatesSchoolById = <ThrowOnError extends boolean = false>(options: Options<GetApiTemplatesSchoolByIdData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiTemplatesSchoolByIdResponses, unknown, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/templates/school/{id}',
+        ...options
+    });
+};
+
+/**
+ * Получить шаблоны расписания для инструктора
+ */
+export const getApiTemplatesInstructorById = <ThrowOnError extends boolean = false>(options: Options<GetApiTemplatesInstructorByIdData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiTemplatesInstructorByIdResponses, unknown, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/templates/instructor/{id}',
+        ...options
+    });
+};
+
+/**
+ * Применить шиблон для инструкторов
+ */
+export const postApiTemplatesApply = <ThrowOnError extends boolean = false>(options: Options<PostApiTemplatesApplyData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiTemplatesApplyResponses, PostApiTemplatesApplyErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/templates/apply',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Проверить шаблон на инструкторе
+ */
+export const getApiTemplatesCheck = <ThrowOnError extends boolean = false>(options: Options<GetApiTemplatesCheckData, ThrowOnError>) => {
+    return (options.client ?? client).get<GetApiTemplatesCheckResponses, GetApiTemplatesCheckErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/templates/check',
+        ...options
+    });
+};
+
+/**
+ * Удалить шаблон
+ */
+export const deleteApiTemplatesById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiTemplatesByIdData, ThrowOnError>) => {
+    return (options.client ?? client).delete<DeleteApiTemplatesByIdResponses, DeleteApiTemplatesByIdErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/templates/{id}',
+        ...options
+    });
+};
+
+/**
  * Получить текущего пользователя
  */
 export const getApiUsersCurrent = <ThrowOnError extends boolean = false>(options?: Options<GetApiUsersCurrentData, ThrowOnError>) => {
@@ -150,132 +674,6 @@ export const getApiUsersCurrent = <ThrowOnError extends boolean = false>(options
 export const getApiUsersByIdPhoto = <ThrowOnError extends boolean = false>(options: Options<GetApiUsersByIdPhotoData, ThrowOnError>) => {
     return (options.client ?? client).get<unknown, GetApiUsersByIdPhotoErrors, ThrowOnError>({
         url: '/api/users/{id}/photo',
-        ...options
-    });
-};
-
-/**
- * Получить инструкторов топ-рейтинга
- */
-export const getApiInstructorsTop = <ThrowOnError extends boolean = false>(options?: Options<GetApiInstructorsTopData, ThrowOnError>) => {
-    return (options?.client ?? client).get<GetApiInstructorsTopResponses, unknown, ThrowOnError>({
-        url: '/api/instructors/top',
-        ...options
-    });
-};
-
-/**
- * Поиск по имени/фамилии
- */
-export const getApiInstructorsSearch = <ThrowOnError extends boolean = false>(options: Options<GetApiInstructorsSearchData, ThrowOnError>) => {
-    return (options.client ?? client).get<GetApiInstructorsSearchResponses, unknown, ThrowOnError>({
-        url: '/api/instructors/search',
-        ...options
-    });
-};
-
-/**
- * Получить инструктора по Id
- */
-export const getApiInstructorsById = <ThrowOnError extends boolean = false>(options: Options<GetApiInstructorsByIdData, ThrowOnError>) => {
-    return (options.client ?? client).get<GetApiInstructorsByIdResponses, GetApiInstructorsByIdErrors, ThrowOnError>({
-        url: '/api/instructors/{id}',
-        ...options
-    });
-};
-
-/**
- * Применить фильтр по инструкторам
- */
-export const postApiInstructorsFilter = <ThrowOnError extends boolean = false>(options: Options<PostApiInstructorsFilterData, ThrowOnError>) => {
-    return (options.client ?? client).post<PostApiInstructorsFilterResponses, PostApiInstructorsFilterErrors, ThrowOnError>({
-        url: '/api/instructors/filter',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
-        }
-    });
-};
-
-/**
- * Получить предстоящие занятия
- */
-export const getApiOrdersFuture = <ThrowOnError extends boolean = false>(options?: Options<GetApiOrdersFutureData, ThrowOnError>) => {
-    return (options?.client ?? client).get<GetApiOrdersFutureResponses, unknown, ThrowOnError>({
-        security: [
-            {
-                scheme: 'bearer',
-                type: 'http'
-            }
-        ],
-        url: '/api/orders/future',
-        ...options
-    });
-};
-
-/**
- * Создать заказ
- */
-export const postApiOrders = <ThrowOnError extends boolean = false>(options: Options<PostApiOrdersData, ThrowOnError>) => {
-    return (options.client ?? client).post<PostApiOrdersResponses, PostApiOrdersErrors, ThrowOnError>({
-        security: [
-            {
-                scheme: 'bearer',
-                type: 'http'
-            }
-        ],
-        url: '/api/orders',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
-        }
-    });
-};
-
-/**
- * Получить количество непрочитанных пользователем сообщений
- */
-export const getApiChatsGetUnread = <ThrowOnError extends boolean = false>(options?: Options<GetApiChatsGetUnreadData, ThrowOnError>) => {
-    return (options?.client ?? client).get<GetApiChatsGetUnreadResponses, unknown, ThrowOnError>({
-        security: [
-            {
-                scheme: 'bearer',
-                type: 'http'
-            }
-        ],
-        url: '/api/chats/getUnread',
-        ...options
-    });
-};
-
-/**
- * Получить все курорты
- */
-export const getApiResorts = <ThrowOnError extends boolean = false>(options?: Options<GetApiResortsData, ThrowOnError>) => {
-    return (options?.client ?? client).get<GetApiResortsResponses, unknown, ThrowOnError>({
-        url: '/api/resorts',
-        ...options
-    });
-};
-
-/**
- * Получить виды спорта
- */
-export const getApiSports = <ThrowOnError extends boolean = false>(options?: Options<GetApiSportsData, ThrowOnError>) => {
-    return (options?.client ?? client).get<GetApiSportsResponses, unknown, ThrowOnError>({
-        url: '/api/sports',
-        ...options
-    });
-};
-
-/**
- * Получить оценки о пользователе
- */
-export const getApiRatingsByUserId = <ThrowOnError extends boolean = false>(options: Options<GetApiRatingsByUserIdData, ThrowOnError>) => {
-    return (options.client ?? client).get<GetApiRatingsByUserIdResponses, unknown, ThrowOnError>({
-        url: '/api/ratings/{userId}',
         ...options
     });
 };

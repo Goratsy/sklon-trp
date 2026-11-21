@@ -1,7 +1,7 @@
 'use client';
 
 import { InstructorTemplates } from '@/features/instructor/pages/schedule/templates';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница шаблонов расписания инструктора

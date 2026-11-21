@@ -1,85 +1,98 @@
-import { InstructorMdCardData } from '@/entities/instructor/card/instructor-md-card';
+import { InstructorFilterMappedResponse } from './searchInstructor.types';
 
-export const mockInstructors: InstructorMdCardData[] = [
+export const mockInstructors: InstructorFilterMappedResponse[] = [
   {
-    category: 'Профессионал',
     description:
-      'Опыт 15 лет. Сертифицированный инструктор ISIA. Специализируюсь на технике карвинга и фрирайде.',
-    imageUrl: 'https://cataas.com/cat',
-    name: 'Александр Петров',
-    numberReviews: 127,
-    rating: 4.9,
-    sport: 'Горные лыжи',
-  },
-  {
-    category: 'Эксперт',
-    description:
-      'Учу кататься с нуля и помогаю улучшить технику продвинутым райдерам. Люблю фристайл и фрирайд.',
-    imageUrl: 'https://cataas.com/cat',
-    name: 'Мария Сидорова',
-    numberReviews: 89,
-    rating: 5,
-    sport: 'Сноуборд',
-  },
-  {
-    category: 'Мастер',
-    description:
-      'Инструктор для детей и взрослых. Индивидуальный подход к каждому ученику. Работаю в горах 10 лет.',
-    imageUrl: 'https://cataas.com/cat',
-    name: 'Иван Козлов',
-    numberReviews: 203,
-    rating: 4.7,
-    sport: 'Горные лыжи',
-  },
-  {
-    category: 'Профессионал',
-    description:
-      'Эксперт по женскому сноуборду. Помогаю преодолеть страх и освоить трюки на сноуборде.',
-    imageUrl: 'https://cataas.com/cat',
-    name: 'Елена Морозова',
-    numberReviews: 65,
+      'Опытный инструктор с 10-летним стажем, специализируется на индивидуальном подходе к каждому ученику.',
+    firstName: 'Алексей',
+    imageURL: 'https://cataas.com/cat',
+    instructorId: 51,
+    lastName: 'Иванов',
     rating: 4.8,
-    sport: 'Сноуборд',
+    reviewsCount: 127,
+    slotEnd: '2024-01-15T17:00:00',
+    slotStart: '2024-01-15T09:00:00',
+    sports: ['йога', 'пилатес', 'стретчинг'],
+    tariffs: ['Разовое занятие', 'Абонемент на 8 занятий', 'Индивидуальная тренировка'],
   },
   {
-    category: 'Эксперт',
+    description: 'Мастер спорта по плаванию, готовит к соревнованиям и обучает взрослых с нуля.',
+    firstName: 'Мария',
+    imageURL: 'https://cataas.com/cat',
+    instructorId: 2,
+    lastName: 'Петрова',
+    rating: 4.9,
+    reviewsCount: 89,
+    slotEnd: '2024-01-15T20:00:00',
+    slotStart: '2024-01-15T08:00:00',
+    sports: ['плавание', 'аквааэробика'],
+    tariffs: ['Групповое занятие', 'Персональная тренировка', 'Детская группа'],
+  },
+  {
     description:
-      'Специалист по спортивным дисциплинам. Готовлю к соревнованиям. Опыт работы с детскими группами.',
-    imageUrl: 'https://cataas.com/cat',
-    name: 'Дмитрий Волков',
-    numberReviews: 42,
+      'Сертифицированный тренер по кроссфиту и тяжелой атлетике, помогает достигать спортивных целей.',
+    firstName: 'Дмитрий',
+    imageURL: 'https://cataas.com/cat',
+    instructorId: 3,
+    lastName: 'Сидоров',
+    rating: 4.7,
+    reviewsCount: 203,
+    slotEnd: '2024-01-15T22:00:00',
+    slotStart: '2024-01-15T06:00:00',
+    sports: ['кроссфит', 'тяжелая атлетика', 'функциональный тренинг'],
+    tariffs: ['Вводная тренировка', 'Месячный абонемент', 'Тренировка в паре'],
+  },
+  {
+    description: 'Инструктор по боевым искусствам с черным поясом, преподает для детей и взрослых.',
+    firstName: 'Ольга',
+    imageURL: 'https://cataas.com/cat',
+    instructorId: 4,
+    lastName: 'Кузнецова',
     rating: 4.6,
-    sport: 'Горные лыжи',
+    reviewsCount: 56,
+    slotEnd: '2024-01-15T19:00:00',
+    slotStart: '2024-01-15T10:00:00',
+    sports: ['карате', 'дзюдо', 'самозащита'],
+    tariffs: ['Пробное занятие', 'Абонемент на 12 занятий', 'Семейная скидка'],
   },
   {
-    category: 'Новичок',
-    description:
-      'Молодой энергичный инструктор. Обучу основам катания на сноуборде за несколько занятий.',
-    imageUrl: 'https://cataas.com/cat',
-    name: 'Анна Новикова',
-    numberReviews: 18,
+    description: 'Профессиональный танцор и хореограф, преподает различные стили танцев.',
+    firstName: 'Артем',
+    imageURL: 'https://cataas.com/cat',
+    instructorId: 5,
+    lastName: 'Васильев',
     rating: 4.5,
-    sport: 'Сноуборд',
+    reviewsCount: 78,
+    slotEnd: '2024-01-15T21:00:00',
+    slotStart: '2024-01-15T12:00:00',
+    sports: ['латиноамериканские танцы', 'хип-хоп', 'современные танцы'],
+    tariffs: ['Индивидуальный урок', 'Групповые занятия', 'Постановка свадебного танца'],
+  },
+  {
+    description: 'Инструктор по горным лыжам и сноуборду, работает на склонах Альп и Кавказа.',
+    firstName: 'Екатерина',
+    imageURL: 'https://cataas.com/cat',
+    instructorId: 6,
+    lastName: 'Морозова',
+    rating: 4.9,
+    reviewsCount: 142,
+    slotEnd: '2024-01-15T15:00:00',
+    slotStart: '2024-01-15T07:00:00',
+    sports: ['горные лыжи', 'сноуборд', 'фрирайд'],
+    tariffs: ['Дневной курс', 'Недельный курс', 'Индивидуальное сопровождение'],
+  },
+  {
+    description:
+      'Сертифицированный инструктор по скалолазанию и альпинизму, проводит занятия в зале и на природе.',
+    firstName: 'Игорь',
+    imageURL: 'https://cataas.com/cat',
+    instructorId: 7,
+    lastName: 'Николаев',
+    rating: 4.8,
+    reviewsCount: 91,
+    slotEnd: '2024-01-15T23:00:00',
+    slotStart: '2024-01-15T14:00:00',
+    sports: ['скалолазание', 'альпинизм', 'виа феррата'],
+    tariffs: ['Вводное занятие', 'Курс для начинающих', 'Выезд на скалы'],
   },
 ];
-
-export const mockDates: Date[] = Array.from({ length: 14 }, (_, i) => {
-  const date = new Date(2026, 0, 21); // 21 января 2026
-  date.setDate(date.getDate() + i);
-  return date;
-});
-
-export const formatDateToDisplay = (date: Date): string => {
-  return date.toLocaleDateString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-  });
-};
-
-export const formatDateToFull = (date: Date): string => {
-  return date.toLocaleDateString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
-};

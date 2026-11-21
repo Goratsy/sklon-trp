@@ -1,5 +1,5 @@
 import { InstructorDashboard } from '@/features/instructor';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница дашборда инструктора

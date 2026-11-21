@@ -44,7 +44,8 @@ const convertHeatScheduleToSchedule = (heatDays: HeatScheduleDay[]): ScheduleDay
 
 function Schedule({ onEditModeChange }: ScheduleProps) {
   const router = useRouter();
-  const [days] = React.useState<HeatScheduleDay[]>(() => structuredClone(heatMapDays));
+  // const [days, setDays] = React.useState<HeatScheduleDay[]>(() => structuredClone(heatMapDays));
+  const days = React.useState<HeatScheduleDay[]>(() => structuredClone(heatMapDays))[0];
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isOpenSlotsModalOpen, setIsOpenSlotsModalOpen] = React.useState(false);
   const [slotsModalMode, setSlotsModalMode] = React.useState<'open' | 'close'>('open');
@@ -122,7 +123,6 @@ function Schedule({ onEditModeChange }: ScheduleProps) {
           }}
           open={isOpenSlotsModalOpen}
           selectedSlots={selectedSlots}
-          showInstructorSelect
           timeLabels={timeLabels15min}
         />
       )}

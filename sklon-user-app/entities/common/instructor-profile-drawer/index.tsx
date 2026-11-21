@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation';
 import { FC, ReactNode } from 'react';
 
-import { useUser } from '@/shared/auth';
+import { useUser } from '@/shared/store/auth';
 
 import { AdminProfileDrawer } from './adminDrawer';
 import { ClientProfileDrawer } from './clientDrawer';

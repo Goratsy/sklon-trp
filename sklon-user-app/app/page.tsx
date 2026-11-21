@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { useAuth } from '@/shared/auth';
+import { useAuth } from '@/shared/store/auth';
 
 /**
  * Главная страница приложения

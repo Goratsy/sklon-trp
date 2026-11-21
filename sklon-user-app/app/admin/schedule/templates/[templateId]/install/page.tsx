@@ -1,7 +1,7 @@
 'use client';
 
 import { AdminTemplateInstall } from '@/features/admin/adminSchedule/components/schedule/templates/template-install';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница установки шаблона расписания админа

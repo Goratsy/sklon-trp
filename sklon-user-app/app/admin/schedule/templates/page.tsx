@@ -1,5 +1,5 @@
 import { AdminTemplates } from '@/features/admin/adminSchedule/components/schedule/templates';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница шаблонов расписания админа

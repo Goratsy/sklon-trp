@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-import { AuthError } from '@/shared/auth';
+import { AuthError } from '@/shared/store/auth';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 import { Button } from '@/shared/ui/button/button';
 import { Typography } from '@/shared/ui/typography/typography';
@@ -26,14 +26,10 @@ export function VerifyPhoneForm() {
   const [otp, setOtp] = useState('');
   const isSubmittingRef = useRef(false);
 
-  const {
-    canVerify,
-    error,
-    handleResend,
-    handleVerify,
-    isLoading,
-    isSendingSms,
-  } = useVerifyPhone(phoneNumber, flow);
+  const { canVerify, error, handleResend, handleVerify, isLoading, isSendingSms } = useVerifyPhone(
+    phoneNumber,
+    flow,
+  );
 
   /**
    * Обработчик подтверждения кода

@@ -1,46 +1,39 @@
 'use client';
 
-import { Info, Plus, Trash2 } from 'lucide-react';
+import { FilePen, Info, Plus, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
+import { timeLabels15min } from '@/features/instructor/pages/schedule/mock';
 import { ScheduleInstructionModal } from '@/features/instructor/pages/schedule/schedule-instruction-modal';
-import { TemplateFormDrawerContent } from '@/features/instructor/pages/schedule/templates';
-import EditIcon from '@/public/reactSVG/Edit';
-import { Button, Drawer, Typography } from '@/shared/ui';
+import {
+  Button,
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  Input,
+  InstructorSelect,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Typography,
+} from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 interface Template {
   id: string;
   name: string;
-  items?: { startTime: string; endTime: string }[];
-  selectedInstructorIds?: string[];
 }
 
 interface Period {
   id: string;
+  date: string;
   startTime: string;
   endTime: string;
-}
-
-const ADMIN_TEMPLATES_STORAGE_KEY = 'admin-schedule-templates';
-
-const defaultTemplates: Template[] = [
-  { id: '1', items: [{ endTime: '11:00', startTime: '09:00' }], name: 'Высокий сезон' },
-  { id: '2', items: [{ endTime: '11:00', startTime: '09:00' }], name: 'Полный день' },
-];
-
-function loadTemplatesFromStorage(): Template[] {
-  if (globalThis.window === undefined) return defaultTemplates;
-  try {
-    const raw = localStorage.getItem(ADMIN_TEMPLATES_STORAGE_KEY);
-    if (!raw) return defaultTemplates;
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? parsed : defaultTemplates;
-  } catch {
-    return defaultTemplates;
-  }
 }
 
 // Моковые данные для инструкторов
@@ -60,8 +53,6 @@ const mockInstructors = [
 export function AdminTemplates(): React.JSX.Element {
   const router = useRouter();
 
-  // Инициализируем константой, чтобы сервер и клиент совпадали при гидрации; из localStorage — после монтирования
-  const [templates, setTemplates] = React.useState<Template[]>(defaultTemplates);
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = React.useState(false);
   const [templateName, setTemplateName] = React.useState('');
@@ -70,76 +61,75 @@ export function AdminTemplates(): React.JSX.Element {
   const [mounted, setMounted] = React.useState(false);
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
-  const [saveError, setSaveError] = React.useState<string | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = React.useState<string | null>(null);
 
-  const formatTimeForSelect = React.useCallback((timeStr: string): string => {
-    if (!timeStr) return '08:00';
-    if (/^\d{2}:\d{2}$/.test(timeStr)) return timeStr;
-    const match = timeStr.match(/^(\d{2}):(\d{2})/);
-    if (match) return `${match[1]}:${match[2]}`;
-    return '08:00';
+  // Получаем сегодняшнюю дату в формате DD.MM.YYYY
+  const getTodayDate = React.useCallback(() => {
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const year = today.getFullYear();
+    return `${day}.${month}.${year}`;
   }, []);
+
+  // Генерируем список дат на ближайшие 60 дней в формате DD.MM.YYYY
+  const generateDateOptions = React.useCallback(() => {
+    const dates: string[] = [];
+    const today = new Date();
+    for (let i = 0; i < 60; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      dates.push(`${day}.${month}.${year}`);
+    }
+    return dates;
+  }, []);
+
+  const dateOptions = React.useMemo(() => generateDateOptions(), [generateDateOptions]);
 
   React.useEffect(() => setMounted(true), []);
-
-  // После гидрации подставляем шаблоны из localStorage (избегаем hydration mismatch)
-  React.useEffect(() => {
-    setTemplates(loadTemplatesFromStorage());
-  }, []);
-
-  const isFirstTemplatesSyncRef = React.useRef(true);
-  React.useEffect(() => {
-    if (isFirstTemplatesSyncRef.current) {
-      isFirstTemplatesSyncRef.current = false;
-      return;
-    }
-    try {
-      localStorage.setItem(ADMIN_TEMPLATES_STORAGE_KEY, JSON.stringify(templates));
-    } catch {
-      // ignore
-    }
-  }, [templates]);
 
   const handleInfoClick = React.useCallback(() => {
     setIsInstructionModalOpen(true);
   }, []);
 
-  const openEdit = React.useCallback((template: Template) => {
+  const templates: Template[] = [
+    { id: '1', name: 'Высокий сезон' },
+    { id: '2', name: 'Полный день' },
+  ];
+
+  const openEdit = (template: Template) => {
+    // Закрываем модалку подтверждения, если она была открыта
     setIsConfirmDialogOpen(false);
-    setSaveError(null);
     setTemplateName(template.name);
-    setSelectedInstructorIds(template.selectedInstructorIds ?? []);
-    const items = template.items?.length
-      ? template.items
-      : [{ endTime: '11:00', startTime: '09:00' }];
-    setPeriods(
-      items.map((it, i) => ({
-        endTime: formatTimeForSelect(it.endTime),
-        id: String(Date.now() + i),
-        startTime: formatTimeForSelect(it.startTime),
-      })),
-    );
+    setSelectedInstructorIds([]);
+    setPeriods([{ date: '18.01.2026', endTime: '11:00', id: '1', startTime: '09:00' }]);
     setEditingId(template.id);
     setIsCreatingNew(false);
-  }, [formatTimeForSelect]);
+  };
 
   const handleAddTemplate = React.useCallback(() => {
+    // Закрываем модалку подтверждения, если она была открыта
     setIsConfirmDialogOpen(false);
-    setSaveError(null);
     setTemplateName('');
     setSelectedInstructorIds([]);
-    setPeriods([{ endTime: '11:00', id: String(Date.now()), startTime: '09:00' }]);
+    setPeriods([{ date: getTodayDate(), endTime: '11:00', id: '1', startTime: '09:00' }]);
     setIsCreatingNew(true);
     setEditingId('new');
-  }, []);
+  }, [getTodayDate]);
 
   const handleAddPeriod = React.useCallback(() => {
     setPeriods((prev) => [
       ...prev,
-      { endTime: '11:00', id: String(Date.now()), startTime: '09:00' },
+      {
+        date: getTodayDate(),
+        endTime: '11:00',
+        id: String(Date.now()),
+        startTime: '09:00',
+      },
     ]);
-  }, []);
+  }, [getTodayDate]);
 
   const handleRemovePeriod = React.useCallback((periodId: string) => {
     setPeriods((prev) => prev.filter((p) => p.id !== periodId));
@@ -153,61 +143,8 @@ export function AdminTemplates(): React.JSX.Element {
   );
 
   const handleSave = React.useCallback(() => {
-    if (!templateName.trim()) {
-      setSaveError('Введите название шаблона');
-      return;
-    }
-    if (periods.length === 0) {
-      setSaveError('Добавьте хотя бы один период времени');
-      return;
-    }
-    for (const period of periods) {
-      const start = period.startTime.split(':').map(Number);
-      const end = period.endTime.split(':').map(Number);
-      const startMinutes = start[0] * 60 + start[1];
-      const endMinutes = end[0] * 60 + end[1];
-      if (startMinutes >= endMinutes) {
-        setSaveError('Время начала должно быть меньше времени окончания');
-        return;
-      }
-    }
-    setSaveError(null);
-    const items = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
-    if (isCreatingNew) {
-      setTemplates((prev) => [
-        ...prev,
-        { id: String(Date.now()), items, name: templateName.trim() },
-      ]);
-    } else if (editingId && editingId !== 'new') {
-      setTemplates((prev) =>
-        prev.map((t) =>
-          t.id === editingId ? { ...t, items, name: templateName.trim() } : t,
-        ),
-      );
-    }
     setEditingId(null);
     setIsCreatingNew(false);
-    setTemplateName('');
-    setPeriods([]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedInstructorIds used when building template object
-  }, [templateName, periods, selectedInstructorIds, isCreatingNew, editingId]);
-
-  const handleDeleteClick = React.useCallback((id: string) => {
-    setDeleteConfirmId(id);
-  }, []);
-
-  const handleDeleteConfirm = React.useCallback(() => {
-    if (!deleteConfirmId) return;
-    setTemplates((prev) => prev.filter((t) => t.id !== deleteConfirmId));
-    if (editingId === deleteConfirmId) {
-      setEditingId(null);
-      setIsCreatingNew(false);
-    }
-    setDeleteConfirmId(null);
-  }, [deleteConfirmId, editingId]);
-
-  const handleDeleteCancel = React.useCallback(() => {
-    setDeleteConfirmId(null);
   }, []);
 
   const handleCloseClick = React.useCallback(() => {
@@ -258,30 +195,15 @@ export function AdminTemplates(): React.JSX.Element {
             >
               <Typography weight="medium">{t.name}</Typography>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  aria-label="Редактировать"
-                  className="size-8 flex items-center justify-center rounded-md text-black"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openEdit(t);
-                  }}
-                  type="button"
-                >
-                  <EditIcon className="size-5" />
-                </button>
-                <button
-                  aria-label="Удалить"
-                  className="size-8 flex items-center justify-center rounded-md text-destructive"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteClick(t.id);
-                  }}
-                  type="button"
-                >
-                  <Trash2 className="size-5" />
-                </button>
-              </div>
+              <button
+                className="size-8 flex items-center justify-center rounded-md text-black shrink-0"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openEdit(t);
+                }}
+              >
+                <FilePen className="size-5" />
+              </button>
             </div>
           ))}
         </div>
@@ -317,23 +239,114 @@ export function AdminTemplates(): React.JSX.Element {
             }}
             open
           >
-            <TemplateFormDrawerContent
-              instructorSelect={{
-                instructors: mockInstructors,
-                onSelectionChange: setSelectedInstructorIds,
-                selectedInstructorIds,
-              }}
-              isCreatingNew={isCreatingNew}
-              onAddPeriod={handleAddPeriod}
-              onCloseClick={handleCloseClick}
-              onPeriodChange={handlePeriodChange}
-              onRemovePeriod={handleRemovePeriod}
-              onSave={handleSave}
-              onTemplateNameChange={setTemplateName}
-              periods={periods}
-              saveError={saveError}
-              templateName={templateName}
-            />
+            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
+              <DrawerTitle className="sr-only">
+                {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
+              </DrawerTitle>
+              <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
+                <Typography className="text-center" variant="h3">
+                  {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
+                </Typography>
+                <button
+                  className="absolute right-0 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                  onClick={handleCloseClick}
+                  type="button"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-4">
+                <div>
+                  <Label>Название</Label>
+                  <Input
+                    onChange={(e) => setTemplateName(e.target.value)}
+                    placeholder="Введите название шаблона"
+                    value={templateName}
+                  />
+                </div>
+
+                {/* Поле выбора инструкторов */}
+                <div className="flex items-center justify-between">
+                  <Label className="text-[14px] font-normal">Инструкторы</Label>
+                  <InstructorSelect
+                    instructors={mockInstructors}
+                    onSelectionChange={setSelectedInstructorIds}
+                    selectedInstructorIds={selectedInstructorIds}
+                  />
+                </div>
+
+                {periods.map((p) => (
+                  <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
+                    {['date', 'startTime', 'endTime'].map((field) => (
+                      <div className="flex justify-between items-center" key={field}>
+                        <Label>
+                          {field === 'date'
+                            ? 'Дата'
+                            : field === 'startTime'
+                              ? 'Начало промежутка'
+                              : 'Конец промежутка'}
+                        </Label>
+
+                        <Select
+                          onValueChange={(value) =>
+                            handlePeriodChange(p.id, field as keyof Period, value)
+                          }
+                          value={(p as unknown as Record<string, string>)[field]}
+                        >
+                          <SelectTrigger className="h-8 text-[13px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {field === 'date'
+                              ? dateOptions.map((date) => (
+                                  <SelectItem key={date} value={date}>
+                                    {date}
+                                  </SelectItem>
+                                ))
+                              : timeLabels15min.map((t) => (
+                                  <SelectItem key={t} value={t}>
+                                    {t}
+                                  </SelectItem>
+                                ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ))}
+
+                    <div className="pt-2 flex justify-center">
+                      <Button
+                        className="w-auto px-8 rounded-md"
+                        onClick={() => handleRemovePeriod(p.id)}
+                        size="md"
+                        variant="delete"
+                      >
+                        Удалить
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="flex justify-center">
+                  <Button
+                    className="bg-button-blue text-white hover:opacity-90 w-auto"
+                    onClick={handleAddPeriod}
+                    size="md"
+                    variant="custom"
+                  >
+                    <span>Добавить период</span>
+                    <Plus className="size-5 ml-1" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Кнопка Сохранить */}
+              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
+                <Button className="w-full" onClick={handleSave} size="default" variant="orange">
+                  Сохранить
+                </Button>
+              </div>
+            </DrawerContent>
           </Drawer>
 
           {/* Модальное окно подтверждения выхода */}
@@ -407,66 +420,6 @@ export function AdminTemplates(): React.JSX.Element {
                 document.body,
               )}
             </>
-          )}
-        </>
-      )}
-
-      {/* Диалог подтверждения удаления */}
-      {deleteConfirmId && mounted && (
-        <>
-          <style>{`
-            [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-              pointer-events: none !important;
-            }
-          `}</style>
-          {createPortal(
-            <div
-              className="fixed inset-0 z-[10001] flex items-center justify-center p-4"
-              onClick={handleDeleteCancel}
-              style={{ pointerEvents: 'auto' }}
-            >
-              <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-              <div
-                className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-                style={{ pointerEvents: 'auto' }}
-              >
-                <Typography
-                  className="text-center"
-                  color="black"
-                  size="title"
-                  variant="p"
-                  weight="medium"
-                >
-                  Удалить шаблон «{templates.find((t) => t.id === deleteConfirmId)?.name ?? ''}»?
-                </Typography>
-                <div className="-mx-6 -mb-6 mt-4 flex border-t border-secondary">
-                  <button
-                    className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      handleDeleteConfirm();
-                    }}
-                    type="button"
-                  >
-                    Удалить
-                  </button>
-                  <button
-                    className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      handleDeleteCancel();
-                    }}
-                    type="button"
-                  >
-                    Отмена
-                  </button>
-                </div>
-              </div>
-            </div>,
-            document.body,
           )}
         </>
       )}

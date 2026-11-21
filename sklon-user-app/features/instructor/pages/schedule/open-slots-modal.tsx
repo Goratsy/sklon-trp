@@ -6,8 +6,8 @@ import { createPortal } from 'react-dom';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
-import { useAuth } from '@/shared/auth';
 import { instructorApi, scheduleApi } from '@/shared/network/instructor';
+import { useAuth } from '@/shared/store/auth';
 import {
   Button,
   Drawer,
@@ -814,7 +814,8 @@ export function OpenSlotsModal({
       </Drawer>
 
       {/* Модальное окно подтверждения выхода */}
-      {isConfirmDialogOpen && mounted &&
+      {isConfirmDialogOpen &&
+        mounted &&
         createPortal(
           <div
             className="fixed inset-0 z-[10001] flex items-center justify-center p-4"

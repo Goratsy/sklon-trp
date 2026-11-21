@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { InstructorSchedule } from '@/features/admin/findInstructorBy/schedule';
-import { ProtectedRoute, useIsClosedInstructor } from '@/shared/auth';
+import { ProtectedRoute, useIsClosedInstructor } from '@/shared/store/auth';
 
 /**
  * Компонент для обработки параметров запроса и определения типа инструктора

@@ -1,7 +1,7 @@
 'use client';
 
 import { InstructorCart } from '@/features/instructor/pages/schedule/cart';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница корзины заказа инструктора

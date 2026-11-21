@@ -38,32 +38,41 @@ export function InstructorSelect({
 
   // Проверка, все ли инструкторы выбраны
   const allSelected = React.useMemo(() => {
-    return filteredInstructors.length > 0 && filteredInstructors.every((inst) => selectedInstructorIds.includes(inst.id));
+    return (
+      filteredInstructors.length > 0 &&
+      filteredInstructors.every((inst) => selectedInstructorIds.includes(inst.id))
+    );
   }, [filteredInstructors, selectedInstructorIds]);
 
   // Обработчик выбора/снятия всех инструкторов
-  const handleSelectAll = React.useCallback((checked: boolean) => {
-    if (checked) {
-      // Добавляем всех отфильтрованных инструкторов
-      const filteredIds = filteredInstructors.map((inst) => inst.id);
-      const newSelection = [...new Set([...selectedInstructorIds, ...filteredIds])];
-      onSelectionChange(newSelection);
-    } else {
-      // Убираем всех отфильтрованных инструкторов
-      const filteredIds = new Set(filteredInstructors.map((inst) => inst.id));
-      const newSelection = selectedInstructorIds.filter((id) => !filteredIds.has(id));
-      onSelectionChange(newSelection);
-    }
-  }, [filteredInstructors, selectedInstructorIds, onSelectionChange]);
+  const handleSelectAll = React.useCallback(
+    (checked: boolean) => {
+      if (checked) {
+        // Добавляем всех отфильтрованных инструкторов
+        const filteredIds = filteredInstructors.map((inst) => inst.id);
+        const newSelection = [...new Set([...selectedInstructorIds, ...filteredIds])];
+        onSelectionChange(newSelection);
+      } else {
+        // Убираем всех отфильтрованных инструкторов
+        const filteredIds = new Set(filteredInstructors.map((inst) => inst.id));
+        const newSelection = selectedInstructorIds.filter((id) => !filteredIds.has(id));
+        onSelectionChange(newSelection);
+      }
+    },
+    [filteredInstructors, selectedInstructorIds, onSelectionChange],
+  );
 
   // Обработчик выбора/снятия отдельного инструктора
-  const handleToggleInstructor = React.useCallback((instructorId: string, checked: boolean) => {
-    if (checked) {
-      onSelectionChange([...selectedInstructorIds, instructorId]);
-    } else {
-      onSelectionChange(selectedInstructorIds.filter((id) => id !== instructorId));
-    }
-  }, [selectedInstructorIds, onSelectionChange]);
+  const handleToggleInstructor = React.useCallback(
+    (instructorId: string, checked: boolean) => {
+      if (checked) {
+        onSelectionChange([...selectedInstructorIds, instructorId]);
+      } else {
+        onSelectionChange(selectedInstructorIds.filter((id) => id !== instructorId));
+      }
+    },
+    [selectedInstructorIds, onSelectionChange],
+  );
 
   // Форматирование текста для триггера
   const triggerText = React.useMemo(() => {
@@ -73,7 +82,7 @@ export function InstructorSelect({
     }
     const lastDigit = count % 10;
     const lastTwoDigits = count % 100;
-    
+
     let word = 'человек';
     if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
       word = 'человек';
@@ -82,7 +91,7 @@ export function InstructorSelect({
     } else if (lastDigit >= 2 && lastDigit <= 4) {
       word = 'человека';
     }
-    
+
     return `Выбрано ${count} ${word}`;
   }, [selectedInstructorIds.length]);
 
