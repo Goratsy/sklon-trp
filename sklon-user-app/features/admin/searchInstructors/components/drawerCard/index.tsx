@@ -41,11 +41,12 @@ export const DrawerCard: FC<DrawerCardProps> = ({ data }) => {
         <InstructorMdCard
           category={data.category}
           description={data.description}
+          experienceInMonths={data.experienceInMonths}
           imageUrl={data.imageUrl}
           name={data.name}
           numberReviews={data.numberReviews}
           rating={data.rating}
-          sport={data.sport}
+          sports={data.sports}
         />
       </DrawerTrigger>
 

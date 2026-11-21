@@ -52,14 +52,13 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
     availableDurations,
     availableSlots,
     canSave,
-    decrementStudentCount,
-    incrementStudentCount,
+    handleDecrementWithType,
+    handleIncrementWithType,
     selectDay,
     selectDuration,
     selectResort,
     selectSlot,
     selectSport,
-    selectStudentType,
     state,
   } = useDrawerEditState(scheduleDays, setScheduleDays, resetBookedSlots);
 
@@ -186,26 +185,20 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
                 </div>
                 <div className="flex gap-[22px] items-center">
                   <QuantitiesButton
-                    disabled={
-                      (state.studentType === 'Child' && state.studentCount > 0) ||
-                      state.studentCount === MIN_STUDENTS
-                    }
+                    disabled={state.studentType === 'Child' || state.studentCount === MIN_STUDENTS}
                     isIncrement={false}
-                    onClick={decrementStudentCount}
+                    onClick={() => handleDecrementWithType('GrownUp')}
                   />
                   <span className="w-4 text-center">
-                    {state.studentType === 'Child' ? 0 : state.studentCount}
+                    {state.studentType === 'GrownUp' ? state.studentCount : 0}
                   </span>
                   <QuantitiesButton
                     disabled={
-                      (state.studentType === 'Child' && state.studentCount > 0) ||
-                      state.studentCount >= MAX_STUDENTS
+                      (state.studentType === 'Child' || state.studentCount >= MAX_STUDENTS) &&
+                      state.studentCount !== 0
                     }
                     isIncrement
-                    onClick={() => {
-                      selectStudentType('GrownUp');
-                      incrementStudentCount();
-                    }}
+                    onClick={() => handleIncrementWithType('GrownUp')}
                   />
                 </div>
               </div>
@@ -222,25 +215,21 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
                 <div className="flex gap-[22px] items-center">
                   <QuantitiesButton
                     disabled={
-                      (state.studentType === 'GrownUp' && state.studentCount > 0) ||
-                      state.studentCount === MIN_STUDENTS
+                      state.studentType === 'GrownUp' || state.studentCount === MIN_STUDENTS
                     }
                     isIncrement={false}
-                    onClick={decrementStudentCount}
+                    onClick={() => handleDecrementWithType('Child')}
                   />
                   <span className="w-4 text-center">
-                    {state.studentType === 'GrownUp' ? 0 : state.studentCount}
+                    {state.studentType === 'Child' ? state.studentCount : 0}
                   </span>
                   <QuantitiesButton
                     disabled={
-                      (state.studentType === 'GrownUp' && state.studentCount > 0) ||
-                      state.studentCount >= MAX_STUDENTS
+                      (state.studentType === 'GrownUp' || state.studentCount >= MAX_STUDENTS) &&
+                      state.studentCount !== 0
                     }
                     isIncrement
-                    onClick={() => {
-                      selectStudentType('Child');
-                      incrementStudentCount();
-                    }}
+                    onClick={() => handleIncrementWithType('Child')}
                   />
                 </div>
               </div>

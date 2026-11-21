@@ -41,16 +41,11 @@ export const DrawerDuration = () => {
   };
 
   const handleSave = () => {
-    if (!localDuration) {
-      setIsDrawerOpen(false);
-      return;
-    }
-
     setValue('duration', localDuration, { shouldValidate: true });
     setIsDrawerOpen(false);
   };
 
-  const handleDurationSelect = (duration: number) => {
+  const handleDurationSelect = (duration: number | undefined) => {
     setLocalDuration(duration);
   };
 
@@ -101,7 +96,7 @@ export const DrawerDuration = () => {
                 <Button
                   className={`${value === localDuration ? 'bg-button-tertiary text-white' : 'bg-white text-secondary-foreground shadow-sm'}`}
                   key={value}
-                  onClick={() => handleDurationSelect(value)}
+                  onClick={() => handleDurationSelect(value !== localDuration ? value : undefined)}
                   size="md"
                   type="button"
                   variant="custom"

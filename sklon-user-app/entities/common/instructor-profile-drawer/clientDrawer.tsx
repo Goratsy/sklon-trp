@@ -67,7 +67,12 @@ export function ClientProfileDrawer({
                 <Button className="flex-1" size="default" variant="confirm">
                   Редактировать
                 </Button>
-                <Button className="flex-1" onClick={handleLogout} size="default" variant="delete">
+                <Button
+                  className="flex-1"
+                  onClick={handleLogout}
+                  size="default"
+                  variant="destructive"
+                >
                   Выйти
                 </Button>
               </div>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FC, useState } from 'react';
 
 import { InstructorMdCard } from '@/entities';
+import { formatInstructorExperience } from '@/features/common/instructor/helpers';
 import CheckMark from '@/public/reactSVG/CheckMark';
 import {
   Button,
@@ -45,11 +46,12 @@ export const DrawerCard: FC<DrawerCardProps> = ({ data, query }) => {
         <InstructorMdCard
           category={data.tariffs ? data.tariffs[0] : ''}
           description={data.description}
+          experienceInMonths={data.experienceInMonths}
           imageUrl={data.imageURL}
           name={`${data.firstName} ${data.lastName}`}
           numberReviews={data.reviewsCount}
           rating={data.rating}
-          sport={data.sports ? data.sports[0] : ''}
+          sports={data.sports || ['']}
         />
       </DrawerTrigger>
 
@@ -78,8 +80,17 @@ export const DrawerCard: FC<DrawerCardProps> = ({ data, query }) => {
                   <CheckMark className="inline-block size-[15px]" />
                 </div>
                 <Typography color="greyDark" variant="span" weight="light">
-                  {data.sports?.at(0)}
-                  <Typography color="greyDark" variant="interpunct" /> {data.tariffs?.at(0)}
+                  {data.sports?.at(0) || 'Нет данных'}
+
+                  <span>
+                    <Typography color="greyDark" variant="interpunct" />
+                    {data.sports?.at(1) || 'Нет данных'}
+                  </span>
+
+                  <span>
+                    <Typography color="greyDark" variant="interpunct" />
+                    {formatInstructorExperience(data.experienceInMonths) || 'Нет данных'}
+                  </span>
                 </Typography>
               </DrawerTitle>
             </DrawerHeader>

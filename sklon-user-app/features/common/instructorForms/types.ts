@@ -28,6 +28,7 @@ export type MapToCardArg = {
   description: string;
   rating: number;
   reviewsCount: number;
+  experienceInMonths: number;
   slotStart?: string;
   slotEnd?: string;
   sports?: string[];

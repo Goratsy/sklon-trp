@@ -24,7 +24,7 @@ function Calendar({
     <DayPicker
       captionLayout={captionLayout}
       className={cn(
-        'bg-transparent group/calendar [--cell-size:--spacing(6.75)] font-light in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
+        'bg-transparent group/calendar [--cell-size:--spacing(8.75)] font-light in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className,
@@ -78,7 +78,7 @@ function Calendar({
         table: 'w-full',
         today: cn(
           `text-white data-[range-middle=true]:bg-transparent bg-none
-          before:absolute before:size-[27px] before:left-0 before:-z-10 before:top-0 before:rounded-lg before:border before:border-secondary`,
+          before:absolute before:size-(--cell-size) before:left-0 before:-z-10 before:top-0 before:rounded-lg before:border before:border-secondary`,
           defaultClassNames.today,
         ),
         week: cn('flex w-full mt-[11px]', defaultClassNames.week),

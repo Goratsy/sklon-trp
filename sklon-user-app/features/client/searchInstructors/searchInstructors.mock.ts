@@ -4,6 +4,7 @@ export const mockInstructors: InstructorFilterMappedResponse[] = [
   {
     description:
       'Опытный инструктор с 10-летним стажем, специализируется на индивидуальном подходе к каждому ученику.',
+    experienceInMonths: 120,
     firstName: 'Алексей',
     imageURL: 'https://cataas.com/cat',
     instructorId: 51,
@@ -17,6 +18,7 @@ export const mockInstructors: InstructorFilterMappedResponse[] = [
   },
   {
     description: 'Мастер спорта по плаванию, готовит к соревнованиям и обучает взрослых с нуля.',
+    experienceInMonths: 96,
     firstName: 'Мария',
     imageURL: 'https://cataas.com/cat',
     instructorId: 2,
@@ -31,6 +33,7 @@ export const mockInstructors: InstructorFilterMappedResponse[] = [
   {
     description:
       'Сертифицированный тренер по кроссфиту и тяжелой атлетике, помогает достигать спортивных целей.',
+    experienceInMonths: 84,
     firstName: 'Дмитрий',
     imageURL: 'https://cataas.com/cat',
     instructorId: 3,
@@ -44,6 +47,7 @@ export const mockInstructors: InstructorFilterMappedResponse[] = [
   },
   {
     description: 'Инструктор по боевым искусствам с черным поясом, преподает для детей и взрослых.',
+    experienceInMonths: 72,
     firstName: 'Ольга',
     imageURL: 'https://cataas.com/cat',
     instructorId: 4,
@@ -57,6 +61,7 @@ export const mockInstructors: InstructorFilterMappedResponse[] = [
   },
   {
     description: 'Профессиональный танцор и хореограф, преподает различные стили танцев.',
+    experienceInMonths: 60,
     firstName: 'Артем',
     imageURL: 'https://cataas.com/cat',
     instructorId: 5,
@@ -70,6 +75,7 @@ export const mockInstructors: InstructorFilterMappedResponse[] = [
   },
   {
     description: 'Инструктор по горным лыжам и сноуборду, работает на склонах Альп и Кавказа.',
+    experienceInMonths: 108,
     firstName: 'Екатерина',
     imageURL: 'https://cataas.com/cat',
     instructorId: 6,
@@ -84,6 +90,7 @@ export const mockInstructors: InstructorFilterMappedResponse[] = [
   {
     description:
       'Сертифицированный инструктор по скалолазанию и альпинизму, проводит занятия в зале и на природе.',
+    experienceInMonths: 90,
     firstName: 'Игорь',
     imageURL: 'https://cataas.com/cat',
     instructorId: 7,

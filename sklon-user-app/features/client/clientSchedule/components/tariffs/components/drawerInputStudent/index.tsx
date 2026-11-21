@@ -4,6 +4,7 @@ import { User } from 'lucide-react';
 import { useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
+import { MAX_STUDENTS, MIN_STUDENTS } from '@/features/common/instructorForms/constants';
 import {
   Button,
   Drawer,
@@ -18,66 +19,69 @@ import {
   Typography,
 } from '@/shared/ui';
 
-type StudentsData = {
-  type: 'adults' | 'children' | 'none';
-  adults: number;
-  children: number;
-};
+import { TariffsFormData } from '../../tariffs.types';
 
-const formatStudents = (data?: StudentsData) => {
-  if (!data || data.type === 'none') return '';
-  if (data.type === 'adults') return `Взрослые: ${data.adults}`;
-  if (data.type === 'children') return `Дети: ${data.children}`;
-  return '';
+const AGE_TYPES = {
+  Child: { description: 'от 3-х до 16-ти лет', label: 'Дети', maxAge: 16, minAge: 3 },
+  GrownUp: { description: 'старше 16 лет', label: 'Взрослые', minAge: 17 },
+} as const;
+
+const formatStudents = (data?: { type: 'Child' | 'GrownUp' | null; amount: number }) => {
+  if (!data || !data.type || data.amount === 0) return '';
+
+  const typeInfo = AGE_TYPES[data.type];
+  return `${typeInfo.label}: ${data.amount}`;
 };
 
 export const DrawerInputStudent = () => {
-  const { setValue, watch } = useFormContext();
+  const { setValue, watch } = useFormContext<TariffsFormData>();
 
-  const formStudents = watch('students') as StudentsData | undefined;
+  const formStudents = watch('students');
+  const currentType = formStudents?.type || null;
+  const currentAmount = formStudents?.amount || 0;
 
-  const [adults, setAdults] = useState<number>(formStudents?.adults ?? 0);
-  const [children, setChildren] = useState<number>(formStudents?.children ?? 0);
-  const [type, setType] = useState<StudentsData['type']>(formStudents?.type ?? 'none');
+  const [type, setType] = useState<'Child' | 'GrownUp' | null>(currentType);
+  const [amount, setAmount] = useState<number>(currentAmount);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [inputValue, setInputValue] = useState('');
 
-  const incAdults = () => {
-    setType('adults');
-    setAdults((p) => p + 1);
-    setChildren(0);
+  const handleIncrement = (selectedType: 'Child' | 'GrownUp') => {
+    // Если выбран другой тип - сбрасываем и устанавливаем новый
+    if (type !== selectedType) {
+      setType(selectedType);
+      setAmount(1);
+    } else {
+      // Если уже выбран этот тип - увеличиваем количество
+      setAmount((prev) => Math.min(prev + 1, 10)); // Максимум 10, можно изменить
+    }
   };
 
-  const decAdults = () => {
-    setAdults((p) => Math.max(0, p - 1));
-    setType(adults - 1 > 0 ? 'adults' : 'none');
-  };
+  const handleDecrement = (selectedType: 'Child' | 'GrownUp') => {
+    // Уменьшаем только если выбран этот тип
+    if (type !== selectedType) return;
 
-  const incChildren = () => {
-    setType('children');
-    setChildren((p) => p + 1);
-    setAdults(0);
-  };
+    const newAmount = Math.max(0, amount - 1);
+    setAmount(newAmount);
 
-  const decChildren = () => {
-    setChildren((p) => Math.max(0, p - 1));
-    setType(children - 1 > 0 ? 'children' : 'none');
+    // Если количество стало 0, сбрасываем тип
+    if (newAmount === 0) {
+      setType(null);
+    }
   };
 
   const handleSave = () => {
     setValue(
       'students',
       {
-        adults,
-        children,
-        type,
+        amount: amount,
+        type: amount > 0 ? type : null,
       },
       { shouldValidate: true },
     );
 
+    setInputValue(formatStudents({ amount, type }));
     setIsDrawerOpen(false);
   };
-
-  const inputValue = formatStudents(formStudents);
 
   return (
     <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
@@ -88,7 +92,7 @@ export const DrawerInputStudent = () => {
             icon={<User className="size-[17px] translate-x-px" />}
             placeholder="Ученики"
             readOnly
-            value={inputValue ?? ''}
+            value={inputValue}
           />
         </div>
       </DrawerTrigger>
@@ -120,16 +124,20 @@ export const DrawerInputStudent = () => {
               </div>
               <div className="flex gap-[22px] items-center">
                 <QuantitiesButton
-                  disabled={type === 'children'}
+                  disabled={type === 'Child' || amount === MIN_STUDENTS}
                   isIncrement={false}
-                  onClick={decAdults}
+                  onClick={() => handleDecrement('GrownUp')}
                 />
                 <span
-                  className={`w-4 text-center duration-200 transition-colors ease-in-out ${type === 'children' ? 'text-secondary' : ''}`}
+                  className={`w-4 text-center duration-200 transition-colors ease-in-out ${type === 'Child' ? 'text-secondary' : ''}`}
                 >
-                  {adults}
+                  {type === 'GrownUp' ? amount : 0}
                 </span>
-                <QuantitiesButton disabled={type === 'children'} isIncrement onClick={incAdults} />
+                <QuantitiesButton
+                  disabled={(type === 'Child' || amount === MAX_STUDENTS) && amount !== 0}
+                  isIncrement
+                  onClick={() => handleIncrement('GrownUp')}
+                />
               </div>
             </div>
 
@@ -145,16 +153,22 @@ export const DrawerInputStudent = () => {
               </div>
               <div className="flex gap-[22px] items-center">
                 <QuantitiesButton
-                  disabled={type === 'adults'}
+                  disabled={type === 'GrownUp' || amount === MIN_STUDENTS}
                   isIncrement={false}
-                  onClick={decChildren}
+                  onClick={() => handleDecrement('Child')}
                 />
                 <span
-                  className={`w-4 text-center duration-200 transition-colors ease-in-out ${type === 'adults' ? 'text-secondary' : ''}`}
+                  className={`w-4 text-center duration-200 transition-colors ease-in-out ${
+                    type === 'GrownUp' ? 'text-secondary' : ''
+                  }`}
                 >
-                  {children}
+                  {type === 'Child' ? amount : 0}
                 </span>
-                <QuantitiesButton disabled={type === 'adults'} isIncrement onClick={incChildren} />
+                <QuantitiesButton
+                  disabled={(type === 'GrownUp' || amount === MAX_STUDENTS) && amount !== 0}
+                  isIncrement
+                  onClick={() => handleIncrement('Child')}
+                />
               </div>
             </div>
           </div>

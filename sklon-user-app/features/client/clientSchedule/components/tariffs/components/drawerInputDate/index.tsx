@@ -18,10 +18,12 @@ import {
   Input,
 } from '@/shared/ui';
 
+import { TariffsFormData } from '../../tariffs.types';
+
 type DrawerDateData = Date;
 
 export const DrawerInputDate = () => {
-  const { setValue, watch } = useFormContext();
+  const { setValue, watch } = useFormContext<TariffsFormData>();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [localDate, setLocalDate] = useState<Date | undefined>(undefined);
@@ -43,12 +45,7 @@ export const DrawerInputDate = () => {
   };
 
   const handleSave = () => {
-    if (!localDate) {
-      setIsDrawerOpen(false);
-      return;
-    }
-
-    setValue('data', localDate, { shouldValidate: true });
+    setValue('date', localDate ?? null, { shouldValidate: true });
     setIsDrawerOpen(false);
   };
 
@@ -87,7 +84,7 @@ export const DrawerInputDate = () => {
           <Calendar
             className="flex justify-center px-[45px]"
             mode="single"
-            onChange={(date) => setLocalDate(date as Date)}
+            onChange={(date) => setLocalDate(date !== localDate ? (date as Date) : undefined)}
             value={localDate ?? undefined}
           />
         </DrawerLayout>

@@ -63,6 +63,7 @@ export function useInstructorsByFilter<TCard>({
 
                 return mapToCard({
                   description: item.description ?? '',
+                  experienceInMonths: item.experienceInMonths ?? 0,
                   firstName: item.firstName ?? '',
                   instructorId: item.id,
                   lastName: item.lastName ?? '',
@@ -100,6 +101,7 @@ export function useInstructorsByFilter<TCard>({
 
               return mapToCard({
                 description: item.description ?? '',
+                experienceInMonths: item.experienceInMonths ?? 0,
                 firstName: item.firstName ?? '',
                 instructorId: item.id,
                 lastName: item.lastName ?? '',

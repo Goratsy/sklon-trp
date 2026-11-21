@@ -1,5 +1,6 @@
 import { forwardRef, HTMLAttributes } from 'react';
 
+import { formatInstructorExperience } from '@/features/common/instructor/helpers';
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
@@ -9,19 +10,30 @@ type DivAttributes = HTMLAttributes<HTMLDivElement>;
 
 export type InstructorMdCardData = {
   name: string;
-  sport: string;
+  sports: string[];
   category: string;
   rating: number;
   description: string;
   numberReviews: number;
   imageUrl: string;
+  experienceInMonths: number;
 };
 
 type InstructorMdCardProps = DivAttributes & InstructorMdCardData;
 
 export const InstructorMdCard = forwardRef<HTMLDivElement, InstructorMdCardProps>(
   (
-    { category, className, description, imageUrl, name, numberReviews, rating, sport, ...props },
+    {
+      className,
+      description,
+      experienceInMonths,
+      imageUrl,
+      name,
+      numberReviews,
+      rating,
+      sports,
+      ...props
+    },
     ref,
   ) => {
     return (
@@ -34,11 +46,7 @@ export const InstructorMdCard = forwardRef<HTMLDivElement, InstructorMdCardProps
         ref={ref}
       >
         <header className="flex gap-3 ">
-          <Avatar
-            alt={name}
-            size={75}
-            src={imageUrl}
-          />
+          <Avatar alt={name} size={75} src={imageUrl} />
           <div>
             <div className="flex gap-[5px] items-center pt-0.5 mb-1.5">
               <Typography as="span" color="primary" variant="p" weight="medium">
@@ -64,9 +72,17 @@ export const InstructorMdCard = forwardRef<HTMLDivElement, InstructorMdCardProps
               <div className="leading-none mt-1">
                 {/* TODO: добавить категории и остальные параметры при необходимости. Нормально переносить интерпункты */}
                 <Typography color="secondary" variant="span" weight="light">
-                  {sport}
-                  <Typography color="secondary" variant="interpunct" />
-                  {category}
+                  {sports?.at(0) || 'Нет данных'}
+
+                  <span>
+                    <Typography color="greyDark" variant="interpunct" />
+                    {sports?.at(1) || 'Нет данных'}
+                  </span>
+
+                  <span>
+                    <Typography color="greyDark" variant="interpunct" />
+                    {formatInstructorExperience(experienceInMonths) || 'Нет данных'}
+                  </span>
                 </Typography>
               </div>
             </div>

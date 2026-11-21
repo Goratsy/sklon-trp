@@ -18,6 +18,19 @@ type LocalState = {
   studentCount: number;
 };
 
+const addHoursToLocalIso = (iso: string, hours: number): string => {
+  // iso: YYYY-MM-DDTHH:mm:ss
+  const [datePart, timePart] = iso.split('T');
+  const [h, m, s = '00'] = timePart.split(':').map(Number);
+
+  const totalMinutes = h * 60 + m + hours * 60;
+
+  const newH = Math.floor(totalMinutes / 60) % 24;
+  const newM = totalMinutes % 60;
+
+  return `${datePart}T${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+};
+
 const updateFormState = (
   state: LocalState,
   setValue: UseFormSetValue<OrderDraftFormValues>,
@@ -31,16 +44,11 @@ const updateFormState = (
   if (selectedSlot) {
     setValue('lessons.0.startDate', selectedSlot.start);
 
-    if (state.durationHours) {
-      const startDate = new Date(selectedSlot.start);
-      const endDate = new Date(startDate.getTime() + state.durationHours * 60 * 60 * 1000);
-      setValue('lessons.0.endDate', endDate.toISOString());
-    } else {
-      // Если продолжительность не выбрана, устанавливаем 1 час по умолчанию
-      const startDate = new Date(selectedSlot.start);
-      const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
-      setValue('lessons.0.endDate', endDate.toISOString());
-    }
+    const duration = state.durationHours ?? 1;
+
+    setValue('lessons.0.endDate', addHoursToLocalIso(selectedSlot.start, duration));
+
+    console.log(addHoursToLocalIso(selectedSlot.start, duration));
   }
 
   // Обновляем курорт и вид спорта
@@ -152,36 +160,43 @@ export const useDrawerEditState = (
     return result;
   }, [selectedSlot, selectedDay, state.bookedSlotIds]);
 
-  // Функции для управления выбором учеников
-  const selectStudentType = (type: Age) => {
-    const newState = {
-      ...state,
-      studentCount: type === state.studentType ? state.studentCount : MIN_STUDENTS,
-      studentType: type,
-    };
+  const handleIncrementWithType = (type: Age) => {
+    setState((prev) => {
+      // Если выбран другой тип - меняем тип и ставим MIN_STUDENTS
+      if (prev.studentType !== type) {
+        const newState = {
+          ...prev,
+          studentCount: MIN_STUDENTS + 1,
+          studentType: type,
+        };
+        return newState;
+      }
 
-    setState(newState);
-    updateFormState(newState, setValue, selectedSlot ?? null);
+      // Если уже выбран этот тип - увеличиваем счетчик
+      const newCount = Math.min(prev.studentCount + 1, MAX_STUDENTS);
+
+      const newState = {
+        ...prev,
+        studentCount: newCount,
+      };
+
+      return newState;
+    });
   };
 
-  const incrementStudentCount = () => {
-    if (!state.studentType) return;
+  const handleDecrementWithType = (type: Age) => {
+    setState((prev) => {
+      // Уменьшаем только если выбран этот тип
+      if (prev.studentType !== type) return prev;
 
-    const newCount = Math.min(state.studentCount + 1, MAX_STUDENTS);
-    const newState = { ...state, studentCount: newCount };
+      const newCount = Math.max(prev.studentCount - 1, MIN_STUDENTS);
+      const newState = {
+        ...prev,
+        studentCount: newCount,
+      };
 
-    setState(newState);
-    updateFormState(newState, setValue, selectedSlot ?? null);
-  };
-
-  const decrementStudentCount = () => {
-    if (!state.studentType) return;
-
-    const newCount = Math.max(state.studentCount - 1, MIN_STUDENTS);
-    const newState = { ...state, studentCount: newCount };
-
-    setState(newState);
-    updateFormState(newState, setValue, selectedSlot ?? null);
+      return newState;
+    });
   };
 
   const selectDay = (dayId: string) => {
@@ -307,8 +322,8 @@ export const useDrawerEditState = (
     availableDurations,
     availableSlots,
     canSave,
-    decrementStudentCount,
-    incrementStudentCount,
+    handleDecrementWithType,
+    handleIncrementWithType,
     selectDay,
     selectDuration,
     selectedDay,
@@ -316,7 +331,6 @@ export const useDrawerEditState = (
     selectResort,
     selectSlot,
     selectSport,
-    selectStudentType,
     state,
   };
 };
