@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
+import { useAuth } from '@/shared/store/auth';
 import {
   Button,
   Drawer,
@@ -21,6 +22,8 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
+
+import { useOpenSlots } from './use-open-slots';
 
 type ModalMode = 'open' | 'close';
 
@@ -57,6 +60,15 @@ interface OpenSlotsModalProps {
    * Режим модального окна: открыть или закрыть слоты
    */
   mode?: ModalMode;
+  /**
+   * Показывать ли выбор инструкторов (только для админа)
+   * @default false
+   */
+  showInstructorSelect?: boolean;
+  /**
+   * Callback после успешного обновления слотов (для перезагрузки расписания)
+   */
+  onSlotsUpdated?: () => void;
 }
 
 interface Period {
@@ -77,10 +89,89 @@ export function OpenSlotsModal({
   mode = 'open',
   onOpenChange,
   onSave,
+  onSlotsUpdated,
   open,
   selectedSlots,
+  showInstructorSelect = false,
   timeLabels,
 }: OpenSlotsModalProps): React.JSX.Element | null {
+  const { user } = useAuth();
+  
+  /**
+   * Проверяет, является ли дата прошедшей (раньше сегодня)
+   */
+  const isDatePast = React.useCallback((dateStr: string): boolean => {
+    const [day, month, year] = dateStr.split('.').map(Number);
+    const date = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
+    return date < today;
+  }, []);
+
+  /**
+   * Проверяет, является ли дата сегодняшней
+   */
+  const isDateToday = React.useCallback((dateStr: string): boolean => {
+    const [day, month, year] = dateStr.split('.').map(Number);
+    const date = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
+    return date.getTime() === today.getTime();
+  }, []);
+
+  /**
+   * Проверяет, является ли время прошедшим для указанной даты
+   */
+  const isTimePast = React.useCallback((dateStr: string, timeStr: string): boolean => {
+    const [day, month, year] = dateStr.split('.').map(Number);
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    const dateTime = new Date(year, month - 1, day, hours, minutes);
+    const now = new Date();
+    return dateTime < now;
+  }, []);
+
+  /**
+   * Сравнивает два времени в формате HH:mm и возвращает большее
+   */
+  const maxTime = React.useCallback((time1: string, time2: string): string => {
+    const [hours1, minutes1] = time1.split(':').map(Number);
+    const [hours2, minutes2] = time2.split(':').map(Number);
+    const totalMinutes1 = hours1 * 60 + minutes1;
+    const totalMinutes2 = hours2 * 60 + minutes2;
+    return totalMinutes1 >= totalMinutes2 ? time1 : time2;
+  }, []);
+
+  /**
+   * Получает первое доступное (не прошедшее) время для указанной даты
+   */
+  const getFirstAvailableTime = React.useCallback((dateStr: string): string => {
+    // Если дата не сегодняшняя, возвращаем первое время из списка
+    if (!isDateToday(dateStr)) {
+      return timeLabels[0] || '';
+    }
+    
+    // Для сегодняшней даты находим первое не прошедшее время
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    
+    // Ищем первое время, которое еще не прошло
+    for (const timeLabel of timeLabels) {
+      const [hours, minutes] = timeLabel.split(':').map(Number);
+      
+      // Если время в будущем (больше текущего), возвращаем его
+      if (hours > currentHour || (hours === currentHour && minutes > currentMinute)) {
+        return timeLabel;
+      }
+    }
+    
+    // Если все времена прошли, возвращаем последнее время из списка
+    // (хотя это не должно происходить, но на всякий случай)
+    return timeLabels.at(-1) || '';
+  }, [isDateToday, timeLabels]);
+
   // Форматируем дату для отображения в формате ДД.ММ.ГГГГ
   const formatDate = React.useCallback((day: ScheduleDay): string => {
     // Парсим дату из subLabel (например "18 Января")
@@ -114,8 +205,14 @@ export function OpenSlotsModal({
     return days.length > 0 ? formatDate(days[0]!) : '';
   }, [days, formatDate]);
 
-  // Инициализируем периоды из выбранных слотов
+  // Инициализируем периоды из выбранных слотов (только для режима закрытия)
   const initializePeriods = React.useCallback((): Period[] => {
+    // Для режима открытия слотов - возвращаем пустой массив (пользователь сам выбирает промежутки)
+    if (mode === 'open') {
+      return [];
+    }
+
+    // Для режима закрытия - используем выбранные слоты
     if (selectedSlots.length === 0) {
       return [];
     }
@@ -145,7 +242,7 @@ export function OpenSlotsModal({
         startTime,
       };
     });
-  }, [selectedSlots, days, formatDate, getDefaultDate]);
+  }, [selectedSlots, days, formatDate, getDefaultDate, mode]);
 
   // Состояние для управления периодами
   const [periods, setPeriods] = React.useState<Period[]>([]);
@@ -186,15 +283,17 @@ export function OpenSlotsModal({
    * Обработчик добавления нового периода
    */
   const handleAddPeriod = React.useCallback(() => {
+    const defaultDate = getDefaultDate();
+    const firstAvailableTime = getFirstAvailableTime(defaultDate);
     const newPeriod: Period = {
-      date: getDefaultDate(),
-      endTime: timeLabels[0] || '',
+      date: defaultDate,
+      endTime: firstAvailableTime,
       id: `period-new-${Date.now()}`,
       instructorIds: [],
-      startTime: timeLabels[0] || '',
+      startTime: firstAvailableTime,
     };
     setPeriods((prev) => [...prev, newPeriod]);
-  }, [getDefaultDate, timeLabels]);
+  }, [getDefaultDate, getFirstAvailableTime]);
 
   /**
    * Обработчик удаления периода
@@ -209,18 +308,43 @@ export function OpenSlotsModal({
   const handlePeriodChange = React.useCallback(
     (periodId: string, field: keyof Period, value: string | string[]) => {
       setPeriods((prev) =>
-        prev.map((period) => (period.id === periodId ? { ...period, [field]: value } : period)),
+        prev.map((period) => {
+          if (period.id !== periodId) {
+            return period;
+          }
+          
+          const updatedPeriod = { ...period, [field]: value };
+          
+          // Если изменилась дата на сегодняшнюю, проверяем и обновляем время
+          if (field === 'date' && isDateToday(value as string)) {
+            // Проверяем startTime - если оно прошло, заменяем на первое доступное
+            if (isTimePast(value as string, updatedPeriod.startTime)) {
+              updatedPeriod.startTime = getFirstAvailableTime(value as string);
+            }
+            
+            // Проверяем endTime - если оно прошло, заменяем на первое доступное или startTime
+            if (isTimePast(value as string, updatedPeriod.endTime)) {
+              const firstAvailable = getFirstAvailableTime(value as string);
+              // endTime должен быть >= startTime
+              updatedPeriod.endTime = maxTime(firstAvailable, updatedPeriod.startTime);
+            }
+          }
+          
+          return updatedPeriod;
+        }),
       );
     },
-    [],
+    [isDateToday, isTimePast, getFirstAvailableTime, maxTime],
   );
 
-  const handleSave = React.useCallback(() => {
-    if (onSave) {
-      onSave(periods);
-    }
-    onOpenChange(false);
-  }, [periods, onOpenChange, onSave]);
+  // Используем хук для работы со слотами
+  const { handleSave, isSaving, saveError } = useOpenSlots({
+    mode,
+    onClose: () => onOpenChange(false),
+    onSave,
+    onSlotsUpdated,
+    periods,
+  });
 
   /**
    * Обработчик клика на крестик
@@ -255,7 +379,7 @@ export function OpenSlotsModal({
             {mode === 'open' ? 'Открыть слоты' : 'Закрыть слоты'}
           </DrawerTitle>
           <DrawerClose className="hidden" />
-          <div className="flex flex-col gap-4 px-5 pt-6 pb-6">
+          <div className="flex flex-col gap-4 pt-6 pb-8">
             {/* Заголовок с кнопкой закрытия */}
             <div className="flex items-center justify-center shrink-0 relative mb-6">
               <Typography
@@ -293,11 +417,19 @@ export function OpenSlotsModal({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {days.map((day) => (
-                            <SelectItem key={day.id} value={formatDate(day)}>
-                              {formatDate(day)}
-                            </SelectItem>
-                          ))}
+                          {days.map((day) => {
+                            const dateStr = formatDate(day);
+                            const isPast = isDatePast(dateStr);
+                            return (
+                              <SelectItem
+                                disabled={isPast}
+                                key={day.id}
+                                value={dateStr}
+                              >
+                                {dateStr}
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                     </div>
@@ -312,11 +444,18 @@ export function OpenSlotsModal({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {timeLabels.map((time) => (
-                            <SelectItem key={time} value={time}>
-                              {time}
-                            </SelectItem>
-                          ))}
+                          {timeLabels.map((time) => {
+                            const isPast = isDateToday(period.date) && isTimePast(period.date, time);
+                            return (
+                              <SelectItem
+                                disabled={isPast}
+                                key={time}
+                                value={time}
+                              >
+                                {time}
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                     </div>
@@ -331,26 +470,35 @@ export function OpenSlotsModal({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {timeLabels.map((time) => (
-                            <SelectItem key={time} value={time}>
-                              {time}
-                            </SelectItem>
-                          ))}
+                          {timeLabels.map((time) => {
+                            const isPast = isDateToday(period.date) && isTimePast(period.date, time);
+                            return (
+                              <SelectItem
+                                disabled={isPast}
+                                key={time}
+                                value={time}
+                              >
+                                {time}
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
                     </div>
 
-                    {/* Поле выбора инструкторов */}
-                    <div className="flex items-center justify-between">
-                      <Label className="text-[14px] font-normal">Инструкторы</Label>
-                      <InstructorSelect
-                        instructors={mockInstructors}
-                        onSelectionChange={(instructorIds) =>
-                          handlePeriodChange(period.id, 'instructorIds', instructorIds)
-                        }
-                        selectedInstructorIds={period.instructorIds || []}
-                      />
-                    </div>
+                    {/* Поле выбора инструкторов (только для админа) */}
+                    {showInstructorSelect && (
+                      <div className="flex items-center justify-between">
+                        <Label className="text-[14px] font-normal">Инструкторы</Label>
+                        <InstructorSelect
+                          instructors={mockInstructors}
+                          onSelectionChange={(instructorIds) =>
+                            handlePeriodChange(period.id, 'instructorIds', instructorIds)
+                          }
+                          selectedInstructorIds={period.instructorIds || []}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Кнопка удаления */}
@@ -381,10 +529,21 @@ export function OpenSlotsModal({
               </Button>
             </div>
 
+            {/* Ошибка сохранения */}
+            {saveError && (
+              <div className="text-center text-destructive text-sm">{saveError}</div>
+            )}
+
             {/* Кнопка Сохранить */}
             <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
-              <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-                Сохранить
+              <Button
+                className="w-full"
+                disabled={isSaving}
+                onClick={handleSave}
+                size="default"
+                variant="orange"
+              >
+                {isSaving ? 'Сохранение...' : 'Сохранить'}
               </Button>
             </div>
           </div>

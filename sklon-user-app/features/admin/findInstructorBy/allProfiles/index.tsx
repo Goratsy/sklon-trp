@@ -17,7 +17,7 @@ export function FindInstructorByProfiles() {
             <InstructorMdCard
               category="А"
               description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-              experienceInMonths={40}
+              experienceInMonths={60}
               imageUrl="https://cataas.com/cat"
               name="Иван Иванов"
               numberReviews={25}
@@ -30,7 +30,7 @@ export function FindInstructorByProfiles() {
             <InstructorMdCard
               category="А"
               description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-              experienceInMonths={40}
+              experienceInMonths={60}
               imageUrl="https://cataas.com/cat"
               name="Иван Иванов"
               numberReviews={25}
@@ -43,7 +43,7 @@ export function FindInstructorByProfiles() {
             <InstructorMdCard
               category="А"
               description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-              experienceInMonths={40}
+              experienceInMonths={60}
               imageUrl="https://cataas.com/cat"
               name="Иван Иванов"
               numberReviews={25}

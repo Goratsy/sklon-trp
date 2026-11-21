@@ -21,7 +21,7 @@ export const FindInstructorByLayout = ({ children }: { children: ReactNode }) =>
 
   const { handleSubmit } = methods;
 
-  const selectedDate = useWatch({
+  useWatch({
     control: methods.control,
     name: 'dateData.date',
   });
@@ -30,8 +30,6 @@ export const FindInstructorByLayout = ({ children }: { children: ReactNode }) =>
     handleSubmit(onSubmit)();
 
     console.group('UpdateFilter');
-    console.log('Selected date:', selectedDate);
-    console.log('Date in format:', selectedDate?.toLocaleDateString('ru-RU'));
     console.groupEnd();
 
     setInstructors([]);

@@ -18,7 +18,7 @@ export const FindInstructorByBasic = () => {
           <InstructorMdCard
             category="А"
             description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-            experienceInMonths={4}
+            experienceInMonths={60}
             imageUrl="https://cataas.com/cat"
             name="Иван Иванов"
             numberReviews={25}
@@ -43,7 +43,7 @@ export const FindInstructorByBasic = () => {
 
         <DrawerCardLesson>
           <InstructorLgCard
-            action={() => {}}
+            action={() => { }}
             category="Эксперт"
             date="20-25 декабря 2024"
             imageUrl="https://cataas.com/cat"

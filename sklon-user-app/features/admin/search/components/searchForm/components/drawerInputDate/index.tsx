@@ -70,13 +70,11 @@ export const DrawerInputDate = () => {
 
   // Получаем сохраненные значения из формы (undefined если нет)
   const formData = watch('dateData') as DrawerDateData | undefined;
-  // console.log(formData?.date, formData?.duration, formData?.endTime, formData?.startTime);
 
   // Форматирование даты для отображения; возвращаем '' если нет даты
   const formatDisplayDate = (data?: DrawerDateData) => {
     // if (!data?.date) return '';
     if (!data) return '';
-    console.log(data);
 
     const parts: string[] = [];
 

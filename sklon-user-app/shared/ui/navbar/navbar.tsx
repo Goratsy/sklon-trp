@@ -31,6 +31,8 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
     const isDevMode = process.env.NODE_ENV === 'development';
     const isClient = (user?.role === 'Client' || isDevMode) && !temporaryIsAdmin;
     const isAdmin = (user?.role === 'Admin' || isDevMode) && temporaryIsAdmin;
+    // История заказов: для клиента и для инструктора (у каждого свой путь из paths)
+    const showHistory = isClient || user?.role === 'Instructor';
 
     return (
       <>
@@ -50,7 +52,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
               <HomeIcon />
             </Link>
 
-            {isClient && (
+            {showHistory && (
               <Link
                 className={pathname === paths.history ? 'text-orange' : 'text-white'}
                 href={paths.history}

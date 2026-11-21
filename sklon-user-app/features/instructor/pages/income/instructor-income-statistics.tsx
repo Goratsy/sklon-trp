@@ -11,7 +11,6 @@ import { BackLink } from '@/shared/ui/backButton/backButton';
 import '../schedule/calendar.css';
 
 const handleDownloadStats = (): void => {
-  console.log('Выгрузить статистику за период');
 };
 
 const formatDate = (date: Date): string => {

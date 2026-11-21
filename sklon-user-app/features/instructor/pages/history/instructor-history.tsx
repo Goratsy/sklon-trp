@@ -1,8 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-import { api } from '@/shared/api';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/shadcn';
 import { ErrorMessage, Navbar, Typography } from '@/shared/ui';
 
@@ -14,24 +11,26 @@ export function InstructorHistory() {
     classes: upcomingClasses,
     error: upcomingError,
     isLoading: upcomingLoading,
-  } = useUpcomingClasses();
-  const { classes: pastClasses, error: pastError, isLoading: pastLoading } = useHistoryClasses();
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  } = useUpcomingClasses(true); // моковые данные
+  const { classes: pastClasses, error: pastError, isLoading: pastLoading } =
+    useHistoryClasses(true); // моковые данные
 
-  useEffect(() => {
-    const fetchUnreadMessages = async (): Promise<void> => {
-      try {
-        const result = await api.chats.getUnread();
-        if ('data' in result && result.data) {
-          setUnreadMessagesCount(0);
-        }
-      } catch {
-        setUnreadMessagesCount(2);
-      }
-    };
-
-    void fetchUnreadMessages();
-  }, []);
+  // TODO: Раскомментировать когда будут реализованы чаты
+  // const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  // useEffect(() => {
+  //   const fetchUnreadMessages = async (): Promise<void> => {
+  //     try {
+  //       const result = await api.chats.getUnread();
+  //       if ('data' in result && result.data) {
+  //         setUnreadMessagesCount(0);
+  //       }
+  //     } catch {
+  //       setUnreadMessagesCount(2);
+  //     }
+  //   };
+  //   void fetchUnreadMessages();
+  // }, []);
+  const unreadMessagesCount = 0;
 
   const isLoading = upcomingLoading || pastLoading;
   const hasError = upcomingError || pastError || null;

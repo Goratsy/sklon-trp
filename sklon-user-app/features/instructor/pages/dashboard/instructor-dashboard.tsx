@@ -1,9 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 
-import { api } from '@/shared/api';
 import { Button, ErrorMessage, Navbar, Typography } from '@/shared/ui';
 
 import { UpcomingClassesList } from '../../shared/components/upcoming-classes-list';
@@ -11,23 +9,24 @@ import { useUpcomingClasses } from '../../shared/hooks';
 
 export function InstructorDashboard() {
   const router = useRouter();
-  const { classes, error, isLoading } = useUpcomingClasses();
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  const { classes, error, isLoading } = useUpcomingClasses(true); // моковые данные
 
-  useEffect(() => {
-    const fetchUnreadMessages = async (): Promise<void> => {
-      try {
-        const result = await api.chats.getUnread();
-        if ('data' in result && result.data) {
-          setUnreadMessagesCount(0);
-        }
-      } catch {
-        setUnreadMessagesCount(2);
-      }
-    };
-
-    void fetchUnreadMessages();
-  }, []);
+  // TODO: Раскомментировать когда будут реализованы чаты
+  // const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  // useEffect(() => {
+  //   const fetchUnreadMessages = async (): Promise<void> => {
+  //     try {
+  //       const result = await api.chats.getUnread();
+  //       if ('data' in result && result.data) {
+  //         setUnreadMessagesCount(0);
+  //       }
+  //     } catch {
+  //       setUnreadMessagesCount(2);
+  //     }
+  //   };
+  //   void fetchUnreadMessages();
+  // }, []);
+  const unreadMessagesCount = 0;
 
   const handleEditSchedule = (): void => {
     router.push('/instructor/schedule');

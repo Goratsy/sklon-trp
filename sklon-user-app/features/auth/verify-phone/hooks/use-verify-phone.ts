@@ -222,9 +222,6 @@ export function useVerifyPhone(
 
           if (isSuccess) {
             // Успешный ответ - возвращаем сразу, не делаем retry
-            if (process.env.NODE_ENV === 'development' && attempt > 1) {
-              console.log(`[VerifyPhone] Успешный ответ после ${attempt} попытки`);
-            }
             return result;
           }
 
@@ -263,7 +260,6 @@ export function useVerifyPhone(
                 `[VerifyPhone] Попытка ${attempt} не удалась (500). Повтор через ${waitTime}ms (попытка ${attempt + 1}/${maxAttempts})`,
               );
             }
-
             await new Promise((resolve) => {
               setTimeout(resolve, waitTime);
             });

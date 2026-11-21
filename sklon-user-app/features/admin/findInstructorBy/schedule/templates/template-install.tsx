@@ -543,7 +543,7 @@ export function TemplateInstall(): React.JSX.Element {
             }}
             open
           >
-            <DrawerContent className="max-h-[85vh] max-w-maximum mx-auto rounded-t-2xl px-5 overflow-y-auto">
+            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
               <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
                 <Typography className="text-center" variant="h3">
                   {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
@@ -719,11 +719,11 @@ export function TemplateInstall(): React.JSX.Element {
       {mounted && isSuccessModalOpen && (
         <Drawer direction="bottom" onOpenChange={setIsSuccessModalOpen} open={isSuccessModalOpen}>
           <DrawerContent
-            className="max-h-[85vh] max-w-maximum mx-auto rounded-t-2xl px-5 overflow-y-auto"
+            className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
             shouldDisplayCloser={false}
           >
             <DrawerTitle className="sr-only">Шаблон успешно применен</DrawerTitle>
-            <div className="flex flex-col gap-6 pt-6">
+            <div className="flex flex-col gap-6 pt-6 pb-8">
               <Typography className="text-center" variant="h3" weight="semibold">
                 Шаблон успешно применен!
               </Typography>

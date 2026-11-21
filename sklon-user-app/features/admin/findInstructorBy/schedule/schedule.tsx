@@ -7,6 +7,8 @@ import * as React from 'react';
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
+import { useResorts } from '@/features/instructor/pages/schedule/use-resorts';
+import { ordersApi } from '@/shared/network/shared';
 import { Button, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
@@ -19,11 +21,16 @@ type InstructorType = 'open' | 'closed';
 
 interface InstructorScheduleProps {
   instructorType?: InstructorType;
+  /** Id инструктора для создания заказа (например из URL). Если не передан, «Продолжить» ведёт в корзину */
+  instructorId?: number;
 }
 
-export function InstructorSchedule({ instructorType = 'open' }: InstructorScheduleProps) {
+export function InstructorSchedule({ instructorId, instructorType = 'open' }: InstructorScheduleProps) {
   const router = useRouter();
+  const { firstResortId } = useResorts();
   const [days, setDays] = React.useState<ScheduleDay[]>(() => structuredClone(mockInstructorDays));
+  const [isCreatingOrder, setIsCreatingOrder] = React.useState(false);
+  const [orderError, setOrderError] = React.useState<string | null>(null);
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isOpenSlotsModalOpen, setIsOpenSlotsModalOpen] = React.useState(false);
@@ -35,6 +42,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       date: string;
       startTime: string;
       duration: string;
+      sportId: number;
       sportType: string;
       adults: number;
       children: number;
@@ -120,6 +128,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       date: string;
       startTime: string;
       duration: string;
+      sportId?: number;
       sportType?: string;
       adults?: number;
       children?: number;
@@ -161,6 +170,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         return newDays;
       });
 
+      const sportId = data.sportId ?? 1;
       setAssignedLessons((prev) => [
         ...prev,
         {
@@ -169,6 +179,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           date: data.date,
           duration: data.duration,
           slotIndices,
+          sportId,
           sportType: data.sportType || 'Горные лыжи',
           startTime: data.startTime,
         },
@@ -183,6 +194,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         date: string;
         startTime: string;
         duration: string;
+        sportId?: number;
         sportType?: string;
         adults?: number;
         children?: number;
@@ -192,6 +204,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         date: string;
         startTime: string;
         duration: string;
+        sportId: number;
         sportType: string;
         adults: number;
         children: number;
@@ -247,6 +260,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
             date: lesson.date,
             duration: lesson.duration,
             slotIndices,
+            sportId: lesson.sportId ?? 1,
             sportType: lesson.sportType || 'Горные лыжи',
             startTime: lesson.startTime,
           });
@@ -274,9 +288,89 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       return newDays;
     });
     setAssignedLessons([]);
+    setOrderError(null);
   }, [assignedLessons]);
 
-  const handleContinue = React.useCallback(() => {
+  const toISODateTime = React.useCallback(
+    (dateStr: string, time: string, duration: string): { startDate: string; endDate: string } => {
+      const [day, month, year] = dateStr.split('.').map(Number);
+      const [hours, minutes] = time.split(':').map(Number);
+      const durationHours = Number.parseFloat(duration);
+      const startDate = new Date(year!, month! - 1, day, hours, minutes);
+      const endDate = new Date(startDate);
+      endDate.setHours(endDate.getHours() + durationHours);
+      return {
+        endDate: endDate.toISOString(),
+        startDate: startDate.toISOString(),
+      };
+    },
+    [],
+  );
+
+  const handleContinue = React.useCallback(async () => {
+    if (assignedLessons.length === 0) return;
+
+    const firstLesson = assignedLessons[0]!;
+    const canCreateOrder =
+      instructorId != null &&
+      firstResortId != null &&
+      firstLesson.sportId != null;
+
+    if (canCreateOrder) {
+      setIsCreatingOrder(true);
+      setOrderError(null);
+      try {
+        const clientsNames: string[] = [];
+        let adultCount = 0;
+        let childCount = 0;
+        for (const lesson of assignedLessons) {
+          for (let i = 0; i < lesson.adults; i++) {
+            adultCount++;
+            clientsNames.push(`Взрослый ${adultCount}`);
+          }
+          for (let i = 0; i < lesson.children; i++) {
+            childCount++;
+            clientsNames.push(`Ребенок ${childCount}`);
+          }
+        }
+        const lessons = assignedLessons.map((l) => {
+          const { endDate, startDate } = toISODateTime(l.date, l.startTime, l.duration);
+          return { endDate, startDate };
+        });
+
+        const body: Parameters<typeof ordersApi.create>[0] = {
+          lessons,
+        };
+        if (instructorId != null && instructorId !== 0) {
+          body.instructorId = instructorId;
+        }
+        if (firstResortId != null && firstResortId !== 0) {
+          body.resortId = firstResortId;
+        }
+        const orderResult = await ordersApi.create(body);
+
+        if ('error' in orderResult) {
+          const msg =
+            typeof orderResult.error === 'string' ? orderResult.error : 'Не удалось создать заказ';
+          setOrderError(msg);
+          return;
+        }
+        type OrderResult = { data: { id?: string } };
+        const orderData = (orderResult as unknown as OrderResult).data;
+        if (orderData?.id) {
+          router.push(`/instructor/schedule/orders/${orderData.id}`);
+        } else {
+          setOrderError('Не удалось создать заказ');
+        }
+      } catch (error_) {
+        const msg = error_ instanceof Error ? error_.message : 'Ошибка при создании заказа';
+        setOrderError(msg);
+      } finally {
+        setIsCreatingOrder(false);
+      }
+      return;
+    }
+
     const lessonsToCart = assignedLessons.map((lesson) => ({
       adults: lesson.adults,
       children: lesson.children,
@@ -285,10 +379,15 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       sportType: lesson.sportType,
       startTime: lesson.startTime,
     }));
-
     sessionStorage.setItem('instructor-cart-lessons', JSON.stringify(lessonsToCart));
     router.push('/instructor/schedule/cart');
-  }, [assignedLessons, router]);
+  }, [
+    assignedLessons,
+    instructorId,
+    firstResortId,
+    toISODateTime,
+    router,
+  ]);
 
   const handleInfoClick = React.useCallback(() => {
     setIsInstructionModalOpen(true);
@@ -505,6 +604,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
             children: data.children,
             date: data.date,
             duration: data.duration,
+            sportId: data.sportId,
             sportType: data.sportType,
             startTime: data.startTime,
           });
@@ -514,17 +614,28 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       />
 
       {assignedLessons.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
+        <div className="fixed bottom-0 left-0 right-0 flex flex-col items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
+          {orderError && (
+            <div className="w-full max-w-maximum text-center text-destructive text-sm mb-2.5">
+              {orderError}
+            </div>
+          )}
           <div className="w-full max-w-maximum grid grid-cols-2 gap-2.5">
             <Button
               className="font-medium w-full bg-white border border-secondary text-secondary-foreground"
+              disabled={isCreatingOrder}
               onClick={handleClearAssignedSlots}
               variant="ghost"
             >
               Очистить
             </Button>
-            <Button className="font-medium w-full" onClick={handleContinue} variant="confirm">
-              Продолжить
+            <Button
+              className="font-medium w-full"
+              disabled={isCreatingOrder}
+              onClick={() => void handleContinue()}
+              variant="confirm"
+            >
+              {isCreatingOrder ? 'Создание заказа...' : 'Продолжить'}
             </Button>
           </div>
         </div>

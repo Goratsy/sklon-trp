@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { FC, HTMLAttributes } from 'react';
 
 import { Typography } from '@/shared/ui';
@@ -14,7 +13,7 @@ export const MessagesForSupport: FC<MessagesForSupportProps> = ({ messages, ...p
         Сообщения поддержки
       </Typography>
 
-      {!messages && (
+      {/* {!messages && (
         <Typography
           className="absolute w-full px-7 top-[15vh] left-1/2 -translate-x-1/2 text-center text-balance"
           color="greyLight"
@@ -72,18 +71,22 @@ export const MessagesForSupport: FC<MessagesForSupportProps> = ({ messages, ...p
               )}
             </div>
           ))}
-
-        {messages.length === 0 && (
-          <Typography
-            className="text-center relative top-[10vh]"
-            color="greyLight"
-            variant="h3"
-            weight="light"
-          >
-            На данный момент нет сообщений.
-          </Typography>
-        )}
-      </div>
+            {messages.length !== ++index && (
+              <div className=" px-[15px]">
+                <div className="w-full bg-secondary rounded-full h-px mt-2.5" />
+              </div>
+            )}
+          </div>
+        ))}
+      </div> */}
+      <Typography
+        className="text-center mt-4"
+        color="greyLight"
+        variant="p"
+        weight="light"
+      >
+        В разработке
+      </Typography>
     </div>
   );
 };

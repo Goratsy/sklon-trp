@@ -3,8 +3,30 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { api } from '@/shared/api';
+import { useAuth } from '@/shared/store/auth';
 
 import type { UpcomingClass } from '../components/upcoming-classes-list';
+
+/** Ответ API /api/lessons/future */
+type LessonsFutureResponse = {
+  items: Array<{
+    id?: string;
+    instructor?: {
+      id?: string;
+      firstName?: string;
+      lastName?: string;
+    };
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+    resort?: {
+      name?: string;
+      meetingPlace?: string;
+    };
+    sport?: string;
+    instructionType?: string;
+  }>;
+};
 
 interface UseUpcomingClassesReturn {
   classes: UpcomingClass[];
@@ -63,15 +85,28 @@ const MOCK_CLASSES: UpcomingClass[] = [
 
 /**
  * Хук для получения предстоящих занятий инструктора
- * @param useMock - Использовать мок данные для тестирования (по умолчанию true)
+ * @param useMock - Использовать мок данные для тестирования (по умолчанию false — данные с бэка)
  * @returns Объект с данными предстоящих занятий, состоянием загрузки и ошибкой
  */
-export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
+export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [classes, setClasses] = useState<UpcomingClass[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchClasses = useCallback(async (): Promise<void> => {
+    // Ждём пока авторизация загрузится
+    if (isAuthLoading) {
+      return;
+    }
+
+    // Если не авторизован — не делаем запрос (покажем пустой список)
+    if (!isAuthenticated && !useMock) {
+      setClasses([]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
       setIsLoading(true);
       setError(null);
@@ -85,7 +120,7 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
         return;
       }
 
-      const result = await api.orders.getFuture();
+      const result = await api.lessons.getFuture();
 
       if ('error' in result && result.error) {
         let errorMessage = 'Не удалось загрузить предстоящие занятия';
@@ -129,18 +164,19 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
         return;
       }
 
-      const data = 'data' in result ? result.data : null;
+      const data = 'data' in result ? (result.data as LessonsFutureResponse | undefined) : null;
 
-      if (!data || !Array.isArray(data)) {
+      // Если нет данных или пустой массив — просто показываем пустой список (не ошибку)
+      if (!data || !data.items || !Array.isArray(data.items)) {
         setClasses([]);
         return;
       }
 
       // Преобразуем данные API в формат компонента
-      const transformedClasses: UpcomingClass[] = data.filter(Boolean).map((item) => {
+      const transformedClasses: UpcomingClass[] = data.items.filter(Boolean).map((item) => {
         const studentName = item.instructor
           ? `${item.instructor.firstName || ''} ${item.instructor.lastName || ''}`.trim()
-          : 'Неизвестный ученик';
+          : 'Клиент';
 
         // Форматируем дату и время
         const startDate = item.startDate ? new Date(item.startDate) : null;
@@ -172,14 +208,14 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
           : '/placeholder-avatar.svg';
 
         return {
-          chatId: item.id,
+          chatId: item.id ? Number(item.id) : 0,
           date: formattedDate,
-          id: item.id ?? 0,
-          isVerified: false,
-          meetingPlace: 'Канатная дорога «Лунная Поляна»',
-          resort: 'Горнолыжный курорт «Архыз»',
+          id: item.id ? Number(item.id) : 0,
+          isVerified: item.status === 'WaitingForStart' || item.status === 'Started',
+          meetingPlace: item.resort?.meetingPlace || 'Место встречи не указано',
+          resort: item.resort?.name || 'Курорт не указан',
           sport: item.sport || 'Не указано',
-          studentName,
+          studentName: studentName || 'Клиент',
           studentPhotoUrl,
           studentsCount: 1,
           tariff,
@@ -196,7 +232,7 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
     } finally {
       setIsLoading(false);
     }
-  }, [useMock]);
+  }, [useMock, isAuthLoading, isAuthenticated]);
 
   useEffect(() => {
     void fetchClasses();

@@ -29,13 +29,28 @@ function InstructorScheduleContent() {
     instructorType = isClosedInstructor ? 'closed' : 'open';
   }
 
+  const instructorIdParam = searchParams.get('instructorId');
+  const instructorId =
+    instructorIdParam != null ? Number.parseInt(instructorIdParam, 10) : undefined;
+  const instructorIdValid = instructorId != null && !Number.isNaN(instructorId)
+    ? instructorId
+    : undefined;
+
   if (isDevMode) {
-    return <InstructorSchedule instructorType={instructorType} />;
+    return (
+      <InstructorSchedule
+        instructorId={instructorIdValid}
+        instructorType={instructorType}
+      />
+    );
   }
 
   return (
     <ProtectedRoute requiredRole={['Instructor']}>
-      <InstructorSchedule instructorType={instructorType} />
+      <InstructorSchedule
+        instructorId={instructorIdValid}
+        instructorType={instructorType}
+      />
     </ProtectedRoute>
   );
 }
