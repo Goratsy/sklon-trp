@@ -84,7 +84,8 @@ function isoToTimeLabel(isoString?: string): string | null {
 /**
  * Проверяет, попадает ли время в диапазон слота
  */
-function isTimeInSlot(timeLabel: string, slot: SlotApiModel | BusySlot): boolean {
+function isTimeInSlot(timeLabel: string, slot: SlotApiModel | BusySlot | null): boolean {
+  if (!slot) return false;
   const startTime = isoToTimeLabel(slot.startDate);
   const endTime = isoToTimeLabel(slot.endDate);
   

@@ -96,6 +96,7 @@ export function AdminTemplateInstall(): React.JSX.Element {
   const [periods, setPeriods] = React.useState<Period[]>([]);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
+  const [isSaving, setIsSaving] = React.useState(false);
   const [saveError, setSaveError] = React.useState<string | null>(null);
 
   React.useEffect(() => setMounted(true), []);
@@ -403,25 +404,49 @@ export function AdminTemplateInstall(): React.JSX.Element {
   const handleSave = React.useCallback(async () => {
     // Валидация
     if (!templateName.trim()) {
-      // TODO: Показать ошибку
+      setSaveError('Введите название шаблона');
       return;
     }
     if (periods.length === 0) {
-      // TODO: Показать ошибку
+      setSaveError('Добавьте хотя бы один период времени');
       return;
     }
-
-    if (isCreatingNew) {
-      create(templateName.trim(), periods, selectedInstructorIds);
-    } else if (editingId && editingId !== 'new') {
-      update(editingId, templateName.trim(), periods, selectedInstructorIds);
+    // Проверяем, что время начала меньше времени окончания для каждого периода
+    for (const period of periods) {
+      const start = period.startTime.split(':').map(Number);
+      const end = period.endTime.split(':').map(Number);
+      const startMinutes = start[0] * 60 + start[1];
+      const endMinutes = end[0] * 60 + end[1];
+      if (startMinutes >= endMinutes) {
+        setSaveError('Время начала должно быть меньше времени окончания');
+        return;
+      }
     }
 
-    setEditingId(null);
-    setIsCreatingNew(false);
-    setTemplateName('');
-    setSelectedInstructorIds([]);
-    setPeriods([]);
+    setIsSaving(true);
+    setSaveError(null);
+
+    // МОКОВАЯ ЛОГИКА: Симулируем задержку API
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    try {
+      if (isCreatingNew) {
+        create(templateName.trim(), periods, selectedInstructorIds);
+      } else if (editingId && editingId !== 'new') {
+        update(editingId, templateName.trim(), periods, selectedInstructorIds);
+      }
+
+      // Очищаем форму
+      setEditingId(null);
+      setIsCreatingNew(false);
+      setTemplateName('');
+      setSelectedInstructorIds([]);
+      setPeriods([]);
+    } catch (error_) {
+      setSaveError(error_ instanceof Error ? error_.message : 'Произошла ошибка при сохранении');
+    } finally {
+      setIsSaving(false);
+    }
   }, [templateName, periods, selectedInstructorIds, isCreatingNew, editingId, create, update]);
 
   const handleCloseClick = React.useCallback(() => {

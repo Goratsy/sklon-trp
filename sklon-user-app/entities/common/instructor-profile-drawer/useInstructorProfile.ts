@@ -4,14 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { RatingsDistribution } from '@/entities/instructor/rating';
 import type { InstructorReviewData } from '@/entities/instructor/review/instructor-review';
-import type {
-  InstructorAllInfoResponse,
-  RatingMeta,
-  RatingResponse,
-} from '@/shared/api';
+import type { RatingMeta, RatingResponse } from '@/shared/api';
 
 import { api } from '@/shared/api';
-import { instructorApi } from '@/shared/network/instructor';
+import { type InstructorAllInfoResponse, instructorApi } from '@/shared/network/instructor';
 
 export interface InstructorProfileData {
   /** Имя инструктора */
@@ -135,13 +131,13 @@ export function useInstructorProfile(instructorId?: number): UseInstructorProfil
 
       // Формируем данные профиля (если instructor undefined — ставим fallback значения)
       const profileData: InstructorProfileData = {
-        category: instructor?.instructionTypes?.[0] || '—',
+        category: '—', // InstructorMainInfoResponse не содержит instructionTypes
         description: instructor?.description || '',
         experienceYears: Math.floor((instructor?.experienceInMonths || 0) / 12),
         name: instructor 
           ? [instructor.firstName, instructor.lastName].filter(Boolean).join(' ') || 'Инструктор'
           : 'Инструктор',
-        rating: meta?.average ?? instructor?.rating?.rating ?? 0,
+        rating: meta?.average ?? 0,
         ratingsDistribution: calculateRatingsDistribution(ratings),
         reviews: ratings.map((r) => mapReviewFromApi(r)),
         sport: instructor?.sports?.join(', ') || '—',

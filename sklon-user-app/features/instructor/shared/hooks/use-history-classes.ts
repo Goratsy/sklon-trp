@@ -176,7 +176,7 @@ export function useHistoryClasses(useMock = false): UseHistoryClassesReturn {
           chatId: item.id ? Number(item.id) : 0,
           date: formattedDate,
           id: item.id ? Number(item.id) : 0,
-          isVerified: item.status === 'Ended',
+          isVerified: item.status === 'Closed' || false,
           meetingPlace: item.resort?.meetingPlace || 'Место встречи не указано',
           resort: item.resort?.name || 'Курорт не указан',
           sport: 'Не указано', // В LessonResponse нет поля sport

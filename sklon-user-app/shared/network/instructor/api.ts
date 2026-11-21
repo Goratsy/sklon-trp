@@ -1,10 +1,7 @@
 import type {
   DayScheduleResponse,
-  InstructorAllInfoResponse,
   InstructorFilterRequest,
-  
-  
-  
+  InstructorMainInfoResponse,
 } from '@/shared/api';
 
 import {
@@ -67,7 +64,7 @@ export const instructorApi = {
 
   /** GET /api/instructors/{id} — инструктор по id (без query, в отличие от schedule) */
   getById: (params: GetByIdParams) =>
-    client().get<{ 200: InstructorAllInfoResponse }>({
+    client().get<{ 200: InstructorMainInfoResponse }>({
       path: params.path,
       url: '/api/instructors/{id}',
     }),
@@ -97,4 +94,5 @@ export const instructorApi = {
 
 
 
-export {type InstructorAllInfoResponse, type InstructorMainInfoResponse, type ItemsResponseOfInstructorMainInfoResponse, type ItemsResponseOfResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel, type InstructorFilterRequest} from '@/shared/api';
+export {type InstructorMainInfoResponse, type ItemsResponseOfInstructorMainInfoResponse, type ItemsResponseOfResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel, type InstructorFilterRequest} from '@/shared/api';
+export type { InstructorMainInfoResponse as InstructorAllInfoResponse } from '@/shared/api';

@@ -320,12 +320,6 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
       setIsCreatingOrder(true);
       setOrderError(null);
       try {
-        const hasAdults = assignedLessons.some((l) => l.adults > 0);
-        const age = hasAdults ? 'GrownUp' : 'Child';
-        const totalClients = assignedLessons.reduce(
-          (sum, l) => sum + l.adults + l.children,
-          0,
-        );
         const clientsNames: string[] = [];
         let adultCount = 0;
         let childCount = 0;
@@ -345,9 +339,6 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
         });
 
         const body: Parameters<typeof ordersApi.create>[0] = {
-          age,
-          clientsAmount: totalClients,
-          clientsNames: clientsNames.length > 0 ? clientsNames : undefined,
           lessons,
         };
         if (instructorId != null && instructorId !== 0) {
@@ -355,9 +346,6 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
         }
         if (firstResortId != null && firstResortId !== 0) {
           body.resortId = firstResortId;
-        }
-        if (firstLesson.sportId != null && firstLesson.sportId !== 0) {
-          body.sportId = firstLesson.sportId;
         }
         const orderResult = await ordersApi.create(body);
 
