@@ -7,13 +7,15 @@ import * as React from 'react';
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
-import { Button, Typography } from '@/shared/ui';
+import { useAuth } from '@/shared/auth';
+import { instructorApi } from '@/shared/network/instructor';
+import { Button, ErrorMessage, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { AssignStudentModal } from './assign-student-modal';
-import { mockInstructorDays, timeLabels15min } from './mock';
 import { OpenSlotsModal } from './open-slots-modal';
 import { ScheduleInstructionModal } from './schedule-instruction-modal';
+import { TIME_LABELS, useInstructorSchedule } from './use-instructor-schedule';
 
 type InstructorType = 'open' | 'closed';
 
@@ -23,7 +25,42 @@ interface InstructorScheduleProps {
 
 export function InstructorSchedule({ instructorType = 'open' }: InstructorScheduleProps) {
   const router = useRouter();
-  const [days, setDays] = React.useState<ScheduleDay[]>(() => structuredClone(mockInstructorDays));
+  const { user } = useAuth();
+  const [isAccredited, setIsAccredited] = React.useState(false);
+  const [isCreatingOrder, setIsCreatingOrder] = React.useState(false);
+  const [orderError, setOrderError] = React.useState<string | null>(null);
+  
+  // Загружаем данные инструктора для получения статуса аккредитации
+  React.useEffect(() => {
+    const fetchInstructorData = async () => {
+      if (!user?.id) return;
+      
+      try {
+        const result = await instructorApi.getById({ path: { id: user.id } });
+        if ('data' in result && result.data) {
+          const instructorData = result.data;
+          setIsAccredited(instructorData.isAccredited ?? false);
+        }
+      } catch {
+        // Игнорируем ошибки загрузки данных инструктора
+      }
+    };
+    
+    void fetchInstructorData();
+  }, [user?.id]);
+  
+  // Загружаем расписание с бэкенда
+  const { days: backendDays, error, isLoading, refetch: refetchSchedule } = useInstructorSchedule();
+  
+  // Локальное состояние для редактирования (инициализируется данными с бэка)
+  const [days, setDays] = React.useState<ScheduleDay[]>([]);
+  
+  // Синхронизируем с данными бэкенда
+  React.useEffect(() => {
+    if (backendDays.length > 0) {
+      setDays(structuredClone(backendDays));
+    }
+  }, [backendDays]);
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isOpenSlotsModalOpen, setIsOpenSlotsModalOpen] = React.useState(false);
@@ -35,6 +72,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       date: string;
       startTime: string;
       duration: string;
+      sportId: number;
       sportType: string;
       adults: number;
       children: number;
@@ -45,11 +83,13 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   const columnCount = days.length;
   const isOpen = instructorType === 'open';
 
+  // Выбранные слоты для закрытия (available - зеленые слоты)
   const selectedSlots = React.useMemo(() => {
     const slots: Array<{ day: ScheduleDay; slotIndex: number; timeLabel: string }> = [];
     for (const day of days) {
       for (const [slotIndex, slot] of day.slots.entries()) {
-        if (slot && slot.status === 'booked') {
+        // Для режима закрытия выбираем available слоты (зеленые)
+        if (slot && slot.status === 'available') {
           slots.push({
             day,
             slotIndex,
@@ -80,7 +120,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   }, []);
 
   const findSlotIndex = React.useCallback((time: string): number => {
-    return timeLabels15min.indexOf(time);
+    return TIME_LABELS.indexOf(time);
   }, []);
 
   const durationToSlots = React.useCallback((duration: string): number => {
@@ -120,6 +160,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       date: string;
       startTime: string;
       duration: string;
+      sportId?: number;
       sportType?: string;
       adults?: number;
       children?: number;
@@ -169,6 +210,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           date: data.date,
           duration: data.duration,
           slotIndices,
+          sportId: (data as { sportId?: number }).sportId || 0,
           sportType: data.sportType || 'Горные лыжи',
           startTime: data.startTime,
         },
@@ -183,6 +225,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         date: string;
         startTime: string;
         duration: string;
+        sportId?: number;
         sportType?: string;
         adults?: number;
         children?: number;
@@ -192,6 +235,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         date: string;
         startTime: string;
         duration: string;
+        sportId: number;
         sportType: string;
         adults: number;
         children: number;
@@ -247,6 +291,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
             date: lesson.date,
             duration: lesson.duration,
             slotIndices,
+            sportId: lesson.sportId || 0,
             sportType: lesson.sportType || 'Горные лыжи',
             startTime: lesson.startTime,
           });
@@ -277,17 +322,29 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   }, [assignedLessons]);
 
   const handleContinue = React.useCallback(() => {
-    const lessonsToCart = assignedLessons.map((lesson) => ({
-      adults: lesson.adults,
-      children: lesson.children,
-      date: lesson.date,
-      duration: lesson.duration,
-      sportType: lesson.sportType,
-      startTime: lesson.startTime,
-    }));
+    if (assignedLessons.length === 0) {
+      setOrderError('Добавьте хотя бы одно занятие');
+      return;
+    }
 
-    sessionStorage.setItem('instructor-cart-lessons', JSON.stringify(lessonsToCart));
-    router.push('/instructor/schedule/cart');
+    setIsCreatingOrder(true);
+    setOrderError(null);
+
+    try {
+      // Мок: сохраняем занятия в формате корзины и переходим на страницу «Итоговый чек» (InstructorCart)
+      const lessonsToCart = assignedLessons.map((lesson) => ({
+        adults: lesson.adults,
+        children: lesson.children,
+        date: lesson.date,
+        duration: lesson.duration,
+        sportType: lesson.sportType || 'Сноуборд',
+        startTime: lesson.startTime,
+      }));
+      sessionStorage.setItem('instructor-cart-lessons', JSON.stringify(lessonsToCart));
+      router.push('/instructor/schedule/cart');
+    } finally {
+      setIsCreatingOrder(false);
+    }
   }, [assignedLessons, router]);
 
   const handleInfoClick = React.useCallback(() => {
@@ -359,6 +416,19 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     setIsOpenSlotsModalOpen(true);
   }, []);
 
+  // Показываем загрузку
+  if (isLoading) {
+    return (
+      <section className="relative pt-4 pb-8 w-full max-w-maximum mx-auto min-h-screen bg-background">
+        <div className="flex items-center justify-center py-12">
+          <Typography color="secondary" variant="p" weight="light">
+            Загрузка расписания...
+          </Typography>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative pt-4 pb-8 w-full max-w-maximum mx-auto min-h-screen bg-background">
       <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
@@ -379,7 +449,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           Расписание
         </Typography>
 
-        {isOpen && (
+        {isOpen && isAccredited && (
           <button
             aria-label="Информация о редактировании расписания"
             className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
@@ -390,13 +460,15 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           </button>
         )}
 
-        {!isOpen && <div className="w-8" />}
+        {(!isOpen || !isAccredited) && <div className="w-8" />}
       </div>
+
+      <ErrorMessage message={error} />
 
       <div
         className={`pl-2.5 ${assignedLessons.length > 0 ? 'pb-48' : 'pb-40'} max-h-[calc(100vh-200px)] overflow-y-auto`}
       >
-        <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={timeLabels15min} />
+        <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={TIME_LABELS} />
       </div>
 
       {assignedLessons.length === 0 && (
@@ -420,22 +492,24 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
             ) : (
               <>
                 <div className="flex flex-col gap-2.5 w-full">
-                  <div className="grid grid-cols-2 gap-2.5 w-full">
-                    <Button
-                      className="font-medium w-full"
-                      onClick={handleEditSchedule}
-                      variant="confirm"
-                    >
-                      Редактировать
-                    </Button>
-                    <Button
-                      className="font-medium w-full"
-                      onClick={handleTemplates}
-                      variant="confirm"
-                    >
-                      Шаблоны
-                    </Button>
-                  </div>
+                  {isAccredited && (
+                    <div className="grid grid-cols-2 gap-2.5 w-full">
+                      <Button
+                        className="font-medium w-full"
+                        onClick={handleEditSchedule}
+                        variant="confirm"
+                      >
+                        Редактировать
+                      </Button>
+                      <Button
+                        className="font-medium w-full"
+                        onClick={handleTemplates}
+                        variant="confirm"
+                      >
+                        Шаблоны
+                      </Button>
+                    </div>
+                  )}
                   <Button
                     className="font-medium w-full"
                     onClick={handleAssignStudent}
@@ -467,14 +541,14 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         </ScheduleLegend>
       )}
 
-      {isOpen && (
+      {isOpen && isAccredited && (
         <ScheduleInstructionModal
           onOpenChange={setIsInstructionModalOpen}
           open={isInstructionModalOpen}
         />
       )}
 
-      {isOpen && isEditMode && (
+      {isOpen && isAccredited && isEditMode && (
         <OpenSlotsModal
           days={days}
           mode={slotsModalMode}
@@ -484,9 +558,10 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
               setIsEditMode(false);
             }
           }}
+          onSlotsUpdated={refetchSchedule}
           open={isOpenSlotsModalOpen}
           selectedSlots={selectedSlots}
-          timeLabels={timeLabels15min}
+          timeLabels={TIME_LABELS}
         />
       )}
 
@@ -505,6 +580,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
             children: data.children,
             date: data.date,
             duration: data.duration,
+            sportId: data.sportId,
             sportType: data.sportType,
             startTime: data.startTime,
           });
@@ -515,17 +591,28 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
 
       {assignedLessons.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
-          <div className="w-full max-w-maximum grid grid-cols-2 gap-2.5">
-            <Button
-              className="font-medium w-full bg-white border border-secondary text-secondary-foreground"
-              onClick={handleClearAssignedSlots}
-              variant="ghost"
-            >
-              Очистить
-            </Button>
-            <Button className="font-medium w-full" onClick={handleContinue} variant="confirm">
-              Продолжить
-            </Button>
+          <div className="w-full max-w-maximum flex flex-col gap-2.5">
+            {orderError && (
+              <div className="text-center text-destructive text-sm">{orderError}</div>
+            )}
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button
+                className="font-medium w-full bg-white border border-secondary text-secondary-foreground"
+                disabled={isCreatingOrder}
+                onClick={handleClearAssignedSlots}
+                variant="ghost"
+              >
+                Очистить
+              </Button>
+              <Button
+                className="font-medium w-full"
+                disabled={isCreatingOrder}
+                onClick={handleContinue}
+                variant="confirm"
+              >
+                {isCreatingOrder ? 'Создание заказа...' : 'Продолжить'}
+              </Button>
+            </div>
           </div>
         </div>
       )}

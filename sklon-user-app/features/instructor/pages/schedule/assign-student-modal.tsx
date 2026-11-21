@@ -20,6 +20,14 @@ import {
 
 import { timeLabels15min } from './mock';
 
+// Моковые виды спорта для работы без API до создания заказа
+const MOCK_SPORTS = [
+  { id: 1, name: 'Горные лыжи' },
+  { id: 2, name: 'Сноуборд' },
+  { id: 3, name: 'Беговые лыжи' },
+  { id: 4, name: 'Сноуборд-фристайл' },
+];
+
 interface AssignStudentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -30,6 +38,7 @@ interface AssignStudentModalProps {
 }
 
 interface LessonData {
+  sportId: number;
   sportType: string;
   date: string;
   startTime: string;
@@ -51,7 +60,8 @@ export function AssignStudentModal({
   onSaveAll,
   open,
 }: AssignStudentModalProps): React.JSX.Element | null {
-  const [sportType, setSportType] = React.useState('Горные лыжи');
+  const [sportId, setSportId] = React.useState<number>(MOCK_SPORTS[0]!.id);
+  const [sportType, setSportType] = React.useState(MOCK_SPORTS[0]!.name);
   const [date, setDate] = React.useState('');
   const [startTime, setStartTime] = React.useState('00:00');
   const [adults, setAdults] = React.useState(1);
@@ -72,6 +82,69 @@ export function AssignStudentModal({
     const year = today.getFullYear();
     return `${day}.${month}.${year}`;
   }, []);
+
+  /**
+   * Проверяет, является ли дата прошедшей (раньше сегодня)
+   */
+  const isDatePast = React.useCallback((dateStr: string): boolean => {
+    const [day, month, year] = dateStr.split('.').map(Number);
+    const date = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
+    return date < today;
+  }, []);
+
+  /**
+   * Проверяет, является ли дата сегодняшней
+   */
+  const isDateToday = React.useCallback((dateStr: string): boolean => {
+    const [day, month, year] = dateStr.split('.').map(Number);
+    const date = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
+    return date.getTime() === today.getTime();
+  }, []);
+
+  /**
+   * Проверяет, является ли время прошедшим для указанной даты
+   */
+  const isTimePast = React.useCallback((dateStr: string, timeStr: string): boolean => {
+    const [day, month, year] = dateStr.split('.').map(Number);
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    const dateTime = new Date(year, month - 1, day, hours, minutes);
+    const now = new Date();
+    return dateTime < now;
+  }, []);
+
+  /**
+   * Получает первое доступное (не прошедшее) время для указанной даты
+   */
+  const getFirstAvailableTime = React.useCallback((dateStr: string): string => {
+    // Если дата не сегодняшняя, возвращаем первое время из списка
+    if (!isDateToday(dateStr)) {
+      return timeLabels15min[0] || '00:00';
+    }
+    
+    // Для сегодняшней даты находим первое не прошедшее время
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    
+    // Ищем первое время, которое еще не прошло
+    for (const timeLabel of timeLabels15min) {
+      const [hours, minutes] = timeLabel.split(':').map(Number);
+      
+      // Если время в будущем (больше текущего), возвращаем его
+      if (hours > currentHour || (hours === currentHour && minutes > currentMinute)) {
+        return timeLabel;
+      }
+    }
+    
+    // Если все времена прошли, возвращаем последнее время из списка
+    return timeLabels15min.at(-1) || '00:00';
+  }, [isDateToday]);
 
   // Генерируем список дат на ближайшие 60 дней
   const dateOptions = React.useMemo(() => {
@@ -96,25 +169,44 @@ export function AssignStudentModal({
   React.useEffect(() => {
     if (open) {
       if (!date) {
-        setDate(getTodayDate());
+        const todayDate = getTodayDate();
+        setDate(todayDate);
+        // Устанавливаем первое доступное время для сегодняшней даты
+        setStartTime(getFirstAvailableTime(todayDate));
       }
       // Сбрасываем значения при изменении номера занятия (новое занятие)
-      setSportType('Горные лыжи');
-      setStartTime('00:00');
-      setAdults(1);
-      setChildren(0);
-      setDuration('2');
+      setSportId(MOCK_SPORTS[0]!.id);
+      setSportType(MOCK_SPORTS[0]!.name);
+      if (!date) {
+        setAdults(1);
+        setChildren(0);
+        setDuration('2');
+      }
       setIsExpanded(true);
     }
-  }, [open, lessonNumber, date, getTodayDate]);
+  }, [open, lessonNumber, date, getTodayDate, getFirstAvailableTime]);
+
+  // Обработчик изменения даты с автоматической проверкой времени
+  const handleDateChange = React.useCallback((newDate: string) => {
+    setDate(newDate);
+    
+    // Если дата изменилась на сегодняшнюю и текущее время уже прошло, обновляем его
+    if (isDateToday(newDate) && isTimePast(newDate, startTime)) {
+      setStartTime(getFirstAvailableTime(newDate));
+    }
+  }, [startTime, isDateToday, isTimePast, getFirstAvailableTime]);
 
   const handleSave = React.useCallback(() => {
+    if (!sportId) {
+      return;
+    }
     // Сохраняем текущее занятие в список, если его еще нет
     const currentData: LessonData = {
       adults,
       children,
       date,
       duration,
+      sportId,
       sportType,
       startTime,
     };
@@ -128,31 +220,31 @@ export function AssignStudentModal({
       updatedLessons.push({ ...currentData, isExpanded: false, number: lessonNumber });
     }
 
-    // Отправляем все сохраненные занятия
+    // Отправляем все сохраненные занятия (включая текущую форму). Не вызываем onSave — иначе родитель добавит то же занятие ещё раз и получится дубликат.
     const allLessons = updatedLessons.map((l) => ({
       adults: l.adults,
       children: l.children,
       date: l.date,
       duration: l.duration,
+      sportId: l.sportId,
       sportType: l.sportType,
       startTime: l.startTime,
     }));
 
     onSaveAll?.(allLessons);
-    onSave?.(currentData);
     onOpenChange(false);
   }, [
-    sportType,
-    date,
-    startTime,
     adults,
     children,
+    date,
     duration,
-    onSave,
-    onOpenChange,
-    savedLessons,
     lessonNumber,
+    onOpenChange,
     onSaveAll,
+    savedLessons,
+    sportId,
+    sportType,
+    startTime,
   ]);
 
   const handleDelete = React.useCallback(
@@ -190,9 +282,6 @@ export function AssignStudentModal({
   if (!open) {
     return null;
   }
-
-  // Список видов спорта
-  const sportTypes = ['Горные лыжи', 'Сноуборд', 'Беговые лыжи', 'Сноуборд-фристайл'];
 
   // Длительность занятия
   const durations = ['1.5', '2', '3', '4', '5', '6'];
@@ -291,14 +380,23 @@ export function AssignStudentModal({
               {/* Вид спорта */}
               <div className="flex justify-between items-center">
                 <Label>Вид спорта</Label>
-                <Select onValueChange={setSportType} value={sportType}>
+                <Select
+                  onValueChange={(value) => {
+                    const selectedSport = MOCK_SPORTS.find((s) => s.id.toString() === value);
+                    if (selectedSport) {
+                      setSportId(selectedSport.id);
+                      setSportType(selectedSport.name);
+                    }
+                  }}
+                  value={sportId.toString()}
+                >
                   <SelectTrigger className="w-[140px] h-8 text-[13px]">
-                    <SelectValue />
+                    <SelectValue placeholder="Выберите вид спорта" />
                   </SelectTrigger>
                   <SelectContent>
-                    {sportTypes.map((sport) => (
-                      <SelectItem key={sport} value={sport}>
-                        {sport}
+                    {MOCK_SPORTS.map((sport) => (
+                      <SelectItem key={sport.id} value={sport.id.toString()}>
+                        {sport.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -308,16 +406,19 @@ export function AssignStudentModal({
               {/* Дата занятия */}
               <div className="flex justify-between items-center">
                 <Label>Дата занятия</Label>
-                <Select onValueChange={setDate} value={date}>
+                <Select onValueChange={handleDateChange} value={date}>
                   <SelectTrigger className="w-[140px] h-8 text-[13px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {dateOptions.map((d) => (
-                      <SelectItem key={d} value={d}>
-                        {d}
-                      </SelectItem>
-                    ))}
+                    {dateOptions.map((d) => {
+                      const isPast = isDatePast(d);
+                      return (
+                        <SelectItem disabled={isPast} key={d} value={d}>
+                          {d}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>
@@ -330,11 +431,14 @@ export function AssignStudentModal({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {timeLabels15min.map((time) => (
-                      <SelectItem key={time} value={time}>
-                        {time}
-                      </SelectItem>
-                    ))}
+                    {timeLabels15min.map((time) => {
+                      const isPast = isDateToday(date) && isTimePast(date, time);
+                      return (
+                        <SelectItem disabled={isPast} key={time} value={time}>
+                          {time}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>
@@ -442,11 +546,15 @@ export function AssignStudentModal({
                   className="bg-button-blue text-white hover:opacity-90 w-auto"
                   onClick={() => {
                     // Сохраняем текущее занятие
+                    if (!sportId) {
+                      return;
+                    }
                     const data: LessonData = {
                       adults,
                       children,
                       date,
                       duration,
+                      sportId,
                       sportType,
                       startTime,
                     };
@@ -465,7 +573,8 @@ export function AssignStudentModal({
                       return [...prev, lessonData];
                     });
                     // Сбрасываем форму для нового занятия
-                    setSportType('Горные лыжи');
+                    setSportId(MOCK_SPORTS[0]!.id);
+                    setSportType(MOCK_SPORTS[0]!.name);
                     setDate(getTodayDate());
                     setStartTime('00:00');
                     setAdults(1);
@@ -487,7 +596,7 @@ export function AssignStudentModal({
         </div>
 
         {/* Кнопка Сохранить - всегда внизу */}
-        <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
+        <div className="flex justify-center mt-6 pb-8 px-[25px] max-w-maximum mx-auto w-full">
           <Button className="w-full" onClick={handleSave} size="default" variant="orange">
             Сохранить
           </Button>

@@ -14,19 +14,19 @@ import { authStorage } from './storage';
 import { normalizePhoneNumber } from './utils';
 
 /**
- * Определяет URL по умолчанию для роли пользователя
+ * Определяет URL по умолчанию для роли пользователя после авторизации
  */
 function getDefaultUrlForRole(role?: Role): string {
   switch (role) {
+    case 'Admin':
+    case 'Owner': {
+      return '/admin';
+    }
     case 'Instructor': {
       return '/instructor';
     }
     case 'Client': {
-      return '/';
-    }
-    case 'Admin':
-    case 'Owner': {
-      return '/instructor';
+      return '/client';
     }
     default: {
       return '/';

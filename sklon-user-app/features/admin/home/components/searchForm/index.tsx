@@ -11,11 +11,7 @@ import { DrawerInputStudent } from './components/drawerInputStudent';
 import { SearchFormData } from './searchForm.types';
 
 // Обработчик отправки формы
-const onSubmit: SubmitHandler<SearchFormData> = (data) => {
-  console.group('Данные формы:');
-  console.log(data);
-  console.groupEnd();
-};
+const onSubmit: SubmitHandler<SearchFormData> = () => {};
 
 export const SearchForm = () => {
   const router = useRouter();

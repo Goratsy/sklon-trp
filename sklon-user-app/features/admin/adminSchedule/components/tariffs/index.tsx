@@ -10,9 +10,8 @@ import { DrawerInputStudent } from './components/drawerInputStudent';
 import { defaultTariffsFormValues } from './tariffs.helpers';
 import { TariffsFormData } from './tariffs.types';
 
-const onSubmit: SubmitHandler<TariffsFormData> = (data) => {
+const onSubmit: SubmitHandler<TariffsFormData> = () => {
   console.group('Данные формы:');
-  console.log(data);
   console.groupEnd();
 };
 

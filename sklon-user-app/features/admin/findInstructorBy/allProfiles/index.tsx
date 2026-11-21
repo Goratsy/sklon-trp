@@ -17,11 +17,12 @@ export function FindInstructorByProfiles() {
             <InstructorMdCard
               category="А"
               description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+              experienceInMonths={60}
               imageUrl="https://cataas.com/cat"
               name="Иван Иванов"
               numberReviews={25}
               rating={4.8}
-              sport="Сноуборд"
+              sports={['Сноуборд']}
             />
           </DrawerCardProfile>
 
@@ -29,11 +30,12 @@ export function FindInstructorByProfiles() {
             <InstructorMdCard
               category="А"
               description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+              experienceInMonths={60}
               imageUrl="https://cataas.com/cat"
               name="Иван Иванов"
               numberReviews={25}
               rating={4.8}
-              sport="Сноуборд"
+              sports={['Сноуборд']}
             />
           </DrawerCardProfile>
 
@@ -41,11 +43,12 @@ export function FindInstructorByProfiles() {
             <InstructorMdCard
               category="А"
               description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+              experienceInMonths={60}
               imageUrl="https://cataas.com/cat"
               name="Иван Иванов"
               numberReviews={25}
               rating={4.8}
-              sport="Сноуборд"
+              sports={['Сноуборд']}
             />
           </DrawerCardProfile>
         </div>
