@@ -43,7 +43,7 @@ export const FindInstructorByBasic = () => {
 
         <DrawerCardLesson>
           <InstructorLgCard
-            action={() => {}}
+            action={() => { }}
             category="Эксперт"
             date="20-25 декабря 2024"
             imageUrl="https://cataas.com/cat"

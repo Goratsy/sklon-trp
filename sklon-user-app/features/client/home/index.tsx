@@ -3,11 +3,11 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
-import { SearchInstructorForm } from '@/features/common/instructorForms/components/SearchInstructorForm';
+import { DrawerOrder } from '@/features/common/pages/home/components/DrawerSuccessOrder';
+import { SearchInstructorForm } from '@/features/common/pages/home/components/SearchInstructorForm';
 import { Navbar } from '@/shared/ui';
 
 import { HomeCarousel } from './components/carousel';
-import { DrawerOrder } from './components/drawerOrder';
 import { DrawerReview } from './components/drawerReview';
 import { withHomeData } from './home.container';
 import { getLabelDrawerRating } from './home.helpers';

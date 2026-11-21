@@ -1,0 +1,90 @@
+import { Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { FormEvent } from 'react';
+import { FormProvider, SubmitHandler, useForm, useWatch } from 'react-hook-form';
+
+import { IS_DEV_MODE } from '@/features/common/common.utils';
+import { SearchInstructorFilterDrawers } from '@/features/common/instructorForms/components/SearchInstructorFilterDrawers';
+import { getSearchFormStateFromValues } from '@/features/common/instructorForms/helpers';
+import { buildSearchQuery } from '@/features/common/instructorForms/query';
+import { SearchFormData } from '@/features/common/instructorForms/types';
+import { useUser } from '@/shared/store/auth';
+import { Button, Input, Typography } from '@/shared/ui';
+
+import { DEFAULT_SEARCH_FORM_DATA } from './searchInstructorForm.constants';
+import { getRedirectPathByUserRole } from './searchInstructorForm.helpers';
+
+export const SearchInstructorForm = () => {
+  const router = useRouter();
+  const userData = useUser();
+
+  const methods = useForm<SearchFormData>({
+    defaultValues: DEFAULT_SEARCH_FORM_DATA,
+  });
+
+  const { handleSubmit, register } = methods;
+
+  const values = useWatch<SearchFormData>({
+    control: methods.control,
+    defaultValue: DEFAULT_SEARCH_FORM_DATA,
+  });
+
+  const { isAnyFilterFilled, isInstructorFilled } = getSearchFormStateFromValues({
+    values: values as SearchFormData,
+  });
+
+  const submitAndRedirect: SubmitHandler<SearchFormData> = (data) => {
+    const redirectPath = getRedirectPathByUserRole(userData?.role);
+
+    if (IS_DEV_MODE) {
+      console.group('Данные формы:');
+      console.log(data);
+      console.groupEnd();
+    }
+
+    const qs = buildSearchQuery(data);
+    router.push(qs ? `${redirectPath}?${qs}` : redirectPath);
+  };
+
+  const handleFormSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    handleSubmit(submitAndRedirect)();
+  };
+
+  return (
+    <FormProvider {...methods}>
+      <div className="pt-top px-[25px] mb-[35px]">
+        <Typography className="text-center leading-none mb-[35px]" color="primary" variant="h2">
+          Будь на склоне!
+        </Typography>
+
+        <form className="flex flex-col gap-2.5">
+          <div className="flex rounded-xl w-full">
+            <div className="flex-1">
+              <Input
+                disabled={isAnyFilterFilled}
+                {...register('instructor')}
+                className="w-full rounded-r-none"
+                placeholder="Поиск инструктора"
+              />
+            </div>
+            <Button
+              className="flex-none w-[42px] h-10 p-0 rounded-l-none text-secondary bg-white border border-input border-l-0 shadow-none duration-200 ease-in-out focus:bg-primary hover:bg-primary hover:border-primary hover:text-white active:opacity-80 disabled:bg-secondary-gray-light/50 disabled:text-accent-foreground"
+              disabled={isAnyFilterFilled}
+              onClick={handleFormSubmit}
+              variant="ghost"
+            >
+              <Search className="size-4" />
+            </Button>
+          </div>
+
+          <SearchInstructorFilterDrawers disableFilters={isInstructorFilled} />
+
+          <Button disabled={isInstructorFilled} onClick={handleFormSubmit}>
+            Показать инструктора
+          </Button>
+        </form>
+      </div>
+    </FormProvider>
+  );
+};

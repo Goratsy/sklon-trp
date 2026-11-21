@@ -343,8 +343,17 @@ export const createFullSchedule = (
   existingDays: ScheduleDay[],
   periodOptions: ScheduleOptions,
 ): ScheduleDay[] => {
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const today = new Date().toISOString().split('T')[0];
+
+  // Если сегодня нет доступных слотов, то не отображаем день
+  const startDate = existingDays[0]?.slots.some((slot) => slot?.status === 'available')
+    ? tomorrow
+    : today;
+
   // Создаем дни с пустыми слотами (каждые 15 минут)
   const emptyDays = createEmptyScheduleDays({
+    startDate,
     ...periodOptions,
     intervalMinutes: 15, // Форсируем 15-минутные интервалы
   });
