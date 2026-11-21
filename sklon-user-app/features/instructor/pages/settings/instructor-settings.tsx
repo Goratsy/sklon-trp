@@ -39,17 +39,6 @@ export function InstructorSettings() {
 
   const handleSave = async (): Promise<void> => {
     try {
-      console.log('Сохранить настройки', {
-        adultTariff,
-        breakDuration,
-        breaksEnabled,
-        childrenTariff,
-        description,
-        email,
-        groupClasses,
-        phone,
-        sport,
-      });
       router.back();
     } catch (error) {
       console.error('Ошибка при сохранении настроек:', error);

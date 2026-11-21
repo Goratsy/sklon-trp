@@ -22,24 +22,20 @@ type DrawerReviewProps = {
   lessonDate: string;
 };
 
+const sendReview = () => {
+  // todo: отправка сообщения отзыва - здесь должен быть запрос
+};
+
 export const DrawerReview: FC<DrawerReviewProps> = ({
   isDrawerOpen,
   lessonDate,
   setIsDrawerOpen,
 }) => {
   const [reviewNumber, setReviewNumber] = useState<number | null>(null);
-  const [userTextReview, setUserTextReview] = useState<string | null>(null);
+  const [, setUserTextReview] = useState<string | null>(null);
 
   const onOpenChange = () => {
     setIsDrawerOpen(false);
-  };
-
-  const sendReview = () => {
-    // todo: отправка сообщения отзыва - здесь должен быть запрос
-    console.group('Отправить');
-    console.log(`Оценка: ${reviewNumber}`);
-    console.log(`Отзыв: ${userTextReview}`);
-    console.groupEnd();
   };
 
   return (

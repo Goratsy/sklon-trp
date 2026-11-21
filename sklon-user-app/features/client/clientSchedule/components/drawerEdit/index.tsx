@@ -1,6 +1,6 @@
 'use client';
 
-import { SquarePen } from 'lucide-react';
+import { SquarePen, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import {
@@ -22,29 +22,6 @@ import {
   Typography,
 } from '@/shared/ui';
 
-// const time = [
-//   '4:00',
-//   '5:00',
-//   '6:00',
-//   '7:00',
-//   '8:00',
-//   '9:00',
-//   '10:00',
-//   '11:00',
-//   '12:00',
-//   '13:00',
-//   '14:00',
-//   '15:00',
-//   '16:00',
-//   '17:00',
-//   '18:00',
-//   '19:00',
-//   '20:00',
-//   '21:00',
-//   '22:00',
-//   '23:00',
-// ] as const;
-
 export const DrawerEdit = ({ page }: { page: string }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -56,7 +33,7 @@ export const DrawerEdit = ({ page }: { page: string }) => {
   const type = 'children';
 
   return (
-    <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
+    <Drawer direction="bottom" onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
       <DrawerTrigger>
         {page === 'schedule' && (
           <div className="relative cursor-pointer after:absolute after:bg-destructive after:size-[7px] after:rounded-full after:-left-0.5 after:-top-0.5 duration-200 ease-in-out hover:opacity-70 active:opacity-50">
@@ -66,13 +43,13 @@ export const DrawerEdit = ({ page }: { page: string }) => {
       </DrawerTrigger>
 
       <DrawerContent
-        className="data-[vaul-drawer-direction=bottom]:max-h-[90vh] data-[vaul-drawer-direction=bottom]:mt-12"
+        className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
         shouldDisplayCloser
       >
         <DrawerLayout
-          contentClassName="w-[100vw]"
+          contentClassName="pb-6"
           footer={
-            <DrawerFooter>
+            <DrawerFooter className="pb-8">
               <DrawerClose asChild>
                 <Button onClick={handleCancel}>Сохранить</Button>
               </DrawerClose>
@@ -86,10 +63,13 @@ export const DrawerEdit = ({ page }: { page: string }) => {
         >
           <div className="flex justify-between items-center mb-[25px]">
             <Typography variant="h3">Занятие №1</Typography>
-
-            <Button className="w-1/3" size="md" variant="delete">
-              Удалить
-            </Button>
+            <button
+              aria-label="Удалить"
+              className="shrink-0 text-destructive cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+              type="button"
+            >
+              <Trash2 className="size-4" />
+            </button>
           </div>
 
           <div className="flex justify-between items-center mb-3.5">
@@ -193,10 +173,8 @@ export const DrawerEdit = ({ page }: { page: string }) => {
                     isIncrement={false}
                     //   onClick={decChildren}
                   />
-                  <span
-                    className={`w-4 text-center duration-200 transition-colors ease-in-out `}
-                    // ${type === 'adults' ? 'text-secondary' : ''}
-                  >
+                  <span className={`w-4 text-center duration-200 transition-colors ease-in-out `}>
+                    {/* ${type === 'adults' ? 'text-secondary' : ''} */}
                     {/* {children} */}0
                   </span>
                   <QuantitiesButton

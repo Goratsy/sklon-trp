@@ -107,7 +107,6 @@ export function UpcomingClassDetailsModal({
    */
   const handleConfirmCancel = (): void => {
     // TODO: Реализовать отмену занятия
-    console.log('Отменить занятие', classData.id);
     setIsCancelDialogOpen(false);
     // Можно также закрыть основное модальное окно
     // onOpenChange(false);

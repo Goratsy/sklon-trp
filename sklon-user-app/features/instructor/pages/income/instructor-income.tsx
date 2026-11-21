@@ -40,7 +40,6 @@ const mockChartData: DayData[] = [
 type TabType = 'week' | 'period';
 
 const handleDownloadStats = (): void => {
-  console.log('Выгрузить статистику за неделю');
 };
 
 const formatDate = (date: Date): string => {

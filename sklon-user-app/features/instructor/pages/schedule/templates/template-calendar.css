@@ -123,12 +123,12 @@
   color: white !important;
 }
 
-/* Стили для диапазона - средняя часть: светло-оранжевая с закруглением */
-.template-calendar-install .rdp-button[data-range-middle='true'] {
-  background-color: #ffe5cc !important;
-  opacity: 1 !important;
-  color: #1f2937 !important;
-  border-radius: 0.375rem !important;
+/* Стили для диапазона - средняя часть: светло-оранжевая (как в calendar.css) */
+.template-calendar-install .calendar-range-fix .rdp-day_range_middle .rdp-day_button,
+.template-calendar-install .calendar-range-fix button[data-range-middle='true'] {
+  background-color: #fed7aa !important;
+  background: #fed7aa !important;
+  color: #000 !important;
 }
 
 /* Стили для диапазона - начало: темно-оранжевое, закругленное только слева */
@@ -153,14 +153,12 @@
   border-bottom-left-radius: 0 !important;
 }
 
-/* Переопределяем через селекторы дня тоже - средние даты светло-оранжевые с закруглением */
-.template-calendar-install .rdp-day[data-range-middle='true'] .rdp-button,
-.template-calendar-install .rdp-day[data-range-middle='true'] button {
-  background-color: #ffe5cc !important;
-  background: #ffe5cc !important;
-  opacity: 1 !important;
-  color: #1f2937 !important;
-  border-radius: 0.375rem !important;
+/* Переопределяем через селекторы дня тоже - средние даты светло-оранжевые (как в calendar.css) */
+.template-calendar-install .calendar-range-fix .rdp-day_range_middle .rdp-day_button,
+.template-calendar-install .calendar-range-fix button[data-range-middle='true'] {
+  background-color: #fed7aa !important;
+  background: #fed7aa !important;
+  color: #000 !important;
 }
 
 /* Начало диапазона - темно-оранжевое, закругленное только слева */
@@ -279,51 +277,4 @@
   border-bottom-left-radius: 0 !important;
 }
 
-/* Недоступные даты - красный текст на оранжевом фоне (25, 26, 27, 30) когда выбраны */
-.template-calendar-install [data-day*='25.01.2025'] .rdp-button[data-selected-single='true'],
-.template-calendar-install [data-day*='26.01.2025'] .rdp-button[data-selected-single='true'],
-.template-calendar-install [data-day*='27.01.2025'] .rdp-button[data-selected-single='true'],
-.template-calendar-install [data-day*='30.01.2025'] .rdp-button[data-selected-single='true'],
-.template-calendar-install [data-day*='25.01.2025'] .rdp-button[data-range-middle='true'],
-.template-calendar-install [data-day*='26.01.2025'] .rdp-button[data-range-middle='true'],
-.template-calendar-install [data-day*='27.01.2025'] .rdp-button[data-range-middle='true'],
-.template-calendar-install [data-day*='30.01.2025'] .rdp-button[data-range-middle='true'],
-.template-calendar-install [data-day*='25.01.2025'] .rdp-button[data-range-start='true'],
-.template-calendar-install [data-day*='26.01.2025'] .rdp-button[data-range-start='true'],
-.template-calendar-install [data-day*='27.01.2025'] .rdp-button[data-range-start='true'],
-.template-calendar-install [data-day*='30.01.2025'] .rdp-button[data-range-start='true'],
-.template-calendar-install [data-day*='25.01.2025'] .rdp-button[data-range-end='true'],
-.template-calendar-install [data-day*='26.01.2025'] .rdp-button[data-range-end='true'],
-.template-calendar-install [data-day*='27.01.2025'] .rdp-button[data-range-end='true'],
-.template-calendar-install [data-day*='30.01.2025'] .rdp-button[data-range-end='true'] {
-  color: #dc2626 !important;
-}
-
-/* Недоступные даты - красный текст (когда не выбраны) */
-.template-calendar-install
-  [data-day*='25.01.2025']
-  .rdp-button:not([data-selected-single='true']):not([data-range-middle='true']):not(
-    [data-range-start='true']
-  ):not([data-range-end='true']),
-.template-calendar-install
-  [data-day*='26.01.2025']
-  .rdp-button:not([data-selected-single='true']):not([data-range-middle='true']):not(
-    [data-range-start='true']
-  ):not([data-range-end='true']),
-.template-calendar-install
-  [data-day*='27.01.2025']
-  .rdp-button:not([data-selected-single='true']):not([data-range-middle='true']):not(
-    [data-range-start='true']
-  ):not([data-range-end='true']),
-.template-calendar-install
-  [data-day*='30.01.2025']
-  .rdp-button:not([data-selected-single='true']):not([data-range-middle='true']):not(
-    [data-range-start='true']
-  ):not([data-range-end='true']) {
-  color: var(--destructive) !important;
-}
-
-/* Дата 13 - серая рамка */
-.template-calendar-install [data-day*='13.01.2025'] .rdp-button {
-  border: 1px solid var(--secondary) !important;
-}
+/* Недоступные (красные) дни задаются динамически из /api/templates/check — см. template-install.tsx */

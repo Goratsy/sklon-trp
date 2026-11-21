@@ -20,11 +20,7 @@ export const defaultFormValues: SearchFormData = {
   },
 };
 
-export const onSubmit: SubmitHandler<SearchFormData> = (data) => {
-  console.group('Данные формы:');
-  console.log(data);
-  console.groupEnd();
-};
+export const onSubmit: SubmitHandler<SearchFormData> = () => {};
 
 // Функция для сравнения дат (без времени)
 export const isSameDate = (date1: Date | null, date2: Date | null): boolean => {

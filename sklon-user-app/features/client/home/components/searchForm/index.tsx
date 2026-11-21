@@ -12,8 +12,6 @@ import { DrawerInputStudent } from './components/drawerInputStudent';
 import { buildSearchQuery } from './searchForm.helpers';
 import { SearchFormData } from './searchForm.types';
 
-const isDevMode = process.env.NODE_ENV === 'development';
-
 export const SearchForm = () => {
   const router = useRouter();
 
@@ -39,12 +37,6 @@ export const SearchForm = () => {
   const { handleSubmit, register } = methods;
 
   const submitAndRedirect: SubmitHandler<SearchFormData> = (data) => {
-    if (isDevMode) {
-      console.group('Данные формы:');
-      console.log(data);
-      console.groupEnd();
-    }
-
     const qs = buildSearchQuery(data);
     router.push(qs ? `/client/search/instructors?${qs}` : '/client/search/instructors');
   };

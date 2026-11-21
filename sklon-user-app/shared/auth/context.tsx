@@ -14,19 +14,19 @@ import { authStorage } from './storage';
 import { normalizePhoneNumber } from './utils';
 
 /**
- * Определяет URL по умолчанию для роли пользователя
+ * Определяет URL по умолчанию для роли пользователя после авторизации
  */
 function getDefaultUrlForRole(role?: Role): string {
   switch (role) {
+    case 'Admin':
+    case 'Owner': {
+      return '/admin';
+    }
     case 'Instructor': {
       return '/instructor';
     }
     case 'Client': {
-      return '/';
-    }
-    case 'Admin':
-    case 'Owner': {
-      return '/instructor';
+      return '/client';
     }
     default: {
       return '/';
@@ -168,11 +168,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
 
         // Для phone-sms проверяем наличие телефона
-        if (credentials.method === 'phone-sms') {
-          if (!credentials.phoneNumber) {
+        if (credentials.method === 'phone-sms' && !credentials.phoneNumber) {
             throw new Error('Номер телефона обязателен');
           }
-        }
 
         // Для phone-sms с approvalId используем loginClient, иначе используем обычный login
         if (credentials.method === 'phone-sms' && credentials.approvalId) {

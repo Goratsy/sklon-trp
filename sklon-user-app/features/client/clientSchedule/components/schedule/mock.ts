@@ -164,9 +164,7 @@ export const timeLabels15min = generateTimeLabels(9, 18, 15);
 
 // Функция для обработки клика по слоту
 export const handleScheduleSlotClick = (payload: ScheduleSlotClickPayload) => {
-  console.log('Слот расписания кликнут:', payload);
-  // Здесь может быть логика бронирования
   if (payload.slot.status === 'available') {
-    console.log(`Бронируем слот ${payload.slot.id} на ${payload.day.label} ${payload.slot.start}`);
+    // Здесь может быть логика бронирования
   }
 };

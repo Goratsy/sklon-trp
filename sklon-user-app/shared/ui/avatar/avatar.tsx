@@ -46,7 +46,7 @@ const isPlaceholderPath = (url?: string): boolean => {
  * Компонент аватара с поддержкой заглушки при ошибке загрузки
  */
 export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
-  ({ src, alt, size, className, width, height, ...props }, ref) => {
+  ({ alt, className, height, size, src, width, ...props }, ref) => {
     const [imageSrc, setImageSrc] = React.useState<string>(src || PLACEHOLDER_AVATAR_PATH);
     const [hasError, setHasError] = React.useState(!src || isPlaceholderPath(src));
 
@@ -86,21 +86,21 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
         )}
         ref={ref}
         style={{
-          width: `${finalWidth}px`,
-          height: `${finalHeight}px`,
-          minWidth: `${finalWidth}px`,
-          minHeight: `${finalHeight}px`,
-          maxWidth: `${finalWidth}px`,
-          maxHeight: `${finalHeight}px`,
           flexShrink: 0,
+          height: `${finalHeight}px`,
+          maxHeight: `${finalHeight}px`,
+          maxWidth: `${finalWidth}px`,
+          minHeight: `${finalHeight}px`,
+          minWidth: `${finalWidth}px`,
+          width: `${finalWidth}px`,
         }}
       >
         {isPlaceholder ? (
           <div
             className="absolute inset-0 flex items-center justify-center"
             style={{
-              padding: `${placeholderPadding}px`,
               boxSizing: 'border-box',
+              padding: `${placeholderPadding}px`,
             }}
           >
             <img
@@ -109,10 +109,10 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
               onError={handleError}
               src={imageSrc || PLACEHOLDER_AVATAR_PATH}
               style={{
-                width: '100%',
+                display: 'block',
                 height: '100%',
                 objectFit: 'contain',
-                display: 'block',
+                width: '100%',
               }}
               {...(props as React.ImgHTMLAttributes<HTMLImageElement>)}
             />

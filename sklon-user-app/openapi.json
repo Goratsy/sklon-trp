@@ -1883,6 +1883,11 @@
       "OrderCreateRequest": {
         "type": "object",
         "properties": {
+          "clientId": {
+            "type": "integer",
+            "description": "Id клиента (заказчика)",
+            "format": "int32"
+          },
           "clientsNames": {
             "type": "array",
             "items": {

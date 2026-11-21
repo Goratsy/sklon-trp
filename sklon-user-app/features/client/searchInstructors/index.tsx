@@ -34,8 +34,6 @@ export const SearchInstructors = () => {
     handleSubmit(onSubmit)();
 
     console.group('UpdateFilter');
-    console.log('Selected date:', selectedDate);
-    console.log('Date in format:', selectedDate?.toLocaleDateString('ru-RU'));
     console.groupEnd();
 
     setInstructors([]);

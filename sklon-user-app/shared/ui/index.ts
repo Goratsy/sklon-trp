@@ -19,8 +19,8 @@ export {
   DrawerDescription,
 } from './drawer/drawer';
 export { ErrorMessage } from './error-message';
-export { InstructorSelect } from './instructor-select/instructor-select';
 export { Input } from './input/input';
+export { InstructorSelect } from './instructor-select/instructor-select';
 export { Label } from './label/label';
 export { Link } from './link/link';
 export { Navbar } from './navbar/navbar';

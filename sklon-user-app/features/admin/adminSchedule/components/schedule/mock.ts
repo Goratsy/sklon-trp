@@ -125,24 +125,30 @@ const createHeatMapDays = (): HeatScheduleDay[] => {
         // Для остальных дней - смешанная занятость
         const randomStatus = index % 6;
         switch (randomStatus) {
-          case 0:
+          case 0: {
             status = 'heat-less-20';
             break;
-          case 1:
+          }
+          case 1: {
             status = 'heat-20-40';
             break;
-          case 2:
+          }
+          case 2: {
             status = 'heat-40-60';
             break;
-          case 3:
+          }
+          case 3: {
             status = 'heat-60-80';
             break;
-          case 4:
+          }
+          case 4: {
             status = 'heat-more-80';
             break;
-          case 5:
+          }
+          case 5: {
             status = 'unavailable';
             break;
+          }
           // No default
         }
       }

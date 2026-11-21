@@ -157,6 +157,10 @@ export type InstructorAllInfoResponse = {
      * Опыт
      */
     experienceInMonths?: number;
+    /**
+     * Аккредитован ли инструктор
+     */
+    isAccredited?: boolean;
 };
 
 export type InstructorFilterRequest = {
@@ -351,6 +355,10 @@ export type MeetingPlaceResponse = {
 export type NullableOfAge = 'GrownUp' | 'Child' | null;
 
 export type OrderCreateRequest = {
+    /**
+     * Id клиента (заказчика)
+     */
+    clientId?: number;
     /**
      * Имена других клиентов
      */
@@ -572,6 +580,10 @@ export type ResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel = {
 export type Role = 'Client' | 'Instructor' | 'Admin' | 'Owner';
 
 export type SlotApiModel = {
+    /**
+     * Id слота
+     */
+    id?: string;
     /**
      * Начало слота
      */

@@ -161,7 +161,6 @@ export function useVerifyPhone(
           const waitTime = 3000 - timeSinceCreation;
           
           if (process.env.NODE_ENV === 'development') {
-            console.log(`[VerifyPhone] Ожидание ${waitTime}ms перед отправкой (с момента создания прошло ${timeSinceCreation}ms)`);
           }
           
           await new Promise((resolve) => {
@@ -178,25 +177,7 @@ export function useVerifyPhone(
         }
       }
 
-      // Отправляем запрос на подтверждение с retry механизмом
-      // Логирование для отладки (только в development)
-      if (process.env.NODE_ENV === 'development') {
-        const createdAtStr = sessionStorage.getItem('phoneApprovalIdCreatedAt');
-        const timeSinceCreation = createdAtStr 
-          ? Date.now() - Number.parseInt(createdAtStr, 10)
-          : null;
-        
-        console.log('[VerifyPhone] Отправка approve запроса:', {
-          approvalCode,
-          approvalId,
-          codeLength: code.length,
-          codeValue: code,
-          phoneNumber: normalizedPhone,
-          timeSinceCreation: timeSinceCreation ? `${timeSinceCreation}ms` : 'unknown',
-        });
-      }
-
-      // Retry механизм для обработки race condition на бэкенде
+      // Retry механизм для обработки race condition на бэкенде для обработки race condition на бэкенде
       // Максимум 2 попытки (1 основная + 1 повторная), чтобы не делать слишком много запросов
       type ApproveResult = Awaited<ReturnType<typeof api.auth.phoneApprovals.approve>>;
       
@@ -220,9 +201,6 @@ export function useVerifyPhone(
 
           if (isSuccess) {
             // Успешный ответ - возвращаем сразу, не делаем retry
-            if (process.env.NODE_ENV === 'development' && attempt > 1) {
-              console.log(`[VerifyPhone] Успешный ответ после ${attempt} попытки`);
-            }
             return result;
           }
 
@@ -254,12 +232,6 @@ export function useVerifyPhone(
           ) {
             const waitTime = 1500; // Фиксированная задержка 1.5 секунды вместо экспоненциальной
             
-            if (process.env.NODE_ENV === 'development') {
-              console.log(
-                `[VerifyPhone] Попытка ${attempt} не удалась (500). Повтор через ${waitTime}ms (попытка ${attempt + 1}/${maxAttempts})`,
-              );
-            }
-
             await new Promise((resolve) => {
               setTimeout(resolve, waitTime);
             });
