@@ -1,4 +1,4 @@
-import { SearchInstructors } from '@/features/client';
+import { SearchInstructors } from '@/features/common/pages';
 import { ProtectedRoute } from '@/shared/store/auth';
 
 /**

@@ -16,12 +16,6 @@ export function toDateLabel(iso?: string): string {
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long' });
 }
 
-export function buildUserPhotoUrl(userId?: number | string): string | undefined {
-  if (!userId) return undefined;
-  // Используем наш Next.js route handler для проксирования запроса
-  return `/api/users/${userId}/photo`;
-}
-
 export function getLabelDrawerRating(date: string | Date): string {
   const fullDate = formatDateToFull(date);
   const time = String(date).split('T')[1].slice(0, 5);

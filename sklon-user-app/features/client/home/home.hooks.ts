@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 
+import { buildUserPhotoUrl } from '@/features/common/common.utils';
 import { api, LessonResponse, LessonSmallInfoResponse } from '@/shared/api';
 
 import type { InstructorCardVM } from './home.types';
 
-import { buildUserPhotoUrl, toDateLabel, toTimeRange } from './home.helpers';
+import { toDateLabel, toTimeRange } from './home.helpers';
 
 type UseUpcomingLessonsResult = {
   upcomingCards: InstructorCardVM[];

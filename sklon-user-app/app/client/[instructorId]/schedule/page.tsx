@@ -1,6 +1,4 @@
-import { Suspense } from 'react';
-
-import { ClientSchedule } from '@/features/client';
+import { LessonBookingSchedule } from '@/features/common/pages/LessonBookingSchedule';
 import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
@@ -8,22 +6,16 @@ import { ProtectedRoute } from '@/shared/store/auth';
  * редактирования и бронирования занятия
  * TODO: Убрать проверку DEV_MODE перед продакшеном
  */
-export default function ClientSchedulePage() {
+export default function ClientLessonBookingSchedulePage() {
   const isDevMode = process.env.NODE_ENV === 'development';
 
   if (isDevMode) {
-    return (
-      <Suspense fallback={<div>Загрузка...</div>}>
-        <ClientSchedule />
-      </Suspense>
-    );
+    return <LessonBookingSchedule />;
   }
 
   return (
     <ProtectedRoute requiredRole={['Client']}>
-      <Suspense fallback={<div>Загрузка...</div>}>
-        <ClientSchedule />
-      </Suspense>
+      <LessonBookingSchedule />
     </ProtectedRoute>
   );
 }

@@ -18,11 +18,12 @@ export const FindInstructorByBasic = () => {
           <InstructorMdCard
             category="А"
             description="loren ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+            experienceInMonths={4}
             imageUrl="https://cataas.com/cat"
             name="Иван Иванов"
             numberReviews={25}
             rating={4.8}
-            sport="Сноуборд"
+            sports={['Сноуборд']}
           />
         </DrawerCardProfile>
 

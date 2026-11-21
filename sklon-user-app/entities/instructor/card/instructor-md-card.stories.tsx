@@ -22,7 +22,7 @@ export const Default: Story = {
     name: 'Александр Иванов',
     numberReviews: 127,
     rating: 4.8,
-    sport: 'Горные лыжи',
+    sports: ['Горные лыжи'],
   },
 };
 
@@ -36,7 +36,7 @@ export const HighRated: Story = {
     name: 'Мария Петрова',
     numberReviews: 89,
     rating: 4.9,
-    sport: 'Сноуборд',
+    sports: ['Сноуборд'],
   },
 };
 
@@ -50,6 +50,6 @@ export const ExpertInstructor: Story = {
     name: 'Дмитрий Смирнов',
     numberReviews: 254,
     rating: 5,
-    sport: 'Фрирайд',
+    sports: ['Фрирайд'],
   },
 };
