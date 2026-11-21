@@ -85,7 +85,7 @@ export function useUpcomingClasses(useMock = true): UseUpcomingClassesReturn {
         return;
       }
 
-      const result = await api.orders.getFuture();
+      const result = await api.lessons.getFuture();
 
       if ('error' in result && result.error) {
         let errorMessage = 'Не удалось загрузить предстоящие занятия';
