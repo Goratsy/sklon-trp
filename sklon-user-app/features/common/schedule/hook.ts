@@ -66,7 +66,12 @@ export const useInstructorSchedule = ({
 
   const days = useMemo<ScheduleDay[]>(() => {
     if (!data) return [];
-    return data.items.map((item) => mapDayScheduleToGridDay(item, timeLabels15min));
+
+    const result = data.items
+      .map((item) => mapDayScheduleToGridDay(item, timeLabels15min, new Date()))
+      .filter((day): day is ScheduleDay => day !== null);
+
+    return result;
   }, [data]);
 
   return { days, isLoading };

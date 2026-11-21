@@ -4,7 +4,7 @@ import { FC } from 'react';
 
 import { ScheduleGrid } from '@/entities/common/schedule';
 import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
-import { timeLabels15min } from '@/features/common/schedule/helpers';
+import { createFullSchedule, timeLabels15min } from '@/features/common/schedule/helpers';
 import { useInstructorSchedule } from '@/features/common/schedule/hook';
 import { cn } from '@/shared/lib/utils';
 import { Button, Typography } from '@/shared/ui';
@@ -29,7 +29,8 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
     scheduleStart,
   });
 
-  const columnCount = days.length;
+  const fullDays2Weeks = createFullSchedule(days, { daysCount: 14 });
+  const columnCount = fullDays2Weeks.length;
 
   return (
     <div className={cn('overflow-hidden', className)}>
@@ -67,7 +68,7 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
             <ScheduleGrid
               className="max-h-full"
               columnCount={columnCount}
-              days={days}
+              days={fullDays2Weeks}
               readonly
               timeLabels={timeLabels15min}
             />

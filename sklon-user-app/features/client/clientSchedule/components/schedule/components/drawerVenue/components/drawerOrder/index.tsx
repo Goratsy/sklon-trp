@@ -42,6 +42,8 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
   const formData = useWatch<OrderDraftFormValues>();
   const userData = useUser();
 
+  console.log(formData);
+
   const phoneNumber = userData?.phoneNumber || '';
   const clientName = formData.lessons?.[0]?.clientsNames?.[0] || '';
 
@@ -84,7 +86,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
   const accordionItems = [
     {
       content: <div>Описание</div>,
-      title: 'Занятие 21.01.2026 в 14:00',
+      title: `Занятие ${orderDate} в ${orderStartDate}`,
     },
     {
       content: (

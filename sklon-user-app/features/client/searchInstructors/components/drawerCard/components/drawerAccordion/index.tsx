@@ -71,7 +71,7 @@ export const DrawerAccordion: FC<DrawerAccordionProps> = ({
         <span>
           Оценка пользователей
           <div className="absolute right-7 top-1/2 -translate-y-1/2 text-primary font-semibold text-[26px] leading-none">
-            {rating > 0 ? rating.toFixed(1) : '—'}
+            {rating > 0 ? rating.toFixed(1) : '0.0'}
           </div>
         </span>
       ),

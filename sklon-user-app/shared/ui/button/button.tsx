@@ -26,6 +26,7 @@ const buttonVariants = cva(
         custom: '',
         default: 'font-medium text-white bg-button-secondary hover:bg-button-secondary/90',
         delete: 'text-[14px] bg-button-delete text-destructive',
+        destructive: 'font-medium bg-destructive text-white',
         disabled: 'text-[14px] text-secondary bg-white',
         ghost: 'font-medium text-secondary-foreground bg-white shadow-xl',
         icon: 'bg-transparent rounded-0',

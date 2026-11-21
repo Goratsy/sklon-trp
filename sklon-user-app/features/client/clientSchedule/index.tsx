@@ -9,6 +9,7 @@ import { SearchFormData } from '@/features/common/instructorForms/types';
 import { OrderFormProvider } from '@/features/common/order';
 import { CREATE_DEFAULT_ORDER_FORM } from '@/features/common/order/constants';
 import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
+import { createFullSchedule } from '@/features/common/schedule/helpers';
 import { useInstructorSchedule } from '@/features/common/schedule/hook';
 import { useUser } from '@/shared/store/auth';
 import { Button, Typography } from '@/shared/ui';
@@ -38,10 +39,13 @@ export const ClientSchedule = () => {
   );
 
   const [scheduleDays, setScheduleDays] = useState<ScheduleDay[]>([]);
+  const fullDays2Weeks = createFullSchedule(scheduleDays, { daysCount: 14 });
+
   const [searchFormData, setSearchFormData] = useState<Partial<SearchFormData>>({});
 
   const [page, setPage] = useState<PageType>('schedule');
   const isSchedulePage = page === 'schedule';
+  const isTarrifsPage = page === 'tariffs';
 
   // Запрос на получение данных инструктора
   const { instructor: instructorData, isLoading: isInstructorDataLoading } = useInstructor({
@@ -118,14 +122,14 @@ export const ClientSchedule = () => {
 
         {isSchedulePage && (
           <Schedule
-            days={scheduleDays}
+            days={fullDays2Weeks}
             instructorData={instructorData}
             isLoading={scheduleIsLoading}
             resetBookedSlots={resetBookedSlots}
           />
         )}
 
-        {!isSchedulePage && <Tariffs instructorId={instructorId} />}
+        {!isSchedulePage && <Tariffs enabledRequest={isTarrifsPage} instructorId={instructorId} />}
       </section>
     </OrderFormProvider>
   );
