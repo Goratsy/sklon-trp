@@ -3,7 +3,7 @@
 import { use } from 'react';
 
 import { OrderPage } from '@/features/instructor/pages/schedule/order/order-page';
-import { ProtectedRoute } from '@/shared/auth';
+import { ProtectedRoute } from '@/shared/store/auth';
 
 interface PageProps {
   params: Promise<{ orderId: string }>;
