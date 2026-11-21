@@ -6,7 +6,6 @@ import { createPortal } from 'react-dom';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
-import { instructorApi, scheduleApi } from '@/shared/network/instructor';
 import { useAuth } from '@/shared/store/auth';
 import {
   Button,
@@ -24,7 +23,7 @@ import {
   Typography,
 } from '@/shared/ui';
 
-import { useResorts } from './use-resorts';
+import { useOpenSlots } from './use-open-slots';
 
 type ModalMode = 'open' | 'close';
 
@@ -97,7 +96,6 @@ export function OpenSlotsModal({
   timeLabels,
 }: OpenSlotsModalProps): React.JSX.Element | null {
   const { user } = useAuth();
-  const { firstResortId, isLoading: isLoadingResorts } = useResorts();
   
   /**
    * Проверяет, является ли дата прошедшей (раньше сегодня)
@@ -339,275 +337,14 @@ export function OpenSlotsModal({
     [isDateToday, isTimePast, getFirstAvailableTime, maxTime],
   );
 
-  const [isSaving, setIsSaving] = React.useState(false);
-  const [saveError, setSaveError] = React.useState<string | null>(null);
-
-  /**
-   * Преобразует дату из ДД.ММ.ГГГГ и время ЧЧ:ММ в формат, который ожидает API
-   * Формат: YYYY-MM-DDTHH:mm (без секунд и без Z, как в Swagger)
-   * Пример: "2026-02-04T08:00"
-   */
-  const toISODateTime = React.useCallback((dateStr: string, time: string): string => {
-    const [day, month, year] = dateStr.split('.').map(Number);
-    const [hours, minutes] = time.split(':').map(Number);
-    
-    // Форматируем дату в формате YYYY-MM-DDTHH:mm (как в Swagger)
-    const yearStr = String(year);
-    const monthStr = String(month).padStart(2, '0');
-    const dayStr = String(day).padStart(2, '0');
-    const hoursStr = String(hours).padStart(2, '0');
-    const minutesStr = String(minutes).padStart(2, '0');
-    
-    return `${yearStr}-${monthStr}-${dayStr}T${hoursStr}:${minutesStr}`;
-  }, []);
-
-  const handleSave = React.useCallback(async () => {
-    if (periods.length === 0) {
-      onOpenChange(false);
-      return;
-    }
-
-    setIsSaving(true);
-    setSaveError(null);
-
-    try {
-      if (mode === 'open') {
-        if (isLoadingResorts) {
-          setSaveError('Загрузка курортов...');
-          setIsSaving(false);
-          return;
-        }
-        if (!user?.id) {
-          setSaveError('Не авторизован');
-          setIsSaving(false);
-          return;
-        }
-        if (!firstResortId) {
-          setSaveError('Не удалось получить курорт');
-          setIsSaving(false);
-          return;
-        }
-        
-        // Убеждаемся, что resortId - число
-        const resortId = typeof firstResortId === 'number' ? firstResortId : Number(firstResortId);
-        if (Number.isNaN(resortId) || resortId <= 0) {
-          setSaveError('Неверный ID курорта');
-          setIsSaving(false);
-          return;
-        }
-        
-        // Создаём слоты для каждого периода с instructorId и resortId
-        const slotsToCreate = periods.map((period) => {
-          const startDate = toISODateTime(period.date, period.startTime);
-          const endDate = toISODateTime(period.date, period.endTime);
-          
-          // Проверяем, что дата не в прошлом
-          const startDateObj = new Date(startDate);
-          const now = new Date();
-          if (startDateObj < now) {
-            throw new Error(`Дата ${period.date} ${period.startTime} не может быть в прошлом`);
-          }
-          
-          return {
-            endDate,
-            instructorId: user.id,
-            resortId,
-            startDate,
-          };
-        });
-
-        // Логируем данные перед отправкой (только in development)
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Отправка данных для создания слотов:', {
-            instructorId: user.id,
-            items: slotsToCreate,
-            resortId,
-          });
-        }
-
-        const result = await scheduleApi.createSlots({ items: slotsToCreate });
-
-        // Логируем ответ (только в development)
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Ответ от API создания слотов:', result);
-          console.log('Статус ответа:', result.response?.status);
-        }
-
-        if ('error' in result && result.error) {
-          const errorMessage = typeof result.error === 'string' ? result.error : 'Не удалось открыть слоты';
-          setSaveError(errorMessage);
-          setIsSaving(false);
-          return;
-        }
-        
-        // Проверяем статус ответа: 200 или 204 - оба считаются успешными
-        const status = result.response?.status;
-        if (status === 200 || status === 204) {
-          // Успешное создание слотов
-          if (process.env.NODE_ENV === 'development') {
-            console.log('Слоты успешно созданы, статус:', status);
-          }
-        } else {
-          // Неожиданный статус
-          setSaveError(`Неожиданный статус ответа: ${status}`);
-          setIsSaving(false);
-          return;
-        }
-      } else {
-        // Режим "закрыть слоты" — удаляем слоты через DELETE /api/schedule/{id}
-        if (!user?.id) {
-          setSaveError('Не авторизован');
-          return;
-        }
-
-        // Загружаем расписание для получения id слотов
-        const now = new Date();
-        const startDate = new Date(
-          now.getFullYear(),
-          now.getMonth(),
-          now.getDate(),
-          0,
-          0,
-          0,
-        );
-        const endDate = new Date(startDate);
-        endDate.setDate(endDate.getDate() + 14);
-        endDate.setHours(23, 59, 59);
-
-        const formatDateTime = (date: Date): string => {
-          const year = date.getFullYear();
-          const month = String(date.getMonth() + 1).padStart(2, '0');
-          const day = String(date.getDate()).padStart(2, '0');
-          const hours = String(date.getHours()).padStart(2, '0');
-          const minutes = String(date.getMinutes()).padStart(2, '0');
-          const seconds = String(date.getSeconds()).padStart(2, '0');
-          return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
-        };
-
-        const scheduleResult = await instructorApi.getSchedule({
-          path: { id: user.id },
-          query: {
-            scheduleEnd: formatDateTime(endDate),
-            scheduleStart: formatDateTime(startDate),
-          },
-        });
-
-        if ('error' in scheduleResult && scheduleResult.error) {
-          const errorMessage = typeof scheduleResult.error === 'string' ? scheduleResult.error : 'Не удалось загрузить расписание';
-          setSaveError(errorMessage);
-          setIsSaving(false);
-          return;
-        }
-
-        type ScheduleResult = { items?: Array<{ date?: string; schedule?: Array<{ startDate?: string; endDate?: string; id?: string }> }> };
-        const scheduleData = ('data' in scheduleResult 
-          ? (scheduleResult as unknown as { data: ScheduleResult }).data 
-          : null) as ScheduleResult | null;
-        if (!scheduleData) {
-          setSaveError('Не удалось загрузить расписание');
-          return;
-        }
-        const slotIdsToDelete: string[] = [];
-
-        // Находим id слотов для удаления по дате и времени
-        for (const period of periods) {
-          const periodStart = toISODateTime(period.date, period.startTime);
-          const periodEnd = toISODateTime(period.date, period.endTime);
-
-          // Парсим дату периода (формат ДД.ММ.ГГГГ)
-          const [day, month, year] = period.date.split('.').map(Number);
-          const periodDate = new Date(year!, month! - 1, day!);
-
-          // Ищем слоты в расписании, которые попадают в период
-          for (const daySchedule of scheduleData.items || []) {
-            if (!daySchedule.date) continue;
-
-            // Парсим дату из API (формат YYYY-MM-DD)
-            const apiDate = new Date(daySchedule.date);
-            const apiDateOnly = new Date(
-              apiDate.getFullYear(),
-              apiDate.getMonth(),
-              apiDate.getDate(),
-            );
-            const periodDateOnly = new Date(
-              periodDate.getFullYear(),
-              periodDate.getMonth(),
-              periodDate.getDate(),
-            );
-
-            if (apiDateOnly.getTime() !== periodDateOnly.getTime()) continue;
-
-            // Ищем слоты, которые попадают в период
-            for (const slot of daySchedule.schedule || []) {
-              if (!slot.startDate || !slot.endDate) continue;
-
-              const slotStart = new Date(slot.startDate);
-              const slotEnd = new Date(slot.endDate);
-              const periodStartDate = new Date(periodStart);
-              const periodEndDate = new Date(periodEnd);
-
-              // Проверяем пересечение слотов с периодом и получаем id слота
-              if (
-                slotStart >= periodStartDate &&
-                slotStart < periodEndDate &&
-                slotEnd <= periodEndDate &&
-                slotEnd > periodStartDate &&
-                slot.id
-              ) {
-                slotIdsToDelete.push(slot.id);
-              }
-            }
-          }
-        }
-
-        // Удаляем слоты
-        if (slotIdsToDelete.length === 0) {
-          setSaveError('Не найдены слоты для закрытия');
-          return;
-        }
-
-        // Удаляем все найденные слоты
-        const deletePromises = slotIdsToDelete.map((slotId) =>
-          scheduleApi.deleteSlot(slotId).catch(() => {
-            return { error: 'Ошибка удаления' };
-          }),
-        );
-
-        const deleteResults = await Promise.all(deletePromises);
-        const hasErrors = deleteResults.some((result) => 'error' in result && result.error);
-
-        if (hasErrors) {
-          setSaveError('Не удалось закрыть некоторые слоты');
-          setIsSaving(false);
-          return;
-        }
-      }
-
-      // Вызываем колбэки
-      if (onSave) {
-        onSave(periods);
-      }
-      if (onSlotsUpdated) {
-        onSlotsUpdated();
-      }
-      onOpenChange(false);
-    } catch (error_) {
-      const message = error_ instanceof Error ? error_.message : 'Ошибка при сохранении';
-      setSaveError(message);
-    } finally {
-      setIsSaving(false);
-    }
-  }, [
-    periods,
+  // Используем хук для работы со слотами
+  const { handleSave, isSaving, saveError } = useOpenSlots({
     mode,
-    user?.id,
-    firstResortId,
-    isLoadingResorts,
-    toISODateTime,
+    onClose: () => onOpenChange(false),
     onSave,
     onSlotsUpdated,
-    onOpenChange,
-  ]);
+    periods,
+  });
 
   /**
    * Обработчик клика на крестик

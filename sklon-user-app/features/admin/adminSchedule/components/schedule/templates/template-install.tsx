@@ -28,16 +28,12 @@ import {
 import { BackLink } from '@/shared/ui/backButton/backButton';
 import '@/features/instructor/pages/schedule/calendar.css';
 
-type Mode = 'period' | 'single';
+import { type AdminTemplate, useAdminTemplates } from './use-admin-templates';
 
-interface Template {
-  id: string;
-  name: string;
-}
+type Mode = 'period' | 'single';
 
 interface Period {
   id: string;
-  date: string;
   startTime: string;
   endTime: string;
 }
@@ -66,13 +62,26 @@ export function AdminTemplateInstall(): React.JSX.Element {
   const router = useRouter();
   const params = useParams();
   const templateId = params?.templateId as string;
+  const { create, templates, update } = useAdminTemplates();
 
-  const templates: Template[] = [
-    { id: '1', name: 'Высокий сезон' },
-    { id: '2', name: 'Полный день' },
-  ];
+  // Устанавливаем текущий шаблон из URL или первый доступный
+  // Инициализируем безопасно для избежания проблем с гидратацией
+  const [currentTemplateId, setCurrentTemplateId] = React.useState<string | null>(() => {
+    // На сервере всегда null, на клиенте используем templateId из URL если есть
+    if (globalThis.window === undefined) return null;
+    return templateId || null;
+  });
 
-  const [currentTemplateId, setCurrentTemplateId] = React.useState(templateId || '1');
+  // Обновляем currentTemplateId когда шаблоны загружены
+  React.useEffect(() => {
+    if (templates.length === 0) return;
+    
+    if (templateId && templates.some((t) => t.id === templateId)) {
+      setCurrentTemplateId(templateId);
+    } else if (!currentTemplateId || !templates.some((t) => t.id === currentTemplateId)) {
+      setCurrentTemplateId(templates[0]!.id);
+    }
+  }, [templateId, templates, currentTemplateId]);
   const [mode, setMode] = React.useState<Mode>('period');
   const [currentMonth, setCurrentMonth] = React.useState(new Date(2025, 0, 1)); // Январь 2025
   const [isSuccessModalOpen, setIsSuccessModalOpen] = React.useState(false);
@@ -87,68 +96,46 @@ export function AdminTemplateInstall(): React.JSX.Element {
   const [periods, setPeriods] = React.useState<Period[]>([]);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
-
-  // Получаем сегодняшнюю дату в формате DD.MM.YYYY
-  const getTodayDate = React.useCallback(() => {
-    const today = new Date();
-    const day = String(today.getDate()).padStart(2, '0');
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const year = today.getFullYear();
-    return `${day}.${month}.${year}`;
-  }, []);
-
-  // Генерируем список дат на ближайшие 60 дней в формате DD.MM.YYYY
-  const generateDateOptions = React.useCallback(() => {
-    const dates: string[] = [];
-    const today = new Date();
-    for (let i = 0; i < 60; i++) {
-      const date = new Date(today);
-      date.setDate(today.getDate() + i);
-      const day = String(date.getDate()).padStart(2, '0');
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const year = date.getFullYear();
-      dates.push(`${day}.${month}.${year}`);
-    }
-    return dates;
-  }, []);
-
-  const dateOptions = React.useMemo(() => generateDateOptions(), [generateDateOptions]);
+  const [saveError, setSaveError] = React.useState<string | null>(null);
 
   React.useEffect(() => setMounted(true), []);
 
-  // Храним данные для каждого шаблона
-  const [templatesData, setTemplatesData] = React.useState<Record<string, TemplateData>>(() => {
-    const initial: Record<string, TemplateData> = {};
-    for (const t of templates) {
-      initial[t.id] =
-        t.id === '1'
-          ? {
-              periodRange: {
-                from: new Date(2025, 0, 18),
-                to: new Date(2025, 0, 31),
-              },
-              singleDates: [],
-            }
-          : {
-              periodRange: {
-                from: new Date(2025, 0, 15),
-                to: new Date(2025, 0, 25),
-              },
-              singleDates: [],
-            };
-    }
-    return initial;
-  });
+  // Храним данные для каждого шаблона (выбранные даты в календаре)
+  // Инициализируем пустым объектом, чтобы избежать несоответствия гидратации
+  const [templatesData, setTemplatesData] = React.useState<Record<string, TemplateData>>({});
+
+  // Инициализируем данные для новых шаблонов при их появлении
+  React.useEffect(() => {
+    setTemplatesData((prev) => {
+      const updated = { ...prev };
+      let hasChanges = false;
+      for (const t of templates) {
+        if (!updated[t.id]) {
+          updated[t.id] = {
+            periodRange: undefined,
+            singleDates: [],
+          };
+          hasChanges = true;
+        }
+      }
+      return hasChanges ? updated : prev;
+    });
+  }, [templates]);
 
   // Текущие выбранные значения
-  const currentTemplateData = React.useMemo(
-    () =>
-      templatesData[currentTemplateId] || {
+  const currentTemplateData = React.useMemo(() => {
+    if (!currentTemplateId) {
+      return {
         periodRange: undefined,
         singleDates: [],
-      },
-    [templatesData, currentTemplateId],
-  );
+      };
+    }
+    const templateId = currentTemplateId; // TypeScript guard
+    return templatesData[templateId] || {
+      periodRange: undefined,
+      singleDates: [],
+    };
+  }, [templatesData, currentTemplateId]);
   const selectedRange = currentTemplateData.periodRange;
   // Убеждаемся, что selectedDates всегда массив
   const selectedDates = React.useMemo(
@@ -173,6 +160,8 @@ export function AdminTemplateInstall(): React.JSX.Element {
     } else if (mode === 'single' && selectedDates.length > 0) {
       setCurrentMonth(new Date(selectedDates[0]));
     }
+    // При переключении шаблона обновляем месяц календаря
+    // Если у нового шаблона нет выбранных дат, оставляем текущий месяц
   }, [mode, selectedRange, selectedDates, currentTemplateId]);
 
   // При переключении на "Единичные дни" заполняем даты из диапазона, исключая недоступные
@@ -201,14 +190,15 @@ export function AdminTemplateInstall(): React.JSX.Element {
         currentDate.setDate(currentDate.getDate() + 1);
       }
 
-      if (dates.length > 0) {
+      if (dates.length > 0 && currentTemplateId) {
         setTemplatesData((prev) => {
           const updated = { ...prev };
-          if (!updated[currentTemplateId]) {
-            updated[currentTemplateId] = { periodRange: selectedRange, singleDates: [] };
+          const templateId = currentTemplateId; // TypeScript guard
+          if (!updated[templateId]) {
+            updated[templateId] = { periodRange: selectedRange, singleDates: [] };
           }
           // Обновляем при переключении режима на single
-          updated[currentTemplateId].singleDates = dates;
+          updated[templateId].singleDates = dates;
           return updated;
         });
       }
@@ -218,6 +208,8 @@ export function AdminTemplateInstall(): React.JSX.Element {
 
   const handleDateChange = React.useCallback(
     (dates: Date | Date[] | DateRange | undefined) => {
+      if (!currentTemplateId) return;
+      
       setTemplatesData((prev) => {
         const updated = { ...prev };
         if (!updated[currentTemplateId]) {
@@ -252,9 +244,27 @@ export function AdminTemplateInstall(): React.JSX.Element {
     [mode, currentTemplateId],
   );
 
-  const handleTemplateChange = React.useCallback((templateId: string) => {
-    setCurrentTemplateId(templateId);
-  }, []);
+  const handleTemplateChange = React.useCallback(
+    (templateId: string) => {
+      // Инициализируем данные для нового шаблона, если их еще нет
+      setTemplatesData((prev) => {
+        if (!prev[templateId]) {
+          return {
+            ...prev,
+            [templateId]: {
+              periodRange: undefined,
+              singleDates: [],
+            },
+          };
+        }
+        return prev;
+      });
+      setCurrentTemplateId(templateId);
+      // Обновляем URL при переключении шаблона
+      router.push(`/admin/schedule/templates/${templateId}/install`);
+    },
+    [router],
+  );
 
   React.useEffect(() => {
     setMounted(true);
@@ -345,37 +355,39 @@ export function AdminTemplateInstall(): React.JSX.Element {
     return '';
   }, [mode, selectedRange, selectedDates]);
 
-  const openEdit = React.useCallback((template: Template) => {
-    // Закрываем модалку подтверждения, если она была открыта
-    setIsConfirmDialogOpen(false);
-    setTemplateName(template.name);
-    setSelectedInstructorIds([]);
-    setPeriods([{ date: '18.01.2026', endTime: '11:00', id: '1', startTime: '09:00' }]);
-    setEditingId(template.id);
-    setIsCreatingNew(false);
-  }, []);
+  const openEdit = React.useCallback(
+    (template: AdminTemplate) => {
+      // Закрываем модалку подтверждения, если она была открыта
+      setIsConfirmDialogOpen(false);
+      setTemplateName(template.name);
+      setSelectedInstructorIds(template.instructorIds || []);
+      setPeriods(template.periods || [{ endTime: '11:00', id: '1', startTime: '09:00' }]);
+      setEditingId(template.id);
+      setIsCreatingNew(false);
+    },
+    [],
+  );
 
   const handleAddTemplate = React.useCallback(() => {
+    setIsConfirmDialogOpen(false);
+    setSaveError(null);
     setTemplateName('');
     setSelectedInstructorIds([]);
-    setPeriods([
-      { date: getTodayDate(), endTime: '11:00', id: Date.now().toString(), startTime: '09:00' },
-    ]);
+    setPeriods([{ endTime: '11:00', id: Date.now().toString(), startTime: '09:00' }]);
     setIsCreatingNew(true);
     setEditingId('new');
-  }, [getTodayDate]);
+  }, []);
 
   const handleAddPeriod = React.useCallback(() => {
     setPeriods((prev) => [
       ...prev,
       {
-        date: getTodayDate(),
         endTime: '11:00',
         id: Date.now().toString(),
         startTime: '09:00',
       },
     ]);
-  }, [getTodayDate]);
+  }, []);
 
   const handleRemovePeriod = React.useCallback((periodId: string) => {
     setPeriods((prev) => prev.filter((p) => p.id !== periodId));
@@ -388,11 +400,29 @@ export function AdminTemplateInstall(): React.JSX.Element {
     [],
   );
 
-  const handleSave = React.useCallback(() => {
-    // TODO: Реализовать сохранение шаблона через API
+  const handleSave = React.useCallback(async () => {
+    // Валидация
+    if (!templateName.trim()) {
+      // TODO: Показать ошибку
+      return;
+    }
+    if (periods.length === 0) {
+      // TODO: Показать ошибку
+      return;
+    }
+
+    if (isCreatingNew) {
+      create(templateName.trim(), periods, selectedInstructorIds);
+    } else if (editingId && editingId !== 'new') {
+      update(editingId, templateName.trim(), periods, selectedInstructorIds);
+    }
+
     setEditingId(null);
     setIsCreatingNew(false);
-  }, []);
+    setTemplateName('');
+    setSelectedInstructorIds([]);
+    setPeriods([]);
+  }, [templateName, periods, selectedInstructorIds, isCreatingNew, editingId, create, update]);
 
   const handleCloseClick = React.useCallback(() => {
     setIsConfirmDialogOpen(true);
@@ -400,6 +430,7 @@ export function AdminTemplateInstall(): React.JSX.Element {
 
   const handleConfirmExit = React.useCallback(() => {
     setIsConfirmDialogOpen(false);
+    setSaveError(null);
     setEditingId(null);
     setIsCreatingNew(false);
   }, []);
@@ -432,18 +463,15 @@ export function AdminTemplateInstall(): React.JSX.Element {
 
       {/* template selector */}
       <div className="flex flex-col items-center px-4 mb-4">
-        <div className="w-full max-w-maximum flex flex-col gap-3">
+        <div className="w-full max-w-maximum flex flex-col gap-3" suppressHydrationWarning>
           {templates.map((template) => (
             <div
-              className={`flex items-center justify-between rounded-xl px-4 h-[47px] transition-colors
+              className={`flex items-center justify-between rounded-xl px-4 h-[47px] transition-colors cursor-pointer
                 ${currentTemplateId === template.id ? 'bg-orange' : 'bg-white border border-secondary'}`}
               key={template.id}
+              onClick={() => handleTemplateChange(template.id)}
             >
-              <button
-                className="flex-1 flex items-center h-full"
-                onClick={() => handleTemplateChange(template.id)}
-                type="button"
-              >
+              <div className="flex-1 flex items-center h-full">
                 <Typography
                   className={
                     currentTemplateId === template.id ? 'text-white' : 'text-secondary-foreground'
@@ -452,9 +480,9 @@ export function AdminTemplateInstall(): React.JSX.Element {
                 >
                   {template.name}
                 </Typography>
-              </button>
+              </div>
               <button
-                className="size-8 flex items-center justify-center rounded-md shrink-0"
+                className="size-8 flex items-center justify-center rounded-md shrink-0 z-10"
                 onClick={(e) => {
                   e.stopPropagation();
                   openEdit(template);
@@ -512,20 +540,22 @@ export function AdminTemplateInstall(): React.JSX.Element {
       </div>
 
       {/* calendar */}
-      <div className="w-full mb-6 justify-items-center">
-        <Calendar
-          className="calendar-range-fix [&_.rdp-day_button]:p-3"
-          classNames={{
-            range_middle: 'rounded-none !bg-transparent',
-          }}
-          disablePastDates={false}
-          mode={mode === 'period' ? 'range' : 'multiple'}
-          month={currentMonth}
-          onChange={handleDateChange}
-          onMonthChange={setCurrentMonth}
-          value={mode === 'period' ? selectedRange : selectedDates}
-        />
-      </div>
+      {currentTemplateId && (
+        <div className="w-full mb-6 justify-items-center" suppressHydrationWarning>
+          <Calendar
+            className="calendar-range-fix [&_.rdp-day_button]:p-3"
+            classNames={{
+              range_middle: 'rounded-none !bg-transparent',
+            }}
+            disablePastDates={false}
+            mode={mode === 'period' ? 'range' : 'multiple'}
+            month={currentMonth}
+            onChange={handleDateChange}
+            onMonthChange={setCurrentMonth}
+            value={mode === 'period' ? selectedRange : selectedDates}
+          />
+        </div>
+      )}
 
       {/* selected */}
       <div className="flex flex-col items-center px-4 mb-4">
@@ -609,14 +639,10 @@ export function AdminTemplateInstall(): React.JSX.Element {
 
                 {periods.map((p) => (
                   <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
-                    {['date', 'startTime', 'endTime'].map((field) => (
+                    {['startTime', 'endTime'].map((field) => (
                       <div className="flex justify-between items-center" key={field}>
                         <Label>
-                          {field === 'date'
-                            ? 'Дата'
-                            : field === 'startTime'
-                              ? 'Начало промежутка'
-                              : 'Конец промежутка'}
+                          {field === 'startTime' ? 'Начало промежутка' : 'Конец промежутка'}
                         </Label>
 
                         <Select
@@ -625,21 +651,15 @@ export function AdminTemplateInstall(): React.JSX.Element {
                           }
                           value={(p as unknown as Record<string, string>)[field]}
                         >
-                          <SelectTrigger className="w-[140px] h-8 text-[13px]">
+                          <SelectTrigger className="h-8 text-[13px]">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {field === 'date'
-                              ? dateOptions.map((date) => (
-                                  <SelectItem key={date} value={date}>
-                                    {date}
-                                  </SelectItem>
-                                ))
-                              : timeLabels15min.map((t) => (
-                                  <SelectItem key={t} value={t}>
-                                    {t}
-                                  </SelectItem>
-                                ))}
+                            {timeLabels15min.map((t) => (
+                              <SelectItem key={t} value={t}>
+                                {t}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>
@@ -647,7 +667,7 @@ export function AdminTemplateInstall(): React.JSX.Element {
 
                     <div className="pt-2 flex justify-center">
                       <Button
-                        className="w-auto px-8"
+                        className="w-auto px-8 rounded-md"
                         onClick={() => handleRemovePeriod(p.id)}
                         size="md"
                         variant="delete"
@@ -671,10 +691,21 @@ export function AdminTemplateInstall(): React.JSX.Element {
                 </div>
               </div>
 
+              {/* Ошибка сохранения */}
+              {saveError && (
+                <div className="text-center text-destructive text-sm mt-4">{saveError}</div>
+              )}
+
               {/* Кнопка Сохранить */}
               <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
-                <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-                  Сохранить
+                <Button
+                  className="w-full"
+                  disabled={isSaving}
+                  onClick={handleSave}
+                  size="default"
+                  variant="orange"
+                >
+                  {isSaving ? 'Сохранение...' : 'Сохранить'}
                 </Button>
               </div>
             </DrawerContent>
