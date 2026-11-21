@@ -659,7 +659,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ItemsResponseOfGuid"
+                  "$ref": "#/components/schemas/ItemsResponseOfLessonSmallInfoResponse"
                 }
               }
             }
@@ -1625,7 +1625,7 @@
     "/api/templates/apply": {
       "post": {
         "tags": ["Templates"],
-        "summary": "Применить шиблон для инструкторов",
+        "summary": "Применить шаблон для инструкторов",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2435,19 +2435,6 @@
           }
         }
       },
-      "ItemsResponseOfGuid": {
-        "required": ["items"],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        }
-      },
       "ItemsResponseOfInstructorMainInfoResponse": {
         "required": ["items"],
         "type": "object",
@@ -2468,6 +2455,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LessonResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfLessonSmallInfoResponse": {
+        "required": ["items"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonSmallInfoResponse"
             }
           }
         }
@@ -2710,6 +2709,27 @@
         }
       },
       "LessonSmallApiModel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LessonSmallInfoResponse": {
         "type": "object",
         "properties": {
           "id": {

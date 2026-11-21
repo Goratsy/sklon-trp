@@ -78,6 +78,8 @@ function DrawerContent({ children, className, shouldDisplayCloser, ...props }: D
           'data-[vaul-drawer-direction=bottom]:max-h-[80vh]',
           'data-[vaul-drawer-direction=bottom]:rounded-t-[30px]',
           'data-[vaul-drawer-direction=bottom]:[touch-action:pan-y]',
+          'data-[vaul-drawer-direction=bottom]:max-w-maximum',
+          'data-[vaul-drawer-direction=bottom]:mx-auto',
 
           // === RIGHT ===
           'data-[vaul-drawer-direction=right]:inset-y-0',

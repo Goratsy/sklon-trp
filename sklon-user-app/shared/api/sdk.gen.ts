@@ -601,7 +601,7 @@ export const getApiTemplatesInstructorById = <ThrowOnError extends boolean = fal
 };
 
 /**
- * Применить шиблон для инструкторов
+ * Применить шаблон для инструкторов
  */
 export const postApiTemplatesApply = <ThrowOnError extends boolean = false>(options: Options<PostApiTemplatesApplyData, ThrowOnError>) => {
     return (options.client ?? client).post<PostApiTemplatesApplyResponses, PostApiTemplatesApplyErrors, ThrowOnError>({

@@ -1,3 +1,5 @@
+import { LessonSmallInfoResponse } from '@/shared/api';
+
 export type InstructorLgCardData = {
   name: string;
   sport: string;
@@ -30,10 +32,12 @@ export type InstructorCardVM = {
 
 export type WithHomePageDataProps = {
   upcomingCards: InstructorCardVM[];
+  pendingLessons: LessonSmallInfoResponse[];
 };
 
 export type ApiResult<T> = { data?: T };
 
 export type HomePageViewProps = {
   upcomingCards: InstructorCardVM[];
+  pendingLessons: LessonSmallInfoResponse[];
 };

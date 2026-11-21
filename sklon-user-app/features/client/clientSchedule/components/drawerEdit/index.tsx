@@ -119,7 +119,7 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
               </SelectTrigger>
               <SelectContent>
                 {instructorData?.sports?.map((sport) => (
-                  <SelectItem key={`${instructorData.id}-${sport}`} value="smt">
+                  <SelectItem key={`${instructorData.id}-${sport}`} value={sport}>
                     {sport}
                   </SelectItem>
                 ))}
@@ -149,6 +149,7 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
 
             <Select
               disabled={!state.selectedDayId || availableSlots.length === 0}
+              key={state.selectedDayId ?? 'no-day'}
               onValueChange={(id) => {
                 const slot = availableSlots.find((s) => s.id === id);
                 if (slot) selectSlot(slot);

@@ -387,16 +387,16 @@ export type ItemsResponseOfDayScheduleResponse = {
     items: Array<DayScheduleResponse>;
 };
 
-export type ItemsResponseOfGuid = {
-    items: Array<string>;
-};
-
 export type ItemsResponseOfInstructorMainInfoResponse = {
     items: Array<InstructorMainInfoResponse>;
 };
 
 export type ItemsResponseOfLessonResponse = {
     items: Array<LessonResponse>;
+};
+
+export type ItemsResponseOfLessonSmallInfoResponse = {
+    items: Array<LessonSmallInfoResponse>;
 };
 
 export type ItemsResponseOfRatingResponseAndRatingMeta = {
@@ -521,6 +521,16 @@ export type LessonResponse = {
 };
 
 export type LessonSmallApiModel = {
+    /**
+     * Id
+     */
+    id?: string;
+    status?: LessonStatus;
+    startDate?: string;
+    endDate?: string;
+};
+
+export type LessonSmallInfoResponse = {
     /**
      * Id
      */
@@ -1653,7 +1663,7 @@ export type GetApiLessonsPendingResponses = {
     /**
      * OK
      */
-    200: ItemsResponseOfGuid;
+    200: ItemsResponseOfLessonSmallInfoResponse;
 };
 
 export type GetApiLessonsPendingResponse = GetApiLessonsPendingResponses[keyof GetApiLessonsPendingResponses];

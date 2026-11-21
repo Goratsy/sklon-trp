@@ -26,7 +26,7 @@ import {
 } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { useCreateOrder, useVenueForm } from './hooks';
+import { useCreateOrder, useLessonFormatter, useVenueForm } from './hooks';
 
 type DrawerOrderProps = ComponentProps<typeof DrawerPrimitive.Root> & {
   disableContinueButton: boolean;
@@ -42,11 +42,10 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
   const formData = useWatch<OrderDraftFormValues>();
   const userData = useUser();
 
-  console.log(formData);
-
   const phoneNumber = userData?.phoneNumber || '';
   const clientName = formData.lessons?.[0]?.clientsNames?.[0] || '';
 
+  const meetingPlaceName = formData.meetingPlaceName;
   const resortName = resorts?.find((resort) => resort.id === formData.resortId)?.name || '';
   const sportName =
     sports?.find((sport) => sport.id === formData.lessons?.[0]?.sportId)?.name || '';
@@ -57,6 +56,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
     formData.lessons?.[0]?.startDate && formData.lessons?.[0]?.endDate
       ? calculateDuration(formData.lessons[0].startDate, formData.lessons[0].endDate)
       : 0;
+  const labelAmountOfLessons = useLessonFormatter(formData.lessons?.length ?? 0);
 
   const { formState, isFormValid, setClientName, setClientPhone, setPrivacyPolicy, setRulesCheck } =
     useVenueForm(phoneNumber, clientName);
@@ -75,7 +75,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
 
       if (role === 'Client') router.push('/client?from=successOrder');
       else if (role === 'Admin') router.push('/admin?from=successOrder');
-      router.push('/');
+      router.push('/client?from=successOrder');
     }
   };
 
@@ -85,7 +85,30 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
 
   const accordionItems = [
     {
-      content: <div>Описание</div>,
+      content: (
+        <div className="flex flex-col justify-center items-center gap-4">
+          <div className="w-full">
+            <div className="flex flex-col gap-1.5 py-5  border-b border-secondary first:pt-0 last:pb-0 last:border-none">
+              <Typography color="foreground" variant="p" weight="light">
+                Количество часов: {orderDuration} {orderDuration === 1 ? 'час' : 'часа'}
+              </Typography>
+              <Typography color="foreground" variant="p" weight="light">
+                Место встречи: {meetingPlaceName}
+              </Typography>
+              <Typography color="foreground" variant="p" weight="light">
+                Дата: {orderDate}
+              </Typography>
+              <Typography color="foreground" variant="p" weight="light">
+                Время занятия: {orderStartDate} – {orderEndDate}
+              </Typography>
+              <Typography color="foreground" variant="p" weight="light">
+                {/* todo */}
+                Стоимость: 5000₽
+              </Typography>
+            </div>
+          </div>
+        </div>
+      ),
       title: `Занятие ${orderDate} в ${orderStartDate}`,
     },
     {
@@ -97,8 +120,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
                 Количество часов: {orderDuration} {orderDuration === 1 ? 'час' : 'часа'}
               </Typography>
               <Typography color="foreground" variant="p" weight="light">
-                {/* todo */}
-                Место встречи: Здание администрации
+                Место встречи: {meetingPlaceName}
               </Typography>
               <Typography color="foreground" variant="p" weight="light">
                 Дата: {orderDate}
@@ -107,6 +129,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
                 Время занятия: {orderStartDate} – {orderEndDate}
               </Typography>
               <Typography color="foreground" variant="p" weight="light">
+                {/* todo */}
                 Стоимость: 5000₽
               </Typography>
             </div>
@@ -117,7 +140,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
           </Button> */}
         </div>
       ),
-      title: 'Абонемент (3 занятия)',
+      title: `Абонемент (${labelAmountOfLessons})`,
     },
   ];
 

@@ -4,8 +4,10 @@ import { ComponentProps, FC, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
+import { IS_DEV_MODE } from '@/features/common/common.utils';
 import { OrderDraftFormValues } from '@/features/common/order';
 import { InstructorMainInfoResponse, MeetingPlaceResponse } from '@/shared/api';
+import { useAppStorage } from '@/shared/store/app';
 import {
   Button,
   Drawer,
@@ -20,7 +22,7 @@ import {
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { DrawerOrder } from './components/drawerOrder';
-import { MEETING_PLACES } from './constants';
+import { MOCK_MEETING_PLACES } from './mock';
 
 type DrawerVenueProps = ComponentProps<typeof DrawerPrimitive.Root> & {
   disableContinueButton: boolean;
@@ -30,27 +32,28 @@ type DrawerVenueProps = ComponentProps<typeof DrawerPrimitive.Root> & {
 export const DrawerVenue: FC<DrawerVenueProps> = ({ disableContinueButton, instructorData }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
-  const { setValue, watch } = useFormContext<OrderDraftFormValues>();
 
-  // Получаем текущее значение meetingPlaceId из формы
+  const { getValues, setValue, watch } = useFormContext<OrderDraftFormValues>();
   const meetingPlaceId = watch('meetingPlaceId');
-
-  // Проверяем, выбран ли meetingPlaceId
   const isMeetingPlaceSelected = !!meetingPlaceId;
 
-  const handleCancel = () => {
-    setIsDrawerOpen(false);
-  };
+  const appStorage = useAppStorage();
+  const resorts = appStorage.state.resorts;
+  const { resortId } = getValues();
+  const currentResort = resorts?.find((resort) => resort.id === resortId);
+  const meetingPlacesFromStorage = currentResort?.meetingPlaces;
 
   const handlePlaceSelect = (place: MeetingPlaceResponse) => {
     // Устанавливаем ID выбранного места встречи
     setSelectedPlaceId(place.id ?? null);
 
-    // Обновляем форму - сохраняем ID места встречи
+    // Обновляем форму - сохраняем ID и имя места встречи
     setValue('meetingPlaceId', place.id);
+    setValue('meetingPlaceName', place.placeName);
+  };
 
-    // Можно также сохранить название места, если это нужно
-    // setValue('meetingPlaceName', place.name);
+  const handleCancel = () => {
+    setIsDrawerOpen(false);
   };
 
   return (
@@ -93,18 +96,43 @@ export const DrawerVenue: FC<DrawerVenueProps> = ({ disableContinueButton, instr
           }
         >
           <div className="flex flex-col gap-2.5">
-            {MEETING_PLACES.map((place) => (
-              <Button
-                key={place.id}
-                onClick={() => handlePlaceSelect(place)}
-                type="button"
-                variant={
-                  selectedPlaceId === place.id || meetingPlaceId === place.id ? 'default' : 'ghost'
-                }
-              >
-                {place.placeName}
-              </Button>
-            ))}
+            <div className="flex flex-col gap-2.5 border-2 border-secondary border-dashed">
+              <Typography color="destructive" variant="p">
+                *Только в дев моде
+              </Typography>
+
+              {IS_DEV_MODE &&
+                MOCK_MEETING_PLACES.map((place) => (
+                  <Button
+                    key={place.id}
+                    onClick={() => handlePlaceSelect(place)}
+                    type="button"
+                    variant={
+                      selectedPlaceId === place.id || meetingPlaceId === place.id
+                        ? 'default'
+                        : 'ghost'
+                    }
+                  >
+                    {place.placeName}
+                  </Button>
+                ))}
+            </div>
+
+            {meetingPlacesFromStorage &&
+              meetingPlacesFromStorage.map((place) => (
+                <Button
+                  key={place.id}
+                  onClick={() => handlePlaceSelect(place)}
+                  type="button"
+                  variant={
+                    selectedPlaceId === place.id || meetingPlaceId === place.id
+                      ? 'default'
+                      : 'ghost'
+                  }
+                >
+                  {place.placeName}
+                </Button>
+              ))}
           </div>
         </DrawerLayout>
       </DrawerContent>

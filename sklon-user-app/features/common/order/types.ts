@@ -13,5 +13,6 @@ export interface OrderDraftFormValues {
   instructorId: number;
   resortId?: number;
   meetingPlaceId?: number;
+  meetingPlaceName?: string;
   lessons: OrderLessonDraft[];
 }

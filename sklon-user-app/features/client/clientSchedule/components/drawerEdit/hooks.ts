@@ -47,8 +47,6 @@ const updateFormState = (
     const duration = state.durationHours ?? 1;
 
     setValue('lessons.0.endDate', addHoursToLocalIso(selectedSlot.start, duration));
-
-    console.log(addHoursToLocalIso(selectedSlot.start, duration));
   }
 
   // Обновляем курорт и вид спорта
@@ -268,6 +266,8 @@ export const useDrawerEditState = (
   const canSave = Boolean(
     state.selectedSlotId &&
     state.durationHours &&
+    state.sportId &&
+    state.resortId &&
     state.selectedDayId &&
     state.studentType &&
     state.studentCount > 0,

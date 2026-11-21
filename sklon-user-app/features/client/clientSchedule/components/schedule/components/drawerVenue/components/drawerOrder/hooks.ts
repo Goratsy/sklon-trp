@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { OrderDraftFormValues } from '@/features/common/order';
 import { api } from '@/shared/api/client';
@@ -115,3 +115,24 @@ export const useCreateOrder = (): UseCreateOrderResult => {
     status,
   };
 };
+
+export function useLessonFormatter(amount: number): string {
+  return useMemo(() => {
+    const lastDigit = amount % 10;
+    const lastTwoDigits = amount % 100;
+
+    if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+      return `${amount} занятий`;
+    }
+
+    if (lastDigit === 1) {
+      return `${amount} занятие`;
+    }
+
+    if (lastDigit >= 2 && lastDigit <= 4) {
+      return `${amount} занятия`;
+    }
+
+    return `${amount} занятий`;
+  }, [amount]);
+}

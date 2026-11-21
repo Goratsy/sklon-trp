@@ -7,6 +7,7 @@ import { FC, useState } from 'react';
 import { InstructorMdCard } from '@/entities';
 import { formatInstructorExperience } from '@/features/common/instructor/helpers';
 import CheckMark from '@/public/reactSVG/CheckMark';
+import { useUser } from '@/shared/store/auth';
 import {
   Button,
   Drawer,
@@ -30,10 +31,15 @@ type DrawerCardProps = {
 
 export const DrawerCard: FC<DrawerCardProps> = ({ data, query }) => {
   const router = useRouter();
+  const userData = useUser();
 
   const [open, setOpen] = useState(false);
 
   const handleSchedule = () => {
+    const role = userData?.role;
+
+    if (role === 'Client') router.push(`/client/${data.instructorId}/schedule?${query}`);
+    else if (role === 'Admin') router.push(`/admin/${data.instructorId}/schedule?${query}`);
     router.push(`/client/${data.instructorId}/schedule?${query}`);
   };
 

@@ -1,7 +1,8 @@
 'use client';
 
-import { ChangeEvent, Dispatch, FC, SetStateAction, useState } from 'react';
+import { ChangeEvent, Dispatch, FC, SetStateAction, useEffect, useState } from 'react';
 
+import { IS_DEV_MODE } from '@/features/common/common.utils';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
 import {
@@ -16,42 +17,79 @@ import {
   Input,
 } from '@/shared/ui';
 
+import { useAddUserReview, useCancelPendingLessonOnClose } from './hooks';
+
 type DrawerReviewProps = {
   setIsDrawerOpen: Dispatch<SetStateAction<boolean>>;
   isDrawerOpen: boolean;
   lessonDate: string;
+  onOpenChange: () => void;
+  lessonId: string;
 };
 
 export const DrawerReview: FC<DrawerReviewProps> = ({
   isDrawerOpen,
   lessonDate,
+  lessonId,
+  onOpenChange,
   setIsDrawerOpen,
 }) => {
   const [reviewNumber, setReviewNumber] = useState<number | null>(null);
   const [userTextReview, setUserTextReview] = useState<string | null>(null);
 
-  const onOpenChange = () => {
-    setIsDrawerOpen(false);
-  };
+  const { addUserReview, isLoading, statusResponse } = useAddUserReview();
+
+  const { cancelPending, resetCancelState } = useCancelPendingLessonOnClose({
+    lessonId,
+  });
 
   const sendReview = () => {
-    // todo: отправка сообщения отзыва - здесь должен быть запрос
-    console.group('Отправить');
-    console.log(`Оценка: ${reviewNumber}`);
-    console.log(`Отзыв: ${userTextReview}`);
-    console.groupEnd();
+    if (!reviewNumber) return;
+
+    if (IS_DEV_MODE) {
+      console.group('Отправить');
+      console.log(`Оценка: ${reviewNumber}`);
+      console.log(`Отзыв: ${userTextReview}`);
+      console.groupEnd();
+    }
+
+    addUserReview({
+      lessonId,
+      notes: userTextReview ?? '',
+      score: reviewNumber,
+    });
   };
 
+  const handleOpenChange = () => {
+    if (isDrawerOpen) {
+      // Drawer был открыт и сейчас закрывается пользователем
+      cancelPending();
+    }
+
+    onOpenChange();
+  };
+
+  useEffect(() => {
+    if (statusResponse >= 200 && statusResponse <= 299) {
+      resetCancelState();
+      setIsDrawerOpen(false);
+    }
+  }, [statusResponse, resetCancelState, setIsDrawerOpen]);
+
   return (
-    <Drawer onOpenChange={onOpenChange} open={isDrawerOpen}>
-      <DrawerContent>
+    <Drawer onOpenChange={handleOpenChange} open={isDrawerOpen}>
+      <DrawerContent shouldDisplayCloser>
         <DrawerLayout
           contentClassName="w-full text-center px-[25px] pb-[34px] pt-0"
           footer={
             <DrawerFooter>
               <DrawerClose asChild>
-                <Button disabled={!reviewNumber} onClick={sendReview} variant="confirm">
-                  Оставить отзыв
+                <Button
+                  disabled={!reviewNumber || isLoading}
+                  onClick={sendReview}
+                  variant="confirm"
+                >
+                  {isLoading ? 'Отправка...' : 'Оставить отзыв'}
                 </Button>
               </DrawerClose>
             </DrawerFooter>
@@ -70,7 +108,9 @@ export const DrawerReview: FC<DrawerReviewProps> = ({
             {[1, 2, 3, 4, 5].map((review) => (
               <div
                 key={review}
-                onClick={() => setReviewNumber(review !== reviewNumber ? review : null)}
+                onClick={() =>
+                  isLoading || setReviewNumber(review !== reviewNumber ? review : null)
+                }
               >
                 <Star
                   className={cn(
@@ -83,6 +123,7 @@ export const DrawerReview: FC<DrawerReviewProps> = ({
           </div>
 
           <Input
+            disabled={isLoading}
             onInput={(e: ChangeEvent<HTMLInputElement>) => setUserTextReview(e.target.value)}
             placeholder="Опишите свои впечатления"
           />

@@ -1,7 +1,8 @@
-import { FC, FormEvent, useState } from 'react';
+import { FC, FormEvent, useEffect, useState } from 'react';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 
 import { TariffCard } from '@/entities';
+import { IS_DEV_MODE } from '@/features/common/common.utils';
 import TariffCardImage from '@/public/images/tariffPage/tariffCardImage.jpg';
 import { TariffResponse } from '@/shared/api';
 import { Button, Carousel, Typography } from '@/shared/ui';
@@ -29,19 +30,21 @@ export const Tariffs: FC<TariffsProps> = ({ enabledRequest, instructorId }) => {
     handleSubmit(onSubmit)();
   };
 
-  const { tariffs } = useInstructorTariffs({
+  const { isLoading, tariffs } = useInstructorTariffs({
     enabled: enabledRequest,
     instructorId,
   });
 
   const onSubmit: SubmitHandler<TariffsFormData> = (data) => {
-    console.group('Данные формы:');
-    console.log(data);
-    console.groupEnd();
-
     const filtered = filterTariffsByForm(tariffs, data);
-    console.log(filtered);
     setFilteredTariffs(filtered);
+
+    if (IS_DEV_MODE) {
+      console.group('Данные формы:');
+      console.log(data);
+      console.groupEnd();
+      console.log(filtered);
+    }
   };
 
   // Группируем тарифы по продолжительности
@@ -85,6 +88,22 @@ export const Tariffs: FC<TariffsProps> = ({ enabledRequest, instructorId }) => {
     return `${start} – ${end}`;
   };
 
+  useEffect(() => {
+    const mounting = async () => {
+      setFilteredTariffs(tariffs);
+    };
+
+    mounting();
+
+    return () => {};
+  }, [tariffs]);
+
+  // conditions of display
+  const isGroupedTarrifs =
+    !isLoading && tariffs.length > 0 && Object.keys(groupedTariffs).length > 0;
+  const isNoTarrifs = !isLoading && tariffs.length === 0;
+  const isStrongFilter = !isLoading && filteredTariffs.length === 0;
+
   return (
     <div>
       <FormProvider {...tariffForm}>
@@ -106,7 +125,7 @@ export const Tariffs: FC<TariffsProps> = ({ enabledRequest, instructorId }) => {
       </FormProvider>
 
       <div className="mt-5 flex flex-col gap-8">
-        {Object.keys(groupedTariffs).length > 0 ? (
+        {isGroupedTarrifs &&
           Object.entries(groupedTariffs).map(([duration, tariffs]) => (
             <div key={duration}>
               <Typography className="text-center" color="primary" variant="h2">
@@ -116,7 +135,6 @@ export const Tariffs: FC<TariffsProps> = ({ enabledRequest, instructorId }) => {
               <Carousel classNameSlide="max-w-[250px] last:pr-4" classNameSlideContainer="mb-[5px]">
                 {tariffs.map((tariff) => (
                   <TariffCard
-                    className=""
                     imageUrl={TariffCardImage.src}
                     key={tariff.id}
                     period={formatPeriod(tariff)}
@@ -125,11 +143,28 @@ export const Tariffs: FC<TariffsProps> = ({ enabledRequest, instructorId }) => {
                 ))}
               </Carousel>
             </div>
-          ))
-        ) : (
+          ))}
+
+        {isStrongFilter && !isNoTarrifs && (
           <div className="mt-5 text-center">
             <Typography color="secondary" variant="p">
-              Выберите параметры и нажмите Показать тариф
+              Тарифов с данными параметрами отсутствуют. Упростите фильтры!
+            </Typography>
+          </div>
+        )}
+
+        {isNoTarrifs && (
+          <div className="mt-5 text-center">
+            <Typography color="secondary" variant="p">
+              К сожалению, на данный момент у инструктора нет доступный тарифов!
+            </Typography>
+          </div>
+        )}
+
+        {isLoading && (
+          <div className="mt-5 text-center">
+            <Typography color="secondary" variant="p">
+              Загрузка...
             </Typography>
           </div>
         )}

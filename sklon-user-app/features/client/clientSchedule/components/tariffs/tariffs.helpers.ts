@@ -18,7 +18,7 @@ export const filterTariffsByForm = (
   return tariffs.filter((tariff) => {
     // длительность занятия
     if (
-      form.duration !== undefined &&
+      form.duration !== null &&
       Number(form.duration) * 60 !== tariff.instructionDurationInMinutes
     ) {
       return false;

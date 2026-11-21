@@ -1,7 +1,7 @@
 const REDIRECT_PATHS = {
   Admin: '/admin/search/instructors',
   Client: '/client/search/instructors',
-  default: '/',
+  default: '/client/search/instructors',
 } as const;
 
 export const getRedirectPathByUserRole = (role?: string) => {
