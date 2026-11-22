@@ -119,7 +119,7 @@ export const InstructorsCarousel: Story = {
         {instructorsData.map((instructor) => (
           <InstructorLgCard
             action={instructor.action}
-            category={instructor.category}
+            amountStudents={0}
             className=""
             date={instructor.date}
             imageUrl={instructor.imageUrl}
@@ -130,6 +130,7 @@ export const InstructorsCarousel: Story = {
             rating={instructor.rating}
             resort={instructor.resort}
             sport={instructor.sport}
+            tariff=""
             time={instructor.time}
           />
         ))}

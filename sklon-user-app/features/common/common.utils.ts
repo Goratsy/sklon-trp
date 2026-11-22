@@ -1,7 +1,6 @@
 export const IS_DEV_MODE = process.env.NODE_ENV === 'development';
 
-export function buildUserPhotoUrl(userId?: number | string): string | undefined {
-  if (!userId) return undefined;
+export function buildUserPhotoUrl(userId?: number | string): string {
   // Используем наш Next.js route handler для проксирования запроса
   return `/api/users/${userId}/photo`;
 }

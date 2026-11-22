@@ -242,12 +242,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": ["instructors-web"]
-          }
-        ]
+        }
       }
     },
     "/api/auth/logOut": {
@@ -993,12 +988,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "Bearer": ["instructors-web"]
-          }
-        ]
+        }
       }
     },
     "/api/ratings/{userId}": {
@@ -1160,109 +1150,10 @@
         }
       }
     },
-    "/api/schedule/{id}": {
-      "delete": {
-        "tags": ["Schedule"],
-        "summary": "Удалить слот расписания",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Id слота расписания",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": ["instructors-web"]
-          }
-        ]
-      }
-    },
     "/api/schedule": {
       "post": {
         "tags": ["Schedule"],
-        "summary": "Добавить слоты расписания",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ItemsRequestOfScheduleCreateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ItemsResponseOfDayScheduleResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "Bearer": ["instructors-web"]
-          }
-        ]
-      },
-      "put": {
-        "tags": ["Schedule"],
-        "summary": "Редактировать слот расписания",
+        "summary": "Редактировать расписание",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1279,23 +1170,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ItemsResponseOfDayScheduleResponse"
+                  "$ref": "#/components/schemas/ItemsResponseOfInstructorScheduleResponse"
                 }
               }
             }
           },
           "400": {
             "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1304,8 +1185,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -2143,6 +2024,10 @@
         "description": "Для какого возраста тариф"
       },
       "Age2": {
+        "enum": ["GrownUp", "Child"],
+        "description": "Возраст занятия"
+      },
+      "Age3": {
         "enum": ["GrownUp", "Child"]
       },
       "AverageRatingApiModel": {
@@ -2167,11 +2052,6 @@
           "isOccupiedByCurrent": {
             "type": "boolean",
             "description": "Забронирован ли текущим пользователем"
-          },
-          "id": {
-            "type": "string",
-            "description": "Id слота",
-            "format": "uuid"
           },
           "startDate": {
             "type": "string",
@@ -2242,6 +2122,30 @@
           }
         }
       },
+      "DayScheduleApiModel": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "День",
+            "format": "date"
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotWithResortApiModel"
+            },
+            "description": "Ячейки открытого расписания"
+          },
+          "busySlots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusySlot"
+            },
+            "description": "Забронированные слоты"
+          }
+        }
+      },
       "DayScheduleResponse": {
         "type": "object",
         "properties": {
@@ -2253,7 +2157,7 @@
           "schedule": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ScheduleApiModel"
+              "$ref": "#/components/schemas/SlotWithResortApiModel"
             },
             "description": "Ячейки открытого расписания"
           },
@@ -2296,7 +2200,7 @@
           "ages": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Age2"
+              "$ref": "#/components/schemas/Age3"
             },
             "description": "Исключенные возраста",
             "nullable": true
@@ -2346,7 +2250,7 @@
           "ages": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Age2"
+              "$ref": "#/components/schemas/Age3"
             },
             "description": "Исключенные возраста",
             "nullable": true
@@ -2457,13 +2361,6 @@
             "description": "Количество других клиентов",
             "format": "int32"
           },
-          "clientsNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Имена других клиентов"
-          },
           "resort": {
             "$ref": "#/components/schemas/ResortOrderApiModel2"
           },
@@ -2509,13 +2406,6 @@
           },
           "instructor": {
             "$ref": "#/components/schemas/UserSmallApiModel"
-          },
-          "clientsNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Имена других клиентов"
           },
           "resort": {
             "$ref": "#/components/schemas/ResortOrderApiModel2"
@@ -2755,6 +2645,23 @@
         },
         "nullable": true
       },
+      "InstructorScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "instructorId": {
+            "type": "integer",
+            "description": "Id инструктора",
+            "format": "int32"
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayScheduleApiModel"
+            },
+            "description": "Расписание"
+          }
+        }
+      },
       "InstructorSchoolFilterResponse": {
         "type": "object",
         "properties": {
@@ -2795,17 +2702,6 @@
           }
         }
       },
-      "ItemsRequestOfScheduleCreateRequest": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScheduleCreateRequest"
-            }
-          }
-        }
-      },
       "ItemsResponseOfDayScheduleResponse": {
         "required": ["items"],
         "type": "object",
@@ -2826,6 +2722,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InstructorMainInfoResponse"
+            }
+          }
+        }
+      },
+      "ItemsResponseOfInstructorScheduleResponse": {
+        "required": ["items"],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructorScheduleResponse"
             }
           }
         }
@@ -2983,6 +2891,11 @@
           "resort": {
             "$ref": "#/components/schemas/ResortOrderApiModel"
           },
+          "clientsCount": {
+            "type": "integer",
+            "description": "Количество клиентов",
+            "format": "int32"
+          },
           "startDate": {
             "type": "string",
             "description": "Время начала",
@@ -3019,14 +2932,6 @@
             "type": "integer",
             "description": "Количество клиентов",
             "format": "int32"
-          },
-          "clientsNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Имена других клиентов",
-            "nullable": true
           },
           "startDate": {
             "type": "string",
@@ -3069,6 +2974,11 @@
           },
           "resort": {
             "$ref": "#/components/schemas/ResortOrderApiModel"
+          },
+          "clientsCount": {
+            "type": "integer",
+            "description": "Количество клиентов",
+            "format": "int32"
           },
           "startDate": {
             "type": "string",
@@ -3181,14 +3091,6 @@
             "type": "integer",
             "description": "Id заказа",
             "format": "int32"
-          },
-          "clientsNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Имена остальных клиентов",
-            "nullable": true
           },
           "createClient": {
             "$ref": "#/components/schemas/ClientOrderCreateApiModel"
@@ -3538,69 +3440,30 @@
         "enum": ["Client", "Instructor", "Admin", "Owner"],
         "description": "Роль в сервисе"
       },
-      "ScheduleApiModel": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "Id слота",
-            "format": "uuid"
-          },
-          "startDate": {
-            "type": "string",
-            "description": "Начало слота",
-            "format": "date-time"
-          },
-          "endDate": {
-            "type": "string",
-            "description": "Окончание слота",
-            "format": "date-time"
-          }
-        }
-      },
-      "ScheduleCreateRequest": {
-        "type": "object",
-        "properties": {
-          "resortId": {
-            "type": "integer",
-            "description": "Id курорта",
-            "format": "int32"
-          },
-          "instructorId": {
-            "type": "integer",
-            "description": "Id инструктора",
-            "format": "int32"
-          },
-          "startDate": {
-            "type": "string",
-            "description": "Время начала слота",
-            "format": "date-time"
-          },
-          "endDate": {
-            "type": "string",
-            "description": "Время окончания слота",
-            "format": "date-time"
-          }
-        }
-      },
       "ScheduleUpdateRequest": {
-        "required": ["id"],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "description": "Id слота расписания",
-            "format": "uuid"
+          "instructorsIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Id инструктора"
           },
-          "startDate": {
-            "type": "string",
-            "description": "Время начала слота",
-            "format": "date-time"
+          "toOpen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotWithResortApiModel"
+            },
+            "description": "Слоты для открытия"
           },
-          "endDate": {
-            "type": "string",
-            "description": "Время окончания слота",
-            "format": "date-time"
+          "toClose": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotWithResortApiModel2"
+            },
+            "description": "Слоты для закрытия"
           }
         }
       },
@@ -3672,6 +3535,46 @@
             "type": "string",
             "description": "Окончание слота",
             "format": "date-time"
+          }
+        }
+      },
+      "SlotWithResortApiModel": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Начало слота",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Окончание слота",
+            "format": "date-time"
+          },
+          "resortId": {
+            "type": "integer",
+            "description": "Id курорта",
+            "format": "int32"
+          }
+        }
+      },
+      "SlotWithResortApiModel2": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Начало слота",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Окончание слота",
+            "format": "date-time"
+          },
+          "resortId": {
+            "type": "integer",
+            "description": "Id курорта",
+            "format": "int32"
           }
         }
       },
@@ -3759,6 +3662,9 @@
           },
           "clients": {
             "$ref": "#/components/schemas/Clients"
+          },
+          "age": {
+            "$ref": "#/components/schemas/Age2"
           }
         },
         "description": "Тариф"
@@ -3773,6 +3679,9 @@
           },
           "clients": {
             "$ref": "#/components/schemas/Clients"
+          },
+          "age": {
+            "$ref": "#/components/schemas/Age2"
           }
         }
       },

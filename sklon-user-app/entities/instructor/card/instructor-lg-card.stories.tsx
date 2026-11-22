@@ -19,7 +19,7 @@ type Story = StoryObj<typeof InstructorLgCard>;
 export const Default: Story = {
   args: {
     action: () => console.log('Перейти в чат с Александром'),
-    category: 'Профессионал',
+
     date: '15 декабря 2024',
     imageUrl: 'https://cataas.com/cat',
     location: 'Станция «Вершина», кафе «Эдельвейс»',
@@ -36,7 +36,7 @@ export const Default: Story = {
 export const HighRated: Story = {
   args: {
     action: () => console.log('Перейти в чат с Марией'),
-    category: 'Инструктор',
+
     date: 'Завтра',
     imageUrl: 'https://cataas.com/cat',
     location: 'Отель «Гранд», лобби',
@@ -54,7 +54,7 @@ export const HighRated: Story = {
 export const ExpertInstructor: Story = {
   args: {
     action: () => console.log('Перейти в чат с Дмитрием'),
-    category: 'Эксперт',
+
     date: '20-25 декабря 2024',
     imageUrl: 'https://cataas.com/cat',
     location: 'Горная база «Эльбрус»',

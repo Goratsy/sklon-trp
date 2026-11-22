@@ -5,62 +5,96 @@ import { useMemo } from 'react';
 
 import type { TypeAccordion } from '@/shared/ui';
 
-import { InstructorLgCard } from '@/entities';
+import { InstructorLgCard, InstructorSmCard } from '@/entities';
+import { buildUserPhotoUrl } from '@/features/common/common.utils';
+import { formatDateToFull } from '@/features/common/instructorForms/utils';
 
-import { mockAccordionData } from './clientHistory.mock';
-import { useClientHistoryInstructors } from './hooks/useClientHistoryInstructors';
+import { DrawerLessonCard } from '../../common/instructor/components/DrawerLessonCard';
+import { useClientHistoryInstructors } from './hooks';
 
 type InjectedProps = {
   accordionData: TypeAccordion | null;
-  isInstructors: boolean;
+  isLessons: boolean;
+  isLoading: boolean;
 };
-
-const toUserPhotoUrl = (userId?: number) => (userId ? `/api/users/${userId}/photo` : undefined);
 
 export function withClientHistoryInstructors(Component: React.ComponentType<InjectedProps>) {
   return function ClientHistoryInstructorsContainer() {
-    const { instructors } = useClientHistoryInstructors();
+    const { futureLessons, historyLessons, isLoading } = useClientHistoryInstructors();
+    const isLessons = futureLessons.length > 0 || historyLessons.length > 0;
 
-    let accordionData: TypeAccordion | null = useMemo(() => {
-      if (instructors.length === 0) return null;
+    const accordionData: TypeAccordion | null = useMemo(() => {
+      // список будущих занятий
+      const accordionFutureLessonItem = {
+        content: (
+          <div className="flex flex-col gap-2.5 px-[25px]">
+            {futureLessons.map((lesson) => (
+              <DrawerLessonCard key={lesson.id} lesson={lesson}>
+                <InstructorLgCard
+                  action={() => {}}
+                  amountStudents={0}
+                  date={formatDateToFull(lesson.startDate ?? '')}
+                  imageUrl={buildUserPhotoUrl(lesson.id)}
+                  location={lesson.resort?.meetingPlace ?? ''}
+                  name={
+                    [lesson.instructor?.firstName, lesson.instructor?.lastName]
+                      .filter(Boolean)
+                      .join(' ') || 'Инструктор'
+                  }
+                  numberReviews={lesson.instructor?.rating?.count ?? 0}
+                  rating={lesson.instructor?.rating?.average ?? 0}
+                  resort={lesson.resort?.name ?? ''}
+                  sport={lesson.sport?.name ?? ''}
+                  tariff={lesson.tariff?.clients ?? ''}
+                  time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
+                />
+              </DrawerLessonCard>
+            ))}
+          </div>
+        ),
+        title: 'Предстоящие занятия',
+      };
+
+      // список прошедших занятий
+      const accordionHistoryLessonItem = {
+        content: (
+          <div className="flex flex-col gap-2.5 px-[25px]">
+            {historyLessons.map((lesson) => (
+              <DrawerLessonCard key={lesson.id} lesson={lesson}>
+                <InstructorSmCard
+                  date={formatDateToFull(lesson.startDate ?? '')}
+                  imageUrl={buildUserPhotoUrl(lesson.id)}
+                  key={lesson.id}
+                  location={lesson.resort?.meetingPlace ?? ''}
+                  name={
+                    [lesson.instructor?.firstName, lesson.instructor?.lastName]
+                      .filter(Boolean)
+                      .join(' ') || 'Инструктор'
+                  }
+                  resort={lesson.resort?.name ?? ''}
+                  time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
+                />
+              </DrawerLessonCard>
+            ))}
+          </div>
+        ),
+        title: 'Прошедшие занятия',
+      };
+
+      // показываем аккардион
+      const accordionItems = [];
+      if (futureLessons.length > 0) accordionItems.push(accordionFutureLessonItem);
+      if (historyLessons.length > 0) accordionItems.push(accordionHistoryLessonItem);
 
       return {
-        accordionItems: [
-          {
-            content: (
-              <div className="flex flex-col gap-2.5 px-[25px]">
-                {instructors.map((i) => (
-                  <InstructorLgCard
-                    action={() => {}}
-                    category={i.tariffs?.[0] ?? ''}
-                    date=""
-                    imageUrl={toUserPhotoUrl(i.id) ?? ''}
-                    key={i.id}
-                    location=""
-                    name={[i.firstName, i.lastName].filter(Boolean).join(' ') || 'Инструктор'}
-                    numberReviews={i.rating?.count ?? 0}
-                    rating={i.rating?.average ?? 0}
-                    resort=""
-                    sport={i.sports?.[0] ?? ''}
-                    time=""
-                  />
-                ))}
-              </div>
-            ),
-            title: 'Инструкторы',
-          },
-        ],
+        accordionItems,
         collapsible: true,
         defaultValue: 'item-0',
         type: 'single',
         variant: 'default',
       };
-    }, [instructors]);
+    }, [historyLessons, futureLessons]);
 
-    if (process.env.NODE_ENV === 'development') {
-      accordionData = mockAccordionData;
-    }
-
-    return <Component accordionData={accordionData} isInstructors={instructors.length > 0} />;
+    return <Component accordionData={accordionData} isLessons={isLessons} isLoading={isLoading} />;
   };
 }

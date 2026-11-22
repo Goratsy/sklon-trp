@@ -24,12 +24,12 @@ const accordionItemsStyle: Record<variantsDisplay, string> = {
 
 const accordionTriggerStyle: Record<variantsDisplay, string> = {
   asCard: 'py-3 font-light',
-  default: 'py-[15px] mx-[25px] font-light justify-center gap-1.5',
+  default: 'pt-[15px] pb-0 mx-[25px] font-light justify-center gap-1.5',
 };
 
 const accordionContentStyle: Record<variantsDisplay, string> = {
   asCard: 'font-light',
-  default: 'font-light',
+  default: 'font-light py-[15px]',
 };
 
 export type TypeAccordion = ComponentProps<typeof AccordionPrimitive.Root> & {

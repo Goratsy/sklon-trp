@@ -73,10 +73,12 @@ export const InstructorMdCard = forwardRef<HTMLDivElement, InstructorMdCardProps
                 <Typography color="secondary" variant="span" weight="light">
                   {sports?.at(0) || 'Нет данных'}
 
-                  <span>
-                    <Typography color="greyDark" variant="interpunct" />
-                    {sports?.at(1) || 'Нет данных'}
-                  </span>
+                  {sports?.at(1) && (
+                    <span>
+                      <Typography color="greyDark" variant="interpunct" />
+                      {sports?.at(1)}
+                    </span>
+                  )}
 
                   <span>
                     <Typography color="greyDark" variant="interpunct" />

@@ -1,4 +1,4 @@
-import { LessonSmallInfoResponse } from '@/shared/api';
+import { LessonResponse, LessonSmallInfoResponse } from '@/shared/api';
 
 export type InstructorLgCardData = {
   name: string;
@@ -15,29 +15,14 @@ export type InstructorLgCardData = {
   id: number;
 };
 
-export type InstructorCardVM = {
-  id: string | number;
-  name: string;
-  sport: string;
-  category: string;
-  date: string;
-  time: string;
-  rating: number;
-  numberReviews: number;
-  imageUrl: string;
-  location: string;
-  resort: string;
-  action: () => void;
-};
-
 export type WithHomePageDataProps = {
-  upcomingCards: InstructorCardVM[];
+  upcomingCards: LessonResponse[];
   pendingLessons: LessonSmallInfoResponse[];
 };
 
 export type ApiResult<T> = { data?: T };
 
 export type HomePageViewProps = {
-  upcomingCards: InstructorCardVM[];
+  upcomingCards: LessonResponse[];
   pendingLessons: LessonSmallInfoResponse[];
 };

@@ -165,6 +165,7 @@ export const api = {
     create: withClient(sdk.postApiOrders),
     createPreview: withClient(sdk.postApiOrdersPreview),
     getById: withClient(sdk.getApiOrdersById),
+    preview: withClient(sdk.postApiOrdersPreview),
   },
 
   ratings: {
@@ -179,8 +180,6 @@ export const api = {
 
   schedule: {
     createSlots: withClient(sdk.postApiSchedule),
-    deleteSlotById: withClient(sdk.deleteApiScheduleById),
-    updateSlot: withClient(sdk.putApiSchedule),
   },
 
   schools: {

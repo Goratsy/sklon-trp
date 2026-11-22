@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react';
 
-import { buildUserPhotoUrl } from '@/features/common/common.utils';
 import { api, LessonResponse, LessonSmallInfoResponse } from '@/shared/api';
 
-import type { InstructorCardVM } from './home.types';
-
-import { toDateLabel, toTimeRange } from './home.helpers';
-
 type UseUpcomingLessonsResult = {
-  upcomingCards: InstructorCardVM[];
+  upcomingCards: LessonResponse[];
   isLoading: boolean;
   error: Error | null;
 };
@@ -19,32 +14,8 @@ type UsePendingLessonsRatingResult = {
   error: Error | null;
 };
 
-function mapLessonToCardVM(lesson: LessonResponse): InstructorCardVM {
-  const instructorId = lesson.instructor?.id;
-  const instructorName = [lesson.instructor?.firstName, lesson.instructor?.lastName]
-    .filter((v): v is string => Boolean(v && v.trim()))
-    .join(' ')
-    .trim();
-
-  return {
-    action: () => {},
-    // В API future-lessons нет явной "категории". Как вариант — показать тип тарифа (Single/Group).
-    category: lesson.tariff?.clients ?? '',
-    date: toDateLabel(lesson.startDate),
-    id: lesson.id ?? `${instructorId ?? ''}-${lesson.startDate ?? ''}`,
-    imageUrl: buildUserPhotoUrl(instructorId) ?? '',
-    location: lesson.resort?.meetingPlace ?? '',
-    name: instructorName || 'Инструктор',
-    numberReviews: lesson.instructor?.rating?.count ?? 0,
-    rating: lesson.instructor?.rating?.average ?? 0,
-    resort: lesson.resort?.name ?? '',
-    sport: lesson.sport?.name ?? '',
-    time: toTimeRange(lesson.startDate, lesson.endDate) ?? '',
-  };
-}
-
 export function useUpcomingLessons(): UseUpcomingLessonsResult {
-  const [upcomingCards, setUpcomingCards] = useState<InstructorCardVM[]>([]);
+  const [upcomingCards, setUpcomingCards] = useState<LessonResponse[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -61,8 +32,7 @@ export function useUpcomingLessons(): UseUpcomingLessonsResult {
 
         if (cancelled) return;
 
-        const mapped = items.map((lesson) => mapLessonToCardVM(lesson));
-        setUpcomingCards(mapped);
+        setUpcomingCards(items);
       } catch (error_) {
         if (cancelled) return;
         setUpcomingCards([]);

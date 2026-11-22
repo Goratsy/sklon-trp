@@ -107,12 +107,6 @@ export const postApiAuthLogin = <ThrowOnError extends boolean = false>(options: 
  */
 export const postApiAuthRefresh = <ThrowOnError extends boolean = false>(options?: Options<PostApiAuthRefreshData, ThrowOnError>) => {
     return (options?.client ?? client).post<PostApiAuthRefreshResponses, unknown, ThrowOnError>({
-        security: [
-            {
-                scheme: 'bearer',
-                type: 'http'
-            }
-        ],
         url: '/api/auth/refresh',
         ...options
     });
@@ -421,46 +415,10 @@ export const getApiResorts = <ThrowOnError extends boolean = false>(options?: Op
 };
 
 /**
- * Удалить слот расписания
- */
-export const deleteApiScheduleById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiScheduleByIdData, ThrowOnError>) => {
-    return (options.client ?? client).delete<DeleteApiScheduleByIdResponses, DeleteApiScheduleByIdErrors, ThrowOnError>({
-        security: [
-            {
-                scheme: 'bearer',
-                type: 'http'
-            }
-        ],
-        url: '/api/schedule/{id}',
-        ...options
-    });
-};
-
-/**
- * Добавить слоты расписания
+ * Редактировать расписание
  */
 export const postApiSchedule = <ThrowOnError extends boolean = false>(options: Options<PostApiScheduleData, ThrowOnError>) => {
     return (options.client ?? client).post<PostApiScheduleResponses, PostApiScheduleErrors, ThrowOnError>({
-        security: [
-            {
-                scheme: 'bearer',
-                type: 'http'
-            }
-        ],
-        url: '/api/schedule',
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
-        }
-    });
-};
-
-/**
- * Редактировать слот расписания
- */
-export const putApiSchedule = <ThrowOnError extends boolean = false>(options: Options<PutApiScheduleData, ThrowOnError>) => {
-    return (options.client ?? client).put<PutApiScheduleResponses, PutApiScheduleErrors, ThrowOnError>({
         security: [
             {
                 scheme: 'bearer',
