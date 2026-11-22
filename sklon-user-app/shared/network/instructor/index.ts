@@ -20,4 +20,6 @@ export type {
   ItemsRequestOfScheduleCreateRequest,
   ItemsResponseOfDayScheduleResponse,
   ScheduleCreateRequest,
+  ScheduleSlot,
+  ScheduleUpdateRequest,
 } from './schedule';

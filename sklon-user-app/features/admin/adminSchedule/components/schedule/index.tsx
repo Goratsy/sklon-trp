@@ -121,8 +121,12 @@ function Schedule({ onEditModeChange }: ScheduleProps) {
               }
             }
           }}
+          onSlotsUpdated={() => {
+            // TODO: Перезагрузить расписание после обновления слотов
+          }}
           open={isOpenSlotsModalOpen}
           selectedSlots={selectedSlots}
+          showInstructorSelect={true}
           timeLabels={timeLabels15min}
         />
       )}

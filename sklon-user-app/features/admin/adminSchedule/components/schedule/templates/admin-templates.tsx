@@ -1,54 +1,23 @@
 'use client';
 
-import { FilePen, Info, Plus, Trash2, X } from 'lucide-react';
+import { FilePen, Info, Plus, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
-import { timeLabels15min } from '@/features/instructor/pages/schedule/mock';
+import { useSchoolInstructors } from '@/features/admin/adminSchedule/hooks/use-school-instructors';
 import { ScheduleInstructionModal } from '@/features/instructor/pages/schedule/schedule-instruction-modal';
-import {
-  Button,
-  Drawer,
-  DrawerContent,
-  DrawerTitle,
-  Input,
-  InstructorSelect,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Typography,
-} from '@/shared/ui';
+import { TemplateFormDrawerContent } from '@/features/instructor/pages/schedule/templates/template-form-drawer-content';
+import { Button, Drawer, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { type AdminTemplate, useAdminTemplates } from './use-admin-templates';
-
-interface Period {
-  id: string;
-  startTime: string;
-  endTime: string;
-}
-
-// Моковые данные для инструкторов
-const mockInstructors = [
-  { id: '1', name: 'Петросян Гор Каренович' },
-  { id: '2', name: 'Птицын Савелий Алексеевич' },
-  { id: '3', name: 'Солженицын Вячеслав Павлович' },
-  { id: '4', name: 'Степанко Ярослав Юрьевич' },
-  { id: '5', name: 'Уталиев Абдула Рахимович' },
-  { id: '6', name: 'Наумов Степан Николаевич' },
-  { id: '7', name: 'Рамазанов Марат Рамзанович' },
-  { id: '8', name: 'Редих Макар Алексеевич' },
-  { id: '9', name: 'Сиротин Олег Юрьевич' },
-  { id: '10', name: 'Трухин Павел Валерьевич' },
-];
+import { type AdminTemplate, type Period, useAdminTemplates } from './use-admin-templates';
 
 export function AdminTemplates(): React.JSX.Element {
   const router = useRouter();
-  const { create, remove, templates, update } = useAdminTemplates();
+  const { create, error: listError, isLoading: isLoadingList, remove, templates, update } =
+    useAdminTemplates();
+  const { instructors } = useSchoolInstructors();
 
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = React.useState(false);
@@ -113,7 +82,6 @@ export function AdminTemplates(): React.JSX.Element {
   );
 
   const handleSave = React.useCallback(async () => {
-    // Валидация
     if (!templateName.trim()) {
       setSaveError('Введите название шаблона');
       return;
@@ -122,7 +90,6 @@ export function AdminTemplates(): React.JSX.Element {
       setSaveError('Добавьте хотя бы один период времени');
       return;
     }
-    // Проверяем, что время начала меньше времени окончания для каждого периода
     for (const period of periods) {
       const start = period.startTime.split(':').map(Number);
       const end = period.endTime.split(':').map(Number);
@@ -136,25 +103,30 @@ export function AdminTemplates(): React.JSX.Element {
 
     setIsSaving(true);
     setSaveError(null);
-
-    // МОКОВАЯ ЛОГИКА: Симулируем задержку API
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
     try {
       if (isCreatingNew) {
-        // Создание нового шаблона
-        create(templateName.trim(), periods, selectedInstructorIds);
+        const result = await create(templateName.trim(), periods, selectedInstructorIds);
+        if (result.ok) {
+          setEditingId(null);
+          setIsCreatingNew(false);
+          setTemplateName('');
+          setSelectedInstructorIds([]);
+          setPeriods([]);
+        } else {
+          setSaveError(result.error ?? 'Не удалось создать шаблон');
+        }
       } else if (editingId && editingId !== 'new') {
-        // Редактирование существующего шаблона
-        update(editingId, templateName.trim(), periods, selectedInstructorIds);
+        const result = await update(editingId, templateName.trim(), periods, selectedInstructorIds);
+        if (result.ok) {
+          setEditingId(null);
+          setIsCreatingNew(false);
+          setTemplateName('');
+          setSelectedInstructorIds([]);
+          setPeriods([]);
+        } else {
+          setSaveError(result.error ?? 'Не удалось сохранить шаблон');
+        }
       }
-
-      // Очищаем форму
-      setEditingId(null);
-      setIsCreatingNew(false);
-      setTemplateName('');
-      setSelectedInstructorIds([]);
-      setPeriods([]);
     } catch (error_) {
       setSaveError(error_ instanceof Error ? error_.message : 'Произошла ошибка при сохранении');
     } finally {
@@ -183,14 +155,9 @@ export function AdminTemplates(): React.JSX.Element {
 
   const handleDeleteConfirm = React.useCallback(async () => {
     if (!deleteConfirmId) return;
-    
-    // МОКОВАЯ ЛОГИКА: Симулируем задержку API
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    
-    // Удаляем шаблон
-    remove(deleteConfirmId);
+    const result = await remove(deleteConfirmId);
     setDeleteConfirmId(null);
-    if (editingId === deleteConfirmId) {
+    if (result.ok && editingId === deleteConfirmId) {
       setEditingId(null);
       setIsCreatingNew(false);
     }
@@ -224,9 +191,14 @@ export function AdminTemplates(): React.JSX.Element {
 
       {/* content - по центру */}
       <div className="flex flex-1 flex-col items-center px-4">
+        {listError && (
+          <Typography className="mb-2 text-destructive text-sm">{listError}</Typography>
+        )}
         <div className="w-full max-w-maximum flex flex-col gap-3">
-          {/* list */}
-          {templates.map((t) => (
+          {isLoadingList ? (
+            <Typography className="py-4 text-center text-secondary">Загрузка…</Typography>
+          ) : (
+            templates.map((t) => (
             <div
               className="flex items-center justify-between rounded-xl px-4 h-[47px] bg-white border border-secondary cursor-pointer transition hover:opacity-70"
               key={t.id}
@@ -259,7 +231,8 @@ export function AdminTemplates(): React.JSX.Element {
                 </button>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
 
         {/* add button - по центру */}
@@ -282,7 +255,7 @@ export function AdminTemplates(): React.JSX.Element {
         open={isInstructionModalOpen}
       />
 
-      {/* drawer */}
+      {/* drawer — общий компонент с полем «Инструкторы» для админа */}
       {editingId && mounted && (
         <>
           <Drawer
@@ -294,115 +267,24 @@ export function AdminTemplates(): React.JSX.Element {
             }}
             open
           >
-            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-              <DrawerTitle className="sr-only">
-                {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
-              </DrawerTitle>
-              <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
-                <Typography className="text-center" variant="h3">
-                  {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
-                </Typography>
-                <button
-                  className="absolute right-0 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                  onClick={handleCloseClick}
-                  type="button"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-4">
-                <div>
-                  <Label>Название</Label>
-                  <Input
-                    onChange={(e) => setTemplateName(e.target.value)}
-                    placeholder="Введите название шаблона"
-                    value={templateName}
-                  />
-                </div>
-
-                {/* Поле выбора инструкторов */}
-                <div className="flex items-center justify-between">
-                  <Label className="text-[14px] font-normal">Инструкторы</Label>
-                  <InstructorSelect
-                    instructors={mockInstructors}
-                    onSelectionChange={setSelectedInstructorIds}
-                    selectedInstructorIds={selectedInstructorIds}
-                  />
-                </div>
-
-                {periods.map((p) => (
-                  <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
-                    {['startTime', 'endTime'].map((field) => (
-                      <div className="flex justify-between items-center" key={field}>
-                        <Label>
-                          {field === 'startTime' ? 'Начало промежутка' : 'Конец промежутка'}
-                        </Label>
-
-                        <Select
-                          onValueChange={(value) =>
-                            handlePeriodChange(p.id, field as keyof Period, value)
-                          }
-                          value={(p as unknown as Record<string, string>)[field]}
-                        >
-                          <SelectTrigger className="h-8 text-[13px]">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {timeLabels15min.map((t) => (
-                              <SelectItem key={t} value={t}>
-                                {t}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ))}
-
-                    <div className="pt-2 flex justify-center">
-                      <Button
-                        className="w-auto px-8 rounded-md"
-                        onClick={() => handleRemovePeriod(p.id)}
-                        size="md"
-                        variant="delete"
-                      >
-                        Удалить
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-
-                <div className="flex justify-center">
-                  <Button
-                    className="bg-button-blue text-white hover:opacity-90 w-auto"
-                    onClick={handleAddPeriod}
-                    size="md"
-                    variant="custom"
-                  >
-                    <span>Добавить период</span>
-                    <Plus className="size-5 ml-1" />
-                  </Button>
-                </div>
-              </div>
-
-              {/* Ошибка сохранения */}
-              {saveError && (
-                <div className="text-center text-destructive text-sm mt-4">{saveError}</div>
-              )}
-
-              {/* Кнопка Сохранить */}
-              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
-                <Button
-                  className="w-full"
-                  disabled={isSaving}
-                  onClick={handleSave}
-                  size="default"
-                  variant="orange"
-                >
-                  {isSaving ? 'Сохранение...' : 'Сохранить'}
-                </Button>
-              </div>
-            </DrawerContent>
+            <TemplateFormDrawerContent
+              instructorSelect={{
+                instructors,
+                onSelectionChange: setSelectedInstructorIds,
+                selectedInstructorIds,
+              }}
+              isCreatingNew={isCreatingNew}
+              isSaving={isSaving}
+              onAddPeriod={handleAddPeriod}
+              onCloseClick={handleCloseClick}
+              onPeriodChange={handlePeriodChange}
+              onRemovePeriod={handleRemovePeriod}
+              onSave={handleSave}
+              onTemplateNameChange={setTemplateName}
+              periods={periods}
+              saveError={saveError}
+              templateName={templateName}
+            />
           </Drawer>
 
           {/* Модальное окно подтверждения выхода */}

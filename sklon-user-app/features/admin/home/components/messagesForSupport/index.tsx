@@ -6,6 +6,7 @@ import { MessageData } from '../../home.types';
 
 type MessagesForSupportProps = HTMLAttributes<HTMLDivElement> & { messages: MessageData[] };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- messages reserved for future use
 export const MessagesForSupport: FC<MessagesForSupportProps> = ({ messages, ...props }) => {
   return (
     <div className="relative mt-8 px-[25px]" {...props}>

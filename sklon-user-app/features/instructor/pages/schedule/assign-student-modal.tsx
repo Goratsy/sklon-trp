@@ -20,7 +20,7 @@ import {
 
 import { timeLabels15min } from './mock';
 
-// Моковые виды спорта для работы без API до создания заказа
+// Моковые виды спорта, если не переданы виды спорта инструктора
 const MOCK_SPORTS = [
   { id: 1, name: 'Горные лыжи' },
   { id: 2, name: 'Сноуборд' },
@@ -28,7 +28,11 @@ const MOCK_SPORTS = [
   { id: 4, name: 'Сноуборд-фристайл' },
 ];
 
+export type InstructorSportOption = { id: number; name: string };
+
 interface AssignStudentModalProps {
+  /** Виды спорта этого инструктора (id + name). Если передан и не пустой — в селекте только они. */
+  instructorSports?: InstructorSportOption[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lessonNumber?: number;
@@ -53,6 +57,7 @@ interface LessonData {
  * @returns JSX элемент модального окна
  */
 export function AssignStudentModal({
+  instructorSports,
   lessonNumber = 1,
   onAddLesson,
   onOpenChange,
@@ -60,8 +65,10 @@ export function AssignStudentModal({
   onSaveAll,
   open,
 }: AssignStudentModalProps): React.JSX.Element | null {
-  const [sportId, setSportId] = React.useState<number>(MOCK_SPORTS[0]!.id);
-  const [sportType, setSportType] = React.useState(MOCK_SPORTS[0]!.name);
+  const sportsList =
+    instructorSports != null && instructorSports.length > 0 ? instructorSports : MOCK_SPORTS;
+  const [sportId, setSportId] = React.useState<number>(sportsList[0]!.id);
+  const [sportType, setSportType] = React.useState(sportsList[0]!.name);
   const [date, setDate] = React.useState('');
   const [startTime, setStartTime] = React.useState('00:00');
   const [adults, setAdults] = React.useState(1);
@@ -165,6 +172,15 @@ export function AssignStudentModal({
     setMounted(true);
   }, []);
 
+  // Сброс вида спорта, если текущий не входит в список инструктора (например, после загрузки instructorSports)
+  React.useEffect(() => {
+    const found = sportsList.some((s) => s.id === sportId);
+    if (!found && sportsList[0]) {
+      setSportId(sportsList[0].id);
+      setSportType(sportsList[0].name);
+    }
+  }, [sportsList, sportId]);
+
   // Устанавливаем сегодняшнюю дату по умолчанию при открытии или изменении номера занятия
   React.useEffect(() => {
     if (open) {
@@ -175,8 +191,10 @@ export function AssignStudentModal({
         setStartTime(getFirstAvailableTime(todayDate));
       }
       // Сбрасываем значения при изменении номера занятия (новое занятие)
-      setSportId(MOCK_SPORTS[0]!.id);
-      setSportType(MOCK_SPORTS[0]!.name);
+      if (sportsList[0]) {
+        setSportId(sportsList[0].id);
+        setSportType(sportsList[0].name);
+      }
       if (!date) {
         setAdults(1);
         setChildren(0);
@@ -184,7 +202,7 @@ export function AssignStudentModal({
       }
       setIsExpanded(true);
     }
-  }, [open, lessonNumber, date, getTodayDate, getFirstAvailableTime]);
+  }, [open, lessonNumber, date, getTodayDate, getFirstAvailableTime, sportsList]);
 
   // Обработчик изменения даты с автоматической проверкой времени
   const handleDateChange = React.useCallback((newDate: string) => {
@@ -382,7 +400,7 @@ export function AssignStudentModal({
                 <Label>Вид спорта</Label>
                 <Select
                   onValueChange={(value) => {
-                    const selectedSport = MOCK_SPORTS.find((s) => s.id.toString() === value);
+                    const selectedSport = sportsList.find((s) => s.id.toString() === value);
                     if (selectedSport) {
                       setSportId(selectedSport.id);
                       setSportType(selectedSport.name);
@@ -394,7 +412,7 @@ export function AssignStudentModal({
                     <SelectValue placeholder="Выберите вид спорта" />
                   </SelectTrigger>
                   <SelectContent>
-                    {MOCK_SPORTS.map((sport) => (
+                    {sportsList.map((sport) => (
                       <SelectItem key={sport.id} value={sport.id.toString()}>
                         {sport.name}
                       </SelectItem>
@@ -573,8 +591,8 @@ export function AssignStudentModal({
                       return [...prev, lessonData];
                     });
                     // Сбрасываем форму для нового занятия
-                    setSportId(MOCK_SPORTS[0]!.id);
-                    setSportType(MOCK_SPORTS[0]!.name);
+                    setSportId(sportsList[0]!.id);
+                    setSportType(sportsList[0]!.name);
                     setDate(getTodayDate());
                     setStartTime('00:00');
                     setAdults(1);

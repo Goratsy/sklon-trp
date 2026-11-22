@@ -10,9 +10,9 @@ interface PageProps {
 }
 
 /**
- * Страница просмотра заказа инструктора
+ * Единая страница заказа инструктора: с orderId — данные с бэка по заказу.
  */
-export default function InstructorOrderPage({ params }: PageProps) {
+export default function InstructorOrderByIdPage({ params }: PageProps) {
   const { orderId } = use(params);
   return (
     <ProtectedRoute requiredRole={['Instructor']}>

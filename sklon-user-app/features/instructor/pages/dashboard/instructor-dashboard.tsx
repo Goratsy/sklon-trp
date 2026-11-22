@@ -9,7 +9,7 @@ import { useUpcomingClasses } from '../../shared/hooks';
 
 export function InstructorDashboard() {
   const router = useRouter();
-  const { classes, error, isLoading } = useUpcomingClasses(true); // моковые данные
+  const { classes, error, isLoading } = useUpcomingClasses();
 
   // TODO: Раскомментировать когда будут реализованы чаты
   // const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);

@@ -7,10 +7,20 @@ import { useAuth } from '@/shared/store/auth';
 
 import type { UpcomingClass } from '../components/upcoming-classes-list';
 
-/** Ответ API /api/lessons/future */
+const LESSON_STATUS_LABELS: Record<string, string> = {
+  Canceled: 'Отменено',
+  Closed: 'Завершено',
+  Created: 'Создано',
+  Started: 'Началось',
+  WaitingForRating: 'Ожидает оценки',
+  WaitingForStart: 'Предстоящее',
+};
+
+/** Ответ API /api/lessons/future — sport может быть объектом { id, name } или строкой */
 type LessonsFutureResponse = {
   items: Array<{
     id?: string;
+    orderId?: number;
     instructor?: {
       id?: string;
       firstName?: string;
@@ -23,7 +33,7 @@ type LessonsFutureResponse = {
       name?: string;
       meetingPlace?: string;
     };
-    sport?: string;
+    sport?: { id?: number; name?: string } | string;
     instructionType?: string;
   }>;
 };
@@ -203,18 +213,32 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
 
         const tariff = item.instructionType === 'Child' ? 'Детский тариф' : 'Взрослый тариф';
 
-        const studentPhotoUrl = item.instructor?.id
-          ? `/api/users/${item.instructor.id}/photo`
-          : '/placeholder-avatar.svg';
+        const durationHours =
+          startDate && endDate
+            ? Math.round((endDate.getTime() - startDate.getTime()) / (60 * 60 * 1000) * 10) / 10
+            : undefined;
+
+        const statusLabel = item.status ? LESSON_STATUS_LABELS[item.status] ?? item.status : undefined;
+
+        // В ответе урока только instructor, фото клиента с бэка нет — показываем заглушку (как везде при отсутствии фото)
+        const studentPhotoUrl = '/placeholder-avatar.svg';
 
         return {
           chatId: item.id ? Number(item.id) : 0,
           date: formattedDate,
+          durationHours,
           id: item.id ? Number(item.id) : 0,
           isVerified: item.status === 'WaitingForStart' || item.status === 'Started',
           meetingPlace: item.resort?.meetingPlace || 'Место встречи не указано',
+          orderId: item.orderId,
           resort: item.resort?.name || 'Курорт не указан',
-          sport: item.sport || 'Не указано',
+          sport:
+          item.sport && typeof item.sport === 'object'
+            ? (item.sport as { name?: string }).name ?? 'Не указано'
+            : typeof item.sport === 'string'
+              ? item.sport
+              : 'Не указано',
+          status: statusLabel,
           studentName: studentName || 'Клиент',
           studentPhotoUrl,
           studentsCount: 1,
