@@ -7,10 +7,16 @@ import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { DrawerEdit } from './components/drawerEdit';
 import { Schedule } from './components/schedule';
+import { useCurrentSchool } from './hooks/use-current-school';
+import { useSchoolInstructors } from './hooks/use-school-instructors';
 
 export const AdminSchedule = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const page = 'schedule';
+
+  // Предзагрузка школы (и курорта) и списка инструкторов в кэш для страниц шаблонов
+  useCurrentSchool();
+  useSchoolInstructors();
 
   const handleBackClick = () => {
     if (isEditMode) {

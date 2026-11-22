@@ -197,7 +197,7 @@ export function UpcomingClassDetailsModal({
                 src={classData.studentPhotoUrl}
               />
               <Typography className="text-center" color="primary" variant="p" weight="medium">
-                N° {orderNumber}
+                N° {displayOrderNumber}
               </Typography>
             </DrawerHeader>
           }

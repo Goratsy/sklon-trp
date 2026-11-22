@@ -1,6 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-interface Period {
+import type { TemplateResponse } from '@/shared/network/shared';
+
+import { api } from '@/shared/api';
+import { templatesApi } from '@/shared/network/shared';
+
+export interface Period {
   id: string;
   startTime: string;
   endTime: string;
@@ -13,132 +18,133 @@ export interface AdminTemplate {
   instructorIds?: string[];
 }
 
-const STORAGE_KEY = 'admin_templates';
+function formatTimeFromApi(timeStr: string): string {
+  if (!timeStr) return '08:00';
+  if (/^\d{2}:\d{2}$/.test(timeStr)) return timeStr;
+  const match = timeStr.match(/^(\d{2}):(\d{2})/);
+  return match ? `${match[1]}:${match[2]}` : '08:00';
+}
 
-/**
- * Получает шаблоны из localStorage
- */
-function getTemplatesFromStorage(): AdminTemplate[] {
-  if (globalThis.window === undefined) {
-    return getDefaultTemplates();
-  }
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored) as AdminTemplate[];
-    }
-  } catch (error) {
-    console.error('Ошибка при чтении шаблонов из localStorage:', error);
-  }
-  return getDefaultTemplates();
+function templateResponseToAdmin(t: TemplateResponse): AdminTemplate {
+  const items = t.items?.length
+    ? t.items
+    : [{ endTime: '11:00', startTime: '09:00' }];
+  return {
+    id: String(t.id ?? ''),
+    instructorIds: [],
+    name: t.name ?? '',
+    periods: items.map((it, i) => ({
+      endTime: formatTimeFromApi(it.endTime),
+      id: String(i),
+      startTime: formatTimeFromApi(it.startTime),
+    })),
+  };
 }
 
 /**
- * Сохраняет шаблоны в localStorage
- */
-function saveTemplatesToStorage(templates: AdminTemplate[]): void {
-  if (globalThis.window === undefined) return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
-  } catch (error) {
-    console.error('Ошибка при сохранении шаблонов в localStorage:', error);
-  }
-}
-
-/**
- * Возвращает шаблоны по умолчанию
- */
-function getDefaultTemplates(): AdminTemplate[] {
-  return [
-    {
-      id: '1',
-      instructorIds: [],
-      name: 'Высокий сезон',
-      periods: [{ endTime: '18:00', id: '1', startTime: '09:00' }],
-    },
-    {
-      id: '2',
-      instructorIds: [],
-      name: 'Полный день',
-      periods: [
-        { endTime: '12:00', id: '1', startTime: '08:00' },
-        { endTime: '17:00', id: '2', startTime: '13:00' },
-      ],
-    },
-  ];
-}
-
-/**
- * Хук для работы с шаблонами админа
- * Использует localStorage для синхронизации данных между страницами
- * Инициализируется дефолтными значениями для избежания проблем с гидратацией
+ * Хук для работы с шаблонами админа (бэкенд: шаблоны школы).
  */
 export function useAdminTemplates() {
-  // Инициализируем константой, чтобы сервер и клиент совпадали при гидрации
-  const [templates, setTemplates] = useState<AdminTemplate[]>(getDefaultTemplates());
+  const [schoolId, setSchoolId] = useState<number | null>(null);
+  const [templates, setTemplates] = useState<AdminTemplate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // После гидрации подставляем шаблоны из localStorage (избегаем hydration mismatch)
-  useEffect(() => {
-    // Используем requestAnimationFrame для избежания синхронного setState в эффекте
-    const rafId = requestAnimationFrame(() => {
-      setTemplates(getTemplatesFromStorage());
+  const fetchTemplates = useCallback(async () => {
+    try {
+      setError(null);
+      const schoolRes = await api.schools.getCurrent();
+      if ('error' in schoolRes && schoolRes.error) {
+        setError('Не удалось загрузить школу');
+        setTemplates([]);
+        setSchoolId(null);
+        return;
+      }
+      const schoolData = 'data' in schoolRes ? schoolRes.data : null;
+      const school = schoolData?.items?.[0];
+      const id = school?.id;
+      if (id == null) {
+        setError('Школа не найдена');
+        setTemplates([]);
+        setSchoolId(null);
+        return;
+      }
+      setSchoolId(id);
+
+      const res = await templatesApi.getBySchool(id);
+      if ('error' in res && res.error) {
+        setError('Не удалось загрузить шаблоны');
+        setTemplates([]);
+        return;
+      }
+      const data = res.data as { items?: TemplateResponse[] };
+      const list = data?.items ?? [];
+      setTemplates(list.map((t) => templateResponseToAdmin(t)));
+    } catch (error_) {
+      setError(error_ instanceof Error ? error_.message : 'Ошибка загрузки');
+      setTemplates([]);
+    } finally {
       setIsLoading(false);
-    });
-    return () => cancelAnimationFrame(rafId);
+    }
   }, []);
 
-  // Защита от записи в localStorage при первой загрузке
-  const isFirstTemplatesSyncRef = useRef(true);
-
-  // Сохраняем шаблоны в localStorage при изменении (но не при первой загрузке)
   useEffect(() => {
-    if (isFirstTemplatesSyncRef.current) {
-      isFirstTemplatesSyncRef.current = false;
-      return;
-    }
-    if (!isLoading) {
-      saveTemplatesToStorage(templates);
-    }
-  }, [templates, isLoading]);
+    void fetchTemplates();
+  }, [fetchTemplates]);
 
   const create = useCallback(
-    (name: string, periods: Period[], instructorIds: string[]) => {
-      const newTemplate: AdminTemplate = {
-        id: String(Date.now()),
-        instructorIds: [...instructorIds],
+    async (
+      name: string,
+      periods: Period[],
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- сигнатура для совместимости с UI
+      _instructorIds: string[],
+    ): Promise<{ ok: true } | { error: string; ok: false }> => {
+      if (schoolId == null) return { error: 'Школа не загружена', ok: false };
+      const items = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+      const res = await templatesApi.createForSchool({
+        items,
         name: name.trim(),
-        periods: [...periods],
-      };
-      setTemplates((prev) => [...prev, newTemplate]);
-      return { ok: true as const };
+        schoolId,
+      });
+      if ('error' in res && res.error) {
+        return { error: 'Не удалось создать шаблон', ok: false };
+      }
+      await fetchTemplates();
+      return { ok: true };
     },
-    [],
+    [schoolId, fetchTemplates],
   );
 
   const update = useCallback(
-    (id: string, name: string, periods: Period[], instructorIds: string[]) => {
-      setTemplates((prev) =>
-        prev.map((t) =>
-          t.id === id
-            ? {
-                ...t,
-                instructorIds: [...instructorIds],
-                name: name.trim(),
-                periods: [...periods],
-              }
-            : t,
-        ),
-      );
-      return { ok: true as const };
+    async (
+      id: string,
+      name: string,
+      periods: Period[],
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- сигнатура для совместимости с UI
+      _instructorIds?: string[],
+    ): Promise<{ ok: true } | { error: string; ok: false }> => {
+      const items = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+      const res = await templatesApi.update({ id, items, name: name.trim() });
+      if ('error' in res && res.error) {
+        return { error: 'Не удалось сохранить шаблон', ok: false };
+      }
+      await fetchTemplates();
+      return { ok: true };
     },
-    [],
+    [fetchTemplates],
   );
 
-  const remove = useCallback((id: string) => {
-    setTemplates((prev) => prev.filter((t) => t.id !== id));
-    return { ok: true as const };
-  }, []);
+  const remove = useCallback(
+    async (id: string): Promise<{ ok: true } | { error: string; ok: false }> => {
+      const res = await templatesApi.delete(id);
+      if ('error' in res && res.error) {
+        return { error: 'Не удалось удалить шаблон', ok: false };
+      }
+      await fetchTemplates();
+      return { ok: true };
+    },
+    [fetchTemplates],
+  );
 
   const getById = useCallback(
     (id: string): AdminTemplate | undefined => {
@@ -149,9 +155,12 @@ export function useAdminTemplates() {
 
   return {
     create,
+    error,
+    fetchTemplates,
     getById,
     isLoading,
     remove,
+    schoolId,
     templates,
     update,
   };

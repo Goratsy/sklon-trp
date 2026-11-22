@@ -63,7 +63,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   const { state: appStorage } = useAppStorage();
   const firstResortId = appStorage.resorts?.[0]?.id;
   const [instructorProfile, setInstructorProfile] = React.useState<{ sports?: string[] } | null>(() => {
-    if (typeof globalThis.window === 'undefined' || !user?.id) return null;
+    if (globalThis.window === undefined || !user?.id) return null;
     try {
       const raw = globalThis.window.sessionStorage.getItem(getInstructorProfileCacheKey(user.id));
       if (raw) {
@@ -94,7 +94,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           setInstructorProfile({ sports: profile.sports });
           setIsAccredited(profile.isAccredited);
           try {
-            globalThis.window.sessionStorage.setItem(cacheKey, JSON.stringify({ sports: profile.sports, isAccredited: profile.isAccredited }));
+            globalThis.window.sessionStorage.setItem(cacheKey, JSON.stringify({ isAccredited: profile.isAccredited, sports: profile.sports }));
           } catch {
             // ignore
           }
@@ -124,6 +124,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   // Виды спорта только этого инструктора (из справочника по именам из профиля)
   const instructorSports = React.useMemo(() => {
     const sports = appStorage.sports ?? [];
+    // eslint-disable-next-line unicorn/no-useless-collection-argument -- fallback [] needed for new Set(undefined)
     const names = new Set(instructorProfile?.sports ?? []);
     return sports
       .filter((s) => s.id != null && s.name && names.has(s.name))
