@@ -9,6 +9,7 @@ import { InstructorLgCard } from '@/entities';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
 import { formatDateToFull } from '@/features/common/instructorForms/utils';
 
+import { DrawerLessonCards } from './components/drawerCard';
 import { useClientHistoryInstructors } from './hooks';
 
 type InjectedProps = {
@@ -28,24 +29,25 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
         content: (
           <div className="flex flex-col gap-2.5 px-[25px]">
             {futureLessons.map((lesson) => (
-              <InstructorLgCard
-                action={() => {}}
-                date={formatDateToFull(lesson.startDate ?? '')}
-                experienceInMonths={lesson.instructor?.experienceInMonths ?? 0}
-                imageUrl={buildUserPhotoUrl(lesson.id)}
-                key={lesson.id}
-                location={lesson.resort?.meetingPlace ?? ''}
-                name={
-                  [lesson.instructor?.firstName, lesson.instructor?.lastName]
-                    .filter(Boolean)
-                    .join(' ') || 'Инструктор'
-                }
-                numberReviews={lesson.instructor?.rating?.count ?? 0}
-                rating={lesson.instructor?.rating?.average ?? 0}
-                resort={lesson.resort?.name ?? ''}
-                sports={lesson.instructor?.sports ?? ''}
-                time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
-              />
+              <DrawerLessonCards key={lesson.id} lesson={lesson}>
+                <InstructorLgCard
+                  action={() => {}}
+                  date={formatDateToFull(lesson.startDate ?? '')}
+                  experienceInMonths={lesson.instructor?.experienceInMonths ?? 0}
+                  imageUrl={buildUserPhotoUrl(lesson.id)}
+                  location={lesson.resort?.meetingPlace ?? ''}
+                  name={
+                    [lesson.instructor?.firstName, lesson.instructor?.lastName]
+                      .filter(Boolean)
+                      .join(' ') || 'Инструктор'
+                  }
+                  numberReviews={lesson.instructor?.rating?.count ?? 0}
+                  rating={lesson.instructor?.rating?.average ?? 0}
+                  resort={lesson.resort?.name ?? ''}
+                  sports={lesson.instructor?.sports ?? ''}
+                  time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
+                />
+              </DrawerLessonCards>
             ))}
           </div>
         ),
