@@ -57,7 +57,7 @@ export const HomeView = ({ pendingLessons, upcomingCards }: HomePageViewProps) =
   return (
     <section className="relative pb-navbar max-w-maximum mx-auto no-scrollbar">
       <SearchInstructorForm />
-      <HomeCarousel instructors={upcomingCards} />
+      <HomeCarousel futureLessons={upcomingCards} />
       <Navbar paths={paths} />
 
       <DrawerOrder isDrawerOpen={isDrawerOrderOpen} setIsDrawerOpen={setIsDrawerOrderOpen} />

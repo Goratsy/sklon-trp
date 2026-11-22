@@ -5,6 +5,7 @@ import { Clock } from 'lucide-react';
 import { MapPin } from 'lucide-react';
 import { forwardRef, HTMLAttributes } from 'react';
 
+import { formatInstructorExperience } from '@/features/common/instructor/helpers';
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
@@ -14,9 +15,9 @@ type DivAttributes = HTMLAttributes<HTMLDivElement>;
 
 export type InstructorLgCardData = {
   name: string;
-  sport: string;
-  category: string;
+  sports: string[];
   rating: number;
+  experienceInMonths: number;
   resort: string;
   numberReviews: number;
   date: string;
@@ -33,16 +34,16 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
   (
     {
       action,
-      category,
       className,
       date,
+      experienceInMonths,
       imageUrl,
       location,
       name,
       numberReviews,
       rating,
       resort,
-      sport,
+      sports,
       studentName,
       time,
       ...props
@@ -59,11 +60,7 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
         ref={ref}
       >
         <header className="flex gap-3 ">
-          <Avatar
-            alt={name}
-            size={75}
-            src={imageUrl}
-          />
+          <Avatar alt={name} size={75} src={imageUrl} />
           <div>
             <div className="flex gap-[5px] items-center pt-0.5 mb-1.5">
               <Typography as="span" color="primary" variant="p" weight="medium">
@@ -89,9 +86,19 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
               <div className="leading-none mt-1">
                 {/* TODO: добавить категории и остальные параметры при необходимости. Нормально переносить интерпункты */}
                 <Typography color="secondary" variant="span" weight="light">
-                  {sport}
-                  <Typography color="secondary" variant="interpunct" />
-                  {category}
+                  {sports?.at(0) || 'Нет данных'}
+
+                  {sports?.at(1) && (
+                    <span>
+                      <Typography color="greyDark" variant="interpunct" />
+                      {sports?.at(1)}
+                    </span>
+                  )}
+
+                  <span>
+                    <Typography color="greyDark" variant="interpunct" />
+                    {formatInstructorExperience(experienceInMonths) || 'Нет данных'}
+                  </span>
                 </Typography>
               </div>
             </div>
@@ -108,7 +115,7 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
                 Место встречи:
               </Typography>
               <Typography as="div" color="black" variant="span" weight="medium">
-                {location}
+                {location || 'Не указан'}
               </Typography>
             </div>
           </div>
@@ -135,7 +142,7 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
         </section>
         {!studentName && (
           <footer className="px-[30px]">
-            <Button className="text-[12px]" onClick={action} size="sm" variant="confirm">
+            <Button className="text-[12px]" disabled onClick={action} size="sm" variant="confirm">
               Перейти в чат
             </Button>
           </footer>

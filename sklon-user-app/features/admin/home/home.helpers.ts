@@ -13,10 +13,3 @@ export function toDateLabel(iso?: string): string {
   const d = new Date(iso);
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long' });
 }
-
-export function buildUserPhotoUrl(userId?: number | string): string | undefined {
-  if (!userId) return undefined;
-  const base = process.env.NEXT_PUBLIC_API_URL;
-  if (!base) return undefined;
-  return `${base}/api/users/${userId}/photo`;
-}
