@@ -226,7 +226,8 @@ export function useOrderDetails({ responseData }: UseOrderDetailsParams) {
 
   // Безопасное извлечение данных с использованием useMemo для оптимизации
   const details = useMemo(() => {
-    const meetingPlaceName = firstInstruction?.resort?.meetingPlace || '';
+    const meetingPlaceName = firstInstruction?.resort?.meetingPlace || 'Не указано';
+
     const resortName = firstInstruction?.resort?.name || '';
     const sportName = firstInstruction?.sport?.name || '';
 

@@ -3,20 +3,15 @@
 import { useEffect, useState } from 'react';
 
 import { api } from '@/shared/api';
-import { useIsAuthenticated } from '@/shared/store/auth/hooks';
 
 import type { Resort } from './dictionaries.types';
 
 export function useResorts() {
-  const isAuthenticated = useIsAuthenticated();
-
   const [data, setData] = useState<Resort[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
-
     let cancelled = false;
 
     const load = async () => {
@@ -42,7 +37,7 @@ export function useResorts() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated]);
+  }, []);
 
   return {
     data,

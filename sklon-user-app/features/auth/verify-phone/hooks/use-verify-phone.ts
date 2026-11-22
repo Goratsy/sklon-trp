@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { api } from '@/shared/api/client';
+import { useAppStorage } from '@/shared/store/app';
 import { useAuth } from '@/shared/store/auth';
 import { normalizePhoneNumber } from '@/shared/store/auth/utils';
 
@@ -18,6 +19,8 @@ export function useVerifyPhone(
   phoneNumber: string,
   flow: 'login' | 'register' = 'login',
 ): UseVerifyPhoneReturn {
+  const { getOrderDraft, setOrderDraft } = useAppStorage();
+
   const { login, register } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -432,12 +435,22 @@ export function useVerifyPhone(
       } else {
         // Вход
         try {
-          await login({
-            approvalId,
-            method: 'phone-sms',
-            phoneNumber: normalizedPhone,
-            smsCode: code,
-          });
+          const orderValues = getOrderDraft();
+          const redirectURL = orderValues?.pendingRedirect;
+
+          await login(
+            {
+              approvalId,
+              method: 'phone-sms',
+              phoneNumber: normalizedPhone,
+              smsCode: code,
+            },
+            redirectURL,
+          );
+
+          if (redirectURL) {
+            setOrderDraft({ form: orderValues.form, shouldShowPreview: true });
+          }
 
           // Очищаем approvalId только после успешного входа
           sessionStorage.removeItem('phoneApprovalId');

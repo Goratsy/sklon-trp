@@ -13,7 +13,7 @@ export default function ClientHistoryPage() {
   }
 
   return (
-    <ProtectedRoute requiredRole={['Client']}>
+    <ProtectedRoute requiredRole={[]}>
       <ClientHistory />
     </ProtectedRoute>
   );

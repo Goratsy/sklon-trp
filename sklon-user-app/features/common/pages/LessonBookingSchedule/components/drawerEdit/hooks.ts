@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useFormContext, UseFormSetValue } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 
 import { ScheduleDay, ScheduleSlot } from '@/entities/common/schedule/helpers/schedule.types';
 import { DURATIONS, MAX_STUDENTS, MIN_STUDENTS } from '@/features/common/instructorForms/constants';
@@ -7,54 +7,8 @@ import { OrderDraftFormValues } from '@/features/common/order';
 import { Age } from '@/shared/api';
 import { useAppStorage } from '@/shared/store/app';
 
-type LocalState = {
-  selectedDayId: string | null;
-  selectedSlotId: string | null;
-  durationHours: number | null;
-  bookedSlotIds: Set<string>;
-  resortId: number | null;
-  sportId: number | null;
-  studentType: Age | null;
-  studentCount: number;
-};
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** Переводит любую ISO-строку (в т.ч. UTC с Z) в локальное время "YYYY-MM-DDTHH:mm:ss" */
-const toLocalIso = (iso: string): string => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-};
-
-const updateFormState = (
-  state: LocalState,
-  setValue: UseFormSetValue<OrderDraftFormValues>,
-  selectedSlot: ScheduleSlot | null,
-) => {
-  // Обновляем данные о клиентах
-  setValue('lessons.0.clientsCount', state.studentCount);
-  setValue('lessons.0.age', state.studentType || undefined);
-
-  // Обновляем время занятия всегда в локальном времени (слот может быть в UTC)
-  if (selectedSlot) {
-    const startLocal = toLocalIso(selectedSlot.start);
-    setValue('lessons.0.startDate', startLocal);
-
-    const duration = state.durationHours ?? 1;
-    const endDate = new Date(selectedSlot.start);
-    endDate.setTime(endDate.getTime() + duration * 60 * 60 * 1000);
-    setValue('lessons.0.endDate', toLocalIso(endDate.toISOString()));
-  }
-
-  // Обновляем курорт и вид спорта
-  if (state.resortId) {
-    setValue('resortId', state.resortId);
-  }
-
-  if (state.sportId) {
-    setValue('lessons.0.sportId', state.sportId);
-  }
-};
+import { updateFormState } from '../../hooks';
+import { LocalState } from '../../types';
 
 export const useDrawerEditState = (
   scheduleDays: ScheduleDay[],
@@ -224,7 +178,7 @@ export const useDrawerEditState = (
   const selectSport = (value: string) => {
     // value приходит как id спорта (строка) из селекта "виды спорта с бэка"
     const id = Number(value);
-    const sportId = Number.isNaN(id) ? sports?.find((s) => s.name === value)?.id ?? null : id;
+    const sportId = Number.isNaN(id) ? (sports?.find((s) => s.name === value)?.id ?? null) : id;
     const newState = {
       ...state,
       sportId,

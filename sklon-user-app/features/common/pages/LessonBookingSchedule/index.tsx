@@ -11,6 +11,7 @@ import { CREATE_DEFAULT_ORDER_FORM } from '@/features/common/order/constants';
 import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
 import { createFullSchedule } from '@/features/common/schedule/helpers';
 import { useInstructorSchedule } from '@/features/common/schedule/hook';
+import { useAppStorage } from '@/shared/store/app';
 import { useUser } from '@/shared/store/auth';
 import { Button, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
@@ -18,7 +19,7 @@ import { BackLink } from '@/shared/ui/backButton/backButton';
 import { DrawerEdit } from './components/drawerEdit';
 import { Schedule } from './components/schedule';
 import { Tariffs } from './components/tariffs';
-import { useInstructor } from './hooks';
+import { useApplyDraftBookingToSchedule, useInstructor } from './hooks';
 
 const stylePrimaryButton = 'bg-primary text-white text-[13px]';
 const styleGhostButton = 'bg-white text-primary text-[13px] border border-secondary';
@@ -33,10 +34,32 @@ export const LessonBookingSchedule = () => {
   const qs = useMemo(() => searchParams.toString(), [searchParams]);
 
   const currentUser = useUser();
-  const initialValues = CREATE_DEFAULT_ORDER_FORM(
+  const isClient = currentUser?.role === 'Client';
+
+  const { clearOrderDraft, getOrderDraft } = useAppStorage();
+  const applyDraftBooking = useApplyDraftBookingToSchedule();
+  const draft = getOrderDraft();
+
+  const isDraftApplicable = draft?.form?.instructorId === instructorId;
+  const shouldShowPreview = draft?.shouldShowPreview;
+
+  const initialValues = useMemo(() => {
+    if (isDraftApplicable && shouldShowPreview) {
+      return draft!.form;
+    }
+
+    return CREATE_DEFAULT_ORDER_FORM(
+      instructorId,
+      `${currentUser?.firstName} ${currentUser?.lastName}`,
+    );
+  }, [
+    isDraftApplicable,
+    shouldShowPreview,
+    draft,
     instructorId,
-    `${currentUser?.firstName} ${currentUser?.lastName}`,
-  );
+    currentUser?.firstName,
+    currentUser?.lastName,
+  ]);
 
   const [scheduleDays, setScheduleDays] = useState<ScheduleDay[]>([]);
   const fullDays2Weeks = createFullSchedule(scheduleDays, { daysCount: 14 });
@@ -72,6 +95,27 @@ export const LessonBookingSchedule = () => {
     setScheduleDays(scheduleMappedDays);
   }, [scheduleMappedDays]);
 
+  useEffect(() => {
+    if (scheduleMappedDays.length === 0) return;
+    if (!isDraftApplicable || !shouldShowPreview || !isClient) return;
+
+    const nextDays = applyDraftBooking({
+      lesson: draft?.form?.lessons?.[0],
+      scheduleDays: scheduleMappedDays,
+    });
+
+    setScheduleDays(nextDays);
+
+    clearOrderDraft();
+  }, [
+    scheduleMappedDays,
+    isDraftApplicable,
+    shouldShowPreview,
+    applyDraftBooking,
+    clearOrderDraft,
+    draft?.form.lessons,
+    isClient,
+  ]);
   return (
     <OrderFormProvider initialValues={initialValues}>
       <section
