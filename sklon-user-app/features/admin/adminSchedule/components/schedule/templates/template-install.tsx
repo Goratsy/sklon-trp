@@ -53,19 +53,20 @@ export function AdminTemplateInstall(): React.JSX.Element {
 
   // Устанавливаем текущий шаблон из URL или первый доступный
   // Инициализируем безопасно для избежания проблем с гидратацией
-  const [currentTemplateId, setCurrentTemplateId] = React.useState<string | null>(() => {
-    // На сервере всегда null, на клиенте используем templateId из URL если есть
-    if (globalThis.window === undefined) return null;
-    return templateId || null;
-  });
+  // Всегда начинаем с null на сервере и клиенте, обновляем в useEffect
+  const [currentTemplateId, setCurrentTemplateId] = React.useState<string | null>(null);
 
   // Обновляем currentTemplateId когда шаблоны загружены
+  // Выполняется только на клиенте после гидратации
   React.useEffect(() => {
     if (templates.length === 0) return;
     
+    // Если есть templateId в URL и он существует в шаблонах, используем его
     if (templateId && templates.some((t) => t.id === templateId)) {
       setCurrentTemplateId(templateId);
-    } else if (!currentTemplateId || !templates.some((t) => t.id === currentTemplateId)) {
+    } 
+    // Если currentTemplateId не установлен или не существует в шаблонах, используем первый
+    else if (!currentTemplateId || !templates.some((t) => t.id === currentTemplateId)) {
       setCurrentTemplateId(templates[0]!.id);
     }
   }, [templateId, templates, currentTemplateId]);
@@ -629,8 +630,8 @@ export function AdminTemplateInstall(): React.JSX.Element {
       </div>
 
       {/* calendar */}
-      {currentTemplateId && (
-        <div className="w-full mb-6 justify-items-center" suppressHydrationWarning>
+      <div className="w-full mb-6 justify-items-center" suppressHydrationWarning>
+        {currentTemplateId && (
           <Calendar
             className="calendar-range-fix [&_.rdp-day_button]:p-3"
             classNames={{
@@ -643,8 +644,8 @@ export function AdminTemplateInstall(): React.JSX.Element {
             onMonthChange={setCurrentMonth}
             value={mode === 'period' ? selectedRange : selectedDates}
           />
-        </div>
-      )}
+        )}
+      </div>
 
       {/* selected */}
       <div className="flex flex-col items-center px-4 mb-4">

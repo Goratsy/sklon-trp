@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
+import { useSchoolInstructors } from '@/features/admin/adminSchedule/hooks/use-school-instructors';
 import { useAuth } from '@/shared/store/auth';
 import {
   Button,
@@ -13,6 +14,7 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerTitle,
+  ErrorModal,
   InstructorSelect,
   Label,
   Select,
@@ -262,22 +264,8 @@ export function OpenSlotsModal({
     }
   }, [open, initializePeriods]);
 
-  // Моковые данные для инструкторов (в реальном приложении должны приходить из API)
-  const mockInstructors = React.useMemo(
-    () => [
-      { id: '1', name: 'Петросян Гор Каренович' },
-      { id: '2', name: 'Птицын Савелий Алексеевич' },
-      { id: '3', name: 'Солженицын Вячеслав Павлович' },
-      { id: '4', name: 'Степанко Ярослав Юрьевич' },
-      { id: '5', name: 'Уталиев Абдула Рахимович' },
-      { id: '6', name: 'Наумов Степан Николаевич' },
-      { id: '7', name: 'Рамазанов Марат Рамзанович' },
-      { id: '8', name: 'Редих Макар Алексеевич' },
-      { id: '9', name: 'Сиротин Олег Юрьевич' },
-      { id: '10', name: 'Трухин Павел Валерьевич' },
-    ],
-    [],
-  );
+  // Получаем список инструкторов школы
+  const { instructors: schoolInstructors } = useSchoolInstructors();
 
   /**
    * Обработчик добавления нового периода
@@ -338,7 +326,7 @@ export function OpenSlotsModal({
   );
 
   // Используем хук для работы со слотами
-  const { handleSave, isSaving, saveError } = useOpenSlots({
+  const { closeErrorModal, errorMessage, handleSave, isErrorModalOpen, isSaving, saveError } = useOpenSlots({
     mode,
     onClose: () => onOpenChange(false),
     onSave,
@@ -491,7 +479,7 @@ export function OpenSlotsModal({
                       <div className="flex items-center justify-between">
                         <Label className="text-[14px] font-normal">Инструкторы</Label>
                         <InstructorSelect
-                          instructors={mockInstructors}
+                          instructors={schoolInstructors}
                           onSelectionChange={(instructorIds) =>
                             handlePeriodChange(period.id, 'instructorIds', instructorIds)
                           }
@@ -529,10 +517,6 @@ export function OpenSlotsModal({
               </Button>
             </div>
 
-            {/* Ошибка сохранения */}
-            {saveError && (
-              <div className="text-center text-destructive text-sm">{saveError}</div>
-            )}
 
             {/* Кнопка Сохранить */}
             <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
@@ -614,6 +598,20 @@ export function OpenSlotsModal({
           </div>,
           document.body,
         )}
+
+      {/* Модальное окно с ошибкой */}
+      {errorMessage && (
+        <ErrorModal
+          message={errorMessage}
+          onOpenChange={(open) => {
+            if (!open) {
+              closeErrorModal();
+            }
+          }}
+          open={isErrorModalOpen}
+          title="Ошибка при сохранении"
+        />
+      )}
     </>
   );
 }

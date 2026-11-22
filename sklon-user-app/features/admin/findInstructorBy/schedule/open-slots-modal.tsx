@@ -6,12 +6,14 @@ import { createPortal } from 'react-dom';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
+import { useOpenSlots } from '@/features/instructor/pages/schedule/use-open-slots';
 import {
   Button,
   Drawer,
   DrawerClose,
   DrawerContent,
   DrawerTitle,
+  ErrorModal,
   Label,
   Select,
   SelectContent,
@@ -56,6 +58,14 @@ interface OpenSlotsModalProps {
    * Режим модального окна: открыть или закрыть слоты
    */
   mode?: ModalMode;
+  /**
+   * Callback после успешного обновления слотов (для перезагрузки расписания)
+   */
+  onSlotsUpdated?: () => void;
+  /**
+   * ID инструктора по умолчанию (для страниц с конкретным инструктором)
+   */
+  defaultInstructorId?: number;
 }
 
 interface Period {
@@ -63,6 +73,7 @@ interface Period {
   date: string;
   startTime: string;
   endTime: string;
+  instructorIds?: string[];
 }
 
 /**
@@ -72,9 +83,11 @@ interface Period {
  */
 export function OpenSlotsModal({
   days,
+  defaultInstructorId,
   mode = 'open',
   onOpenChange,
   onSave,
+  onSlotsUpdated,
   open,
   selectedSlots,
   timeLabels,
@@ -282,12 +295,15 @@ export function OpenSlotsModal({
     [isDateToday, isTimePast, getFirstAvailableTime, maxTime],
   );
 
-  const handleSave = React.useCallback(() => {
-    if (onSave) {
-      onSave(periods);
-    }
-    onOpenChange(false);
-  }, [periods, onOpenChange, onSave]);
+  // Используем хук для работы со слотами
+  const { closeErrorModal, errorMessage, handleSave, isErrorModalOpen, isSaving, saveError } = useOpenSlots({
+    defaultInstructorId,
+    mode: mode || 'open',
+    onClose: () => onOpenChange(false),
+    onSave,
+    onSlotsUpdated,
+    periods,
+  });
 
   /**
    * Обработчик клика на крестик
@@ -450,10 +466,21 @@ export function OpenSlotsModal({
               </Button>
             </div>
 
+            {/* Ошибка сохранения */}
+            {saveError && (
+              <div className="text-center text-destructive text-sm">{saveError}</div>
+            )}
+
             {/* Кнопка Сохранить */}
             <div className="flex justify-center mt-6 pb-8 px-[25px] max-w-maximum mx-auto w-full">
-              <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-                Сохранить
+              <Button
+                className="w-full"
+                disabled={isSaving}
+                onClick={handleSave}
+                size="default"
+                variant="orange"
+              >
+                {isSaving ? 'Сохранение...' : 'Сохранить'}
               </Button>
             </div>
           </div>
@@ -531,6 +558,20 @@ export function OpenSlotsModal({
             document.body,
           )}
         </>
+      )}
+
+      {/* Модальное окно с ошибкой */}
+      {errorMessage && (
+        <ErrorModal
+          message={errorMessage}
+          onOpenChange={(open) => {
+            if (!open) {
+              closeErrorModal();
+            }
+          }}
+          open={isErrorModalOpen}
+          title="Ошибка при сохранении"
+        />
       )}
     </>
   );
