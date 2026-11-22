@@ -11,7 +11,6 @@ import { useCreateOrderFromAssigned } from '@/features/common/assignOrder';
 import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
 import { useInstructorSchedule } from '@/features/common/schedule/hook';
 import { AssignStudentModal } from '@/features/instructor/pages/schedule/assign-student-modal';
-import { useResorts } from '@/features/instructor/pages/schedule/use-resorts';
 import { instructorApi } from '@/shared/network/instructor';
 import { useAppStorage } from '@/shared/store/app';
 import { Button, Typography } from '@/shared/ui';

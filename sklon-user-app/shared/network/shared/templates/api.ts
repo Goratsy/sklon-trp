@@ -100,6 +100,26 @@ export const templatesApi = {
     });
   },
 
+  /**
+   * Создать шаблон школы (админ).
+   * Отправляем только name, items, schoolId. instructorId НЕ отправляем.
+   */
+  createForSchool: (params: {
+    items: TimeOnlySlotApiModel[];
+    name: string;
+    schoolId: number;
+  }) => {
+    const body: { items: TimeOnlySlotApiModel[]; name: string; schoolId: number } = {
+      items: params.items,
+      name: params.name,
+      schoolId: params.schoolId,
+    };
+    return client().post<{ 200: TemplateResponse }>({
+      body,
+      url: '/api/templates',
+    });
+  },
+
   delete: (id: string) =>
     client().delete<{ 204: void }>({
       url: `/api/templates/${id}`,
@@ -108,6 +128,14 @@ export const templatesApi = {
   getByInstructor: (instructorId: number) =>
     client().get<{ 200: ItemsResponseOfTemplateResponse }>({
       url: `/api/templates/instructor/${instructorId}`,
+    }),
+
+  /**
+   * Список шаблонов школы (для админа).
+   */
+  getBySchool: (schoolId: number) =>
+    client().get<{ 200: ItemsResponseOfTemplateResponse }>({
+      url: `/api/templates/school/${schoolId}`,
     }),
 
   update: (body: TemplateEditRequest) =>
