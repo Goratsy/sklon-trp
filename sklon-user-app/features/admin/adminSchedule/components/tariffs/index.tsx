@@ -60,18 +60,21 @@ export function Tariffs() {
               />
             ))} */}
             <TariffCard
+              amountClients={0}
               className=""
               imageUrl="https://cataas.com/cat"
               period="15.11.2025 – 21.12.2025"
               price={5000}
             />
             <TariffCard
+              amountClients={0}
               className=""
               imageUrl="https://cataas.com/cat"
               period="15.11.2025 – 21.12.2025"
               price={500}
             />
             <TariffCard
+              amountClients={0}
               className=""
               imageUrl="https://cataas.com/cat"
               period="15.11.2025 – 21.12.2025"
@@ -95,18 +98,21 @@ export function Tariffs() {
               />
             ))} */}
             <TariffCard
+              amountClients={0}
               className=""
               imageUrl="https://cataas.com/cat"
               period="15.11.2025 – 21.12.2025"
               price={5000}
             />
             <TariffCard
+              amountClients={0}
               className=""
               imageUrl="https://cataas.com/cat"
               period="15.11.2025 – 21.12.2025"
               price={500}
             />
             <TariffCard
+              amountClients={0}
               className=""
               imageUrl="https://cataas.com/cat"
               period="15.11.2025 – 21.12.2025"

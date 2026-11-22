@@ -17,10 +17,7 @@ export const filterTariffsByForm = (
 ): TariffResponse[] => {
   return tariffs.filter((tariff) => {
     // длительность занятия
-    if (
-      form.duration !== null &&
-      Number(form.duration) * 60 !== tariff.instructionDurationInMinutes
-    ) {
+    if (form.duration && Number(form.duration) * 60 !== tariff.instructionDurationInMinutes) {
       return false;
     }
 
@@ -34,7 +31,7 @@ export const filterTariffsByForm = (
     }
 
     // тип учеников
-    if (form.students.type !== null && form.students.type !== tariff.age) {
+    if (form.students.type && form.students.type !== tariff.age) {
       return false;
     }
 

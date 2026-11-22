@@ -2,8 +2,14 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { calculateDuration, formatDateToFull } from '@/features/common/instructorForms/utils';
 import { OrderDraftFormValues } from '@/features/common/order';
-import { api, ResortResponse, SportResponse } from '@/shared/api/client';
-import { User } from '@/shared/store/auth';
+import {
+  api,
+  OrderAddClientRequest,
+  OrderPreviewResponse,
+  OrderResponse,
+} from '@/shared/api/client';
+
+import { getLabelLessonFormatter } from './helpers';
 
 export type VenueFormState = {
   privacyPolicy: boolean;
@@ -12,7 +18,7 @@ export type VenueFormState = {
   clientPhone: string;
 };
 
-export const useVenueForm = (defaultPhone: string, defaultName: string) => {
+export const useVenueForm = (defaultPhone: string, defaultName: string, isAdmin: boolean) => {
   const [formState, setFormState] = useState<VenueFormState>({
     clientName: defaultName,
     clientPhone: defaultPhone,
@@ -38,8 +44,8 @@ export const useVenueForm = (defaultPhone: string, defaultName: string) => {
 
   // Проверка, все ли обязательные поля заполнены
   const isFormValid =
-    formState.privacyPolicy &&
-    formState.rulesCheck &&
+    (formState.privacyPolicy || isAdmin) &&
+    (formState.rulesCheck || isAdmin) &&
     formState.clientName.trim() !== '' &&
     formState.clientPhone.trim() !== '';
 
@@ -53,18 +59,91 @@ export const useVenueForm = (defaultPhone: string, defaultName: string) => {
   };
 };
 
-// Запрос на создание заказа
+// Запрос на создание превью заказа
 
-interface UseCreateOrderResult {
-  createOrder: (formData: OrderDraftFormValues) => Promise<void>;
+interface UseCreateOrderPreviewResult {
+  createOrderPreview: (formData: OrderDraftFormValues) => Promise<void>;
+  responseData?: OrderResponse;
   isLoading: boolean;
   error: Error | null;
   status: number;
+  setStatus: (status: number) => void;
+}
+
+export const usePreviewOrder = (): UseCreateOrderPreviewResult => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState(0);
+  const [responseData, setResponseData] = useState<OrderResponse | undefined>({});
+  const [error, setError] = useState<Error | null>(null);
+
+  const createOrderPreview = useCallback(async (formData: Partial<OrderDraftFormValues>) => {
+    if (
+      !formData.instructorId ||
+      !formData.lessons?.length ||
+      !formData.lessons[0].sportId ||
+      !formData.lessons[0].age ||
+      !formData.lessons[0].clientsCount ||
+      !formData.lessons[0].startDate ||
+      !formData.lessons[0].endDate
+    ) {
+      throw new Error('Order form data is incomplete');
+    }
+
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      const response = await api.orders.createPreview({
+        body: {
+          instructorId: formData.instructorId,
+          lessons: formData.lessons.map((lesson) => ({
+            age: lesson.age!,
+            clientsCount: lesson.clientsCount!,
+            clientsNames: lesson.clientsNames ?? [],
+            endDate: `${lesson.endDate!}.000Z`,
+            sportId: lesson.sportId!,
+            startDate: `${lesson.startDate!}.000Z`,
+          })),
+          meetingPlaceId: formData.meetingPlaceId !== 'none' ? formData.meetingPlaceId : null,
+          resortId: formData.resortId,
+        },
+      });
+
+      setResponseData(response.data);
+      setStatus(response.response.status);
+    } catch (error_) {
+      setError(error_ as Error);
+      setStatus(400);
+      throw error_;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  return {
+    createOrderPreview,
+    error,
+    isLoading,
+    responseData,
+    setStatus,
+    status,
+  };
+};
+
+// Запрос на создание превью заказа
+
+interface UseCreateOrderResult {
+  createOrder: (formData: OrderDraftFormValues) => Promise<void>;
+  status: number;
+  isLoading: boolean;
+  orderId: number;
+  error: Error | null;
 }
 
 export const useCreateOrder = (): UseCreateOrderResult => {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(0);
+  const [orderId, setOrderId] = useState(0);
   const [error, setError] = useState<Error | null>(null);
 
   const createOrder = useCallback(async (formData: Partial<OrderDraftFormValues>) => {
@@ -116,6 +195,7 @@ export const useCreateOrder = (): UseCreateOrderResult => {
       const response = await api.orders.create({ body });
 
       setStatus(response.response.status);
+      setOrderId(response.data?.id ?? 0);
     } catch (error_) {
       setError(error_ as Error);
       setStatus(400);
@@ -129,68 +209,105 @@ export const useCreateOrder = (): UseCreateOrderResult => {
     createOrder,
     error,
     isLoading,
+    orderId,
     status,
   };
 };
 
 // Детали заказа
 
-type UseOrderDetailsParams = {
-  resorts?: ResortResponse[];
-  sports?: SportResponse[];
-  formData: Partial<OrderDraftFormValues> | null;
-  userData: User | null;
+interface UseOrderDetailsParams {
+  responseData?: OrderPreviewResponse;
+}
+
+export function useOrderDetails({ responseData }: UseOrderDetailsParams) {
+  const firstInstruction = responseData?.instructions?.[0];
+  const firstLesson = firstInstruction?.lessons?.[0];
+
+  // Безопасное извлечение данных с использованием useMemo для оптимизации
+  const details = useMemo(() => {
+    const clientName = firstInstruction?.clientsNames?.[0] || '';
+
+    const meetingPlaceName = firstInstruction?.resort?.meetingPlace || '';
+    const resortName = firstInstruction?.resort?.name || '';
+    const sportName = firstInstruction?.sport?.name || '';
+
+    const orderDate = firstLesson?.startDate ? formatDateToFull(firstLesson.startDate) : '';
+
+    const orderStartDate = firstLesson?.startDate?.split('T')[1]?.slice(0, 5) || '';
+    const orderEndDate = firstLesson?.endDate?.split('T')[1]?.slice(0, 5) || '';
+
+    const totalPrice = responseData?.price;
+
+    const orderDuration =
+      firstLesson?.startDate && firstLesson?.endDate
+        ? calculateDuration(firstLesson.startDate, firstLesson.endDate)
+        : 0;
+
+    // Подсчет общего количества уроков по всем инструктажам
+    const totalLessons =
+      responseData?.instructions?.reduce((total, instruction) => {
+        return total + (instruction?.lessons?.length || 0);
+      }, 0) || 0;
+
+    const labelAmountOfLessons = getLabelLessonFormatter(totalLessons);
+
+    return {
+      clientName,
+      instructorName: `${firstInstruction?.instructor?.firstName} ${firstInstruction?.instructor?.lastName}`,
+      labelAmountOfLessons,
+      meetingPlaceName,
+      orderDate,
+      orderDuration,
+      orderEndDate,
+      orderStartDate,
+      resortName,
+      sportName,
+      totalInstructions: responseData?.instructions?.length || 0,
+      totalPrice,
+    };
+  }, [responseData, firstInstruction, firstLesson]);
+
+  return details;
+}
+
+// Добавление новых параметров пользователя к заказу
+
+type UseAddClientToOrderResult = {
+  addClient: (payload: OrderAddClientRequest) => Promise<void>;
+  isLoading: boolean;
+  error: Error | null;
+  status: number;
 };
 
-// Форматтер для корректного отображения количества занятий
-function useLessonFormatter(amount: number): string {
-  return useMemo(() => {
-    const lastDigit = amount % 10;
-    const lastTwoDigits = amount % 100;
+export const useAddClientToOrder = (): UseAddClientToOrderResult => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState(0);
+  const [error, setError] = useState<Error | null>(null);
 
-    if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-      return `${amount} занятий`;
+  const addClient = useCallback(async (payload: OrderAddClientRequest) => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      setStatus(0);
+
+      const response = await api.orders.addClient({
+        body: payload,
+      });
+
+      setStatus(response.response.status);
+    } catch (error) {
+      setError(error as Error);
+      throw error;
+    } finally {
+      setIsLoading(false);
     }
-
-    if (lastDigit === 1) {
-      return `${amount} занятие`;
-    }
-
-    if (lastDigit >= 2 && lastDigit <= 4) {
-      return `${amount} занятия`;
-    }
-
-    return `${amount} занятий`;
-  }, [amount]);
-}
-
-export function useOrderDetails({ formData, resorts, sports, userData }: UseOrderDetailsParams) {
-  const phoneNumber = userData?.phoneNumber || '';
-  const clientName = formData?.lessons?.[0]?.clientsNames?.[0] || '';
-
-  const meetingPlaceName = formData?.meetingPlaceName;
-  const resortName = resorts?.find((resort) => resort.id === formData?.resortId)?.name || '';
-  const sportName =
-    sports?.find((sport) => sport.id === formData?.lessons?.[0]?.sportId)?.name || '';
-  const orderDate = formatDateToFull(formData?.lessons![0].startDate ?? '');
-  const orderStartDate = formData?.lessons![0].startDate?.split('T')[1].slice(0, 5);
-  const orderEndDate = formData?.lessons![0].endDate?.split('T')[1].slice(0, 5);
-  const orderDuration =
-    formData?.lessons?.[0]?.startDate && formData?.lessons?.[0]?.endDate
-      ? calculateDuration(formData?.lessons[0].startDate, formData?.lessons[0].endDate)
-      : 0;
-  const labelAmountOfLessons = useLessonFormatter(formData?.lessons?.length ?? 0);
+  }, []);
 
   return {
-    clientName,
-    labelAmountOfLessons,
-    meetingPlaceName,
-    orderDate,
-    orderDuration,
-    orderEndDate,
-    orderStartDate,
-    phoneNumber,
-    resortName,
-    sportName,
+    addClient,
+    error,
+    isLoading,
+    status,
   };
-}
+};

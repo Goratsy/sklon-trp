@@ -1,14 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ChangeEvent, ComponentProps, FC, FormEvent, useState } from 'react';
+import { ChangeEvent, ComponentProps, FC, FormEvent, useEffect, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
+import { isResponseStatusSuccess } from '@/features/common/common.utils';
 import { OrderDraftFormValues } from '@/features/common/order';
-import { InstructorMainInfoResponse } from '@/shared/api';
-import { useAppStorage } from '@/shared/store/app';
-import { useUser } from '@/shared/store/auth';
+import { InstructorMainInfoResponse, OrderAddClientRequest } from '@/shared/api';
+import { useAuth, useUser } from '@/shared/auth';
 import {
   Accordion,
   Button,
@@ -25,7 +25,15 @@ import {
 } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { useCreateOrder, useOrderDetails, useVenueForm } from './hooks';
+import { getTotalPriceWithCurrency } from './helpers';
+import {
+  useAddClientToOrder,
+  useCreateOrder,
+  useOrderDetails,
+  usePreviewOrder,
+  useVenueForm,
+} from './hooks';
+import { getFirstNameOfClientName, getLastNameOfClientName, handleAddClient } from './utils';
 
 type DrawerOrderProps = ComponentProps<typeof DrawerPrimitive.Root> & {
   disableContinueButton: boolean;
@@ -33,51 +41,152 @@ type DrawerOrderProps = ComponentProps<typeof DrawerPrimitive.Root> & {
 };
 
 export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instructorData }) => {
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
   const router = useRouter();
-  const {
-    state: { resorts, sports },
-  } = useAppStorage();
+
+  const userData = useUser();
+  const { isAuthenticated } = useAuth();
 
   const formData = useWatch<OrderDraftFormValues>();
-  const userData = useUser();
-  const isClient = userData?.role === 'Client';
+  const clientName = `${userData?.firstName} ${userData?.lastName}`;
+  const phoneNumber = `${userData?.phoneNumber}`;
   const isAdmin = userData?.role === 'Admin';
 
+  // Создаем превью заказа
   const {
-    clientName,
-    labelAmountOfLessons,
+    createOrderPreview,
+    isLoading: isCreatingOrderPreview,
+    responseData: responseOrderPreview,
+    setStatus: setStatusOrderPreview,
+    status: statusOrderPreview,
+  } = usePreviewOrder();
+
+  // Создаем заказ
+  const {
+    createOrder,
+    isLoading: isCreatingOrder,
+    orderId,
+    status: statusCreateOrder,
+  } = useCreateOrder();
+
+  // Обработка пришедших данных с заказа
+  const {
     meetingPlaceName,
     orderDate,
     orderDuration,
     orderEndDate,
     orderStartDate,
-    phoneNumber,
     resortName,
     sportName,
-  } = useOrderDetails({ formData, resorts, sports, userData });
+    totalPrice,
+  } = useOrderDetails({ responseData: responseOrderPreview });
+  const totalPriceWithCurrency = getTotalPriceWithCurrency(totalPrice ?? 0);
 
+  // форма с ФИО и номером телефона и другими стейтами
+  const defaultPhoneNumber = isAdmin ? '' : phoneNumber;
+  const defaultClientName = isAdmin ? '' : clientName;
   const { formState, isFormValid, setClientName, setClientPhone, setPrivacyPolicy, setRulesCheck } =
-    useVenueForm(phoneNumber, clientName);
+    useVenueForm(defaultPhoneNumber, defaultClientName, isAdmin);
 
-  const { createOrder, isLoading, status } = useCreateOrder();
+  // Добавить к заказу доп. информацию о пользователе
+  const { addClient, isLoading: isAddingClient } = useAddClientToOrder();
 
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  const redirectToHome = (e: FormEvent) => {
-    e.preventDefault();
-    // todo types
-    createOrder(formData as OrderDraftFormValues);
-
-    if (status >= 200 && status <= 299) {
-      if (isClient) router.push('/client?from=successOrder');
-      else if (isAdmin) router.push('/admin?from=successOrder');
-      else router.push('/client?from=successOrder');
-    }
-  };
-
+  // Ниже навешиваем на кнопки события
   const handleCancel = () => {
+    if (isAddingClient || isCreatingOrder || isCreatingOrderPreview) return;
+
+    setStatusOrderPreview(0);
     setIsDrawerOpen(false);
   };
+
+  const handleCreateOrder = async (e: FormEvent) => {
+    e.preventDefault();
+    // todo types
+    await createOrderPreview(formData as OrderDraftFormValues);
+  };
+
+  const handlePay = async () => {
+    // todo types
+    await createOrder(formData as OrderDraftFormValues);
+
+    // дальше — логика оплаты (позже)
+  };
+
+  const handleSendPaymentLink = async (e: FormEvent) => {
+    e.preventDefault();
+
+    await createOrder(formData as OrderDraftFormValues);
+
+    // дальше — отправка ссылки
+  };
+
+  const handleCashPayment = async (e: FormEvent) => {
+    e.preventDefault();
+
+    await createOrder(formData as OrderDraftFormValues);
+
+    // дальше — наличка / карта
+  };
+
+  useEffect(() => {
+    const mounting = async () => {
+      if (isResponseStatusSuccess(statusOrderPreview)) {
+        setIsDrawerOpen(true);
+      }
+    };
+
+    mounting();
+
+    return () => {};
+  }, [statusOrderPreview]);
+
+  useEffect(() => {
+    const load = async () => {
+      if (isResponseStatusSuccess(statusCreateOrder) && !isAdmin && isAuthenticated) {
+        router.push('/client?from=successOrder');
+      }
+    };
+
+    load();
+
+    return () => {};
+  }, [statusCreateOrder, router, isAuthenticated, isAdmin]);
+
+  useEffect(() => {
+    const load = async () => {
+      if (isResponseStatusSuccess(statusCreateOrder) && isAdmin && isAuthenticated) {
+        const addClientPayload: OrderAddClientRequest = {
+          createClient: {
+            firstName: getFirstNameOfClientName(formState.clientName),
+            lastName: getLastNameOfClientName(formState.clientName),
+            phoneNumber: formState.clientPhone,
+          },
+          orderId,
+        };
+
+        await handleAddClient({
+          addClient,
+          payload: addClientPayload,
+        });
+
+        router.push('/admin?from=successOrder');
+      }
+    };
+
+    load();
+
+    return () => {};
+  }, [
+    statusCreateOrder,
+    orderId,
+    formState.clientName,
+    addClient,
+    formState.clientPhone,
+    router,
+    isAuthenticated,
+    isAdmin,
+  ]);
 
   const accordionItems = [
     {
@@ -99,7 +208,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
               </Typography>
               <Typography color="foreground" variant="p" weight="light">
                 {/* todo */}
-                Стоимость: 5000₽
+                Стоимость: {totalPriceWithCurrency}
               </Typography>
             </div>
           </div>
@@ -107,55 +216,30 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
       ),
       title: `Занятие ${orderDate} в ${orderStartDate}`,
     },
-    {
-      content: (
-        <div className="flex flex-col justify-center items-center gap-4">
-          <div className="w-full">
-            <div className="flex flex-col gap-1.5 py-5  border-b border-secondary first:pt-0 last:pb-0 last:border-none">
-              <Typography color="foreground" variant="p" weight="light">
-                Количество часов: {orderDuration} {orderDuration === 1 ? 'час' : 'часа'}
-              </Typography>
-              <Typography color="foreground" variant="p" weight="light">
-                Место встречи: {meetingPlaceName}
-              </Typography>
-              <Typography color="foreground" variant="p" weight="light">
-                Дата: {orderDate}
-              </Typography>
-              <Typography color="foreground" variant="p" weight="light">
-                Время занятия: {orderStartDate} – {orderEndDate}
-              </Typography>
-              <Typography color="foreground" variant="p" weight="light">
-                {/* todo */}
-                Стоимость: 5000₽
-              </Typography>
-            </div>
-          </div>
-
-          {/* <Button className="w-1/3" size="md" variant="delete">
-            Удалить
-          </Button> */}
-        </div>
-      ),
-      title: `Абонемент (${labelAmountOfLessons})`,
-    },
   ];
 
   return (
-    <Drawer direction="right" onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
+    <Drawer direction="right" onOpenChange={handleCancel} open={isDrawerOpen}>
       <DrawerTrigger asChild>
-        <Button disabled={disableContinueButton} variant="confirm">
-          Продолжить
+        <Button
+          disabled={disableContinueButton || isCreatingOrderPreview}
+          onClick={handleCreateOrder}
+          variant="confirm"
+        >
+          {isCreatingOrderPreview ? 'Бронирование...' : 'Продолжить'}
         </Button>
       </DrawerTrigger>
 
       <DrawerContent className="data-[vaul-drawer-direction=right]:sm:max-w-screen data-[vaul-drawer-direction=right]:w-screen block">
         <DrawerLayout
           className="max-h-screen"
-          contentClassName="relative pb-[100px] pt-0 w-full flex flex-col gap-2.5"
+          contentClassName="relative pt-0 w-full flex flex-col gap-2.5 pb-0"
           header={
             <DrawerHeader className="pb-8 px-0 pt-0">
               <div className="relative mt-top">
-                <DrawerTitle className="relative block font-nl text-[16px]">Ваш заказ</DrawerTitle>
+                <DrawerTitle className="relative block font-nl text-[16px]">
+                  {!isAdmin ? 'Ваш заказ' : 'Составь заказа'}
+                </DrawerTitle>
                 <BackLink className="absolute left-0 -top-0.5" onClick={handleCancel} />
               </div>
             </DrawerHeader>
@@ -207,75 +291,101 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
             </Typography> */}
             <Typography color="black" variant="p" weight="light">
               {/* todo */}
-              Итого: 12000₽
+              Итого: {totalPriceWithCurrency}
             </Typography>
           </div>
 
           <form>
             <div className="mb-[15px]">
               <Label className="pl-[15px] pb-[5px]" htmlFor="FnameLname" required>
-                ФИО
+                ФИО{isAdmin && ' гостя'}
               </Label>
               <Input
                 id="FnameLname"
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setClientName(e.target.value)}
-                placeholder="Введите ФИО"
+                placeholder={`Введите ФИО ${isAdmin ? 'клиента' : ''}`}
                 value={formState.clientName}
               />
             </div>
 
             <div className="mb-7">
               <Label className="pl-[15px] pb-[5px]" htmlFor="phoneNumber" required>
-                Номер телефона
+                Номер телефона{isAdmin && ' гостя'}
               </Label>
               <Input
                 id="phoneNumber"
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setClientPhone(e.target.value)}
-                placeholder="Введите номер телефона"
+                placeholder={`Введите номер телефона ${isAdmin ? 'клиента' : ''}`}
                 value={formState.clientPhone}
               />
             </div>
 
-            <div className="flex items-center gap-2.5 mb-[15px]">
-              <Checkbox
-                checked={formState.privacyPolicy}
-                id="termsPersonalData"
-                onClick={() => setPrivacyPolicy(!formState.privacyPolicy)}
-              />
-              <Label htmlFor="termsPersonalData">
-                <a
-                  className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
-                  href="/"
-                >
-                  Согласие на обработку персональных данных
-                </a>
-              </Label>
-            </div>
+            {!isAdmin && (
+              <div className="pb-7">
+                <div className="flex items-center gap-2.5 mb-[15px]">
+                  <Checkbox
+                    checked={formState.privacyPolicy}
+                    id="termsPersonalData"
+                    onClick={() => setPrivacyPolicy(!formState.privacyPolicy)}
+                  />
+                  <Label htmlFor="termsPersonalData">
+                    <a
+                      className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
+                      href="/"
+                    >
+                      Согласие на обработку персональных данных
+                    </a>
+                  </Label>
+                </div>
 
-            <div className="flex items-center gap-2.5 ">
-              <Checkbox
-                checked={formState.rulesCheck}
-                id="termService"
-                onClick={() => setRulesCheck(!formState.rulesCheck)}
-              />
-              <Label htmlFor="termService">
-                <a
-                  className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
-                  href="/"
-                >
-                  Соглашение с политикой сервиса
-                </a>
-              </Label>
-            </div>
+                <div className="flex items-center gap-2.5">
+                  <Checkbox
+                    checked={formState.rulesCheck}
+                    id="termService"
+                    onClick={() => setRulesCheck(!formState.rulesCheck)}
+                  />
+                  <Label htmlFor="termService">
+                    <a
+                      className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
+                      href="/"
+                    >
+                      Соглашение с политикой сервиса
+                    </a>
+                  </Label>
+                </div>
+              </div>
+            )}
 
-            <div className="fixed bottom-2 gap-0 left-1/2 -translate-x-1/2 w-full px-[25px] pb-5 max-w-maximum">
-              <Button
-                disabled={!isFormValid || isLoading}
-                onClick={redirectToHome}
-                variant="confirm"
-              >
-                {isLoading ? 'Создаем заказ...' : 'Оплатить'}
-              </Button>
+            <div className="flex flex-col gap-2.5 w-full max-w-maximum">
+              {!isAdmin && (
+                <Button
+                  disabled={!isFormValid || isCreatingOrder}
+                  onClick={handlePay}
+                  variant="confirm"
+                >
+                  Оплатить
+                </Button>
+              )}
+
+              {isAdmin && (
+                <>
+                  <Button
+                    disabled={!isFormValid || isAddingClient}
+                    onClick={handleSendPaymentLink}
+                    variant="confirm"
+                  >
+                    Отправить ссылку на оплату
+                  </Button>
+
+                  <Button
+                    disabled={!isFormValid || isAddingClient}
+                    onClick={handleCashPayment}
+                    variant="confirm"
+                  >
+                    Банковская карта или наличные
+                  </Button>
+                </>
+              )}
             </div>
           </form>
         </DrawerLayout>

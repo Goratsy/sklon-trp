@@ -30,6 +30,7 @@ export const mapDayScheduleToGridDay = (
   // Проверяем, является ли день сегодняшним
   const isToday = new Date(date).toDateString() === today.toDateString();
 
+  // 1️⃣ Создаем базовые слоты
   const slots = timeLabels.map((timeLabel) => {
     const [h, m] = timeLabel.split(':').map(Number);
 
@@ -42,7 +43,7 @@ export const mapDayScheduleToGridDay = (
     const slotStartTs = slotStart.getTime();
     const slotEndTs = slotEnd.getTime();
 
-    // 1️⃣ Проверяем рабочее время
+    // Проверяем рабочее время
     const isWorkingSlot = day.schedule?.some((interval) =>
       isInInterval(slotStartTs, slotEndTs, interval.startDate ?? '', interval.endDate ?? ''),
     );
@@ -51,7 +52,7 @@ export const mapDayScheduleToGridDay = (
       return null;
     }
 
-    // 2️⃣ Проверяем занятость
+    // Проверяем занятость
     const busySlot = day.busySlots?.find((interval) =>
       isInInterval(slotStartTs, slotEndTs, interval.startDate ?? '', interval.endDate ?? ''),
     );
@@ -62,7 +63,7 @@ export const mapDayScheduleToGridDay = (
       status = busySlot.isOccupiedByCurrent ? 'reserved' : 'unavailable';
     }
 
-    // 3️⃣ Правило 1: если слот в прошлом, делаем его unavailable
+    // Правило 1: если слот в прошлом, делаем его unavailable
     if (isToday && slotStartTs < currentTime) {
       status = 'unavailable';
     }
@@ -70,13 +71,20 @@ export const mapDayScheduleToGridDay = (
     return {
       end: formatLocalIso(slotEnd),
       id: `${date}_${timeLabel}`,
+      originalStatus: status, // Сохраняем оригинальный статус для анализа
       start: formatLocalIso(slotStart),
       status,
     };
   });
 
-  // Правило 2: если все слоты unavailable (нет available или reserved) и день сегодняшний, удаляем день
-  const hasAvailableOrReservedSlot = slots.some(
+  // 2️⃣ Правило 2: добавляем 15-минутные паузы до и после занятий
+  const slotsWithPauses = addPausesAroundBookings(slots);
+
+  // 3️⃣ Правило 3: удаляем группы available слотов меньше часа (4 слотов по 15 мин)
+  const slotsAfterDurationCheck = removeShortAvailableGroups(slotsWithPauses);
+
+  // Правило 4: если все слоты unavailable (нет available или reserved) и день сегодняшний, удаляем день
+  const hasAvailableOrReservedSlot = slotsAfterDurationCheck.some(
     (slot) => slot && (slot.status === 'available' || slot.status === 'reserved'),
   );
 
@@ -95,10 +103,103 @@ export const mapDayScheduleToGridDay = (
     label: dateObj.toLocaleDateString('ru-RU', {
       day: 'numeric',
     }),
-    slots,
+    slots: slotsAfterDurationCheck,
     subLabel: month.charAt(0).toUpperCase() + month.slice(1),
   };
 };
+
+// Вспомогательная функция для добавления пауз вокруг занятий
+function addPausesAroundBookings(
+  slots: Array<(ScheduleSlot & { originalStatus?: string }) | null>,
+): Array<ScheduleSlot | null> {
+  const result = [...slots];
+
+  for (let i = 0; i < result.length; i++) {
+    const slot = result[i];
+
+    // Если слот забронирован (reserved или unavailable из-за занятости)
+    if (slot && (slot.originalStatus === 'reserved' || slot.originalStatus === 'unavailable')) {
+      // Делаем слот слева unavailable, если он available
+      if (i > 0) {
+        const leftSlot = result[i - 1];
+        if (leftSlot && leftSlot.status === 'available') {
+          result[i - 1] = {
+            ...leftSlot,
+            status: 'unavailable',
+          };
+        }
+      }
+
+      // Делаем слот справа unavailable, если он available
+      if (i < result.length - 1) {
+        const rightSlot = result[i + 1];
+        if (rightSlot && rightSlot.status === 'available') {
+          result[i + 1] = {
+            ...rightSlot,
+            status: 'unavailable',
+          };
+        }
+      }
+    }
+  }
+
+  return result;
+}
+
+// Вспомогательная функция для удаления коротких групп available слотов
+function removeShortAvailableGroups(slots: Array<ScheduleSlot | null>): Array<ScheduleSlot | null> {
+  const result = [...slots];
+
+  let startGroup = -1;
+  let groupLength = 0;
+
+  for (let i = 0; i <= result.length; i++) {
+    // Если текущий слот available и мы в начале группы
+    if (i < result.length && result[i] && result[i]!.status === 'available') {
+      if (startGroup === -1) {
+        startGroup = i;
+      }
+      groupLength++;
+    } else {
+      // Мы вышли из группы available слотов
+      if (groupLength > 0 && groupLength < 4) {
+        // Проверяем окружение группы
+        const leftBoundary = startGroup === 0;
+        const rightBoundary = startGroup + groupLength === result.length;
+
+        const leftNeighborStatus = leftBoundary ? null : result[startGroup - 1]?.status;
+        const rightNeighborStatus = rightBoundary ? null : result[startGroup + groupLength]?.status;
+
+        // Слоты по краям должны быть 'reserved', 'unavailable' или границей массива
+        const leftCondition =
+          leftBoundary || leftNeighborStatus === 'reserved' || leftNeighborStatus === 'unavailable';
+
+        const rightCondition =
+          rightBoundary ||
+          rightNeighborStatus === 'reserved' ||
+          rightNeighborStatus === 'unavailable';
+
+        // Если группа окружена с обеих сторон, делаем все слоты unavailable
+        if (leftCondition && rightCondition) {
+          for (let j = startGroup; j < startGroup + groupLength; j++) {
+            if (result[j]) {
+              result[j] = {
+                ...result[j]!,
+                status: 'unavailable',
+              };
+            }
+          }
+        }
+      }
+
+      // Сбрасываем счетчик группы
+      startGroup = -1;
+      groupLength = 0;
+    }
+  }
+
+  return result;
+}
 
 // Генератор временных меток с интервалом 15 минут
 export const generateTimeLabels = (
@@ -110,17 +211,18 @@ export const generateTimeLabels = (
   const totalMinutes = (endHour - startHour) * 60;
   const intervals = totalMinutes / intervalMinutes;
 
-  for (let i = 0; i <= intervals; i++) {
-    const totalMinutes = startHour * 60 + i * intervalMinutes;
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
+  for (let i = 0; i < intervals; i++) {
+    const total = startHour * 60 + i * intervalMinutes;
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+
     labels.push(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`);
   }
 
   return labels;
 };
 
-// Временные метки с интервалом 15 минут (9:00 - 12:15)
+// Временные метки с интервалом 15 минут
 export const timeLabels15min = generateTimeLabels(
   Number(TIME.at(0)?.split(':')[0]),
   Number(TIME.at(-1)?.split(':')[0]),
@@ -158,17 +260,16 @@ const generateTimeSlots = (
     const currentTime = timeLabels[i];
     const [currentHours, currentMinutes] = currentTime.split(':').map(Number);
 
-    // Если это не последняя временная метка
+    // Если это последняя временная метка, нужно создать слоты до конца часа
     if (i < timeLabels.length - 1) {
       const nextTime = timeLabels[i + 1];
       const [nextHours, nextMinutes] = nextTime.split(':').map(Number);
 
-      // Вычисляем разницу в минутах между текущим и следующим временем
       const currentTotalMinutes = currentHours * 60 + currentMinutes;
       const nextTotalMinutes = nextHours * 60 + nextMinutes;
       const diffMinutes = nextTotalMinutes - currentTotalMinutes;
 
-      // Создаем слоты с заданным интервалом между текущим и следующим временем
+      // Создаем слоты, но НЕ включая следующее время
       for (let j = 0; j < diffMinutes; j += intervalMinutes) {
         const slotMinutes = currentTotalMinutes + j;
         const slotHours = Math.floor(slotMinutes / 60);
@@ -178,8 +279,20 @@ const generateTimeSlots = (
         );
       }
     } else {
-      // Для последней временной метки создаем один слот
-      slots.push(currentTime);
+      // Для последней временной метки создаем слоты до конца часа
+      const currentTotalMinutes = currentHours * 60 + currentMinutes;
+      const endOfHourTotalMinutes = currentHours * 60 + 60; // До конца часа
+
+      for (let j = 0; j < 60; j += intervalMinutes) {
+        const slotMinutes = currentTotalMinutes + j;
+        if (slotMinutes >= endOfHourTotalMinutes) break;
+
+        const slotHours = Math.floor(slotMinutes / 60);
+        const slotMins = slotMinutes % 60;
+        slots.push(
+          `${slotHours.toString().padStart(2, '0')}:${slotMins.toString().padStart(2, '0')}`,
+        );
+      }
     }
   }
 

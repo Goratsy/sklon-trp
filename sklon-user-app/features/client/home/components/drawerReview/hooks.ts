@@ -85,11 +85,7 @@ export const useCancelPendingLessonOnClose = ({
     isCanceledRef.current = true;
 
     try {
-      await api.lessons.cancelPending({
-        query: {
-          id: lessonId,
-        },
-      });
+      await api.lessons.cancelPendingById({ path: { id: lessonId } });
     } catch {
       // meow
     }

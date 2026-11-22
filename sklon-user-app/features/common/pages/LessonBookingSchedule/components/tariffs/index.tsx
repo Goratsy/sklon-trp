@@ -135,6 +135,7 @@ export const Tariffs: FC<TariffsProps> = ({ enabledRequest, instructorId }) => {
               <Carousel classNameSlide="max-w-[250px] last:pr-4" classNameSlideContainer="mb-[5px]">
                 {tariffs.map((tariff) => (
                   <TariffCard
+                    amountClients={tariff.minClientsCount ?? 0}
                     imageUrl={TariffCardImage.src}
                     key={tariff.id}
                     period={formatPeriod(tariff)}

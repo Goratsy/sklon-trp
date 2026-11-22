@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteApiRatingsByIdData, DeleteApiRatingsByIdErrors, DeleteApiRatingsByIdResponses, DeleteApiScheduleByIdData, DeleteApiScheduleByIdErrors, DeleteApiScheduleByIdResponses, DeleteApiTemplatesByIdData, DeleteApiTemplatesByIdErrors, DeleteApiTemplatesByIdResponses, GetApiChatsGetUnreadData, GetApiChatsGetUnreadResponses, GetApiInstructorsByIdData, GetApiInstructorsByIdErrors, GetApiInstructorsByIdResponses, GetApiInstructorsByIdScheduleData, GetApiInstructorsByIdScheduleErrors, GetApiInstructorsByIdScheduleResponses, GetApiInstructorsByIdTariffsData, GetApiInstructorsByIdTariffsErrors, GetApiInstructorsByIdTariffsResponses, GetApiInstructorsSearchData, GetApiInstructorsSearchErrors, GetApiInstructorsSearchResponses, GetApiInstructorsTopData, GetApiInstructorsTopResponses, GetApiLessonsFutureData, GetApiLessonsFutureResponses, GetApiLessonsHistoryData, GetApiLessonsHistoryResponses, GetApiLessonsPendingData, GetApiLessonsPendingResponses, GetApiOrdersByIdData, GetApiOrdersByIdErrors, GetApiOrdersByIdResponses, GetApiRatingsByUserIdData, GetApiRatingsByUserIdErrors, GetApiRatingsByUserIdResponses, GetApiResortsData, GetApiResortsResponses, GetApiSchoolsByIdHeatMapData, GetApiSchoolsByIdHeatMapErrors, GetApiSchoolsByIdHeatMapResponses, GetApiSchoolsCurrentData, GetApiSchoolsCurrentErrors, GetApiSchoolsCurrentResponses, GetApiSchoolsData, GetApiSchoolsInstructorsData, GetApiSchoolsInstructorsErrors, GetApiSchoolsInstructorsResponses, GetApiSchoolsResponses, GetApiSportsData, GetApiSportsResponses, GetApiTemplatesCheckData, GetApiTemplatesCheckErrors, GetApiTemplatesCheckResponses, GetApiTemplatesInstructorByIdData, GetApiTemplatesInstructorByIdResponses, GetApiTemplatesSchoolByIdData, GetApiTemplatesSchoolByIdResponses, GetApiUsersByIdPhotoData, GetApiUsersByIdPhotoErrors, GetApiUsersCurrentData, GetApiUsersCurrentErrors, GetApiUsersCurrentResponses, PostApiAuthLoginClientData, PostApiAuthLoginClientErrors, PostApiAuthLoginClientResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogOutData, PostApiAuthLogOutErrors, PostApiAuthLogOutResponses, PostApiAuthPhoneApprovalsApproveData, PostApiAuthPhoneApprovalsApproveErrors, PostApiAuthPhoneApprovalsApproveResponses, PostApiAuthPhoneApprovalsCreateData, PostApiAuthPhoneApprovalsCreateResponses, PostApiAuthRefreshData, PostApiAuthRefreshResponses, PostApiAuthRegisterClientData, PostApiAuthRegisterClientErrors, PostApiAuthRegisterClientResponses, PostApiAuthRegisterData, PostApiAuthRegisterErrors, PostApiAuthRegisterResponses, PostApiInstructorsFilterData, PostApiInstructorsFilterErrors, PostApiInstructorsFilterResponses, PostApiOrdersData, PostApiOrdersErrors, PostApiOrdersResponses, PostApiRatingsData, PostApiRatingsErrors, PostApiRatingsResponses, PostApiScheduleData, PostApiScheduleErrors, PostApiScheduleResponses, PostApiTemplatesApplyData, PostApiTemplatesApplyErrors, PostApiTemplatesApplyResponses, PostApiTemplatesData, PostApiTemplatesErrors, PostApiTemplatesResponses, PutApiLessonsCancelPendingData, PutApiLessonsCancelPendingErrors, PutApiLessonsCancelPendingResponses, PutApiScheduleData, PutApiScheduleErrors, PutApiScheduleResponses, PutApiTariffsInstructorExcludedData, PutApiTariffsInstructorExcludedErrors, PutApiTariffsInstructorExcludedResponses, PutApiTariffsSchoolExcludedData, PutApiTariffsSchoolExcludedErrors, PutApiTariffsSchoolExcludedResponses, PutApiTemplatesData, PutApiTemplatesErrors, PutApiTemplatesResponses } from './types.gen';
+import type { DeleteApiLessonsByIdData, DeleteApiLessonsByIdErrors, DeleteApiLessonsByIdResponses, DeleteApiRatingsByIdData, DeleteApiRatingsByIdErrors, DeleteApiRatingsByIdResponses, DeleteApiScheduleByIdData, DeleteApiScheduleByIdErrors, DeleteApiScheduleByIdResponses, DeleteApiTemplatesByIdData, DeleteApiTemplatesByIdErrors, DeleteApiTemplatesByIdResponses, GetApiChatsGetUnreadData, GetApiChatsGetUnreadResponses, GetApiInstructorsByIdData, GetApiInstructorsByIdErrors, GetApiInstructorsByIdResponses, GetApiInstructorsByIdScheduleData, GetApiInstructorsByIdScheduleErrors, GetApiInstructorsByIdScheduleResponses, GetApiInstructorsByIdTariffsData, GetApiInstructorsByIdTariffsErrors, GetApiInstructorsByIdTariffsResponses, GetApiInstructorsSearchData, GetApiInstructorsSearchErrors, GetApiInstructorsSearchResponses, GetApiInstructorsTopData, GetApiInstructorsTopResponses, GetApiLessonsFutureData, GetApiLessonsFutureResponses, GetApiLessonsHistoryData, GetApiLessonsHistoryResponses, GetApiLessonsPendingData, GetApiLessonsPendingResponses, GetApiOrdersByIdData, GetApiOrdersByIdErrors, GetApiOrdersByIdResponses, GetApiRatingsByUserIdData, GetApiRatingsByUserIdErrors, GetApiRatingsByUserIdResponses, GetApiResortsData, GetApiResortsResponses, GetApiSchoolsByIdHeatMapData, GetApiSchoolsByIdHeatMapErrors, GetApiSchoolsByIdHeatMapResponses, GetApiSchoolsCurrentData, GetApiSchoolsCurrentErrors, GetApiSchoolsCurrentResponses, GetApiSchoolsData, GetApiSchoolsInstructorsData, GetApiSchoolsInstructorsErrors, GetApiSchoolsInstructorsResponses, GetApiSchoolsResponses, GetApiSportsData, GetApiSportsResponses, GetApiTemplatesCheckData, GetApiTemplatesCheckErrors, GetApiTemplatesCheckResponses, GetApiTemplatesInstructorByIdData, GetApiTemplatesInstructorByIdResponses, GetApiTemplatesSchoolByIdData, GetApiTemplatesSchoolByIdResponses, GetApiUsersByIdPhotoData, GetApiUsersByIdPhotoErrors, GetApiUsersCurrentData, GetApiUsersCurrentErrors, GetApiUsersCurrentResponses, PostApiAuthLoginClientData, PostApiAuthLoginClientErrors, PostApiAuthLoginClientResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogOutData, PostApiAuthLogOutErrors, PostApiAuthLogOutResponses, PostApiAuthPhoneApprovalsApproveData, PostApiAuthPhoneApprovalsApproveErrors, PostApiAuthPhoneApprovalsApproveResponses, PostApiAuthPhoneApprovalsCreateData, PostApiAuthPhoneApprovalsCreateResponses, PostApiAuthRefreshData, PostApiAuthRefreshResponses, PostApiAuthRegisterClientData, PostApiAuthRegisterClientErrors, PostApiAuthRegisterClientResponses, PostApiAuthRegisterData, PostApiAuthRegisterErrors, PostApiAuthRegisterResponses, PostApiInstructorsFilterData, PostApiInstructorsFilterErrors, PostApiInstructorsFilterResponses, PostApiOrdersAddClientData, PostApiOrdersAddClientErrors, PostApiOrdersAddClientResponses, PostApiOrdersData, PostApiOrdersErrors, PostApiOrdersPreviewData, PostApiOrdersPreviewErrors, PostApiOrdersPreviewResponses, PostApiOrdersResponses, PostApiRatingsData, PostApiRatingsErrors, PostApiRatingsResponses, PostApiScheduleData, PostApiScheduleErrors, PostApiScheduleResponses, PostApiTemplatesApplyData, PostApiTemplatesApplyErrors, PostApiTemplatesApplyResponses, PostApiTemplatesData, PostApiTemplatesErrors, PostApiTemplatesResponses, PostApiTestAdminData, PostApiTestAdminErrors, PostApiTestAdminResponses, PutApiLessonsByIdCancelPendingData, PutApiLessonsByIdCancelPendingErrors, PutApiLessonsByIdCancelPendingResponses, PutApiScheduleData, PutApiScheduleErrors, PutApiScheduleResponses, PutApiTariffsInstructorExcludedData, PutApiTariffsInstructorExcludedErrors, PutApiTariffsInstructorExcludedResponses, PutApiTariffsSchoolExcludedData, PutApiTariffsSchoolExcludedErrors, PutApiTariffsSchoolExcludedResponses, PutApiTemplatesData, PutApiTemplatesErrors, PutApiTemplatesResponses, PutApiTestInstructorData, PutApiTestInstructorErrors, PutApiTestInstructorResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -259,15 +259,31 @@ export const getApiLessonsPending = <ThrowOnError extends boolean = false>(optio
 /**
  * Отменить ожидание оценки для занятия
  */
-export const putApiLessonsCancelPending = <ThrowOnError extends boolean = false>(options: Options<PutApiLessonsCancelPendingData, ThrowOnError>) => {
-    return (options.client ?? client).put<PutApiLessonsCancelPendingResponses, PutApiLessonsCancelPendingErrors, ThrowOnError>({
+export const putApiLessonsByIdCancelPending = <ThrowOnError extends boolean = false>(options: Options<PutApiLessonsByIdCancelPendingData, ThrowOnError>) => {
+    return (options.client ?? client).put<PutApiLessonsByIdCancelPendingResponses, PutApiLessonsByIdCancelPendingErrors, ThrowOnError>({
         security: [
             {
                 scheme: 'bearer',
                 type: 'http'
             }
         ],
-        url: '/api/lessons/cancel-pending',
+        url: '/api/lessons/{id}/cancel-pending',
+        ...options
+    });
+};
+
+/**
+ * Удалить занятие из заказа
+ */
+export const deleteApiLessonsById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiLessonsByIdData, ThrowOnError>) => {
+    return (options.client ?? client).delete<DeleteApiLessonsByIdResponses, DeleteApiLessonsByIdErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/lessons/{id}',
         ...options
     });
 };
@@ -305,6 +321,46 @@ export const getApiOrdersById = <ThrowOnError extends boolean = false>(options: 
         ],
         url: '/api/orders/{id}',
         ...options
+    });
+};
+
+/**
+ * Привязать клиента к заказу. Для зареганного клиента - просто отправить запрос с Id заказа. Для админа есть возможность создать клиента по номеру телефона и фио
+ */
+export const postApiOrdersAddClient = <ThrowOnError extends boolean = false>(options: Options<PostApiOrdersAddClientData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiOrdersAddClientResponses, PostApiOrdersAddClientErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/orders/add-client',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Создать превью заказа
+ */
+export const postApiOrdersPreview = <ThrowOnError extends boolean = false>(options: Options<PostApiOrdersPreviewData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiOrdersPreviewResponses, PostApiOrdersPreviewErrors, ThrowOnError>({
+        security: [
+            {
+                scheme: 'bearer',
+                type: 'http'
+            }
+        ],
+        url: '/api/orders/preview',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
     });
 };
 
@@ -675,5 +731,33 @@ export const getApiUsersByIdPhoto = <ThrowOnError extends boolean = false>(optio
     return (options.client ?? client).get<unknown, GetApiUsersByIdPhotoErrors, ThrowOnError>({
         url: '/api/users/{id}/photo',
         ...options
+    });
+};
+
+/**
+ * Создать админа
+ */
+export const postApiTestAdmin = <ThrowOnError extends boolean = false>(options: Options<PostApiTestAdminData, ThrowOnError>) => {
+    return (options.client ?? client).post<PostApiTestAdminResponses, PostApiTestAdminErrors, ThrowOnError>({
+        url: '/api/test/admin',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
+    });
+};
+
+/**
+ * Апдейтнуть инструктора
+ */
+export const putApiTestInstructor = <ThrowOnError extends boolean = false>(options: Options<PutApiTestInstructorData, ThrowOnError>) => {
+    return (options.client ?? client).put<PutApiTestInstructorResponses, PutApiTestInstructorErrors, ThrowOnError>({
+        url: '/api/test/instructor',
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+        }
     });
 };
