@@ -43,8 +43,8 @@ export const FindInstructorByBasic = () => {
 
         <DrawerCardLesson>
           <InstructorLgCard
-            action={() => { }}
-            category="Эксперт"
+            action={() => {}}
+            amountStudents={0}
             date="20-25 декабря 2024"
             imageUrl="https://cataas.com/cat"
             location="Горная база «Эльбрус»"
@@ -54,6 +54,7 @@ export const FindInstructorByBasic = () => {
             resort="Домбай"
             sport="Фрирайд"
             studentName="Мария Горова"
+            tariff="kdal"
             time="09:00 - 16:00"
           />
         </DrawerCardLesson>

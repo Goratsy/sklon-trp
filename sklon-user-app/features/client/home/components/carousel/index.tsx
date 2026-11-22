@@ -24,8 +24,8 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ futureLessons, ...props })
           {futureLessons.map((lesson) => (
             <InstructorLgCard
               action={() => {}}
+              amountStudents={lesson.clientsCount ?? 0}
               date={formatDateToFull(lesson.startDate ?? '')}
-              experienceInMonths={lesson.instructor?.experienceInMonths ?? 0}
               imageUrl={buildUserPhotoUrl(lesson.id)}
               key={lesson.id}
               location={lesson.resort?.meetingPlace ?? ''}
@@ -37,7 +37,8 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ futureLessons, ...props })
               numberReviews={lesson.instructor?.rating?.count ?? 0}
               rating={lesson.instructor?.rating?.average ?? 0}
               resort={lesson.resort?.name ?? ''}
-              sports={lesson.instructor?.sports ?? ''}
+              sport={lesson.sport?.name ?? ''}
+              tariff={lesson.tariff?.clients ?? ''}
               time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
             />
           ))}

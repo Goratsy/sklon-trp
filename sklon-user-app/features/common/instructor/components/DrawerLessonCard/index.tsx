@@ -4,6 +4,8 @@
 import Image from 'next/image';
 import { FC, ReactNode, useState } from 'react';
 
+import { DrawerReview } from '@/features/client/home/components/drawerReview';
+import { getLabelDrawerRating } from '@/features/client/home/home.helpers';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
 import { LessonResponse } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
@@ -17,7 +19,7 @@ import {
   DrawerLayout,
   DrawerTitle,
   DrawerTrigger,
-  Timer,
+  // Timer,
   Typography,
 } from '@/shared/ui';
 
@@ -30,16 +32,28 @@ type DrawerCardProps = {
   lesson: LessonResponse;
 };
 
-export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => {
+export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
   const [open, setOpen] = useState(false);
+  const [isDrawerReviewOpen, setIsDrawerReviewOpen] = useState(false);
+
   const { order } = useGetOrderById(lesson.orderId ?? 0, open);
 
   // Используем хелпер для форматирования заказа
   const accordionItems = formatOrderForAccordion(order);
 
   // Получаем дату создания (можно использовать createdDate из заказа или урока)
-  // Если в уроке нет createdDate, используем текущее время минус 1 минута для демо
-  const createdDate = lesson.createdDate || new Date().toISOString();
+  // const createdDate = new Date().toISOString();
+
+  // Оставить оценку
+  const labelLessonDate = getLabelDrawerRating(lesson.startDate ?? '');
+
+  const onOpenChangeDrawerReview = () => {
+    setIsDrawerReviewOpen(false);
+  };
+
+  const handleOpenReview = () => {
+    setIsDrawerReviewOpen(!isDrawerReviewOpen && open);
+  };
 
   return (
     <Drawer onOpenChange={setOpen} open={open}>
@@ -73,7 +87,18 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
 
               {lesson.status === 'WaitingForRating' && (
                 <>
-                  <Button variant="confirm">Оценить занятие</Button>
+                  <Button onClick={handleOpenReview} variant="confirm">
+                    Оценить занятие
+                  </Button>
+                  <DrawerReview
+                    isDrawerOpen={isDrawerReviewOpen && open}
+                    lessonDate={labelLessonDate}
+                    lessonId={lesson.id ?? ''}
+                    onOpenChange={onOpenChangeDrawerReview}
+                    setIsDrawerOpen={setIsDrawerReviewOpen}
+                    shouldCancelReview={false}
+                  />
+
                   <Button
                     className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
                     disabled
@@ -87,7 +112,9 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
 
               {lesson.status === 'Started' && (
                 <>
-                  <Button variant="confirm">Открыть чат с инструктором</Button>
+                  <Button disabled variant="confirm">
+                    Открыть чат с инструктором
+                  </Button>
                   <Button
                     className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
                     disabled
@@ -112,6 +139,7 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
                     </Button>
                     <Button
                       className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
+                      disabled
                       size="custom"
                       variant="custom"
                     >
@@ -200,16 +228,13 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
                 </Typography>
 
                 {/* Таймер оплаты только для статуса Created */}
-                {lesson.status === 'Created' && (
+                {/* {lesson.status === 'Created' && (
                   <Timer
                     createdAt={createdDate}
-                    onTimerExpired={() => {
-                      // Можно обновить статус урока или показать уведомление
-                      console.log('Время на оплату истекло');
-                    }}
+                    onTimerExpired={() => { }}
                     paymentTimeMinutes={15}
                   />
-                )}
+                )} */}
               </div>
 
               <Typography className="leading-none" variant="p" weight="light">

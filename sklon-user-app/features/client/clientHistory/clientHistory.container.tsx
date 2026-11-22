@@ -9,7 +9,7 @@ import { InstructorLgCard, InstructorSmCard } from '@/entities';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
 import { formatDateToFull } from '@/features/common/instructorForms/utils';
 
-import { DrawerLessonCards } from './components/drawerCard';
+import { DrawerLessonCard } from '../../common/instructor/components/DrawerLessonCard';
 import { useClientHistoryInstructors } from './hooks';
 
 type InjectedProps = {
@@ -29,7 +29,7 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
         content: (
           <div className="flex flex-col gap-2.5 px-[25px]">
             {futureLessons.map((lesson) => (
-              <DrawerLessonCards key={lesson.id} lesson={lesson}>
+              <DrawerLessonCard key={lesson.id} lesson={lesson}>
                 <InstructorLgCard
                   action={() => {}}
                   amountStudents={0}
@@ -48,7 +48,7 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
                   tariff={lesson.tariff?.clients ?? ''}
                   time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
                 />
-              </DrawerLessonCards>
+              </DrawerLessonCard>
             ))}
           </div>
         ),
@@ -60,7 +60,7 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
         content: (
           <div className="flex flex-col gap-2.5 px-[25px]">
             {historyLessons.map((lesson) => (
-              <DrawerLessonCards key={lesson.id} lesson={lesson}>
+              <DrawerLessonCard key={lesson.id} lesson={lesson}>
                 <InstructorSmCard
                   date={formatDateToFull(lesson.startDate ?? '')}
                   imageUrl={buildUserPhotoUrl(lesson.id)}
@@ -74,7 +74,7 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
                   resort={lesson.resort?.name ?? ''}
                   time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
                 />
-              </DrawerLessonCards>
+              </DrawerLessonCard>
             ))}
           </div>
         ),

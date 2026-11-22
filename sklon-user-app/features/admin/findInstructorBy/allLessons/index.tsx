@@ -18,7 +18,7 @@ export function FindInstructorByLessons() {
           <DrawerCardLesson>
             <InstructorLgCard
               action={() => {}}
-              category="Эксперт"
+              amountStudents={0}
               date="20-25 декабря 2024"
               imageUrl="https://cataas.com/cat"
               location="Горная база «Эльбрус»"
@@ -28,6 +28,7 @@ export function FindInstructorByLessons() {
               resort="Домбай"
               sport="Фрирайд"
               studentName="Мария Горова"
+              tariff="kdal"
               time="09:00 - 16:00"
             />
           </DrawerCardLesson>
@@ -35,7 +36,7 @@ export function FindInstructorByLessons() {
           <DrawerCardLesson>
             <InstructorLgCard
               action={() => {}}
-              category="Эксперт"
+              amountStudents={0}
               date="20-25 декабря 2024"
               imageUrl="https://cataas.com/cat"
               location="Горная база «Эльбрус»"
@@ -45,6 +46,7 @@ export function FindInstructorByLessons() {
               resort="Домбай"
               sport="Фрирайд"
               studentName="Мария Горова"
+              tariff="kdal"
               time="09:00 - 16:00"
             />
           </DrawerCardLesson>
@@ -52,7 +54,7 @@ export function FindInstructorByLessons() {
           <DrawerCardLesson>
             <InstructorLgCard
               action={() => {}}
-              category="Эксперт"
+              amountStudents={0}
               date="20-25 декабря 2024"
               imageUrl="https://cataas.com/cat"
               location="Горная база «Эльбрус»"
@@ -62,6 +64,7 @@ export function FindInstructorByLessons() {
               resort="Домбай"
               sport="Фрирайд"
               studentName="Мария Горова"
+              tariff="kdal"
               time="09:00 - 16:00"
             />
           </DrawerCardLesson>

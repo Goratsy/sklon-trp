@@ -25,6 +25,7 @@ type DrawerReviewProps = {
   lessonDate: string;
   onOpenChange: () => void;
   lessonId: string;
+  shouldCancelReview?: boolean;
 };
 
 export const DrawerReview: FC<DrawerReviewProps> = ({
@@ -33,6 +34,7 @@ export const DrawerReview: FC<DrawerReviewProps> = ({
   lessonId,
   onOpenChange,
   setIsDrawerOpen,
+  shouldCancelReview = true,
 }) => {
   const [reviewNumber, setReviewNumber] = useState<number | null>(null);
   const [userTextReview, setUserTextReview] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export const DrawerReview: FC<DrawerReviewProps> = ({
   };
 
   const handleOpenChange = () => {
-    if (isDrawerOpen) {
+    if (isDrawerOpen && shouldCancelReview) {
       // Drawer был открыт и сейчас закрывается пользователем
       cancelPending();
     }
