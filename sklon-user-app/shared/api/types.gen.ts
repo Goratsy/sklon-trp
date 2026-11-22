@@ -292,10 +292,6 @@ export type InstructionPreviewApiModel = {
      */
     clientsCount?: number;
     instructor?: UserSmallApiModel;
-    /**
-     * Имена других клиентов
-     */
-    clientsNames?: Array<string>;
     resort?: ResortOrderApiModel2;
     /**
      * Тарифы инструктажа
@@ -489,10 +485,6 @@ export type InstructorUpdateRequest = {
     id?: number;
     isAccredited?: boolean | null;
     sportsIds?: Array<number> | null;
-};
-
-export type ItemsRequestOfScheduleCreateRequest = {
-    items?: Array<ScheduleCreateRequest>;
 };
 
 export type ItemsResponseOfDayScheduleResponse = {
@@ -701,10 +693,6 @@ export type OrderAddClientRequest = {
      * Id заказа
      */
     orderId?: number;
-    /**
-     * Имена остальных клиентов
-     */
-    clientsNames?: Array<string> | null;
     createClient?: ClientOrderCreateApiModel;
 };
 

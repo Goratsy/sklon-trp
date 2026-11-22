@@ -2,12 +2,11 @@
 
 import { InstructorLgCard } from '@/entities';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
+import { DrawerLessonCard } from '@/features/common/instructor/components/DrawerLessonCard';
 import { useInstructorsExtensiveSearch } from '@/features/common/instructor/hooks';
 import { formatDateToFull, formatTimeRangeFromISO } from '@/features/common/instructorForms/utils';
 import { Typography } from '@/shared/ui';
 import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
-
-import { DrawerCardLesson } from '../common/drawerCardLesson';
 
 export function ExtensiveSearchResultLessons() {
   const { data, isLoading } = useInstructorsExtensiveSearch({
@@ -31,10 +30,10 @@ export function ExtensiveSearchResultLessons() {
 
           {!isLoading &&
             data?.lessons?.map((lesson) => (
-              <DrawerCardLesson key={lesson.id}>
+              <DrawerLessonCard key={lesson.id} lesson={lesson}>
                 <InstructorLgCard
                   action={() => {}}
-                  category="Эксперт"
+                  amountStudents={lesson.clientsCount ?? 0}
                   date={formatDateToFull(lesson.startDate ?? '')}
                   imageUrl={buildUserPhotoUrl(lesson.instructor?.id) ?? ''}
                   location={lesson.resort?.meetingPlace ?? ''}
@@ -44,9 +43,10 @@ export function ExtensiveSearchResultLessons() {
                   resort={lesson.resort?.name ?? ''}
                   sport={lesson.sport?.name ?? ''}
                   studentName={lesson.tariff?.clients}
+                  tariff={lesson.tariff?.clients ?? ''}
                   time={formatTimeRangeFromISO(lesson.startDate ?? '', lesson.endDate ?? '')}
                 />
-              </DrawerCardLesson>
+              </DrawerLessonCard>
             ))}
         </div>
       </div>

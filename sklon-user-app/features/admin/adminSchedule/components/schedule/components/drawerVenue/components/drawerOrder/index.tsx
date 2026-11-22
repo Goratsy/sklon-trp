@@ -157,7 +157,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = () => {
               <Input id="sample1" placeholder="Введите номер телефона" />
             </div>
 
-            <div className="flex flex-col gap-2.5 fixed bottom-2 gap-0 left-1/2 -translate-x-1/2 w-full px-[25px] pb-5 max-w-maximum">
+            <div className="flex flex-col gap-2.5 fixed bottom-2 left-1/2 -translate-x-1/2 w-full px-[25px] pb-5 max-w-maximum">
               <Button
                 onClick={(e: FormEvent) => {
                   e.preventDefault();

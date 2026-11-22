@@ -211,8 +211,6 @@ export function useOrderDetails({ responseData }: UseOrderDetailsParams) {
 
   // Безопасное извлечение данных с использованием useMemo для оптимизации
   const details = useMemo(() => {
-    const clientName = firstInstruction?.clientsNames?.[0] || '';
-
     const meetingPlaceName = firstInstruction?.resort?.meetingPlace || '';
     const resortName = firstInstruction?.resort?.name || '';
     const sportName = firstInstruction?.sport?.name || '';
@@ -238,7 +236,6 @@ export function useOrderDetails({ responseData }: UseOrderDetailsParams) {
     const labelAmountOfLessons = getLabelLessonFormatter(totalLessons);
 
     return {
-      clientName,
       instructorName: `${firstInstruction?.instructor?.firstName} ${firstInstruction?.instructor?.lastName}`,
       labelAmountOfLessons,
       meetingPlaceName,

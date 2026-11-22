@@ -23,6 +23,7 @@ import {
   Typography,
 } from '@/shared/ui';
 
+import { getClientTypeLabel } from '../../utils';
 import { getLessonStatusLabel } from './helpers';
 import { formatOrderForAccordion } from './helpers';
 import { useGetOrderById } from './hooks';
@@ -206,11 +207,11 @@ export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
               </Typography>
 
               <Typography className="leading-none" variant="p" weight="light">
-                Тариф: {lesson.tariff?.clients}
+                Тариф: {getClientTypeLabel(lesson.tariff?.clients)}
               </Typography>
 
               <Typography className="leading-none" variant="p" weight="light">
-                Количество учеников: {lesson.tariff?.clients?.length}
+                Количество учеников: {lesson.clientsCount}
               </Typography>
 
               {/* Обновленный блок статуса с таймером */}

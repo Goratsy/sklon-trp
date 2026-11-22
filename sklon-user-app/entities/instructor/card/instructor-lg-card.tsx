@@ -5,8 +5,10 @@ import { Clock } from 'lucide-react';
 import { MapPin } from 'lucide-react';
 import { forwardRef, HTMLAttributes } from 'react';
 
+import { getClientTypeLabel } from '@/features/common/instructor/utils';
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
+import { Clients } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
 import { Avatar, Button, Typography } from '@/shared/ui';
 
@@ -96,7 +98,7 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
 
                   <span>
                     <Typography color="greyDark" variant="interpunct" />
-                    {tariff}
+                    {getClientTypeLabel(tariff as Clients)}
                   </span>
                 </Typography>
               </div>
