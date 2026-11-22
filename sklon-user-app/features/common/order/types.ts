@@ -12,7 +12,7 @@ export interface OrderLessonDraft {
 export interface OrderDraftFormValues {
   instructorId: number;
   resortId?: number;
-  meetingPlaceId?: number;
+  meetingPlaceId?: number | 'none';
   meetingPlaceName?: string;
   lessons: OrderLessonDraft[];
 }

@@ -16,6 +16,33 @@ export type AccessTokenResponse = {
     expiresInMinutes: number;
 };
 
+export type AdminCreateRequest = {
+    /**
+     * Email
+     */
+    email?: string;
+    /**
+     * Пароль
+     */
+    password: string;
+    /**
+     * Имя
+     */
+    firstName: string;
+    /**
+     * Фамилия
+     */
+    lastName: string;
+    /**
+     * Школа администратора
+     */
+    schoolId: number;
+    /**
+     * Номер телефона
+     */
+    phoneNumber: string;
+};
+
 /**
  * Для какого возраста тариф
  */
@@ -66,6 +93,24 @@ export type ClientLoginRequest = {
      */
     phoneNumber: string;
 };
+
+/**
+ * Клиент для создания
+ */
+export type ClientOrderCreateApiModel = {
+    /**
+     * Имя
+     */
+    firstName: string;
+    /**
+     * Фамилия
+     */
+    lastName?: string | null;
+    /**
+     * Номер телефона
+     */
+    phoneNumber: string;
+} | null;
 
 /**
  * Количество клиентов в тарифе
@@ -229,6 +274,32 @@ export type InstructionApiModel = {
     price?: number;
 };
 
+export type InstructionPreviewApiModel = {
+    /**
+     * Количество других клиентов
+     */
+    clientsCount?: number;
+    instructor?: UserSmallApiModel;
+    /**
+     * Имена других клиентов
+     */
+    clientsNames?: Array<string>;
+    resort?: ResortOrderApiModel2;
+    /**
+     * Тарифы инструктажа
+     */
+    tariffs?: Array<TariffSmallApiModel2>;
+    /**
+     * Занятия
+     */
+    lessons?: Array<LessonSmallApiModel>;
+    sport?: SportApiModel;
+    /**
+     * Цена инструктажа
+     */
+    price?: number;
+};
+
 /**
  * Статус инструктажа
  */
@@ -294,6 +365,10 @@ export type InstructorMainInfoApiModel = {
      * Аккредитованный ли инструктор
      */
     isAccredited?: boolean;
+    /**
+     * Перерыв между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number;
 };
 
 export type InstructorMainInfoResponse = {
@@ -330,6 +405,10 @@ export type InstructorMainInfoResponse = {
      * Аккредитованный ли инструктор
      */
     isAccredited?: boolean;
+    /**
+     * Перерыв между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number;
 };
 
 export type InstructorMainInfoResponse2 = {
@@ -366,6 +445,10 @@ export type InstructorMainInfoResponse2 = {
      * Аккредитованный ли инструктор
      */
     isAccredited?: boolean;
+    /**
+     * Перерыв между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number;
 } | null;
 
 export type InstructorSchoolFilterResponse = {
@@ -377,6 +460,12 @@ export type InstructorSchoolFilterResponse = {
      * Найденные занятия
      */
     lessons?: Array<LessonApiModel>;
+};
+
+export type InstructorUpdateRequest = {
+    id?: number;
+    isAccredited?: boolean | null;
+    sportsIds?: Array<number> | null;
 };
 
 export type ItemsRequestOfScheduleCreateRequest = {
@@ -576,6 +665,18 @@ export type MeetingPlaceResponse = {
  */
 export type NullableOfAge = 'GrownUp' | 'Child' | null;
 
+export type OrderAddClientRequest = {
+    /**
+     * Id заказа
+     */
+    orderId?: number;
+    /**
+     * Имена остальных клиентов
+     */
+    clientsNames?: Array<string> | null;
+    createClient?: ClientOrderCreateApiModel;
+};
+
 export type OrderCreateRequest = {
     /**
      * Id инструктора
@@ -593,6 +694,17 @@ export type OrderCreateRequest = {
      * Занятия
      */
     lessons?: Array<LessonCreateApiModel>;
+};
+
+export type OrderPreviewResponse = {
+    /**
+     * Инструктажи
+     */
+    instructions?: Array<InstructionPreviewApiModel>;
+    /**
+     * Цена заказа
+     */
+    price?: number;
 };
 
 export type OrderResponse = {
@@ -1140,7 +1252,7 @@ export type UserResponse = {
     /**
      * Почта
      */
-    email?: string;
+    email?: string | null;
     role?: Role;
     /**
      * Имя
@@ -1668,16 +1780,16 @@ export type GetApiLessonsPendingResponses = {
 
 export type GetApiLessonsPendingResponse = GetApiLessonsPendingResponses[keyof GetApiLessonsPendingResponses];
 
-export type PutApiLessonsCancelPendingData = {
+export type PutApiLessonsByIdCancelPendingData = {
     body?: never;
-    path?: never;
-    query: {
+    path: {
         id: string;
     };
-    url: '/api/lessons/cancel-pending';
+    query?: never;
+    url: '/api/lessons/{id}/cancel-pending';
 };
 
-export type PutApiLessonsCancelPendingErrors = {
+export type PutApiLessonsByIdCancelPendingErrors = {
     /**
      * Bad Request
      */
@@ -1688,16 +1800,54 @@ export type PutApiLessonsCancelPendingErrors = {
     404: string;
 };
 
-export type PutApiLessonsCancelPendingError = PutApiLessonsCancelPendingErrors[keyof PutApiLessonsCancelPendingErrors];
+export type PutApiLessonsByIdCancelPendingError = PutApiLessonsByIdCancelPendingErrors[keyof PutApiLessonsByIdCancelPendingErrors];
 
-export type PutApiLessonsCancelPendingResponses = {
+export type PutApiLessonsByIdCancelPendingResponses = {
     /**
      * No Content
      */
     204: void;
 };
 
-export type PutApiLessonsCancelPendingResponse = PutApiLessonsCancelPendingResponses[keyof PutApiLessonsCancelPendingResponses];
+export type PutApiLessonsByIdCancelPendingResponse = PutApiLessonsByIdCancelPendingResponses[keyof PutApiLessonsByIdCancelPendingResponses];
+
+export type DeleteApiLessonsByIdData = {
+    body?: never;
+    path: {
+        /**
+         * Id занятия
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/lessons/{id}';
+};
+
+export type DeleteApiLessonsByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: string;
+    /**
+     * Internal Server Error
+     */
+    500: string;
+};
+
+export type DeleteApiLessonsByIdError = DeleteApiLessonsByIdErrors[keyof DeleteApiLessonsByIdErrors];
+
+export type DeleteApiLessonsByIdResponses = {
+    /**
+     * OK
+     */
+    200: OrderResponse;
+};
+
+export type DeleteApiLessonsByIdResponse = DeleteApiLessonsByIdResponses[keyof DeleteApiLessonsByIdResponses];
 
 export type PostApiOrdersData = {
     body: OrderCreateRequest;
@@ -1761,6 +1911,68 @@ export type GetApiOrdersByIdResponses = {
 };
 
 export type GetApiOrdersByIdResponse = GetApiOrdersByIdResponses[keyof GetApiOrdersByIdResponses];
+
+export type PostApiOrdersAddClientData = {
+    body: OrderAddClientRequest;
+    path?: never;
+    query?: never;
+    url: '/api/orders/add-client';
+};
+
+export type PostApiOrdersAddClientErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PostApiOrdersAddClientError = PostApiOrdersAddClientErrors[keyof PostApiOrdersAddClientErrors];
+
+export type PostApiOrdersAddClientResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiOrdersAddClientResponse = PostApiOrdersAddClientResponses[keyof PostApiOrdersAddClientResponses];
+
+export type PostApiOrdersPreviewData = {
+    body: OrderCreateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/orders/preview';
+};
+
+export type PostApiOrdersPreviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: string;
+    /**
+     * Internal Server Error
+     */
+    500: string;
+};
+
+export type PostApiOrdersPreviewError = PostApiOrdersPreviewErrors[keyof PostApiOrdersPreviewErrors];
+
+export type PostApiOrdersPreviewResponses = {
+    /**
+     * OK
+     */
+    200: OrderPreviewResponse;
+};
+
+export type PostApiOrdersPreviewResponse = PostApiOrdersPreviewResponses[keyof PostApiOrdersPreviewResponses];
 
 export type GetApiRatingsByUserIdData = {
     body?: never;
@@ -2393,3 +2605,53 @@ export type GetApiUsersByIdPhotoErrors = {
 };
 
 export type GetApiUsersByIdPhotoError = GetApiUsersByIdPhotoErrors[keyof GetApiUsersByIdPhotoErrors];
+
+export type PostApiTestAdminData = {
+    body: AdminCreateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/test/admin';
+};
+
+export type PostApiTestAdminErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: string;
+};
+
+export type PostApiTestAdminError = PostApiTestAdminErrors[keyof PostApiTestAdminErrors];
+
+export type PostApiTestAdminResponses = {
+    /**
+     * OK
+     */
+    200: AccessTokenResponse;
+};
+
+export type PostApiTestAdminResponse = PostApiTestAdminResponses[keyof PostApiTestAdminResponses];
+
+export type PutApiTestInstructorData = {
+    body: InstructorUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/test/instructor';
+};
+
+export type PutApiTestInstructorErrors = {
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PutApiTestInstructorError = PutApiTestInstructorErrors[keyof PutApiTestInstructorErrors];
+
+export type PutApiTestInstructorResponses = {
+    /**
+     * OK
+     */
+    200: InstructorMainInfoResponse;
+};
+
+export type PutApiTestInstructorResponse = PutApiTestInstructorResponses[keyof PutApiTestInstructorResponses];

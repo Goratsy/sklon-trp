@@ -1,11 +1,11 @@
 'use client';
 
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Dispatch, FC, FormEvent, SetStateAction } from 'react';
 
 import {
   Button,
   Drawer,
-  DrawerClose,
   DrawerContent,
   DrawerFooter,
   DrawerHeader,
@@ -21,8 +21,25 @@ type DrawerOrderProps = {
 };
 
 export const DrawerOrder: FC<DrawerOrderProps> = ({ isDrawerOpen, setIsDrawerOpen }) => {
-  const onOpenChange = () => {
-    setIsDrawerOpen(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+
+  const onOpenChange = (open: boolean) => {
+    if (!open) {
+      // При закрытии дровера убираем параметр `from` из URL
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete('from');
+
+      const newUrl = params.toString() ? `${pathname}?${params.toString()}` : pathname;
+
+      router.replace(newUrl, { scroll: false });
+    }
+    setIsDrawerOpen(open);
+  };
+
+  const redirectToSearchInstructions = () => {
+    router.push('/client/search/instructors?resort=Архыз');
   };
 
   return (
@@ -32,9 +49,9 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ isDrawerOpen, setIsDrawerOpe
           contentClassName="flex flex-col gap-[25px] pb-2.5 pt-0 text-center"
           footer={
             <DrawerFooter>
-              <DrawerClose asChild>
-                <Button variant="confirm">Забронировать еще</Button>
-              </DrawerClose>
+              <Button onClick={redirectToSearchInstructions} variant="confirm">
+                Забронировать еще
+              </Button>
             </DrawerFooter>
           }
           header={

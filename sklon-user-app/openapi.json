@@ -672,14 +672,14 @@
         ]
       }
     },
-    "/api/lessons/cancel-pending": {
+    "/api/lessons/{id}/cancel-pending": {
       "put": {
         "tags": ["Lessons"],
         "summary": "Отменить ожидание оценки для занятия",
         "parameters": [
           {
             "name": "id",
-            "in": "query",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
@@ -707,6 +707,71 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": ["instructors-web"]
+          }
+        ]
+      }
+    },
+    "/api/lessons/{id}": {
+      "delete": {
+        "tags": ["Lessons"],
+        "summary": "Удалить занятие из заказа",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id занятия",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -811,6 +876,115 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": ["instructors-web"]
+          }
+        ]
+      }
+    },
+    "/api/orders/add-client": {
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Привязать клиента к заказу. Для зареганного клиента - просто отправить запрос с Id заказа. Для админа есть возможность создать клиента по номеру телефона и фио",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderAddClientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": ["instructors-web"]
+          }
+        ]
+      }
+    },
+    "/api/orders/preview": {
+      "post": {
+        "tags": ["Orders"],
+        "summary": "Создать превью заказа",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderPreviewResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1835,6 +2009,82 @@
           }
         }
       }
+    },
+    "/api/test/admin": {
+      "post": {
+        "tags": ["Test"],
+        "summary": "Создать админа",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/test/instructor": {
+      "put": {
+        "tags": ["Test"],
+        "summary": "Апдейтнуть инструктора",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorMainInfoResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1854,6 +2104,37 @@
             "type": "integer",
             "description": "Время истечения токена",
             "format": "int32"
+          }
+        }
+      },
+      "AdminCreateRequest": {
+        "required": ["password", "firstName", "lastName", "schoolId", "phoneNumber"],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email"
+          },
+          "password": {
+            "type": "string",
+            "description": "Пароль"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          },
+          "schoolId": {
+            "type": "integer",
+            "description": "Школа администратора",
+            "format": "int32"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
           }
         }
       },
@@ -1918,6 +2199,27 @@
             "description": "Номер телефона"
           }
         }
+      },
+      "ClientOrderCreateApiModel": {
+        "required": ["firstName", "phoneNumber"],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          }
+        },
+        "description": "Клиент для создания",
+        "nullable": true
       },
       "Clients": {
         "enum": ["Single", "Group"],
@@ -2197,6 +2499,51 @@
           }
         }
       },
+      "InstructionPreviewApiModel": {
+        "type": "object",
+        "properties": {
+          "clientsCount": {
+            "type": "integer",
+            "description": "Количество других клиентов",
+            "format": "int32"
+          },
+          "instructor": {
+            "$ref": "#/components/schemas/UserSmallApiModel"
+          },
+          "clientsNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Имена других клиентов"
+          },
+          "resort": {
+            "$ref": "#/components/schemas/ResortOrderApiModel2"
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TariffSmallApiModel2"
+            },
+            "description": "Тарифы инструктажа"
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonSmallApiModel"
+            },
+            "description": "Занятия"
+          },
+          "sport": {
+            "$ref": "#/components/schemas/SportApiModel"
+          },
+          "price": {
+            "type": "integer",
+            "description": "Цена инструктажа",
+            "format": "int32"
+          }
+        }
+      },
       "InstructionStatus": {
         "enum": ["Created", "Actual", "Ended", "Canceled"],
         "description": "Статус инструктажа"
@@ -2293,6 +2640,11 @@
           "isAccredited": {
             "type": "boolean",
             "description": "Аккредитованный ли инструктор"
+          },
+          "lessonsGapInMinutes": {
+            "type": "integer",
+            "description": "Перерыв между занятиями в минутах",
+            "format": "int32"
           }
         }
       },
@@ -2341,6 +2693,11 @@
           "isAccredited": {
             "type": "boolean",
             "description": "Аккредитованный ли инструктор"
+          },
+          "lessonsGapInMinutes": {
+            "type": "integer",
+            "description": "Перерыв между занятиями в минутах",
+            "format": "int32"
           }
         }
       },
@@ -2389,6 +2746,11 @@
           "isAccredited": {
             "type": "boolean",
             "description": "Аккредитованный ли инструктор"
+          },
+          "lessonsGapInMinutes": {
+            "type": "integer",
+            "description": "Перерыв между занятиями в минутах",
+            "format": "int32"
           }
         },
         "nullable": true
@@ -2409,6 +2771,27 @@
               "$ref": "#/components/schemas/LessonApiModel"
             },
             "description": "Найденные занятия"
+          }
+        }
+      },
+      "InstructorUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isAccredited": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "sportsIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
           }
         }
       },
@@ -2791,6 +3174,27 @@
         "description": "Взрослый/детский тариф",
         "nullable": true
       },
+      "OrderAddClientRequest": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "description": "Id заказа",
+            "format": "int32"
+          },
+          "clientsNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Имена остальных клиентов",
+            "nullable": true
+          },
+          "createClient": {
+            "$ref": "#/components/schemas/ClientOrderCreateApiModel"
+          }
+        }
+      },
       "OrderCreateRequest": {
         "type": "object",
         "properties": {
@@ -2816,6 +3220,23 @@
               "$ref": "#/components/schemas/LessonCreateApiModel"
             },
             "description": "Занятия"
+          }
+        }
+      },
+      "OrderPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "instructions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstructionPreviewApiModel"
+            },
+            "description": "Инструктажи"
+          },
+          "price": {
+            "type": "integer",
+            "description": "Цена заказа",
+            "format": "int32"
           }
         }
       },
@@ -3568,7 +3989,8 @@
           },
           "email": {
             "type": "string",
-            "description": "Почта"
+            "description": "Почта",
+            "nullable": true
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -3723,6 +4145,9 @@
     },
     {
       "name": "Users"
+    },
+    {
+      "name": "Test"
     }
   ]
 }

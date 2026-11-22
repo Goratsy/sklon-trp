@@ -69,7 +69,12 @@ export const useInstructorSchedule = ({
 
     const result = data.items
       .map((item) => mapDayScheduleToGridDay(item, timeLabels15min, new Date()))
-      .filter((day): day is ScheduleDay => day !== null);
+      .filter((day): day is ScheduleDay => day !== null)
+      .toSorted((a, b) => {
+        const dateA = new Date(a.id).getTime();
+        const dateB = new Date(b.id).getTime();
+        return dateA - dateB;
+      });
 
     return result;
   }, [data]);

@@ -134,10 +134,8 @@ export const api = {
       approve: withClient(sdk.postApiAuthPhoneApprovalsApprove),
       create: withClient(sdk.postApiAuthPhoneApprovalsCreate),
     },
-
     refresh: withOptionalClient(sdk.postApiAuthRefresh),
     register: withClient(sdk.postApiAuthRegister),
-
     registerClient: withClient(sdk.postApiAuthRegisterClient),
   },
 
@@ -155,14 +153,17 @@ export const api = {
   },
 
   lessons: {
-    cancelPending: withClient(sdk.putApiLessonsCancelPending),
+    cancelPendingById: withClient(sdk.putApiLessonsByIdCancelPending),
+    deleteById: withClient(sdk.deleteApiLessonsById),
     getFuture: withOptionalClient(sdk.getApiLessonsFuture),
     getHistory: withOptionalClient(sdk.getApiLessonsHistory),
     getPending: withOptionalClient(sdk.getApiLessonsPending),
   },
 
   orders: {
+    addClient: withClient(sdk.postApiOrdersAddClient),
     create: withClient(sdk.postApiOrders),
+    createPreview: withClient(sdk.postApiOrdersPreview),
     getById: withClient(sdk.getApiOrdersById),
   },
 
@@ -202,12 +203,16 @@ export const api = {
     apply: withClient(sdk.postApiTemplatesApply),
     check: withClient(sdk.getApiTemplatesCheck),
     create: withClient(sdk.postApiTemplates),
-
     deleteById: withClient(sdk.deleteApiTemplatesById),
     getInstructorById: withClient(sdk.getApiTemplatesInstructorById),
-
     getSchoolById: withClient(sdk.getApiTemplatesSchoolById),
     update: withClient(sdk.putApiTemplates),
+  },
+
+  // НОВЫЙ РАЗДЕЛ: Test endpoints (только для админов/тестирования)
+  test: {
+    createAdmin: withClient(sdk.postApiTestAdmin),
+    updateInstructor: withClient(sdk.putApiTestInstructor),
   },
 
   users: {
