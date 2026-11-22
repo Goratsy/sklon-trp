@@ -7,6 +7,15 @@ export const parseDateFromISO = (v: string | null): Date | null => {
   return Number.isFinite(d.getTime()) ? d : null;
 };
 
+export const formatDateTimeToISO = (date: Date, time: string): string => {
+  const [hours, minutes] = time.split(':').map(Number);
+
+  const result = new Date(date);
+  result.setHours(hours, minutes, 0, 0);
+
+  return result.toISOString();
+};
+
 export const extractTimeValue = (date: Date | null): TimeValue | null => {
   if (!date) return null;
 
@@ -50,4 +59,25 @@ export const formatDateToFull = (date: Date | string): string => {
     month: '2-digit',
     year: 'numeric',
   });
+};
+
+/**
+ * Форматирует ISO даты в диапазон времени (пример): "8:00 – 10:30"
+ */
+export const formatTimeRangeFromISO = (startDateISO: string, endDateISO: string): string => {
+  const start = new Date(startDateISO);
+  const end = new Date(endDateISO);
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return '';
+  }
+
+  const format = (date: Date): string => {
+    const hours = date.getHours(); // без ведущего нуля
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+
+    return `${hours}:${minutes}`;
+  };
+
+  return `${format(start)} – ${format(end)}`;
 };

@@ -180,6 +180,7 @@ body {
   font-family: var(--font-ga), sans-serif;
 }
 
+/* убрать скролбар */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -187,6 +188,17 @@ body {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* убрать лишние стрелки для текстого поля */
+.no-arrows::-webkit-inner-spin-button,
+.no-arrows::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-arrows {
+  -moz-appearance: textfield; /* Firefox */
 }
 
 /* Кастомный класс для отступа сверху */

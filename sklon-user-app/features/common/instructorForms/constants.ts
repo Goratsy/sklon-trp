@@ -1,4 +1,4 @@
-import { SearchFormData } from './types';
+import { ExtensiveSearchFormData, SearchFormData } from './types';
 
 // Время начала открытия курортов и окончания (примерное время)
 export const TIME = [
@@ -27,6 +27,24 @@ export const DEFAULT_SEARCH_FORM_DATA: SearchFormData = {
     startTime: null,
   },
   instructor: null,
+  resort: 'Архыз',
+  sport: null,
+  students: {
+    adults: 0,
+    children: 0,
+    type: 'none',
+  },
+};
+
+export const DEFAULT_EXTENSIVE_SEARCH_FORM_DATA: ExtensiveSearchFormData = {
+  bookingNumber: null,
+  dateData: {
+    date: new Date(),
+    endTime: null,
+    startTime: null,
+  },
+  fullNameInstructor: null,
+  fullNameStudent: null,
   resort: 'Архыз',
   sport: null,
   students: {

@@ -13,14 +13,14 @@ export function useResortNameToId(resortName: string): number | null {
   return null;
 }
 
-export function useSportNameToId(sportName: string): number | null {
+export function useSportNameToId(): (sportName: string) => number {
   const appStorage = useAppStorage();
 
-  for (const sport of appStorage.state.sports || []) {
-    if (sport.name === sportName) {
-      return sport.id ?? null;
+  return (sportName: string) => {
+    for (const sport of appStorage.state.sports ?? []) {
+      if (sport.name === sportName) return sport.id ?? 0;
     }
-  }
 
-  return null;
+    return 0;
+  };
 }

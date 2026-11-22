@@ -9,16 +9,28 @@ type DrawerDateData = {
   duration: number | null;
 };
 
+type Students = {
+  type: 'adults' | 'children' | 'none';
+  adults: number;
+  children: number;
+};
+
 export type SearchFormData = {
   instructor: string | null;
   dateData: DrawerDateData;
   resort: string;
   sport: string | null;
-  students: {
-    type: 'adults' | 'children' | 'none';
-    adults: number;
-    children: number;
-  };
+  students: Students;
+};
+
+export type ExtensiveSearchFormData = {
+  dateData: Omit<DrawerDateData, 'duration'>;
+  bookingNumber: number | null;
+  fullNameInstructor: string | null;
+  fullNameStudent: string | null;
+  resort: SearchFormData['resort'] | null;
+  sport: SearchFormData['sport'] | null;
+  students: SearchFormData['students'];
 };
 
 export type MapToCardArg = {

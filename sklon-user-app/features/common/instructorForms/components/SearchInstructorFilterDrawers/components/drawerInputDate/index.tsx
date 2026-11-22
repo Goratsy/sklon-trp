@@ -1,11 +1,11 @@
 'use client';
 
 import { CalendarDays } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { DURATIONS, TIME } from '@/features/common/instructorForms/constants';
-import { TimeValue } from '@/features/common/instructorForms/types';
+import { SearchFormData, TimeValue } from '@/features/common/instructorForms/types';
 import {
   Button,
   Calendar,
@@ -18,22 +18,22 @@ import {
   DrawerTitle,
   DrawerTrigger,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Typography,
 } from '@/shared/ui';
 
-type DrawerDateData = {
-  date: Date | null;
-  startTime: TimeValue | null;
-  endTime: TimeValue | null;
-  duration: number | null;
+import { TimePicker } from './components/TimePicker';
+
+type DrawerInputDateProps = {
+  disabledInput: boolean;
+  isExtensiveForm?: boolean;
 };
 
-export const DrawerInputDate = ({ disabledInput }: { disabledInput: boolean }) => {
+type DrawerDateData = SearchFormData['dateData'];
+
+export const DrawerInputDate: FC<DrawerInputDateProps> = ({
+  disabledInput,
+  isExtensiveForm = true,
+}) => {
   const { setValue, watch } = useFormContext<{
     dateData?: DrawerDateData;
   }>();
@@ -103,9 +103,6 @@ export const DrawerInputDate = ({ disabledInput }: { disabledInput: boolean }) =
     }
   };
 
-  const startIndex = localStartTime ? TIME.indexOf(localStartTime) : -1;
-  const endIndex = localEndTime ? TIME.indexOf(localEndTime) : -1;
-
   return (
     <Drawer
       onOpenChange={(open) => {
@@ -163,78 +160,42 @@ export const DrawerInputDate = ({ disabledInput }: { disabledInput: boolean }) =
           />
 
           {/* Выбор времени */}
-          <div>
-            <Typography className="mb-4 mt-3 text-center" color="grey" variant="p" weight="light">
-              В какой промежуток Вам будет удобно начать занятие?
-            </Typography>
+          <TimePicker
+            handleStartTimeChange={handleStartTimeChange}
+            isExtensiveForm={isExtensiveForm}
+            localEndTime={localEndTime}
+            localStartTime={localStartTime}
+            setLocalEndTime={setLocalEndTime}
+          />
 
-            <div className="flex justify-center items-center gap-[9px]">
-              <Typography color="grey" variant="p">
-                с
-              </Typography>
-              <Select
-                onValueChange={(v) => handleStartTimeChange(v as TimeValue)}
-                value={localStartTime ?? ''}
+          {/* Выбор длительности если не обширная форма инструктора */}
+          {!isExtensiveForm && (
+            <div className="px-[66px]">
+              <Typography
+                className="mb-[15px] mt-4 text-center"
+                color="grey"
+                variant="p"
+                weight="light"
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Время" />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIME.map((t, i) => (
-                    <SelectItem disabled={endIndex !== -1 && i >= endIndex} key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Typography color="grey" variant="p">
-                до
+                Длительность занятия в часах
               </Typography>
-              <Select
-                onValueChange={(v) => setLocalEndTime(v as TimeValue)}
-                value={localEndTime ?? ''}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Время" />
-                </SelectTrigger>
-                <SelectContent>
-                  {TIME.map((t, i) => (
-                    <SelectItem disabled={startIndex !== -1 && i <= startIndex} key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
 
-          {/* Выбор длительности */}
-          <div className="px-[66px]">
-            <Typography
-              className="mb-[15px] mt-4 text-center"
-              color="grey"
-              variant="p"
-              weight="light"
-            >
-              Длительность занятия в часах
-            </Typography>
-
-            <div className="grid grid-cols-3 gap-2.5">
-              {DURATIONS.map((value) => (
-                <Button
-                  className={`${value === localDuration ? 'bg-button-tertiary text-white' : 'bg-white text-secondary-foreground shadow-sm'}`}
-                  key={value}
-                  onClick={() => setLocalDuration(value)}
-                  size="md"
-                  type="button"
-                  variant="custom"
-                >
-                  {value}
-                </Button>
-              ))}
+              <div className="grid grid-cols-3 gap-2.5">
+                {DURATIONS.map((value) => (
+                  <Button
+                    className={`${value === localDuration ? 'bg-button-tertiary text-white' : 'bg-white text-secondary-foreground shadow-sm'}`}
+                    key={value}
+                    onClick={() => setLocalDuration(value)}
+                    size="md"
+                    type="button"
+                    variant="custom"
+                  >
+                    {value}
+                  </Button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </DrawerLayout>
       </DrawerContent>
     </Drawer>

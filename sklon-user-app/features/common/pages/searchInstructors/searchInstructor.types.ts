@@ -1,3 +1,4 @@
+// todo: убрать slotend & slotStart -- нигде не используется
 export type InstructorFilterMappedResponse = {
   description: string;
   instructorId: number;

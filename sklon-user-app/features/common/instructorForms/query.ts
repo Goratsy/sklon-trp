@@ -1,6 +1,15 @@
+import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
+import { GetApiSchoolsInstructorsData } from '@/shared/api';
+
 import { TIME } from './constants';
 import { SearchFormData } from './types';
-import { extractTimeValue, parseDateFromISO, parseNumber, parseStudentsType } from './utils';
+import {
+  extractTimeValue,
+  formatDateTimeToISO,
+  parseDateFromISO,
+  parseNumber,
+  parseStudentsType,
+} from './utils';
 
 type BuildSearchQueryOptions = {
   omitEmpty?: boolean;
@@ -66,7 +75,6 @@ export const buildSearchQuery = (
 /**
  * Для обработки query запроса. Парсинг query запроса
  */
-
 export const parseSearchParamsToForm = (params: URLSearchParams): Partial<SearchFormData> => {
   const instructor = params.get('instructor');
 
@@ -111,4 +119,109 @@ export const parseSearchParamsToForm = (params: URLSearchParams): Partial<Search
 
 export const normalizeSearchQuery = (v: string | null | undefined): string => {
   return v?.trim() ?? '';
+};
+
+/**
+ * Билдинг квери для обширного поиска
+ */
+
+type SchoolsInstructorsData = Omit<
+  GetApiSchoolsInstructorsData['query'],
+  'LessonsPageNumber' | 'LessonsPageSize'
+>;
+
+export const mapExtensiveFormToQuery = (
+  data: ExtensiveSearchFormData,
+  sportNameParser: (sport: string) => number,
+): SchoolsInstructorsData => {
+  const { bookingNumber, dateData, fullNameInstructor, fullNameStudent, sport, students } = data;
+
+  const query: SchoolsInstructorsData = {};
+
+  if (fullNameInstructor) {
+    query.InstructorQuery = fullNameInstructor;
+  }
+
+  if (fullNameStudent) {
+    query.ClientQuery = fullNameStudent;
+  }
+
+  if (bookingNumber) {
+    query.OrderId = bookingNumber;
+  }
+
+  if (dateData.date && dateData.startTime) {
+    query.StartDate = formatDateTimeToISO(dateData.date, dateData.startTime);
+  }
+
+  if (dateData.date && dateData.endTime) {
+    query.EndDate = formatDateTimeToISO(dateData.date, dateData.endTime);
+  }
+
+  const clientsCount = students.adults + students.children;
+  if (clientsCount > 0) {
+    query.ClientsCount = clientsCount;
+  }
+
+  if (sport) {
+    query.SportId = sportNameParser(sport);
+  }
+
+  return query;
+};
+
+/**
+ * Парс квери для обширного поиска
+ */
+
+export const parseInstructorsQueryFromSearchParams = (
+  searchParams: URLSearchParams,
+): SchoolsInstructorsData => {
+  const query: SchoolsInstructorsData = {};
+
+  const instructorQuery = searchParams.get('InstructorQuery');
+  if (instructorQuery) {
+    query.InstructorQuery = instructorQuery;
+  }
+
+  const clientQuery = searchParams.get('ClientQuery');
+  if (clientQuery) {
+    query.ClientQuery = clientQuery;
+  }
+
+  const orderId = searchParams.get('OrderId');
+  if (orderId) {
+    const parsed = Number(orderId);
+    if (!Number.isNaN(parsed)) {
+      query.OrderId = parsed;
+    }
+  }
+
+  const startDate = searchParams.get('StartDate');
+  if (startDate) {
+    query.StartDate = startDate;
+  }
+
+  const endDate = searchParams.get('EndDate');
+  if (endDate) {
+    query.EndDate = endDate;
+  }
+
+  const clientsCount = searchParams.get('ClientsCount');
+  if (clientsCount) {
+    const parsed = Number(clientsCount);
+    if (!Number.isNaN(parsed)) {
+      query.ClientsCount = parsed;
+    }
+  }
+
+  const sportId = searchParams.get('SportId');
+  if (sportId) {
+    const parsed = Number(sportId);
+    if (!Number.isNaN(parsed)) {
+      query.SportId = parsed;
+    }
+  }
+
+  return query;
 };

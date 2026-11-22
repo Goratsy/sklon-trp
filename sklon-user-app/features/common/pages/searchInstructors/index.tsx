@@ -17,7 +17,7 @@ import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 import type { InstructorFilterMappedResponse } from './searchInstructor.types';
 
 import { buildUserPhotoUrl } from '../../common.utils';
-import { DrawerCard } from './components/drawerCard';
+import { DrawerInstructorProfileCard } from '../../instructor/components/DrawerInstructorProfileCard';
 import { DrawerFilter } from './components/drawerFilter';
 import { formatDateToDisplay, TWO_WEEK_DATES } from './searchInstructor.helpers';
 import { useInstructorsByFilter } from './searchInstructor.hooks';
@@ -147,7 +147,7 @@ export const SearchInstructors = () => {
         <div className="flex flex-col gap-[15px] px-5">
           {shouldShowDrawerCards &&
             instructors.map((item) => (
-              <DrawerCard data={item} key={String(item.instructorId)} query={qs} />
+              <DrawerInstructorProfileCard data={item} key={String(item.instructorId)} query={qs} />
             ))}
 
           {isLoading && <SpinnerLogo className="size-16 mx-auto" />}

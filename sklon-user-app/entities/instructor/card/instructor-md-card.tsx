@@ -11,7 +11,6 @@ type DivAttributes = HTMLAttributes<HTMLDivElement>;
 export type InstructorMdCardData = {
   name: string;
   sports: string[];
-  category: string;
   rating: number;
   description: string;
   numberReviews: number;

@@ -11,6 +11,7 @@ import {
 
 type FiltersDrawersProps = {
   disableFilters: boolean;
+  shouldDisplayDuration?: boolean;
 };
 
 /**
@@ -18,14 +19,17 @@ type FiltersDrawersProps = {
  * используется в форме поиска инструкторов на главной странице клиента (/client, /admin)
  * и на странице поиска инструкторов (/client/search/instructors, /admin/search/instructors)
  **/
-export const SearchInstructorFilterDrawers = ({ disableFilters }: FiltersDrawersProps) => {
+export const SearchInstructorFilterDrawers = ({
+  disableFilters,
+  shouldDisplayDuration = true,
+}: FiltersDrawersProps) => {
   const {
     state: { resorts, sports },
   } = useAppStorage();
 
   return (
     <div className="flex flex-col gap-2.5">
-      <DrawerInputDate disabledInput={disableFilters} />
+      <DrawerInputDate disabledInput={disableFilters} isExtensiveForm={!shouldDisplayDuration} />
       <DrawerInputResort disabledInput={disableFilters} resorts={resorts ?? []} />
       <div className="flex gap-2.5">
         <div className="flex-1">
