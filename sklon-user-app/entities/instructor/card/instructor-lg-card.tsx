@@ -5,7 +5,6 @@ import { Clock } from 'lucide-react';
 import { MapPin } from 'lucide-react';
 import { forwardRef, HTMLAttributes } from 'react';
 
-import { formatInstructorExperience } from '@/features/common/instructor/helpers';
 import CheckMark from '@/public/reactSVG/CheckMark';
 import Star from '@/public/reactSVG/Star';
 import { cn } from '@/shared/lib/utils';
@@ -15,9 +14,9 @@ type DivAttributes = HTMLAttributes<HTMLDivElement>;
 
 export type InstructorLgCardData = {
   name: string;
-  sports: string[];
+  amountStudents: number;
+  sport: string;
   rating: number;
-  experienceInMonths: number;
   resort: string;
   numberReviews: number;
   date: string;
@@ -25,6 +24,7 @@ export type InstructorLgCardData = {
   location: string;
   studentName?: string;
   imageUrl: string;
+  tariff: string;
   action?: () => void;
 };
 
@@ -34,17 +34,18 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
   (
     {
       action,
+      amountStudents,
       className,
       date,
-      experienceInMonths,
       imageUrl,
       location,
       name,
       numberReviews,
       rating,
       resort,
-      sports,
+      sport,
       studentName,
+      tariff,
       time,
       ...props
     },
@@ -86,18 +87,16 @@ export const InstructorLgCard = forwardRef<HTMLDivElement, InstructorLgCardProps
               <div className="leading-none mt-1">
                 {/* TODO: добавить категории и остальные параметры при необходимости. Нормально переносить интерпункты */}
                 <Typography color="secondary" variant="span" weight="light">
-                  {sports?.at(0) || 'Нет данных'}
-
-                  {sports?.at(1) && (
-                    <span>
-                      <Typography color="greyDark" variant="interpunct" />
-                      {sports?.at(1)}
-                    </span>
-                  )}
+                  {sport || 'Нет данных'}
 
                   <span>
                     <Typography color="greyDark" variant="interpunct" />
-                    {formatInstructorExperience(experienceInMonths) || 'Нет данных'}
+                    {amountStudents > 1 ? `${amountStudents} Ученика` : '1 Ученик'}
+                  </span>
+
+                  <span>
+                    <Typography color="greyDark" variant="interpunct" />
+                    {tariff}
                   </span>
                 </Typography>
               </div>

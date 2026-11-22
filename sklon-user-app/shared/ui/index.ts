@@ -37,5 +37,6 @@ export {
   SelectScrollUpButton,
   SelectScrollDownButton,
 } from './select/select';
+export { Timer } from './timer/timer';
 export { Toggle } from './toggle/toggle';
 export { Typography } from './typography/typography';

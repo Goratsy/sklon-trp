@@ -1,13 +1,14 @@
+// components/DrawerLessonCards.tsx
 'use client';
 
 import Image from 'next/image';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useState } from 'react';
 
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
 import { LessonResponse } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
 import {
-  // Accordion,
+  Accordion,
   Button,
   Drawer,
   DrawerContent,
@@ -16,12 +17,13 @@ import {
   DrawerLayout,
   DrawerTitle,
   DrawerTrigger,
+  Timer,
   Typography,
 } from '@/shared/ui';
 
 import { getLessonStatusLabel } from './helpers';
-
-// import { formatLessonsForAccordion } from './mockDataFormatter';
+import { formatOrderForAccordion } from './helpers';
+import { useGetOrderById } from './hooks';
 
 type DrawerCardProps = {
   children: ReactNode;
@@ -29,10 +31,18 @@ type DrawerCardProps = {
 };
 
 export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => {
-  // const accordionItems = formatLessonsForAccordion(mockLessons);
+  const [open, setOpen] = useState(false);
+  const { order } = useGetOrderById(lesson.orderId ?? 0, open);
+
+  // Используем хелпер для форматирования заказа
+  const accordionItems = formatOrderForAccordion(order);
+
+  // Получаем дату создания (можно использовать createdDate из заказа или урока)
+  // Если в уроке нет createdDate, используем текущее время минус 1 минута для демо
+  const createdDate = lesson.createdDate || new Date().toISOString();
 
   return (
-    <Drawer>
+    <Drawer onOpenChange={setOpen} open={open}>
       <DrawerTrigger
         asChild
         className="cursor-pointer duration-200 ease-in-out hover:opacity-90 active:opacity-60"
@@ -46,34 +56,55 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
           contentClassName="w-full px-[25px] py-0 -translate-y-10"
           footer={
             <DrawerFooter>
+              {/* ... существующая логика кнопок ... */}
               {lesson.status === 'Closed' && (
                 <>
                   <Button variant="confirm">Повторить заказ</Button>
-                  <div className="flex gap-2.5">
-                    <Button
-                      className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
-                      size="custom"
-                      variant="custom"
-                    >
-                      Поддержка
-                    </Button>
-                    <Button
-                      className="w-full h-9 text-white bg-primary text-sm font-medium"
-                      size="custom"
-                      variant="custom"
-                    >
-                      Оценить занятие
-                    </Button>
-                  </div>
+                  <Button
+                    className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
+                    disabled
+                    size="custom"
+                    variant="custom"
+                  >
+                    Поддержка
+                  </Button>
+                </>
+              )}
+
+              {lesson.status === 'WaitingForRating' && (
+                <>
+                  <Button variant="confirm">Оценить занятие</Button>
+                  <Button
+                    className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
+                    disabled
+                    size="custom"
+                    variant="custom"
+                  >
+                    Поддержка
+                  </Button>
                 </>
               )}
 
               {lesson.status === 'Started' && (
                 <>
                   <Button variant="confirm">Открыть чат с инструктором</Button>
+                  <Button
+                    className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
+                    disabled
+                    size="custom"
+                    variant="custom"
+                  >
+                    Поддержка
+                  </Button>
+                </>
+              )}
+
+              {lesson.status === 'WaitingForStart' && (
+                <>
                   <div className="flex gap-2.5">
                     <Button
                       className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
+                      disabled
                       size="custom"
                       variant="custom"
                     >
@@ -84,22 +115,9 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
                       size="custom"
                       variant="custom"
                     >
-                      Отменить занятие
+                      Отменить заказ
                     </Button>
                   </div>
-                </>
-              )}
-
-              {(lesson.status === 'Canceled' || lesson.status === 'WaitingForRating') && (
-                <>
-                  <Button variant="confirm">Повторить заказ</Button>
-                  <Button
-                    className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
-                    size="custom"
-                    variant="custom"
-                  >
-                    Поддержка
-                  </Button>
                 </>
               )}
 
@@ -109,6 +127,7 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
                   <div className="flex gap-2.5">
                     <Button
                       className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
+                      disabled
                       size="custom"
                       variant="custom"
                     >
@@ -122,6 +141,19 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
                       Отменить
                     </Button>
                   </div>
+                </>
+              )}
+
+              {lesson.status === 'Canceled' && (
+                <>
+                  <Button variant="confirm">Повторить заказ</Button>
+                  <Button
+                    className="w-full h-9 text-primary bg-white shadow-xl text-sm font-medium"
+                    size="custom"
+                    variant="custom"
+                  >
+                    Поддержка
+                  </Button>
                 </>
               )}
             </DrawerFooter>
@@ -146,36 +178,59 @@ export const DrawerLessonCards: FC<DrawerCardProps> = ({ children, lesson }) => 
               </Typography>
 
               <Typography className="leading-none" variant="p" weight="light">
-                Тариф: {(lesson.tariff?.clients?.length ?? 0) > 1 ? 'Групповой' : 'Одиночный'}
+                Тариф: {lesson.tariff?.clients}
               </Typography>
 
               <Typography className="leading-none" variant="p" weight="light">
                 Количество учеников: {lesson.tariff?.clients?.length}
               </Typography>
 
-              <Typography
-                className={cn(
-                  'leading-none',
-                  // 'text-destructive'
+              {/* Обновленный блок статуса с таймером */}
+              <div className="flex gap-1">
+                <Typography
+                  className={cn(
+                    'leading-none',
+                    lesson.status === 'Canceled' ? 'text-destructive' : '',
+                    lesson.status === 'Created' ? 'text-destructive' : '',
+                  )}
+                  variant="p"
+                  weight="light"
+                >
+                  Статус: {lesson.status && getLessonStatusLabel(lesson.status)}
+                </Typography>
+
+                {/* Таймер оплаты только для статуса Created */}
+                {lesson.status === 'Created' && (
+                  <Timer
+                    createdAt={createdDate}
+                    onTimerExpired={() => {
+                      // Можно обновить статус урока или показать уведомление
+                      console.log('Время на оплату истекло');
+                    }}
+                    paymentTimeMinutes={15}
+                  />
                 )}
-                variant="p"
-                weight="light"
-              >
-                Статус: {lesson.status && getLessonStatusLabel(lesson.status)}
-              </Typography>
+              </div>
 
               <Typography className="leading-none" variant="p" weight="light">
                 Занятия:
               </Typography>
-              {/* todo */}
-              {/* <div className="pb-2">
-                <Accordion
-                  accordionItems={accordionItems}
-                  collapsible
-                  type="single"
-                  variant="asCard"
-                />
-              </div> */}
+
+              {/* Используем сформатированные accordion items */}
+              <div className="pb-2">
+                {accordionItems.length > 0 ? (
+                  <Accordion
+                    accordionItems={accordionItems}
+                    collapsible
+                    type="single"
+                    variant="asCard"
+                  />
+                ) : (
+                  <Typography color="secondary" variant="p" weight="light">
+                    Нет информации о занятиях
+                  </Typography>
+                )}
+              </div>
             </div>
           </div>
         </DrawerLayout>
