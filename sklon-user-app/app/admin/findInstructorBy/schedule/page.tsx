@@ -1,58 +1,36 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
 import { InstructorSchedule } from '@/features/admin/findInstructorBy/schedule';
+import { getAdminCurrentInstructorId, setAdminCurrentInstructorId } from '@/features/common/assignOrder';
 import { ProtectedRoute, useIsClosedInstructor } from '@/shared/store/auth';
 
-/**
- * Компонент для обработки параметров запроса и определения типа инструктора
- */
+/** Страница назначения заказа: id из query (?instructorId=) или storage, данные расписания с бэка. */
 function InstructorScheduleContent() {
-  const isDevMode = process.env.NODE_ENV === 'development';
   const searchParams = useSearchParams();
-
-  // Всегда вызываем хук, чтобы соблюдать правила хуков
   const isClosedInstructor = useIsClosedInstructor();
 
-  // Для тестирования можно использовать query параметр: ?type=closed или ?type=open
-  // В продакшене тип определяется из данных пользователя
+  const fromQuery = searchParams.get('instructorId');
+  const n = fromQuery != null ? Number(fromQuery) : Number.NaN;
+  const validFromQuery = !Number.isNaN(n) && n > 0 ? n : undefined;
+  const [instructorId, setInstructorId] = useState<number | undefined>(validFromQuery);
+
+  useEffect(() => {
+    const id = validFromQuery ?? getAdminCurrentInstructorId() ?? undefined;
+    if (id != null && id > 0) {
+      setAdminCurrentInstructorId(id);
+      queueMicrotask(() => setInstructorId(id));
+    }
+  }, [validFromQuery]);
+
   const typeParam = searchParams.get('type');
-  let instructorType: 'open' | 'closed' = 'open';
+  const instructorType = typeParam === 'closed' ? 'closed' : process.env.NODE_ENV === 'development' ? 'open' : isClosedInstructor ? 'closed' : 'open';
 
-  if (typeParam) {
-    // Query параметр имеет приоритет для тестирования
-    instructorType = typeParam === 'closed' ? 'closed' : 'open';
-  } else if (!isDevMode) {
-    // Определяем тип из данных пользователя только в продакшене
-    instructorType = isClosedInstructor ? 'closed' : 'open';
-  }
-
-  const instructorIdParam = searchParams.get('instructorId');
-  const instructorId =
-    instructorIdParam != null ? Number.parseInt(instructorIdParam, 10) : undefined;
-  const instructorIdValid = instructorId != null && !Number.isNaN(instructorId)
-    ? instructorId
-    : undefined;
-
-  if (isDevMode) {
-    return (
-      <InstructorSchedule
-        instructorId={instructorIdValid}
-        instructorType={instructorType}
-      />
-    );
-  }
-
-  return (
-    <ProtectedRoute requiredRole={['Instructor']}>
-      <InstructorSchedule
-        instructorId={instructorIdValid}
-        instructorType={instructorType}
-      />
-    </ProtectedRoute>
-  );
+  const schedule = <InstructorSchedule instructorId={instructorId} instructorType={instructorType} />;
+  if (process.env.NODE_ENV === 'development') return schedule;
+  return <ProtectedRoute requiredRole={['Admin']}>{schedule}</ProtectedRoute>;
 }
 
 /**

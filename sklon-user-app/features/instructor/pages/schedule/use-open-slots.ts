@@ -1,9 +1,8 @@
 import { useCallback, useState } from 'react';
 
 import { instructorApi, scheduleApi } from '@/shared/network/instructor';
+import { useAppStorage } from '@/shared/store/app';
 import { useAuth } from '@/shared/store/auth';
-
-import { useResorts } from './use-resorts';
 
 interface Period {
   id: string;
@@ -98,7 +97,9 @@ export function useOpenSlots({
   periods,
 }: UseOpenSlotsOptions): UseOpenSlotsReturn {
   const { user } = useAuth();
-  const { firstResortId, isLoading: isLoadingResorts } = useResorts();
+  const { state: appStorage } = useAppStorage();
+  const firstResortId = appStorage.resorts?.[0]?.id;
+  const isLoadingResorts = appStorage.resorts === undefined;
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 

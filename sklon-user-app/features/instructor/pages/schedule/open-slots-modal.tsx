@@ -95,7 +95,7 @@ export function OpenSlotsModal({
   showInstructorSelect = false,
   timeLabels,
 }: OpenSlotsModalProps): React.JSX.Element | null {
-  const { user } = useAuth();
+  useAuth();
   
   /**
    * Проверяет, является ли дата прошедшей (раньше сегодня)

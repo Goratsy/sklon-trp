@@ -1,12 +1,13 @@
 'use client';
 
 import { SquarePen } from 'lucide-react';
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 
 import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 import { DURATIONS, MAX_STUDENTS, MIN_STUDENTS } from '@/features/common/instructorForms/constants';
 import { SearchFormData } from '@/features/common/instructorForms/types';
 import { InstructorMainInfoResponse } from '@/shared/api';
+import { useAppStorage } from '@/shared/store/app';
 import {
   Button,
   Drawer,
@@ -28,6 +29,12 @@ import {
 
 import { useDrawerEditState } from './hooks';
 
+/** Показывает время слота в локальном часовом поясе (HH:mm) */
+function formatSlotTimeLocal(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 type DrawerEditProps = {
   scheduleDays: ScheduleDay[];
   setScheduleDays: (days: ScheduleDay[]) => void;
@@ -46,6 +53,15 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
   setScheduleDays,
 }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const { state: appStorage } = useAppStorage();
+  // Виды спорта с бэка: показываем только те, что ведёт инструктор; value = id для отправки в заказе
+  const sportsForSelect = useMemo(() => {
+    const sports = appStorage.sports ?? [];
+    // eslint-disable-next-line unicorn/no-useless-collection-argument -- fallback for Set when sports is undefined
+    const instructorSportNames = new Set(instructorData?.sports ?? []);
+    return sports.filter((s) => s.name && instructorSportNames.has(s.name));
+  }, [appStorage.sports, instructorData?.sports]);
 
   const {
     apply,
@@ -113,14 +129,17 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
           <div className="flex justify-between items-center mb-3.5">
             <Typography variant="h3">Вид спорта</Typography>
 
-            <Select onValueChange={selectSport}>
+            <Select
+              onValueChange={selectSport}
+              value={state.sportId != null ? String(state.sportId) : undefined}
+            >
               <SelectTrigger className="shadow-sm">
                 <SelectValue placeholder="Выберите спорт" />
               </SelectTrigger>
               <SelectContent>
-                {instructorData?.sports?.map((sport) => (
-                  <SelectItem key={`${instructorData.id}-${sport}`} value={sport}>
-                    {sport}
+                {sportsForSelect.map((sport) => (
+                  <SelectItem key={sport.id} value={String(sport.id)}>
+                    {sport.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -162,7 +181,7 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
               <SelectContent>
                 {availableSlots.map((slot) => (
                   <SelectItem key={slot.id} value={slot.id}>
-                    {slot.start.split('T')[1].slice(0, 5)}
+                    {formatSlotTimeLocal(slot.start)}
                   </SelectItem>
                 ))}
               </SelectContent>

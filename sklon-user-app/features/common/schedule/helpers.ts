@@ -217,7 +217,8 @@ const createEmptyScheduleDays = (options: ScheduleOptions): ScheduleDay[] => {
     const month = currentDate.toLocaleDateString('ru-RU', { month: 'long' });
     const day = currentDate.getDate().toString();
 
-    // Создаем слоты для каждого времени
+    // Создаем слоты для каждого времени в локальном времени (как в mapDayScheduleToGridDay),
+    // чтобы выбранное пользователем время 13:30 не превращалось в 10:30 UTC в запросе
     const slots: ScheduleSlot[] = detailedTimeSlots.map((timeSlot) => {
       const [hours, minutes] = timeSlot.split(':').map(Number);
       const slotStart = new Date(currentDate);
@@ -227,10 +228,10 @@ const createEmptyScheduleDays = (options: ScheduleOptions): ScheduleDay[] => {
       slotEnd.setMinutes(slotEnd.getMinutes() + intervalMinutes);
 
       return {
-        end: slotEnd.toISOString(),
+        end: formatLocalIso(slotEnd),
         id: `${dateStr}_${timeSlot}`,
         span: 1,
-        start: slotStart.toISOString(),
+        start: formatLocalIso(slotStart),
         status: emptySlotStatus,
       };
     });

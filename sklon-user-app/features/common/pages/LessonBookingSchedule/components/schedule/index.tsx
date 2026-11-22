@@ -37,7 +37,7 @@ export const Schedule: FC<ScheduleProps> = ({
     const firstLesson = formValues.lessons[0];
     if (!firstLesson) return false;
 
-    // if (!firstLesson.sportId) return false;
+    if (!firstLesson.sportId) return false;
     if (!firstLesson.age) return false;
     if (!firstLesson.clientsCount || firstLesson.clientsCount <= 0) return false;
     if (!firstLesson.startDate) return false;

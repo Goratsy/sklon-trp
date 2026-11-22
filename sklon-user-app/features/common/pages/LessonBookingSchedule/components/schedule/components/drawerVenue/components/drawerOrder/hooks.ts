@@ -68,37 +68,52 @@ export const useCreateOrder = (): UseCreateOrderResult => {
   const [error, setError] = useState<Error | null>(null);
 
   const createOrder = useCallback(async (formData: Partial<OrderDraftFormValues>) => {
+    const firstLesson = formData.lessons?.[0];
     if (
       !formData.instructorId ||
+      !formData.resortId ||
       !formData.lessons?.length ||
-      // !formData.lessons[0].sportId ||
-      !formData.lessons[0].age ||
-      !formData.lessons[0].clientsCount ||
-      !formData.lessons[0].startDate ||
-      !formData.lessons[0].endDate
+      !firstLesson?.sportId ||
+      !firstLesson?.age ||
+      !firstLesson?.clientsCount ||
+      !firstLesson?.startDate ||
+      !firstLesson?.endDate
     ) {
-      throw new Error('Order form data is incomplete');
+      throw new Error('Order form data is incomplete (check sport, resort, lesson dates)');
     }
 
     try {
       setIsLoading(true);
       setError(null);
 
-      const response = await api.orders.create({
-        body: {
-          instructorId: formData.instructorId,
-          lessons: formData.lessons.map((lesson) => ({
-            age: lesson.age!,
-            clientsCount: lesson.clientsCount!,
-            clientsNames: lesson.clientsNames ?? [],
-            endDate: lesson.endDate!,
-            sportId: lesson.sportId!,
-            startDate: lesson.startDate!,
-          })),
-          meetingPlaceId: formData.meetingPlaceId,
-          resortId: formData.resortId,
-        },
-      });
+      // Всегда отправляем время в локальном часовом поясе пользователя в формате "2026-02-14T13:30"
+      // (источник мог прийти в UTC — тогда 10:30Z = 13:30 МСК, парсим Date и форматируем локально)
+      const toApiDateTime = (iso: string): string => {
+        const d = new Date(iso);
+        const y = d.getFullYear();
+        const M = String(d.getMonth() + 1).padStart(2, '0');
+        const D = String(d.getDate()).padStart(2, '0');
+        const h = String(d.getHours()).padStart(2, '0');
+        const m = String(d.getMinutes()).padStart(2, '0');
+        return `${y}-${M}-${D}T${h}:${m}`;
+      };
+
+      // Тело строго как в Swagger: только instructorId, resortId, lessons (без meetingPlaceId, без clientsNames)
+      const lessons = formData.lessons!.map((lesson) => ({
+        age: lesson.age!,
+        clientsCount: lesson.clientsCount!,
+        endDate: toApiDateTime(lesson.endDate!),
+        sportId: lesson.sportId!,
+        startDate: toApiDateTime(lesson.startDate!),
+      }));
+
+      const body: Record<string, unknown> = {
+        instructorId: formData.instructorId,
+        lessons,
+        resortId: formData.resortId,
+      };
+
+      const response = await api.orders.create({ body });
 
       setStatus(response.response.status);
     } catch (error_) {

@@ -18,17 +18,12 @@ type LocalState = {
   studentCount: number;
 };
 
-const addHoursToLocalIso = (iso: string, hours: number): string => {
-  // iso: YYYY-MM-DDTHH:mm:ss
-  const [datePart, timePart] = iso.split('T');
-  const [h, m, s = '00'] = timePart.split(':').map(Number);
+const pad = (n: number) => String(n).padStart(2, '0');
 
-  const totalMinutes = h * 60 + m + hours * 60;
-
-  const newH = Math.floor(totalMinutes / 60) % 24;
-  const newM = totalMinutes % 60;
-
-  return `${datePart}T${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+/** Переводит любую ISO-строку (в т.ч. UTC с Z) в локальное время "YYYY-MM-DDTHH:mm:ss" */
+const toLocalIso = (iso: string): string => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 };
 
 const updateFormState = (
@@ -40,13 +35,15 @@ const updateFormState = (
   setValue('lessons.0.clientsCount', state.studentCount);
   setValue('lessons.0.age', state.studentType || undefined);
 
-  // Обновляем время занятия
+  // Обновляем время занятия всегда в локальном времени (слот может быть в UTC)
   if (selectedSlot) {
-    setValue('lessons.0.startDate', selectedSlot.start);
+    const startLocal = toLocalIso(selectedSlot.start);
+    setValue('lessons.0.startDate', startLocal);
 
     const duration = state.durationHours ?? 1;
-
-    setValue('lessons.0.endDate', addHoursToLocalIso(selectedSlot.start, duration));
+    const endDate = new Date(selectedSlot.start);
+    endDate.setTime(endDate.getTime() + duration * 60 * 60 * 1000);
+    setValue('lessons.0.endDate', toLocalIso(endDate.toISOString()));
   }
 
   // Обновляем курорт и вид спорта
@@ -224,11 +221,13 @@ export const useDrawerEditState = (
     updateFormState(newState, setValue, selectedSlot ?? null);
   };
 
-  const selectSport = (sportName: string) => {
-    const sportResponse = sports?.find((sport) => sport.name === sportName);
+  const selectSport = (value: string) => {
+    // value приходит как id спорта (строка) из селекта "виды спорта с бэка"
+    const id = Number(value);
+    const sportId = Number.isNaN(id) ? sports?.find((s) => s.name === value)?.id ?? null : id;
     const newState = {
       ...state,
-      sportId: sportResponse?.id ?? null,
+      sportId,
     };
 
     setState(newState);
