@@ -576,11 +576,19 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
       {isOpen && isEditMode && (
         <OpenSlotsModal
           days={days}
+          defaultInstructorId={instructorId}
           mode={slotsModalMode}
           onOpenChange={(open) => {
             setIsOpenSlotsModalOpen(open);
             if (!open) {
               setIsEditMode(false);
+            }
+          }}
+          onSlotsUpdated={() => {
+            // Перезагружаем расписание после обновления слотов
+            // useInstructorSchedule автоматически обновит данные при изменении зависимостей
+            if (hasInstructorId && instructorId) {
+              // Можно добавить принудительную перезагрузку через refetch если нужно
             }
           }}
           open={isOpenSlotsModalOpen}

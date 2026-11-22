@@ -19,6 +19,7 @@ export {
   DrawerDescription,
 } from './drawer/drawer';
 export { ErrorMessage } from './error-message';
+export { ErrorModal } from './error-modal/error-modal';
 export { Input } from './input/input';
 export { InstructorSelect } from './instructor-select/instructor-select';
 export { Label } from './label/label';
