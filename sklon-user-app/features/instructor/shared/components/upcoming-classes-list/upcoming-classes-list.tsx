@@ -20,6 +20,12 @@ export interface UpcomingClass {
   date: string;
   time: string;
   chatId?: number;
+  /** Номер заказа с бэка (для дровера) */
+  orderId?: number;
+  /** Статус занятия с бэка */
+  status?: string;
+  /** Длительность в часах (для отображения в дровере) */
+  durationHours?: number;
 }
 
 interface UpcomingClassesListProps extends React.HTMLAttributes<HTMLDivElement> {

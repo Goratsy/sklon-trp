@@ -11,9 +11,9 @@ export function InstructorHistory() {
     classes: upcomingClasses,
     error: upcomingError,
     isLoading: upcomingLoading,
-  } = useUpcomingClasses(true); // моковые данные
+  } = useUpcomingClasses();
   const { classes: pastClasses, error: pastError, isLoading: pastLoading } =
-    useHistoryClasses(true); // моковые данные
+    useHistoryClasses();
 
   // TODO: Раскомментировать когда будут реализованы чаты
   // const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);

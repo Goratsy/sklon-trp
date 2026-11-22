@@ -62,6 +62,18 @@ interface PastClassCardProps extends Omit<
    * Вид спорта
    */
   sport: string;
+  /**
+   * Длительность в часах (для дровера)
+   */
+  durationHours?: number;
+  /**
+   * Номер заказа с бэка (для дровера)
+   */
+  orderId?: number;
+  /**
+   * Статус занятия с бэка (для дровера)
+   */
+  status?: string;
 }
 
 /**
@@ -77,11 +89,14 @@ export const PastClassCard = React.forwardRef<HTMLDivElement, PastClassCardProps
       chatId: _chatId,
       className,
       date,
+      durationHours,
       id,
       isVerified = false,
       meetingPlace,
+      orderId,
       resort,
       sport,
+      status,
       studentName,
       studentPhotoUrl,
       studentsCount,
@@ -104,11 +119,14 @@ export const PastClassCard = React.forwardRef<HTMLDivElement, PastClassCardProps
     const classData: UpcomingClass = {
       chatId: _chatId,
       date,
+      durationHours,
       id,
       isVerified,
       meetingPlace,
+      orderId,
       resort,
       sport,
+      status,
       studentName,
       studentPhotoUrl,
       studentsCount,
@@ -138,6 +156,8 @@ export const PastClassCard = React.forwardRef<HTMLDivElement, PastClassCardProps
           classData={classData}
           onOpenChange={setIsModalOpen}
           open={isModalOpen}
+          orderNumber={orderId != null ? String(orderId) : undefined}
+          status={status}
           studentsCount={studentsCount}
           tariff={tariff}
         />
