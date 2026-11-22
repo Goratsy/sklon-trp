@@ -16,12 +16,44 @@ export type AccessTokenResponse = {
     expiresInMinutes: number;
 };
 
+export type AdminCreateRequest = {
+    /**
+     * Email
+     */
+    email?: string;
+    /**
+     * Пароль
+     */
+    password: string;
+    /**
+     * Имя
+     */
+    firstName: string;
+    /**
+     * Фамилия
+     */
+    lastName: string;
+    /**
+     * Школа администратора
+     */
+    schoolId: number;
+    /**
+     * Номер телефона
+     */
+    phoneNumber: string;
+};
+
 /**
  * Для какого возраста тариф
  */
 export type Age = 'GrownUp' | 'Child';
 
+/**
+ * Возраст занятия
+ */
 export type Age2 = 'GrownUp' | 'Child';
+
+export type Age3 = 'GrownUp' | 'Child';
 
 /**
  * Рейтинг
@@ -42,10 +74,6 @@ export type BusySlot = {
      * Забронирован ли текущим пользователем
      */
     isOccupiedByCurrent?: boolean;
-    /**
-     * Id слота
-     */
-    id?: string;
     /**
      * Начало слота
      */
@@ -68,6 +96,24 @@ export type ClientLoginRequest = {
 };
 
 /**
+ * Клиент для создания
+ */
+export type ClientOrderCreateApiModel = {
+    /**
+     * Имя
+     */
+    firstName: string;
+    /**
+     * Фамилия
+     */
+    lastName?: string | null;
+    /**
+     * Номер телефона
+     */
+    phoneNumber: string;
+} | null;
+
+/**
  * Количество клиентов в тарифе
  */
 export type Clients = 'Single' | 'Group';
@@ -83,6 +129,21 @@ export type DayHeatMapApiModel = {
     times?: Array<TimeHeatMapApiModel>;
 };
 
+export type DayScheduleApiModel = {
+    /**
+     * День
+     */
+    date?: string;
+    /**
+     * Ячейки открытого расписания
+     */
+    schedule?: Array<SlotWithResortApiModel>;
+    /**
+     * Забронированные слоты
+     */
+    busySlots?: Array<BusySlot>;
+};
+
 export type DayScheduleResponse = {
     /**
      * День
@@ -91,7 +152,7 @@ export type DayScheduleResponse = {
     /**
      * Ячейки открытого расписания
      */
-    schedule?: Array<ScheduleApiModel>;
+    schedule?: Array<SlotWithResortApiModel>;
     /**
      * Забронированные слоты
      */
@@ -121,7 +182,7 @@ export type ExcludedTariffInstructorEditRequest = {
     /**
      * Исключенные возраста
      */
-    ages?: Array<Age2> | null;
+    ages?: Array<Age3> | null;
     /**
      * Разрешены ли групповые занятия
      */
@@ -148,7 +209,7 @@ export type ExcludedTariffSchoolEditRequest = {
     /**
      * Исключенные возраста
      */
-    ages?: Array<Age2> | null;
+    ages?: Array<Age3> | null;
     /**
      * Разрешены ли групповые занятия
      */
@@ -204,10 +265,6 @@ export type InstructionApiModel = {
      * Количество других клиентов
      */
     clientsCount?: number;
-    /**
-     * Имена других клиентов
-     */
-    clientsNames?: Array<string>;
     resort?: ResortOrderApiModel2;
     /**
      * Тарифы инструктажа
@@ -223,6 +280,28 @@ export type InstructionApiModel = {
      * Причина отмены
      */
     cancelReason?: string | null;
+    /**
+     * Цена инструктажа
+     */
+    price?: number;
+};
+
+export type InstructionPreviewApiModel = {
+    /**
+     * Количество других клиентов
+     */
+    clientsCount?: number;
+    instructor?: UserSmallApiModel;
+    resort?: ResortOrderApiModel2;
+    /**
+     * Тарифы инструктажа
+     */
+    tariffs?: Array<TariffSmallApiModel2>;
+    /**
+     * Занятия
+     */
+    lessons?: Array<LessonSmallApiModel>;
+    sport?: SportApiModel;
     /**
      * Цена инструктажа
      */
@@ -294,6 +373,10 @@ export type InstructorMainInfoApiModel = {
      * Аккредитованный ли инструктор
      */
     isAccredited?: boolean;
+    /**
+     * Перерыв между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number;
 };
 
 export type InstructorMainInfoResponse = {
@@ -330,6 +413,10 @@ export type InstructorMainInfoResponse = {
      * Аккредитованный ли инструктор
      */
     isAccredited?: boolean;
+    /**
+     * Перерыв между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number;
 };
 
 export type InstructorMainInfoResponse2 = {
@@ -366,7 +453,22 @@ export type InstructorMainInfoResponse2 = {
      * Аккредитованный ли инструктор
      */
     isAccredited?: boolean;
+    /**
+     * Перерыв между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number;
 } | null;
+
+export type InstructorScheduleResponse = {
+    /**
+     * Id инструктора
+     */
+    instructorId?: number;
+    /**
+     * Расписание
+     */
+    schedule?: Array<DayScheduleApiModel>;
+};
 
 export type InstructorSchoolFilterResponse = {
     /**
@@ -379,8 +481,10 @@ export type InstructorSchoolFilterResponse = {
     lessons?: Array<LessonApiModel>;
 };
 
-export type ItemsRequestOfScheduleCreateRequest = {
-    items?: Array<ScheduleCreateRequest>;
+export type InstructorUpdateRequest = {
+    id?: number;
+    isAccredited?: boolean | null;
+    sportsIds?: Array<number> | null;
 };
 
 export type ItemsResponseOfDayScheduleResponse = {
@@ -389,6 +493,10 @@ export type ItemsResponseOfDayScheduleResponse = {
 
 export type ItemsResponseOfInstructorMainInfoResponse = {
     items: Array<InstructorMainInfoResponse>;
+};
+
+export type ItemsResponseOfInstructorScheduleResponse = {
+    items: Array<InstructorScheduleResponse>;
 };
 
 export type ItemsResponseOfLessonResponse = {
@@ -450,6 +558,10 @@ export type LessonApiModel = {
     tariff?: TariffSmallApiModel;
     resort?: ResortOrderApiModel;
     /**
+     * Количество клиентов
+     */
+    clientsCount?: number;
+    /**
      * Время начала
      */
     startDate?: string;
@@ -474,10 +586,6 @@ export type LessonCreateApiModel = {
      * Количество клиентов
      */
     clientsCount?: number;
-    /**
-     * Имена других клиентов
-     */
-    clientsNames?: Array<string> | null;
     /**
      * Начало слота
      */
@@ -505,6 +613,10 @@ export type LessonResponse = {
     sport?: SportApiModel;
     tariff?: TariffSmallApiModel;
     resort?: ResortOrderApiModel;
+    /**
+     * Количество клиентов
+     */
+    clientsCount?: number;
     /**
      * Время начала
      */
@@ -576,6 +688,14 @@ export type MeetingPlaceResponse = {
  */
 export type NullableOfAge = 'GrownUp' | 'Child' | null;
 
+export type OrderAddClientRequest = {
+    /**
+     * Id заказа
+     */
+    orderId?: number;
+    createClient?: ClientOrderCreateApiModel;
+};
+
 export type OrderCreateRequest = {
     /**
      * Id инструктора
@@ -593,6 +713,17 @@ export type OrderCreateRequest = {
      * Занятия
      */
     lessons?: Array<LessonCreateApiModel>;
+};
+
+export type OrderPreviewResponse = {
+    /**
+     * Инструктажи
+     */
+    instructions?: Array<InstructionPreviewApiModel>;
+    /**
+     * Цена заказа
+     */
+    price?: number;
 };
 
 export type OrderResponse = {
@@ -823,53 +954,19 @@ export type ResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel = {
  */
 export type Role = 'Client' | 'Instructor' | 'Admin' | 'Owner';
 
-export type ScheduleApiModel = {
-    /**
-     * Id слота
-     */
-    id?: string;
-    /**
-     * Начало слота
-     */
-    startDate?: string;
-    /**
-     * Окончание слота
-     */
-    endDate?: string;
-};
-
-export type ScheduleCreateRequest = {
-    /**
-     * Id курорта
-     */
-    resortId?: number;
+export type ScheduleUpdateRequest = {
     /**
      * Id инструктора
      */
-    instructorId?: number;
+    instructorsIds?: Array<number>;
     /**
-     * Время начала слота
+     * Слоты для открытия
      */
-    startDate?: string;
+    toOpen?: Array<SlotWithResortApiModel>;
     /**
-     * Время окончания слота
+     * Слоты для закрытия
      */
-    endDate?: string;
-};
-
-export type ScheduleUpdateRequest = {
-    /**
-     * Id слота расписания
-     */
-    id: string;
-    /**
-     * Время начала слота
-     */
-    startDate?: string;
-    /**
-     * Время окончания слота
-     */
-    endDate?: string;
+    toClose?: Array<SlotWithResortApiModel2>;
 };
 
 export type SchoolResponse = {
@@ -920,6 +1017,36 @@ export type SlotApiModel2 = {
      * Окончание слота
      */
     endDate?: string;
+};
+
+export type SlotWithResortApiModel = {
+    /**
+     * Начало слота
+     */
+    startDate?: string;
+    /**
+     * Окончание слота
+     */
+    endDate?: string;
+    /**
+     * Id курорта
+     */
+    resortId?: number;
+};
+
+export type SlotWithResortApiModel2 = {
+    /**
+     * Начало слота
+     */
+    startDate?: string;
+    /**
+     * Окончание слота
+     */
+    endDate?: string;
+    /**
+     * Id курорта
+     */
+    resortId?: number;
 };
 
 /**
@@ -982,6 +1109,7 @@ export type TariffSmallApiModel = {
      */
     id?: string;
     clients?: Clients;
+    age?: Age2;
 };
 
 export type TariffSmallApiModel2 = {
@@ -990,6 +1118,7 @@ export type TariffSmallApiModel2 = {
      */
     id?: string;
     clients?: Clients;
+    age?: Age2;
 };
 
 export type TemplateApplyRequest = {
@@ -1140,7 +1269,7 @@ export type UserResponse = {
     /**
      * Почта
      */
-    email?: string;
+    email?: string | null;
     role?: Role;
     /**
      * Имя
@@ -1668,16 +1797,16 @@ export type GetApiLessonsPendingResponses = {
 
 export type GetApiLessonsPendingResponse = GetApiLessonsPendingResponses[keyof GetApiLessonsPendingResponses];
 
-export type PutApiLessonsCancelPendingData = {
+export type PutApiLessonsByIdCancelPendingData = {
     body?: never;
-    path?: never;
-    query: {
+    path: {
         id: string;
     };
-    url: '/api/lessons/cancel-pending';
+    query?: never;
+    url: '/api/lessons/{id}/cancel-pending';
 };
 
-export type PutApiLessonsCancelPendingErrors = {
+export type PutApiLessonsByIdCancelPendingErrors = {
     /**
      * Bad Request
      */
@@ -1688,16 +1817,54 @@ export type PutApiLessonsCancelPendingErrors = {
     404: string;
 };
 
-export type PutApiLessonsCancelPendingError = PutApiLessonsCancelPendingErrors[keyof PutApiLessonsCancelPendingErrors];
+export type PutApiLessonsByIdCancelPendingError = PutApiLessonsByIdCancelPendingErrors[keyof PutApiLessonsByIdCancelPendingErrors];
 
-export type PutApiLessonsCancelPendingResponses = {
+export type PutApiLessonsByIdCancelPendingResponses = {
     /**
      * No Content
      */
     204: void;
 };
 
-export type PutApiLessonsCancelPendingResponse = PutApiLessonsCancelPendingResponses[keyof PutApiLessonsCancelPendingResponses];
+export type PutApiLessonsByIdCancelPendingResponse = PutApiLessonsByIdCancelPendingResponses[keyof PutApiLessonsByIdCancelPendingResponses];
+
+export type DeleteApiLessonsByIdData = {
+    body?: never;
+    path: {
+        /**
+         * Id занятия
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/lessons/{id}';
+};
+
+export type DeleteApiLessonsByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: string;
+    /**
+     * Internal Server Error
+     */
+    500: string;
+};
+
+export type DeleteApiLessonsByIdError = DeleteApiLessonsByIdErrors[keyof DeleteApiLessonsByIdErrors];
+
+export type DeleteApiLessonsByIdResponses = {
+    /**
+     * OK
+     */
+    200: OrderResponse;
+};
+
+export type DeleteApiLessonsByIdResponse = DeleteApiLessonsByIdResponses[keyof DeleteApiLessonsByIdResponses];
 
 export type PostApiOrdersData = {
     body: OrderCreateRequest;
@@ -1761,6 +1928,68 @@ export type GetApiOrdersByIdResponses = {
 };
 
 export type GetApiOrdersByIdResponse = GetApiOrdersByIdResponses[keyof GetApiOrdersByIdResponses];
+
+export type PostApiOrdersAddClientData = {
+    body: OrderAddClientRequest;
+    path?: never;
+    query?: never;
+    url: '/api/orders/add-client';
+};
+
+export type PostApiOrdersAddClientErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PostApiOrdersAddClientError = PostApiOrdersAddClientErrors[keyof PostApiOrdersAddClientErrors];
+
+export type PostApiOrdersAddClientResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiOrdersAddClientResponse = PostApiOrdersAddClientResponses[keyof PostApiOrdersAddClientResponses];
+
+export type PostApiOrdersPreviewData = {
+    body: OrderCreateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/orders/preview';
+};
+
+export type PostApiOrdersPreviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: string;
+    /**
+     * Internal Server Error
+     */
+    500: string;
+};
+
+export type PostApiOrdersPreviewError = PostApiOrdersPreviewErrors[keyof PostApiOrdersPreviewErrors];
+
+export type PostApiOrdersPreviewResponses = {
+    /**
+     * OK
+     */
+    200: OrderPreviewResponse;
+};
+
+export type PostApiOrdersPreviewResponse = PostApiOrdersPreviewResponses[keyof PostApiOrdersPreviewResponses];
 
 export type GetApiRatingsByUserIdData = {
     body?: never;
@@ -1867,42 +2096,8 @@ export type GetApiResortsResponses = {
 
 export type GetApiResortsResponse = GetApiResortsResponses[keyof GetApiResortsResponses];
 
-export type DeleteApiScheduleByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Id слота расписания
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/api/schedule/{id}';
-};
-
-export type DeleteApiScheduleByIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: HttpValidationProblemDetails;
-    /**
-     * Not Found
-     */
-    404: string;
-};
-
-export type DeleteApiScheduleByIdError = DeleteApiScheduleByIdErrors[keyof DeleteApiScheduleByIdErrors];
-
-export type DeleteApiScheduleByIdResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type DeleteApiScheduleByIdResponse = DeleteApiScheduleByIdResponses[keyof DeleteApiScheduleByIdResponses];
-
 export type PostApiScheduleData = {
-    body: ItemsRequestOfScheduleCreateRequest;
+    body: ScheduleUpdateRequest;
     path?: never;
     query?: never;
     url: '/api/schedule';
@@ -1912,7 +2107,7 @@ export type PostApiScheduleErrors = {
     /**
      * Bad Request
      */
-    400: HttpValidationProblemDetails;
+    400: string;
     /**
      * Internal Server Error
      */
@@ -1925,43 +2120,10 @@ export type PostApiScheduleResponses = {
     /**
      * OK
      */
-    200: ItemsResponseOfDayScheduleResponse;
+    200: ItemsResponseOfInstructorScheduleResponse;
 };
 
 export type PostApiScheduleResponse = PostApiScheduleResponses[keyof PostApiScheduleResponses];
-
-export type PutApiScheduleData = {
-    body: ScheduleUpdateRequest;
-    path?: never;
-    query?: never;
-    url: '/api/schedule';
-};
-
-export type PutApiScheduleErrors = {
-    /**
-     * Bad Request
-     */
-    400: HttpValidationProblemDetails;
-    /**
-     * Not Found
-     */
-    404: string;
-    /**
-     * Internal Server Error
-     */
-    500: string;
-};
-
-export type PutApiScheduleError = PutApiScheduleErrors[keyof PutApiScheduleErrors];
-
-export type PutApiScheduleResponses = {
-    /**
-     * OK
-     */
-    200: ItemsResponseOfDayScheduleResponse;
-};
-
-export type PutApiScheduleResponse = PutApiScheduleResponses[keyof PutApiScheduleResponses];
 
 export type GetApiSchoolsData = {
     body?: never;
@@ -2393,3 +2555,53 @@ export type GetApiUsersByIdPhotoErrors = {
 };
 
 export type GetApiUsersByIdPhotoError = GetApiUsersByIdPhotoErrors[keyof GetApiUsersByIdPhotoErrors];
+
+export type PostApiTestAdminData = {
+    body: AdminCreateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/test/admin';
+};
+
+export type PostApiTestAdminErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: string;
+};
+
+export type PostApiTestAdminError = PostApiTestAdminErrors[keyof PostApiTestAdminErrors];
+
+export type PostApiTestAdminResponses = {
+    /**
+     * OK
+     */
+    200: AccessTokenResponse;
+};
+
+export type PostApiTestAdminResponse = PostApiTestAdminResponses[keyof PostApiTestAdminResponses];
+
+export type PutApiTestInstructorData = {
+    body: InstructorUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/test/instructor';
+};
+
+export type PutApiTestInstructorErrors = {
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PutApiTestInstructorError = PutApiTestInstructorErrors[keyof PutApiTestInstructorErrors];
+
+export type PutApiTestInstructorResponses = {
+    /**
+     * OK
+     */
+    200: InstructorMainInfoResponse;
+};
+
+export type PutApiTestInstructorResponse = PutApiTestInstructorResponses[keyof PutApiTestInstructorResponses];

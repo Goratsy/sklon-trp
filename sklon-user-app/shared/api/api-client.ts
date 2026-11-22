@@ -155,15 +155,18 @@ export const api = {
   },
 
   lessons: {
-    cancelPending: withClient(sdk.putApiLessonsCancelPending),
+    cancelPendingById: withClient(sdk.putApiLessonsByIdCancelPending),
+    deleteById: withClient(sdk.deleteApiLessonsById),
     getFuture: withOptionalClient(sdk.getApiLessonsFuture),
     getHistory: withOptionalClient(sdk.getApiLessonsHistory),
     getPending: withOptionalClient(sdk.getApiLessonsPending),
   },
 
   orders: {
+    addClient: withClient(sdk.postApiOrdersAddClient),
     create: withClient(sdk.postApiOrders),
     getById: withClient(sdk.getApiOrdersById),
+    preview: withClient(sdk.postApiOrdersPreview),
   },
 
   ratings: {
@@ -178,8 +181,6 @@ export const api = {
 
   schedule: {
     createSlots: withClient(sdk.postApiSchedule),
-    deleteSlotById: withClient(sdk.deleteApiScheduleById),
-    updateSlot: withClient(sdk.putApiSchedule),
   },
 
   schools: {
@@ -208,6 +209,11 @@ export const api = {
 
     getSchoolById: withClient(sdk.getApiTemplatesSchoolById),
     update: withClient(sdk.putApiTemplates),
+  },
+
+  test: {
+    createAdmin: withClient(sdk.postApiTestAdmin),
+    updateInstructor: withClient(sdk.putApiTestInstructor),
   },
 
   users: {
