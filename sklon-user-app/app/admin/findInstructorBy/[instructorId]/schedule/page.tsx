@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { use, useEffect } from 'react';
 
-import { InstructorSchedule } from '@/features/admin/findInstructorBy/schedule';
+import { InstructorSchedule } from '@/features/admin/extensiveSearchResult/schedule';
 import { setAdminCurrentInstructorId } from '@/features/common/assignOrder';
 import { ProtectedRoute } from '@/shared/store/auth';
 
@@ -33,10 +33,7 @@ export default function AdminInstructorScheduleByIdPage({ params }: PageProps) {
 
   return (
     <ProtectedRoute requiredRole={['Admin']}>
-      <InstructorSchedule
-        instructorId={instructorId}
-        instructorType="open"
-      />
+      <InstructorSchedule instructorId={instructorId} instructorType="open" />
     </ProtectedRoute>
   );
 }
