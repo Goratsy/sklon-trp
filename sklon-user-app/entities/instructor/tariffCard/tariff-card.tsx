@@ -1,3 +1,4 @@
+import { User, Users } from 'lucide-react';
 import Image from 'next/image';
 import * as React from 'react';
 
@@ -9,15 +10,19 @@ interface TariffCardProps extends React.HTMLAttributes<HTMLDivElement> {
   price: number;
   period: string;
   imageUrl: string;
+  amountClients: number;
 }
 
 export const TariffCard: React.FC<TariffCardProps> = ({
+  amountClients,
   className,
   imageUrl,
   period,
   price,
   ...props
 }) => {
+  const isGroupLesson = amountClients > 1;
+
   return (
     <article
       className={cn(
@@ -49,13 +54,21 @@ export const TariffCard: React.FC<TariffCardProps> = ({
       </header>
 
       <section className="mt-[11px] pl-[9px]">
-        <Typography className="leading-none mb-2" color="primary" variant="p" weight="regular">
-          Период
-        </Typography>
-
         <Typography className="leading-none" color="primary" variant="p" weight="regular">
           {period}
         </Typography>
+
+        <div className="flex items-center gap-1 mt-1.5">
+          {isGroupLesson ? (
+            <Users className="text-primary size-5" />
+          ) : (
+            <User className="text-primary size-5" />
+          )}
+
+          <Typography className="leading-none" color="primary" variant="p" weight="regular">
+            {isGroupLesson ? 'Групповое' : 'Индивидуальное'}
+          </Typography>
+        </div>
       </section>
     </article>
   );

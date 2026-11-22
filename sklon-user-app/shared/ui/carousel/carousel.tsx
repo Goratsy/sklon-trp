@@ -28,6 +28,18 @@ export const Carousel: React.FC<CarouselProps> = ({
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
 
+  // Эффект для обработки изменений в количестве детей
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    // При изменении количества children пересчитываем snap points
+    const handleResize = () => {
+      emblaApi.reInit();
+    };
+
+    handleResize();
+  }, [children.length, emblaApi]);
+
   useEffect(() => {
     if (!emblaApi) return;
 
@@ -40,16 +52,33 @@ export const Carousel: React.FC<CarouselProps> = ({
       handleSelect();
     };
 
+    const handleResize = (): void => {
+      setScrollSnaps(emblaApi.scrollSnapList());
+    };
+
     emblaApi.on('init', handleInit);
     emblaApi.on('select', handleSelect);
+    emblaApi.on('reInit', handleResize);
+    emblaApi.on('resize', handleResize);
 
+    // Инициализация при первом рендере
     handleInit();
 
     return () => {
       emblaApi.off('init', handleInit);
       emblaApi.off('select', handleSelect);
+      emblaApi.off('reInit', handleResize);
+      emblaApi.off('resize', handleResize);
     };
   }, [emblaApi]);
+
+  // Дополнительный эффект для отслеживания изменения количества элементов
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    // Принудительно пересчитываем snap points при изменении количества children
+    emblaApi.reInit();
+  }, [children.length, emblaApi]);
 
   const scrollTo = (index: number): void => {
     emblaApi?.scrollTo(index);
@@ -67,7 +96,7 @@ export const Carousel: React.FC<CarouselProps> = ({
         </div>
       </div>
 
-      {shouldDisplayDots && (
+      {shouldDisplayDots && children.length > 0 && (
         <div className="flex justify-center gap-2.25">
           {scrollSnaps.map((_, index) => (
             <button
