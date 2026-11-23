@@ -99,7 +99,7 @@ export function useOpenSlots({
 }: UseOpenSlotsOptions): UseOpenSlotsReturn {
   const { user } = useAuth();
   const { state: appStorage } = useAppStorage();
-  const { resortId: adminResortId, isLoading: isLoadingAdminSchool } = useCurrentSchool();
+  const { isLoading: isLoadingAdminSchool, resortId: adminResortId } = useCurrentSchool();
   
   // Для админа используем курорт из текущей школы, для инструктора — первый курорт из списка
   const isAdmin = user?.role === 'Admin';
@@ -143,17 +143,17 @@ export function useOpenSlots({
       for (const period of periods) {
         if (period.instructorIds && period.instructorIds.length > 0) {
           // Преобразуем строковые ID в числа
-          period.instructorIds.forEach((id) => {
+          for (const id of period.instructorIds) {
             const numId = Number(id);
             if (!Number.isNaN(numId) && numId > 0) {
               allInstructorIds.add(numId);
             }
-          });
+          }
         }
       }
       
       if (allInstructorIds.size > 0) {
-        instructorsIds = Array.from(allInstructorIds);
+        instructorsIds = [...allInstructorIds];
       } else if (defaultInstructorId) {
         instructorsIds = [defaultInstructorId];
       } else {

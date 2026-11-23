@@ -40,7 +40,7 @@ export const ExtensiveSearchResultBasic = () => {
               description: profile.description ?? '',
               experienceInMonths: profile.experienceInMonths ?? 0,
               firstName: profile?.firstName ?? '',
-              imageURL: buildUserPhotoUrl(profile?.id) ?? '',
+              imageURL: profile?.id ? buildUserPhotoUrl(profile.id) : '',
               instructorId: profile?.id ?? 0,
               lastName: profile.lastName ?? '',
               rating: profile.rating?.average ?? 0,
@@ -51,6 +51,7 @@ export const ExtensiveSearchResultBasic = () => {
               tariffs: profile.tariffs,
             }}
             isOnlyReadSchedule
+            query={`instructorId=${profile?.id ?? 0}`}
             redirectUrl="/admin/extensiveSearchResult/schedule"
           />
         )}
@@ -82,7 +83,7 @@ export const ExtensiveSearchResultBasic = () => {
               action={() => {}}
               amountStudents={lesson.clientsCount ?? 0}
               date={formatDateToFull(lesson.startDate ?? '')}
-              imageUrl={buildUserPhotoUrl(lesson.instructor?.id) ?? ''}
+              imageUrl={lesson.instructor?.id ? buildUserPhotoUrl(lesson.instructor.id) : ''}
               location={lesson.resort?.meetingPlace ?? ''}
               name={`${lesson.instructor?.firstName} ${lesson.instructor?.lastName}`}
               numberReviews={lesson.instructor?.rating?.count ?? 0}

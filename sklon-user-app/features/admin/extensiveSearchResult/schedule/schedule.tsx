@@ -7,17 +7,16 @@ import * as React from 'react';
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
+import { useCurrentSchool } from '@/features/admin/adminSchedule/hooks/use-current-school';
 import { useCreateOrderFromAssigned } from '@/features/common/assignOrder';
-import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
-import { useInstructorSchedule } from '@/features/common/schedule/hook';
 import { AssignStudentModal } from '@/features/instructor/pages/schedule/assign-student-modal';
+import { OpenSlotsModal } from '@/features/instructor/pages/schedule/open-slots-modal';
+import { TIME_LABELS, useInstructorSchedule } from '@/features/instructor/pages/schedule/use-instructor-schedule';
 import { instructorApi } from '@/shared/network/instructor';
 import { useAppStorage } from '@/shared/store/app';
 import { Button, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { mockInstructorDays, timeLabels15min } from './mock';
-import { OpenSlotsModal } from './open-slots-modal';
 import { ScheduleInstructionModal } from './schedule-modal';
 
 type InstructorType = 'open' | 'closed';
@@ -37,7 +36,9 @@ function getAdminInstructorProfileCacheKey(instructorId: number): string {
 export function InstructorSchedule({ instructorId, instructorType = 'open' }: InstructorScheduleProps) {
   const router = useRouter();
   const { state: appStorage } = useAppStorage();
+  const { resortId: schoolResortId } = useCurrentSchool();
   const firstResortId = appStorage.resorts?.[0]?.id;
+  const effectiveResortId = instructorId != null ? (schoolResortId ?? firstResortId) : firstResortId;
   const [instructorSportsNames, setInstructorSportsNames] = React.useState<string[]>([]);
 
   const hasInstructorId = instructorId != null && instructorId > 0;
@@ -96,16 +97,14 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
       .map((s) => ({ id: s.id as number, name: s.name as string }));
   }, [appStorage.sports, instructorSportsNames]);
 
-  const { days: backendDays, isLoading: scheduleLoading } = useInstructorSchedule({
-    enabled: hasInstructorId,
-    instructorId: instructorId ?? 0,
-    scheduleEnd,
-    scheduleStart,
-  });
+  // Используем тот же хук, что и инструктор (он сам генерирует диапазон дат)
+  const { days: backendDays, isLoading: scheduleLoading, refetch: refetchSchedule } = useInstructorSchedule(
+    hasInstructorId ? instructorId : undefined,
+  );
 
-  const [days, setDays] = React.useState<ScheduleDay[]>(() => structuredClone(mockInstructorDays));
+  const [days, setDays] = React.useState<ScheduleDay[]>([]);
   React.useEffect(() => {
-    if (!hasInstructorId || backendDays.length === 0) return;
+    if (!hasInstructorId) return;
     setDays(structuredClone(backendDays));
   }, [hasInstructorId, backendDays]);
 
@@ -131,17 +130,18 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
   const { createOrder, error: orderError, isCreating: isCreatingOrder } = useCreateOrderFromAssigned({
     assignedLessons,
     instructorId: instructorId ?? null,
-    resortId: firstResortId ?? null,
+    resortId: effectiveResortId ?? null,
   });
 
   const columnCount = days.length;
   const isOpen = instructorType === 'open';
 
+  // Выбранные слоты для закрытия (available — зелёные), как у инструктора
   const selectedSlots = React.useMemo(() => {
     const slots: Array<{ day: ScheduleDay; slotIndex: number; timeLabel: string }> = [];
     for (const day of days) {
       for (const [slotIndex, slot] of day.slots.entries()) {
-        if (slot && slot.status === 'booked') {
+        if (slot && slot.status === 'available') {
           slots.push({
             day,
             slotIndex,
@@ -158,8 +158,12 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
   }, []);
 
   const handleTemplates = React.useCallback(() => {
-    router.push('/instructor/schedule/templates');
-  }, [router]);
+    if (instructorId) {
+      router.push(`/admin/extensiveSearchResult/schedule/templates?instructorId=${instructorId}`);
+    } else {
+      router.push('/admin/extensiveSearchResult/schedule/templates');
+    }
+  }, [router, instructorId]);
 
   const handleAssignStudent = React.useCallback(() => {
     setCurrentLessonNumber(1);
@@ -172,7 +176,7 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
   }, []);
 
   const findSlotIndex = React.useCallback((time: string): number => {
-    return timeLabels15min.indexOf(time);
+    return TIME_LABELS.indexOf(time);
   }, []);
 
   const durationToSlots = React.useCallback((duration: string): number => {
@@ -379,7 +383,7 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
     const idToSend = instructorId != null && instructorId > 0 ? instructorId : undefined;
     const orderId = await createOrder(idToSend);
     if (orderId != null && idToSend != null) {
-      router.push(`/instructor/schedule/order/${orderId}?instructorId=${idToSend}`);
+      router.push(`/admin/extensiveSearchResult/schedule/order/${orderId}?instructorId=${idToSend}`);
     } else if (orderId != null) {
       router.push(`/instructor/schedule/order/${orderId}`);
     }
@@ -460,7 +464,7 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
     >
       <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0">
         <BackLink
-          href={isEditMode ? undefined : '/admin/findInstructorBy'}
+          href={isEditMode ? undefined : '/admin/extensiveSearchResult'}
           onClick={() => {
             if (isEditMode) setIsEditMode(false);
           }}
@@ -494,7 +498,7 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
             Загрузка расписания...
           </div>
         ) : (
-          <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={timeLabels15min} />
+          <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={TIME_LABELS} />
         )}
       </div>
 
@@ -584,16 +588,10 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
               setIsEditMode(false);
             }
           }}
-          onSlotsUpdated={() => {
-            // Перезагружаем расписание после обновления слотов
-            // useInstructorSchedule автоматически обновит данные при изменении зависимостей
-            if (hasInstructorId && instructorId) {
-              // Можно добавить принудительную перезагрузку через refetch если нужно
-            }
-          }}
+          onSlotsUpdated={() => void refetchSchedule()}
           open={isOpenSlotsModalOpen}
           selectedSlots={selectedSlots}
-          timeLabels={timeLabels15min}
+          timeLabels={TIME_LABELS}
         />
       )}
 

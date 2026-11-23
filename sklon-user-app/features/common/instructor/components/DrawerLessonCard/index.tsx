@@ -1,7 +1,6 @@
 // components/DrawerLessonCards.tsx
 'use client';
 
-import Image from 'next/image';
 import { FC, ReactNode, useState } from 'react';
 
 import { DrawerReview } from '@/features/client/home/components/drawerReview';
@@ -11,6 +10,7 @@ import { LessonResponse } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
 import {
   Accordion,
+  Avatar,
   Button,
   Drawer,
   DrawerContent,
@@ -194,10 +194,11 @@ export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
           }
         >
           <div>
-            <Image
-              alt={lesson.instructor?.firstName ?? ''}
-              className="block size-[75px] shrink-0 rounded-[15px] object-cover mb-5"
+            <Avatar
+              alt={lesson.instructor?.firstName ?? lesson.instructor?.lastName ?? 'Инструктор'}
+              className="mb-5 size-[75px] shrink-0"
               height={75}
+              size={75}
               src={buildUserPhotoUrl(lesson.instructor?.id)}
               width={75}
             />

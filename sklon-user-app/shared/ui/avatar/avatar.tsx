@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import * as React from 'react';
 
 import { cn } from '@/shared/lib/utils';
@@ -35,25 +34,31 @@ interface AvatarProps {
 const PLACEHOLDER_AVATAR_PATH = '/placeholder-avatar.svg';
 
 /**
- * Проверяет, является ли URL путем к заглушке
+ * Проверяет, является ли URL валидным для загрузки изображения
  */
-const isPlaceholderPath = (url?: string): boolean => {
-  if (!url) return true;
-  return url === PLACEHOLDER_AVATAR_PATH || url.includes(PLACEHOLDER_AVATAR_PATH);
+const isValidImageUrl = (url?: string): boolean => {
+  if (!url || url.trim() === '') return false;
+  // Если URL содержит undefined или null, это невалидный URL
+  if (url.includes('undefined') || url.includes('null')) return false;
+  // Если это путь к заглушке, это не валидное изображение
+  if (url === PLACEHOLDER_AVATAR_PATH || url.includes(PLACEHOLDER_AVATAR_PATH)) return false;
+  return true;
 };
 
 /**
- * Компонент аватара с поддержкой заглушки при ошибке загрузки
+ * Компонент аватара с поддержкой заглушки при ошибке загрузки.
+ * Используется только нативный <img>, чтобы не было обёрток next/image и постороннего фона (в т.ч. зелёного).
  */
 export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
   ({ alt, className, height, size, src, width, ...props }, ref) => {
-    const [imageSrc, setImageSrc] = React.useState<string>(src || PLACEHOLDER_AVATAR_PATH);
-    const [hasError, setHasError] = React.useState(!src || isPlaceholderPath(src));
+    const isValidSrc = isValidImageUrl(src);
+    const [imageSrc, setImageSrc] = React.useState<string>(isValidSrc ? src! : PLACEHOLDER_AVATAR_PATH);
+    const [hasError, setHasError] = React.useState(!isValidSrc);
 
-    // Обновляем изображение при изменении src
     React.useEffect(() => {
-      if (src && !isPlaceholderPath(src)) {
-        setImageSrc(src);
+      const isValid = isValidImageUrl(src);
+      if (isValid) {
+        setImageSrc(src!);
         setHasError(false);
       } else {
         setImageSrc(PLACEHOLDER_AVATAR_PATH);
@@ -68,24 +73,25 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
       }
     };
 
+    const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>): void => {
+      const img = e.currentTarget;
+      // Нулевой размер или 1x1 (прозрачный пиксель от API при отсутствии фото) — показываем заглушку
+      if (img.naturalWidth === 0 || img.naturalHeight === 0 || (img.naturalWidth <= 1 && img.naturalHeight <= 1)) {
+        handleError();
+      }
+    };
+
     const finalWidth = width ?? size ?? 75;
     const finalHeight = height ?? size ?? 75;
-
-    // Заглушка показывается если: нет src, ошибка загрузки, или src указывает на заглушку
-    const isPlaceholder = hasError || !src || isPlaceholderPath(src);
-
-    // Фиксированный отступ для заглушки
+    const isPlaceholder = hasError || !isValidImageUrl(src);
     const placeholderPadding = 5;
 
     return (
       <div
-        className={cn(
-          'shrink-0 rounded-[15px] overflow-hidden relative',
-          isPlaceholder && 'bg-[#EFEFEF]',
-          className,
-        )}
+        className={cn('ui-avatar-container shrink-0 rounded-[15px] overflow-hidden relative', className)}
         ref={ref}
         style={{
+          backgroundColor: '#EFEFEF',
           flexShrink: 0,
           height: `${finalHeight}px`,
           maxHeight: `${finalHeight}px`,
@@ -95,40 +101,30 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
           width: `${finalWidth}px`,
         }}
       >
-        {isPlaceholder ? (
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{
-              boxSizing: 'border-box',
-              padding: `${placeholderPadding}px`,
-            }}
-          >
-            <img
-              alt={alt}
-              className="block"
-              onError={handleError}
-              src={imageSrc || PLACEHOLDER_AVATAR_PATH}
-              style={{
-                display: 'block',
-                height: '100%',
-                objectFit: 'contain',
-                width: '100%',
-              }}
-              {...(props as React.ImgHTMLAttributes<HTMLImageElement>)}
-            />
-          </div>
-        ) : (
-          <Image
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          style={{
+            backgroundColor: '#EFEFEF',
+            boxSizing: 'border-box',
+            padding: isPlaceholder ? `${placeholderPadding}px` : 0,
+          }}
+        >
+          <img
             alt={alt}
-            className="w-full h-full object-cover"
-            height={finalHeight}
+            className="block"
             onError={handleError}
+            onLoad={handleLoad}
             src={imageSrc || PLACEHOLDER_AVATAR_PATH}
-            unoptimized
-            width={finalWidth}
-            {...props}
+            style={{
+              backgroundColor: '#EFEFEF',
+              display: 'block',
+              height: '100%',
+              objectFit: isPlaceholder ? 'contain' : 'cover',
+              width: '100%',
+            }}
+            {...(props as React.ImgHTMLAttributes<HTMLImageElement>)}
           />
-        )}
+        </div>
       </div>
     );
   },

@@ -257,13 +257,15 @@ function getDateRange(daysCount: number = 14): { start: string; end: string } {
 
 /**
  * Хук для получения расписания инструктора с бэкенда
- * 
+ *
  * @param instructorId - ID инструктора (если не передан, используется ID текущего пользователя)
  * @param useMock - Использовать мок данные (по умолчанию false)
+ * @param enabled - Загружать расписание (по умолчанию true)
  */
 export function useInstructorSchedule(
   instructorId?: number,
   useMock: boolean = false,
+  enabled: boolean = true,
 ): UseInstructorScheduleResult {
   const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth();
   const [days, setDays] = useState<ScheduleDay[]>([]);
@@ -347,8 +349,9 @@ export function useInstructorSchedule(
   }, [isAuthLoading, isAuthenticated, effectiveInstructorId, useMock]);
 
   useEffect(() => {
+    if (!enabled) return;
     void fetchSchedule();
-  }, [fetchSchedule]);
+  }, [enabled, fetchSchedule]);
 
   return {
     days,

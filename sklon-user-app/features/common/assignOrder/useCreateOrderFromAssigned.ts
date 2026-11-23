@@ -68,12 +68,28 @@ export function useCreateOrderFromAssigned({
     setError(null);
 
     try {
+      // Swagger: POST /api/orders — body OrderCreateRequest (instructorId, resortId, lessons); ответ 200 — OrderResponse (id)
       const body = buildOrderCreateBody(assignedLessons, effectiveInstructorId, resortId);
       const result = await api.orders.create({ body });
 
-      if ('data' in result && result.data?.id != null) {
-        return result.data.id;
+      // Клиент при 4xx/5xx возвращает { error, request, response } без data
+      if ('error' in result && result.error) {
+        const err = result.error as Record<string, unknown> | string;
+        const msg =
+          typeof err === 'string'
+            ? err
+            : err && typeof err === 'object' && typeof (err as { detail?: string }).detail === 'string'
+              ? (err as { detail: string }).detail
+              : err && typeof err === 'object' && typeof (err as { message?: string }).message === 'string'
+                ? (err as { message: string }).message
+                : 'Не удалось создать заказ';
+        setError(msg);
+        return null;
       }
+      // Успех: ответ 200, body — OrderResponse с полем id
+      const data = (result as { data?: { id?: number } }).data;
+      const orderId = data?.id != null ? data.id : null;
+      if (orderId != null) return orderId;
       setError('Не удалось создать заказ');
       return null;
     } catch (error_) {

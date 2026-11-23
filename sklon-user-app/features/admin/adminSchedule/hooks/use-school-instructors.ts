@@ -43,7 +43,7 @@ function fetchInstructorsFromApi(): Promise<SchoolInstructorOption[]> {
  * запрос к бэку делается один раз, результат хранится в store и в localStorage.
  */
 export function useSchoolInstructors() {
-  const { state, setState } = useAppStorage();
+  const { setState, state } = useAppStorage();
   const stored = state.schoolInstructors ?? [];
 
   const [instructors, setInstructors] = useState<SchoolInstructorOption[]>(stored);
@@ -54,31 +54,6 @@ export function useSchoolInstructors() {
   useEffect(() => {
     setInstructors(stored);
   }, [stored]);
-
-  const load = useCallback(() => {
-    // Уже есть в store — не запрашиваем
-    if (stored.length > 0) {
-      setInstructors(stored);
-      setIsLoading(false);
-      setError(null);
-      return;
-    }
-    setIsLoading(true);
-    setError(null);
-    fetchInstructorsFromApi()
-      .then((list) => {
-        setInstructors(list);
-        setState({ schoolInstructors: list });
-        setError(null);
-      })
-      .catch(() => {
-        setInstructors([]);
-        setError('Не удалось загрузить список инструкторов');
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, [setState, stored.length]);
 
   useEffect(() => {
     if (stored.length > 0) {

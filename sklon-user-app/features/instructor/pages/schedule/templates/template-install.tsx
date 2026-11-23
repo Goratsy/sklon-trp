@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
+import { useSchoolInstructors } from '@/features/admin/adminSchedule/hooks/use-school-instructors';
 import { useAuth } from '@/shared/auth';
 import { templatesApi } from '@/shared/network/shared';
 import { Button, Drawer, DrawerContent, DrawerTitle, Typography } from '@/shared/ui';
@@ -38,7 +39,14 @@ function toISODate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export function TemplateInstall(): React.JSX.Element {
+interface TemplateInstallProps {
+  /**
+   * ID инструктора (для админа — ID выбранного инструктора; для инструктора не передаётся)
+   */
+  instructorId?: number;
+}
+
+export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): React.JSX.Element {
   const router = useRouter();
   const params = useParams();
   const urlTemplateId = params?.templateId as string;
@@ -48,10 +56,19 @@ export function TemplateInstall(): React.JSX.Element {
     isLoading: isLoadingTemplates,
     templates,
     update,
-  } = useTemplates();
-  const { dayKeys, isUnavailable } = useTemplatesCheck();
+  } = useTemplates(instructorId);
+  const { dayKeys, isUnavailable } = useTemplatesCheck(instructorId);
   const { user } = useAuth();
   const { firstResortId } = useResorts();
+  const { instructors: schoolInstructors } = useSchoolInstructors();
+
+  // Для админа — выбранные инструкторы для применения шаблона
+  const [selectedInstructorIds, setSelectedInstructorIds] = React.useState<string[]>([]);
+
+  // Определяем базовый путь для маршрутов (для админа другой)
+  const basePath = instructorId
+    ? `/admin/extensiveSearchResult/schedule/templates`
+    : `/instructor/schedule/templates`;
 
   const [currentTemplateId, setCurrentTemplateId] = React.useState(urlTemplateId || '');
   const [mode, setMode] = React.useState<Mode>('period');
@@ -92,7 +109,7 @@ export function TemplateInstall(): React.JSX.Element {
     if (isLoadingTemplates) return;
     const ids = templates.map((t) => t.id);
     if (ids.length === 0) {
-      router.replace('/instructor/schedule/templates');
+      router.replace(`${basePath}${instructorId ? `?instructorId=${instructorId}` : ''}`);
       return;
     }
     if (urlTemplateId && ids.includes(urlTemplateId)) {
@@ -236,7 +253,7 @@ export function TemplateInstall(): React.JSX.Element {
   const [isInstalling, setIsInstalling] = React.useState(false);
 
   const handleInstall = React.useCallback(async () => {
-    if (!user?.id) {
+    if (!instructorId && !user?.id) {
       setInstallError('Нужна авторизация');
       return;
     }
@@ -260,12 +277,21 @@ export function TemplateInstall(): React.JSX.Element {
       setInstallError('Выберите хотя бы одну дату (не красную)');
       return;
     }
+    const instructorIdsToApply: number[] = instructorId
+      ? selectedInstructorIds.map(Number).filter((id) => !Number.isNaN(id) && id > 0)
+      : user?.id
+        ? [user.id]
+        : [];
+    if (instructorIdsToApply.length === 0) {
+      setInstallError(instructorId ? 'Выберите хотя бы одного инструктора' : 'Не указан ID инструктора');
+      return;
+    }
     setIsInstalling(true);
     setInstallError(null);
     try {
       const res = await templatesApi.apply({
         dates: isoDates,
-        instructorIds: [user.id],
+        instructorIds: instructorIdsToApply,
         resortId: firstResortId,
         templateId: currentTemplateId,
       });
@@ -280,7 +306,9 @@ export function TemplateInstall(): React.JSX.Element {
       setIsInstalling(false);
     }
   }, [
+    instructorId,
     user?.id,
+    selectedInstructorIds,
     mode,
     selectedRange,
     selectedDates,
@@ -296,8 +324,12 @@ export function TemplateInstall(): React.JSX.Element {
 
   const handleEditSchedule = React.useCallback(() => {
     setIsSuccessModalOpen(false);
-    router.push('/instructor/schedule');
-  }, [router]);
+    if (instructorId != null) {
+      router.push(`/admin/extensiveSearchResult/schedule?instructorId=${instructorId}`);
+    } else {
+      router.push('/instructor/schedule');
+    }
+  }, [router, instructorId]);
 
   const handleInfoClick = React.useCallback(() => {
     setIsInstructionModalOpen(true);
@@ -518,12 +550,21 @@ export function TemplateInstall(): React.JSX.Element {
   return (
     <>
       <TemplateInstallPageView
-        backLinkHref="/instructor/schedule/templates"
+        backLinkHref={`${basePath}${instructorId ? `?instructorId=${instructorId}` : ''}`}
         calendarKey={`${currentTemplateId}-${mode}`}
         currentMonth={currentMonth}
         currentTemplateId={currentTemplateId}
         dayKeys={dayKeys}
         installSection={installSection}
+        instructorSelect={
+          instructorId
+            ? {
+                instructors: schoolInstructors,
+                onSelectionChange: setSelectedInstructorIds,
+                selectedInstructorIds,
+              }
+            : undefined
+        }
         isLoadingTemplates={isLoadingTemplates}
         mode={mode}
         onAddTemplate={handleAddTemplate}
@@ -536,6 +577,7 @@ export function TemplateInstall(): React.JSX.Element {
         selectedDates={selectedDates}
         selectedPeriodText={selectedPeriodText}
         selectedRange={selectedRange}
+        showInstructorSelect={!!instructorId}
         templates={templates}
       />
 
