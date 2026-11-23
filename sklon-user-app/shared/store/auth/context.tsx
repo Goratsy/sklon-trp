@@ -626,6 +626,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         // Очищаем returnUrl если он был установлен, но не используем его
         const returnUrl = sessionStorage.getItem('returnUrl');
+
         if (returnUrl) {
           sessionStorage.removeItem('returnUrl');
         }

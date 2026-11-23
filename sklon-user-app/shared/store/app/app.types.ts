@@ -2,6 +2,12 @@ import { OrderDraftFormValues } from '@/features/common/order';
 
 import type { Resort, Sport } from './dictionaries';
 
+export type OrderDraftStorage = {
+  form: OrderDraftFormValues;
+  shouldShowPreview?: boolean;
+  pendingRedirect?: string;
+};
+
 /** Инструктор школы для выбора в расписании и шаблонах */
 export type SchoolInstructorOption = {
   id: string;
@@ -21,6 +27,7 @@ export type AppStorageState = {
   schoolInstructors?: SchoolInstructorOption[];
 
   /**
+   * Справочники
    * Все виды спорта и зоны отдыха
    * Справочники
    */
