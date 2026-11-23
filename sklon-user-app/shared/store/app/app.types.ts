@@ -14,12 +14,6 @@ export type SchoolInstructorOption = {
   name: string;
 };
 
-export type OrderDraftStorage = {
-  form: OrderDraftFormValues;
-  shouldShowPreview?: boolean;
-  pendingRedirect?: string;
-};
-
 export type AppStorageState = {
   /**
    * Инструкторы текущей школы (кэш, заполняется при заходе на страницу расписания)
