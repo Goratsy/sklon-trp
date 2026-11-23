@@ -1,5 +1,8 @@
 import type { InstructorFilterRequest, SportResponse } from '@/shared/api';
 
+import { DEFAULT_EXTENSIVE_SEARCH_FORM_DATA } from '@/features/common/instructorForms/constants';
+import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
+
 import { DEFAULT_SEARCH_FORM_DATA } from './constants';
 import { SearchFormData } from './types';
 
@@ -13,8 +16,12 @@ function isDifferent<T>(a: T, b: T): boolean {
 /**
  * Функция для сравнения дат (без времени)
  */
-export const isSameDate = (date1: Date | null, date2: Date | null): boolean => {
-  if (!date1 || !date2) return false;
+export const isSameDate = (value1: Date | string | null, value2: Date | string | null): boolean => {
+  if (!value1 || !value2) return false;
+
+  const date1 = new Date(value1);
+  const date2 = new Date(value2);
+
   return (
     date1.getDate() === date2.getDate() &&
     date1.getMonth() === date2.getMonth() &&
@@ -117,3 +124,26 @@ export const buildInstructorFilterBody = (
     startWindows,
   };
 };
+
+// Нормализированные данных формы обширного поиска для админа
+
+export function getNormalizedSearchExtensiveFormValues(
+  storedValues: ExtensiveSearchFormData | undefined,
+): ExtensiveSearchFormData {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const storedDate = storedValues?.dateData?.date ? new Date(storedValues.dateData.date) : null;
+
+  const isFutureDate = storedDate && storedDate >= today;
+
+  return {
+    ...DEFAULT_EXTENSIVE_SEARCH_FORM_DATA,
+    ...storedValues,
+    dateData: {
+      ...DEFAULT_EXTENSIVE_SEARCH_FORM_DATA.dateData,
+      ...storedValues?.dateData,
+      date: isFutureDate ? storedDate : DEFAULT_EXTENSIVE_SEARCH_FORM_DATA.dateData.date,
+    },
+  };
+}

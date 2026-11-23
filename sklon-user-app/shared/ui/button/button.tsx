@@ -22,6 +22,7 @@ const buttonVariants = cva(
         xs: 'h-[26px] rounded-[9px] px-1', // https://www.figma.com/design/OW360q2yTVPAra4Ob5OQ0K/SKLON-%D0%BC%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0?node-id=855-10387&t=Ax40w26YnTWrMVbp-4
       },
       variant: {
+        blue: 'font-light text-white bg-button-blue',
         confirm: 'font-semibold text-white bg-button-primary',
         custom: '',
         default: 'font-medium text-white bg-button-secondary hover:bg-button-secondary/90',
@@ -30,6 +31,7 @@ const buttonVariants = cva(
         disabled: 'text-[14px] text-secondary bg-white',
         ghost: 'font-medium text-secondary-foreground bg-white shadow-xl',
         icon: 'bg-transparent rounded-0',
+        lightBlue: 'font-light text-button-blue bg-[#ECF3FF]',
         orange: 'font-medium text-white bg-orange hover:bg-orange/90',
       },
     },

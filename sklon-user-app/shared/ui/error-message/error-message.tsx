@@ -62,7 +62,7 @@ export function ErrorMessage({ className, message, onClose }: ErrorMessageProps)
         <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" strokeWidth={2.5} />
         <button
           aria-label="Закрыть"
-          className="rounded-lg p-1.5 transition-all hover:opacity-70 active:scale-95 focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-offset-1 text-destructive"
+          className="rounded-lg p-1.5 transition-all cursor-pointer hover:opacity-70 active:scale-95 focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-offset-1 text-destructive"
           onClick={handleClose}
           type="button"
         >

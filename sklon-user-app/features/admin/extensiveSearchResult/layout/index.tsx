@@ -3,17 +3,19 @@
 import { ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { DEFAULT_EXTENSIVE_SEARCH_FORM_DATA } from '@/features/common/instructorForms/constants';
+import { getNormalizedSearchExtensiveFormValues } from '@/features/common/instructorForms/helpers';
 import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
+import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Navbar, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { DrawerFilter } from './components/drawerFilter';
 
 export const ExtensiveSearchResultLayout = ({ children }: { children: ReactNode }) => {
-  const methods = useForm<ExtensiveSearchFormData>({
-    defaultValues: DEFAULT_EXTENSIVE_SEARCH_FORM_DATA,
-  });
+  const { getInstructorExtensiveSearch } = useInstructorSearchStorage();
+  const defaultValues = getNormalizedSearchExtensiveFormValues(getInstructorExtensiveSearch());
+
+  const methods = useForm<ExtensiveSearchFormData>({ defaultValues });
 
   return (
     <FormProvider {...methods}>

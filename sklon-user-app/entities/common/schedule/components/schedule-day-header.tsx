@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import type { ScheduleDay } from '../helpers/schedule.types';
 
 interface ScheduleDayHeaderProps {
@@ -9,7 +11,7 @@ interface ScheduleDayHeaderProps {
  * @param props - Свойства компонента
  * @returns JSX элемент заголовка дня
  */
-export function ScheduleDayHeader({ day }: ScheduleDayHeaderProps) {
+function Component({ day }: ScheduleDayHeaderProps) {
   return (
     <div className="flex flex-col items-center gap-1 leading-[15px] text-xs text-center text-secondary-foreground font-light pb-2 bg-white">
       <span>{day.label}</span>
@@ -17,3 +19,7 @@ export function ScheduleDayHeader({ day }: ScheduleDayHeaderProps) {
     </div>
   );
 }
+
+export const ScheduleDayHeader = memo(Component, (prev, next) => {
+  return prev.day.id === next.day.id;
+});
