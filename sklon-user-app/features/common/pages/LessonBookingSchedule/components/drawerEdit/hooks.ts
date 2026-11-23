@@ -175,11 +175,13 @@ export const useDrawerEditState = (
     updateFormState(newState, setValue, selectedSlot ?? null);
   };
 
-  const selectSport = (sportName: string) => {
-    const sportResponse = sports?.find((sport) => sport.name === sportName);
+  const selectSport = (value: string) => {
+    // value приходит как id спорта (строка) из селекта "виды спорта с бэка"
+    const id = Number(value);
+    const sportId = Number.isNaN(id) ? (sports?.find((s) => s.name === value)?.id ?? null) : id;
     const newState = {
       ...state,
-      sportId: sportResponse?.id ?? null,
+      sportId,
     };
 
     setState(newState);

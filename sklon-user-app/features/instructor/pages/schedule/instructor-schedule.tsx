@@ -5,10 +5,13 @@ import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
+import type { Age } from '@/shared/api';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
+import { api } from '@/shared/api';
 import { useAuth } from '@/shared/auth';
 import { instructorApi } from '@/shared/network/instructor';
+import { useAppStorage } from '@/shared/store/app';
 import { Button, ErrorMessage, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
@@ -23,32 +26,111 @@ interface InstructorScheduleProps {
   instructorType?: InstructorType;
 }
 
+/** Форматирует Date в локальное время "YYYY-MM-DDTHH:mm" (то, что выбрали в модалке — то и уходит в запрос) */
+function formatLocalDateTime(d: Date): string {
+  const y = d.getFullYear();
+  const M = String(d.getMonth() + 1).padStart(2, '0');
+  const D = String(d.getDate()).padStart(2, '0');
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${y}-${M}-${D}T${h}:${m}`;
+}
+
+/** Дата DD.MM.YYYY и время HH:mm → строка "YYYY-MM-DDTHH:mm" в локальном времени (без UTC) */
+function toStartDateISO(dateStr: string, timeStr: string): string {
+  const [day, month, year] = dateStr.split('.').map(Number);
+  const [hours, minutes] = timeStr.split(':').map(Number);
+  const d = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  return formatLocalDateTime(d);
+}
+
+/** Добавляет часы к дате и возвращает "YYYY-MM-DDTHH:mm" в локальном времени */
+function addHoursToLocal(startLocal: string, hours: number): string {
+  const d = new Date(startLocal);
+  d.setTime(d.getTime() + hours * 60 * 60 * 1000);
+  return formatLocalDateTime(d);
+}
+
+const INSTRUCTOR_PROFILE_CACHE_KEY = 'instructor_schedule_profile';
+
+function getInstructorProfileCacheKey(userId: number): string {
+  return `${INSTRUCTOR_PROFILE_CACHE_KEY}_${userId}`;
+}
+
 export function InstructorSchedule({ instructorType = 'open' }: InstructorScheduleProps) {
   const router = useRouter();
   const { user } = useAuth();
+  const { state: appStorage } = useAppStorage();
+  const firstResortId = appStorage.resorts?.[0]?.id;
+  const [instructorProfile, setInstructorProfile] = React.useState<{ sports?: string[] } | null>(() => {
+    if (globalThis.window === undefined || !user?.id) return null;
+    try {
+      const raw = globalThis.window.sessionStorage.getItem(getInstructorProfileCacheKey(user.id));
+      if (raw) {
+        const parsed = JSON.parse(raw) as { sports?: string[] };
+        return parsed && typeof parsed === 'object' ? { sports: Array.isArray(parsed.sports) ? parsed.sports : [] } : null;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  });
   const [isAccredited, setIsAccredited] = React.useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = React.useState(false);
   const [orderError, setOrderError] = React.useState<string | null>(null);
-  
-  // Загружаем данные инструктора для получения статуса аккредитации
+
+  // Данные инструктора (sports, isAccredited): берём из кэша sessionStorage, запрос — только при отсутствии кэша
   React.useEffect(() => {
+    if (!user?.id) return;
+
+    const cacheKey = getInstructorProfileCacheKey(user.id);
+
     const fetchInstructorData = async () => {
-      if (!user?.id) return;
-      
       try {
         const result = await instructorApi.getById({ path: { id: user.id } });
         if ('data' in result && result.data) {
-          const instructorData = result.data;
-          setIsAccredited(instructorData.isAccredited ?? false);
+          const data = result.data;
+          const profile = { isAccredited: data.isAccredited ?? false, sports: data.sports ?? [] };
+          setInstructorProfile({ sports: profile.sports });
+          setIsAccredited(profile.isAccredited);
+          try {
+            globalThis.window.sessionStorage.setItem(cacheKey, JSON.stringify({ isAccredited: profile.isAccredited, sports: profile.sports }));
+          } catch {
+            // ignore
+          }
         }
       } catch {
         // Игнорируем ошибки загрузки данных инструктора
       }
     };
-    
-    void fetchInstructorData();
+
+    let hasValidCache = false;
+    try {
+      const raw = globalThis.window.sessionStorage.getItem(cacheKey);
+      if (raw) {
+        const cached = JSON.parse(raw) as { sports?: string[]; isAccredited?: boolean };
+        if (cached && typeof cached === 'object') {
+          setInstructorProfile({ sports: Array.isArray(cached.sports) ? cached.sports : [] });
+          if (typeof cached.isAccredited === 'boolean') setIsAccredited(cached.isAccredited);
+          hasValidCache = true;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    if (!hasValidCache) void fetchInstructorData();
   }, [user?.id]);
-  
+
+  // Виды спорта только этого инструктора (из справочника по именам из профиля)
+  const instructorSports = React.useMemo(() => {
+    const sports = appStorage.sports ?? [];
+    // eslint-disable-next-line unicorn/no-useless-collection-argument -- fallback [] needed for new Set(undefined)
+    const names = new Set(instructorProfile?.sports ?? []);
+    return sports
+      .filter((s) => s.id != null && s.name && names.has(s.name))
+      .map((s) => ({ id: s.id as number, name: s.name as string }));
+  }, [appStorage.sports, instructorProfile?.sports]);
+
   // Загружаем расписание с бэкенда
   const { days: backendDays, error, isLoading, refetch: refetchSchedule } = useInstructorSchedule();
   
@@ -321,9 +403,14 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     setAssignedLessons([]);
   }, [assignedLessons]);
 
-  const handleContinue = React.useCallback(() => {
+  const handleContinue = React.useCallback(async () => {
     if (assignedLessons.length === 0) {
       setOrderError('Добавьте хотя бы одно занятие');
+      return;
+    }
+
+    if (!user?.id) {
+      setOrderError('Необходимо авторизоваться');
       return;
     }
 
@@ -331,21 +418,60 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     setOrderError(null);
 
     try {
-      // Мок: сохраняем занятия в формате корзины и переходим на страницу «Итоговый чек» (InstructorCart)
-      const lessonsToCart = assignedLessons.map((lesson) => ({
-        adults: lesson.adults,
-        children: lesson.children,
-        date: lesson.date,
-        duration: lesson.duration,
-        sportType: lesson.sportType || 'Сноуборд',
-        startTime: lesson.startTime,
-      }));
-      sessionStorage.setItem('instructor-cart-lessons', JSON.stringify(lessonsToCart));
-      router.push('/instructor/schedule/cart');
+      // Тело строго как в Swagger: instructorId, resortId, lessons (без meetingPlaceId, без clientsNames)
+      const apiLessons = assignedLessons.map((lesson) => {
+        const startDate = toStartDateISO(lesson.date, lesson.startTime);
+        const durationHours = Number.parseFloat(lesson.duration);
+        const endDate = addHoursToLocal(startDate, durationHours);
+        const adults = lesson.adults ?? 0;
+        const children = lesson.children ?? 0;
+        const age: Age = adults > 0 ? 'GrownUp' : 'Child';
+        return {
+          age,
+          clientsCount: adults + children,
+          endDate,
+          sportId: lesson.sportId ?? 1,
+          startDate,
+        };
+      });
+
+      const result = await api.orders.create({
+        body: {
+          instructorId: user.id,
+          lessons: apiLessons,
+          resortId: firstResortId ?? 1,
+        },
+      });
+
+      if ('data' in result && result.data?.id != null) {
+        // Обновляем расписание после успешного создания заказа
+        await refetchSchedule();
+        router.push(`/instructor/schedule/order/${result.data.id}`);
+        return;
+      }
+      setOrderError('Не удалось создать заказ');
+    } catch (error_) {
+      // Пытаемся извлечь детальное сообщение об ошибке от бэкенда
+      let errorMessage = 'Ошибка при создании заказа';
+      if (error_ && typeof error_ === 'object' && 'error' in error_) {
+        const apiError = error_.error;
+        if (typeof apiError === 'object' && apiError !== null) {
+          if ('detail' in apiError && typeof apiError.detail === 'string') {
+            errorMessage = apiError.detail;
+          } else if ('message' in apiError && typeof apiError.message === 'string') {
+            errorMessage = apiError.message;
+          }
+        } else if (typeof apiError === 'string') {
+          errorMessage = apiError;
+        }
+      } else if (error_ instanceof Error) {
+        errorMessage = error_.message;
+      }
+      setOrderError(errorMessage);
     } finally {
       setIsCreatingOrder(false);
     }
-  }, [assignedLessons, router]);
+  }, [assignedLessons, firstResortId, refetchSchedule, router, user?.id]);
 
   const handleInfoClick = React.useCallback(() => {
     setIsInstructionModalOpen(true);
@@ -566,6 +692,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       )}
 
       <AssignStudentModal
+        instructorSports={instructorSports}
         lessonNumber={currentLessonNumber}
         onAddLesson={handleAddLesson}
         onOpenChange={(open) => {
@@ -607,7 +734,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
               <Button
                 className="font-medium w-full"
                 disabled={isCreatingOrder}
-                onClick={handleContinue}
+                onClick={() => void handleContinue()}
                 variant="confirm"
               >
                 {isCreatingOrder ? 'Создание заказа...' : 'Продолжить'}

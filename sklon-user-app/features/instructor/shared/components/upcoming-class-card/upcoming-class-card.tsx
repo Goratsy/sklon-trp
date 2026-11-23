@@ -74,6 +74,18 @@ interface UpcomingClassCardProps extends Omit<
    */
   chatId?: number;
   /**
+   * Длительность в часах (для дровера)
+   */
+  durationHours?: number;
+  /**
+   * Номер заказа с бэка (для дровера)
+   */
+  orderId?: number;
+  /**
+   * Статус занятия с бэка (для дровера)
+   */
+  status?: string;
+  /**
    * Кликабельна ли вся карточка (по умолчанию false для dashboard)
    */
   clickable?: boolean;
@@ -92,11 +104,14 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
       className,
       clickable = false,
       date,
+      durationHours,
       id,
       isVerified = false,
       meetingPlace,
+      orderId,
       resort,
       sport,
+      status,
       studentName,
       studentPhotoUrl,
       studentsCount,
@@ -136,11 +151,14 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     const classData: UpcomingClass = {
       chatId,
       date,
+      durationHours,
       id,
       isVerified,
       meetingPlace,
+      orderId,
       resort,
       sport,
+      status,
       studentName,
       studentPhotoUrl,
       studentsCount,
@@ -174,6 +192,8 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
             classData={classData}
             onOpenChange={setIsModalOpen}
             open={isModalOpen}
+            orderNumber={orderId != null ? String(orderId) : undefined}
+            status={status}
             studentsCount={studentsCount}
             tariff={tariff}
           />

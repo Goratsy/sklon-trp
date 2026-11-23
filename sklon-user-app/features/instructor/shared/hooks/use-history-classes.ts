@@ -2,12 +2,19 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import type { LessonResponse } from '@/shared/api';
-
-import { getApiClient } from '@/shared/api';
-import { useAuth } from '@/shared/auth';
+import { api, type LessonResponse } from '@/shared/api';
+import { useAuth } from '@/shared/store/auth';
 
 import type { UpcomingClass } from '../components/upcoming-classes-list';
+
+const LESSON_STATUS_LABELS: Record<string, string> = {
+  Canceled: 'Отменено',
+  Closed: 'Завершено',
+  Created: 'Создано',
+  Started: 'Началось',
+  WaitingForRating: 'Ожидает оценки',
+  WaitingForStart: 'Предстоящее',
+};
 
 /** Ответ API /api/lessons/history */
 type LessonsHistoryResponse = {
@@ -120,14 +127,20 @@ export function useHistoryClasses(useMock = false): UseHistoryClassesReturn {
         return;
       }
 
-      // Вызываем API /api/lessons/history
-      const result = await getApiClient().get<{ 200: LessonsHistoryResponse }>({
+      const result = await api.lessons.getHistory({
         query: { PageNumber: 0, PageSize: 50 },
-        url: '/api/lessons/history',
       });
 
       if ('error' in result && result.error) {
-        setError('Не удалось загрузить историю занятий');
+        let errorMessage = 'Не удалось загрузить историю занятий';
+        if (typeof result.error === 'string') {
+          errorMessage = result.error;
+        } else if (result.error && typeof result.error === 'object') {
+          const err = result.error as Record<string, unknown>;
+          if (err.detail) errorMessage = String(err.detail);
+          else if (err.message) errorMessage = String(err.message);
+        }
+        setError(errorMessage);
         setClasses([]);
         return;
       }
@@ -168,22 +181,34 @@ export function useHistoryClasses(useMock = false): UseHistoryClassesReturn {
               })}`
             : '';
 
-        const studentPhotoUrl = item.instructor?.id
-          ? `/api/users/${item.instructor.id}/photo`
-          : '/placeholder-avatar.svg';
+        // В ответе урока только instructor, фото клиента с бэка нет — показываем заглушку (как везде при отсутствии фото)
+        const studentPhotoUrl = '/placeholder-avatar.svg';
+
+        const tariff =
+          item.tariff?.clients === 'Group' ? 'Групповой тариф' : 'Индивидуальный тариф';
+
+        const durationHours =
+          startDate && endDate
+            ? Math.round((endDate.getTime() - startDate.getTime()) / (60 * 60 * 1000) * 10) / 10
+            : undefined;
+
+        const statusLabel = item.status ? LESSON_STATUS_LABELS[item.status] ?? item.status : undefined;
 
         return {
           chatId: item.id ? Number(item.id) : 0,
           date: formattedDate,
+          durationHours,
           id: item.id ? Number(item.id) : 0,
           isVerified: item.status === 'Closed' || false,
           meetingPlace: item.resort?.meetingPlace || 'Место встречи не указано',
+          orderId: item.orderId,
           resort: item.resort?.name || 'Курорт не указан',
-          sport: 'Не указано', // В LessonResponse нет поля sport
+          sport: item.sport?.name || 'Не указано',
+          status: statusLabel,
           studentName: studentName || 'Клиент',
           studentPhotoUrl,
           studentsCount: 1,
-          tariff: 'Тариф',
+          tariff,
           time: formattedTime,
         };
       });

@@ -12,6 +12,7 @@ import type { AuthState, AuthTokens, LoginCredentials, RegisterClientData, User 
 import { normalizeAuthError } from './common/error-messages';
 import { authStorage } from './storage';
 import { normalizePhoneNumber } from './utils';
+import { getTimeUntilRefresh, refreshAccessToken, shouldRefreshToken } from './utils/token-refresh';
 
 /**
  * Определяет URL по умолчанию для роли пользователя после авторизации
@@ -289,9 +290,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
             }
           }
 
-          const returnUrl = sessionStorage.getItem('returnUrl');
+          // Всегда редиректим на главную страницу для роли пользователя
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(redirectURL || returnUrl || defaultUrl);
+
+          router.push(redirectURL || defaultUrl);
+
+          // Очищаем returnUrl если он был установлен, но не используем его
+          const returnUrl = sessionStorage.getItem('returnUrl');
+
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -422,9 +428,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
             }
           }
 
-          const returnUrl = sessionStorage.getItem('returnUrl');
+          // Всегда редиректим на главную страницу для роли пользователя
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(redirectURL || returnUrl || defaultUrl);
+          router.push(redirectURL || defaultUrl);
+
+          // Очищаем returnUrl если он был установлен, но не используем его
+          const returnUrl = sessionStorage.getItem('returnUrl');
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -612,9 +621,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
           }
         }
 
-        const returnUrl = sessionStorage.getItem('returnUrl');
+        // Всегда редиректим на главную страницу для роли пользователя
         const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-        router.push(redirectURL || returnUrl || defaultUrl);
+        router.push(redirectURL || defaultUrl);
+
+        // Очищаем returnUrl если он был установлен, но не используем его
+        const returnUrl = sessionStorage.getItem('returnUrl');
+
         if (returnUrl) {
           sessionStorage.removeItem('returnUrl');
         }
@@ -847,9 +860,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           }
         }
 
-        const returnUrl = sessionStorage.getItem('returnUrl');
+        // Всегда редиректим на главную страницу для роли пользователя
         const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-        router.push(returnUrl || defaultUrl);
+        router.push(defaultUrl);
+        // Очищаем returnUrl если он был установлен, но не используем его
+        const returnUrl = sessionStorage.getItem('returnUrl');
         if (returnUrl) {
           sessionStorage.removeItem('returnUrl');
         }
@@ -1013,9 +1028,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           }
         }
 
-        const returnUrl = sessionStorage.getItem('returnUrl');
+        // Всегда редиректим на главную страницу для роли пользователя
         const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-        router.push(returnUrl || defaultUrl);
+        router.push(defaultUrl);
+        // Очищаем returnUrl если он был установлен, но не используем его
+        const returnUrl = sessionStorage.getItem('returnUrl');
         if (returnUrl) {
           sessionStorage.removeItem('returnUrl');
         }
@@ -1060,7 +1077,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const error = 'error' in result ? result.error : null;
 
       if (error || !data) {
-        throw new Error('Не удалось обновить сессию');
+        const errorMessage =
+          error && typeof error === 'object' && 'detail' in error
+            ? String(error.detail)
+            : 'Не удалось обновить сессию';
+        throw new Error(errorMessage);
       }
 
       const tokens: AuthTokens = {
@@ -1079,10 +1100,66 @@ export function AuthProvider({ children }: AuthProviderProps) {
         ...prev,
         tokens,
       }));
-    } catch {
+    } catch (error) {
+      // Если не удалось обновить токен, выходим из системы
+      console.error('[Auth] Ошибка обновления токена:', error);
       await logout();
     }
   }, [logout]);
+
+  // Автоматическое обновление токена перед истечением
+  useEffect(() => {
+    if (!state.isAuthenticated || !authStorage.getRefreshToken()) {
+      return;
+    }
+
+    let timeoutId: NodeJS.Timeout | null = null;
+
+    const scheduleTokenRefresh = (): void => {
+      // Очищаем предыдущий таймер если он есть
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+
+      const timeUntilRefresh = getTimeUntilRefresh();
+
+      if (timeUntilRefresh === null) {
+        // Токен уже истек, обновляем немедленно
+        if (shouldRefreshToken()) {
+          refreshAccessToken().catch((error) => {
+            console.error('[Auth] Ошибка автоматического обновления токена:', error);
+          });
+        }
+        return;
+      }
+
+      // Планируем обновление токена
+      timeoutId = setTimeout(() => {
+        if (shouldRefreshToken()) {
+          refreshAccessToken()
+            .then(() => {
+              // Планируем следующее обновление после успешного обновления
+              scheduleTokenRefresh();
+            })
+            .catch((error) => {
+              console.error('[Auth] Ошибка автоматического обновления токена:', error);
+            });
+        } else {
+          // Если токен не нужно обновлять, планируем следующую проверку
+          scheduleTokenRefresh();
+        }
+      }, timeUntilRefresh);
+    };
+
+    scheduleTokenRefresh();
+
+    return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [state.isAuthenticated, state.tokens?.expiresInMinutes]);
 
   // Проверка наличия роли у пользователя
 

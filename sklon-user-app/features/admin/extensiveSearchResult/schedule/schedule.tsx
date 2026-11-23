@@ -7,12 +7,15 @@ import * as React from 'react';
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
-import { useResorts } from '@/features/instructor/pages/schedule/use-resorts';
-import { ordersApi } from '@/shared/network/shared';
+import { useCreateOrderFromAssigned } from '@/features/common/assignOrder';
+import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
+import { useInstructorSchedule } from '@/features/common/schedule/hook';
+import { AssignStudentModal } from '@/features/instructor/pages/schedule/assign-student-modal';
+import { instructorApi } from '@/shared/network/instructor';
+import { useAppStorage } from '@/shared/store/app';
 import { Button, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { AssignStudentModal } from './assign-student-modal';
 import { mockInstructorDays, timeLabels15min } from './mock';
 import { OpenSlotsModal } from './open-slots-modal';
 import { ScheduleInstructionModal } from './schedule-modal';
@@ -20,20 +23,92 @@ import { ScheduleInstructionModal } from './schedule-modal';
 type InstructorType = 'open' | 'closed';
 
 interface InstructorScheduleProps {
-  instructorType?: InstructorType;
-  /** Id инструктора для создания заказа (например из URL). Если не передан, «Продолжить» ведёт в корзину */
   instructorId?: number;
+  instructorType?: InstructorType;
 }
 
-export function InstructorSchedule({
-  instructorId,
-  instructorType = 'open',
-}: InstructorScheduleProps) {
+const ADMIN_INSTRUCTOR_PROFILE_CACHE_KEY = 'admin_instructor_profile';
+
+function getAdminInstructorProfileCacheKey(instructorId: number): string {
+  return `${ADMIN_INSTRUCTOR_PROFILE_CACHE_KEY}_${instructorId}`;
+}
+
+/** Страница назначения заказа: расписание с бэка, создание заказа по instructorId из пропа. */
+export function InstructorSchedule({ instructorId, instructorType = 'open' }: InstructorScheduleProps) {
   const router = useRouter();
-  const { firstResortId } = useResorts();
+  const { state: appStorage } = useAppStorage();
+  const firstResortId = appStorage.resorts?.[0]?.id;
+  const [instructorSportsNames, setInstructorSportsNames] = React.useState<string[]>([]);
+
+  const hasInstructorId = instructorId != null && instructorId > 0;
+
+  // Профиль инструктора (sports): из кэша sessionStorage; запрос только при отсутствии кэша для этого instructorId
+  React.useEffect(() => {
+    if (!hasInstructorId) return;
+    const id = instructorId!;
+    const cacheKey = getAdminInstructorProfileCacheKey(id);
+
+    let hasValidCache = false;
+    try {
+      const raw = globalThis.window.sessionStorage.getItem(cacheKey);
+      if (raw) {
+        const cached = JSON.parse(raw) as { sports?: string[] };
+        if (cached && typeof cached === 'object' && Array.isArray(cached.sports)) {
+          setInstructorSportsNames(cached.sports);
+          hasValidCache = true;
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    if (hasValidCache) return;
+
+    let cancelled = false;
+    const fetchInstructor = async () => {
+      try {
+        const result = await instructorApi.getById({ path: { id } });
+        if (cancelled) return;
+        if ('data' in result && result.data) {
+          const sports = result.data.sports ?? [];
+          setInstructorSportsNames(sports);
+          try {
+            globalThis.window.sessionStorage.setItem(cacheKey, JSON.stringify({ sports }));
+          } catch {
+            // ignore
+          }
+        }
+      } catch {
+        if (!cancelled) setInstructorSportsNames([]);
+      }
+    };
+    void fetchInstructor();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasInstructorId, instructorId]);
+
+  const instructorSports = React.useMemo(() => {
+    const sports = appStorage.sports ?? [];
+    const names = new Set(instructorSportsNames);
+    return sports
+      .filter((s) => s.id != null && s.name && names.has(s.name))
+      .map((s) => ({ id: s.id as number, name: s.name as string }));
+  }, [appStorage.sports, instructorSportsNames]);
+
+  const { days: backendDays, isLoading: scheduleLoading } = useInstructorSchedule({
+    enabled: hasInstructorId,
+    instructorId: instructorId ?? 0,
+    scheduleEnd,
+    scheduleStart,
+  });
+
   const [days, setDays] = React.useState<ScheduleDay[]>(() => structuredClone(mockInstructorDays));
-  const [isCreatingOrder, setIsCreatingOrder] = React.useState(false);
-  const [orderError, setOrderError] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!hasInstructorId || backendDays.length === 0) return;
+    setDays(structuredClone(backendDays));
+  }, [hasInstructorId, backendDays]);
+
   const [isInstructionModalOpen, setIsInstructionModalOpen] = React.useState(false);
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isOpenSlotsModalOpen, setIsOpenSlotsModalOpen] = React.useState(false);
@@ -52,6 +127,12 @@ export function InstructorSchedule({
       slotIndices: Array<{ dayIndex: number; slotIndex: number }>;
     }>
   >([]);
+
+  const { createOrder, error: orderError, isCreating: isCreatingOrder } = useCreateOrderFromAssigned({
+    assignedLessons,
+    instructorId: instructorId ?? null,
+    resortId: firstResortId ?? null,
+  });
 
   const columnCount = days.length;
   const isOpen = instructorType === 'open';
@@ -291,98 +372,18 @@ export function InstructorSchedule({
       return newDays;
     });
     setAssignedLessons([]);
-    setOrderError(null);
   }, [assignedLessons]);
-
-  const toISODateTime = React.useCallback(
-    (dateStr: string, time: string, duration: string): { startDate: string; endDate: string } => {
-      const [day, month, year] = dateStr.split('.').map(Number);
-      const [hours, minutes] = time.split(':').map(Number);
-      const durationHours = Number.parseFloat(duration);
-      const startDate = new Date(year!, month! - 1, day, hours, minutes);
-      const endDate = new Date(startDate);
-      endDate.setHours(endDate.getHours() + durationHours);
-      return {
-        endDate: endDate.toISOString(),
-        startDate: startDate.toISOString(),
-      };
-    },
-    [],
-  );
 
   const handleContinue = React.useCallback(async () => {
     if (assignedLessons.length === 0) return;
-
-    const firstLesson = assignedLessons[0]!;
-    const canCreateOrder =
-      instructorId != null && firstResortId != null && firstLesson.sportId != null;
-
-    if (canCreateOrder) {
-      setIsCreatingOrder(true);
-      setOrderError(null);
-      try {
-        const clientsNames: string[] = [];
-        let adultCount = 0;
-        let childCount = 0;
-        for (const lesson of assignedLessons) {
-          for (let i = 0; i < lesson.adults; i++) {
-            adultCount++;
-            clientsNames.push(`Взрослый ${adultCount}`);
-          }
-          for (let i = 0; i < lesson.children; i++) {
-            childCount++;
-            clientsNames.push(`Ребенок ${childCount}`);
-          }
-        }
-        const lessons = assignedLessons.map((l) => {
-          const { endDate, startDate } = toISODateTime(l.date, l.startTime, l.duration);
-          return { endDate, startDate };
-        });
-
-        const body: Parameters<typeof ordersApi.create>[0] = {
-          lessons,
-        };
-        if (instructorId != null && instructorId !== 0) {
-          body.instructorId = instructorId;
-        }
-        if (firstResortId != null && firstResortId !== 0) {
-          body.resortId = firstResortId;
-        }
-        const orderResult = await ordersApi.create(body);
-
-        if ('error' in orderResult) {
-          const msg =
-            typeof orderResult.error === 'string' ? orderResult.error : 'Не удалось создать заказ';
-          setOrderError(msg);
-          return;
-        }
-        type OrderResult = { data: { id?: string } };
-        const orderData = (orderResult as unknown as OrderResult).data;
-        if (orderData?.id) {
-          router.push(`/instructor/schedule/orders/${orderData.id}`);
-        } else {
-          setOrderError('Не удалось создать заказ');
-        }
-      } catch (error_) {
-        const msg = error_ instanceof Error ? error_.message : 'Ошибка при создании заказа';
-        setOrderError(msg);
-      } finally {
-        setIsCreatingOrder(false);
-      }
-      return;
+    const idToSend = instructorId != null && instructorId > 0 ? instructorId : undefined;
+    const orderId = await createOrder(idToSend);
+    if (orderId != null && idToSend != null) {
+      router.push(`/instructor/schedule/order/${orderId}?instructorId=${idToSend}`);
+    } else if (orderId != null) {
+      router.push(`/instructor/schedule/order/${orderId}`);
     }
-
-    const lessonsToCart = assignedLessons.map((lesson) => ({
-      adults: lesson.adults,
-      children: lesson.children,
-      date: lesson.date,
-      duration: lesson.duration,
-      sportType: lesson.sportType,
-      startTime: lesson.startTime,
-    }));
-    sessionStorage.setItem('instructor-cart-lessons', JSON.stringify(lessonsToCart));
-    router.push('/instructor/schedule/cart');
-  }, [assignedLessons, instructorId, firstResortId, toISODateTime, router]);
+  }, [assignedLessons, createOrder, instructorId, router]);
 
   const handleInfoClick = React.useCallback(() => {
     setIsInstructionModalOpen(true);
@@ -459,11 +460,9 @@ export function InstructorSchedule({
     >
       <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0">
         <BackLink
-          href={isEditMode ? undefined : '/instructor'}
+          href={isEditMode ? undefined : '/admin/findInstructorBy'}
           onClick={() => {
-            if (isEditMode) {
-              setIsEditMode(false);
-            }
+            if (isEditMode) setIsEditMode(false);
           }}
         />
 
@@ -490,7 +489,13 @@ export function InstructorSchedule({
       </div>
 
       <div className="pl-2.5 flex-1 min-h-0">
-        <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={timeLabels15min} />
+        {hasInstructorId && scheduleLoading ? (
+          <div className="flex items-center justify-center h-full text-secondary-foreground">
+            Загрузка расписания...
+          </div>
+        ) : (
+          <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={timeLabels15min} />
+        )}
       </div>
 
       {assignedLessons.length === 0 && (
@@ -571,11 +576,19 @@ export function InstructorSchedule({
       {isOpen && isEditMode && (
         <OpenSlotsModal
           days={days}
+          defaultInstructorId={instructorId}
           mode={slotsModalMode}
           onOpenChange={(open) => {
             setIsOpenSlotsModalOpen(open);
             if (!open) {
               setIsEditMode(false);
+            }
+          }}
+          onSlotsUpdated={() => {
+            // Перезагружаем расписание после обновления слотов
+            // useInstructorSchedule автоматически обновит данные при изменении зависимостей
+            if (hasInstructorId && instructorId) {
+              // Можно добавить принудительную перезагрузку через refetch если нужно
             }
           }}
           open={isOpenSlotsModalOpen}
@@ -585,6 +598,7 @@ export function InstructorSchedule({
       )}
 
       <AssignStudentModal
+        instructorSports={instructorSports}
         lessonNumber={currentLessonNumber}
         onAddLesson={handleAddLesson}
         onOpenChange={(open) => {

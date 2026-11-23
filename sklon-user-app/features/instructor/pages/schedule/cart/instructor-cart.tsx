@@ -12,6 +12,7 @@ interface Lesson {
   startTime: string;
   duration: string;
   sportType?: string;
+  sportId?: number;
   adults?: number;
   children?: number;
 }
@@ -65,6 +66,20 @@ export function InstructorCart(): React.JSX.Element {
     }
   }, [calculateEndTime]);
 
+  const handleCopyPaymentLink = React.useCallback(async () => {
+    const paymentLink = 'https://payment.example.com/...';
+
+    try {
+      await navigator.clipboard.writeText(paymentLink);
+      setIsLinkCopied(true);
+      setTimeout(() => {
+        setIsLinkCopied(false);
+      }, 3000);
+    } catch {
+      // Игнорируем ошибку копирования
+    }
+  }, []);
+
   // Подсчет количества учеников
   const totalStudents = React.useMemo(() => {
     return lessons.reduce((sum, lesson) => (lesson.adults || 0) + (lesson.children || 0) + sum, 0);
@@ -110,19 +125,6 @@ export function InstructorCart(): React.JSX.Element {
     [lessons],
   );
 
-  const handleCopyPaymentLink = React.useCallback(async () => {
-    const paymentLink = 'https://payment.example.com/...';
-
-    try {
-      await navigator.clipboard.writeText(paymentLink);
-      setIsLinkCopied(true);
-      setTimeout(() => {
-        setIsLinkCopied(false);
-      }, 3000);
-    } catch {
-      // Игнорируем ошибку копирования
-    }
-  }, []);
 
   // Форматирование даты для отображения
   const formatDateForDisplay = React.useCallback((dateStr: string): string => {

@@ -74,9 +74,9 @@ export function UpcomingClassDetailsModal({
   classData,
   onOpenChange,
   open,
-  orderNumber = '00000000',
+  orderNumber,
   sessions = [],
-  status = 'Предстоящее',
+  status,
   studentsCount,
   tariff,
 }: UpcomingClassDetailsModalProps): React.JSX.Element {
@@ -119,34 +119,22 @@ export function UpcomingClassDetailsModal({
     setIsCancelDialogOpen(false);
   };
 
-  // Мок данные для сессий, если не переданы
-  const defaultSessions: ClassSession[] =
+  // Данные с бэка: номер заказа и статус из classData, если не переданы
+  const displayOrderNumber = orderNumber ?? (classData.orderId != null ? String(classData.orderId) : '—');
+  const displayStatus = status ?? classData.status ?? 'Предстоящее';
+
+  // Сессии: переданные с бэка или одна сессия из данных занятия (classData)
+  const displaySessions: ClassSession[] =
     sessions.length > 0
       ? sessions
       : [
           {
-            cost: 5000,
-            date: '18.01.2026',
-            hours: 3,
-            id: 1,
-            meetingPlace: 'Здание администрации',
-            time: '10:30 – 12:30',
-          },
-          {
-            cost: 5000,
-            date: '21.01.2026',
-            hours: 2,
-            id: 2,
-            meetingPlace: 'Канатная дорога «Лунная Поляна»',
-            time: '14:00 – 16:00',
-          },
-          {
-            cost: 5000,
-            date: '22.01.2026',
-            hours: 2,
-            id: 3,
-            meetingPlace: 'Горная база «Эльбрус»',
-            time: '9:00 – 11:00',
+            cost: 0,
+            date: classData.date,
+            hours: classData.durationHours ?? 0,
+            id: classData.id,
+            meetingPlace: classData.meetingPlace,
+            time: classData.time,
           },
         ];
 
@@ -209,7 +197,7 @@ export function UpcomingClassDetailsModal({
                 src={classData.studentPhotoUrl}
               />
               <Typography className="text-center" color="primary" variant="p" weight="medium">
-                N° {orderNumber}
+                N° {displayOrderNumber}
               </Typography>
             </DrawerHeader>
           }
@@ -247,7 +235,7 @@ export function UpcomingClassDetailsModal({
                   Статус:
                 </Typography>
                 <Typography color="black" variant="span" weight="light">
-                  {status}
+                  {displayStatus}
                 </Typography>
               </div>
             </div>
@@ -258,7 +246,7 @@ export function UpcomingClassDetailsModal({
                 Занятия:
               </Typography>
               <Accordion
-                accordionItems={defaultSessions.map((session) => ({
+                accordionItems={displaySessions.map((session) => ({
                   content: (
                     <div className="flex flex-col gap-2 pb-4">
                       <div className="flex items-center gap-2">
@@ -294,7 +282,7 @@ export function UpcomingClassDetailsModal({
                       </div>
                     </div>
                   ),
-                  title: `Занятие ${session.date} в ${session.time.split(' – ')[0]}`,
+                  title: `Занятие ${session.date} в ${session.time.split(' - ')[0]?.trim() || session.time}`,
                 }))}
                 type="single"
                 variant="asCard"
