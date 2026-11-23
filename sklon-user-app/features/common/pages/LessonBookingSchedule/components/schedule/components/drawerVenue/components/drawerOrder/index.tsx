@@ -8,13 +8,15 @@ import { Drawer as DrawerPrimitive } from 'vaul';
 import { isResponseStatusSuccess } from '@/features/common/common.utils';
 import { OrderDraftFormValues } from '@/features/common/order';
 import { InstructorMainInfoResponse, OrderAddClientRequest } from '@/shared/api';
-import { useAuth, useUser } from '@/shared/auth';
+import { useIsAuthenticated, useUser } from '@/shared/auth';
+import { useAppStorage } from '@/shared/store/app';
 import {
   Accordion,
   Button,
   Checkbox,
   Drawer,
   DrawerContent,
+  DrawerFooter,
   DrawerHeader,
   DrawerLayout,
   DrawerTitle,
@@ -45,13 +47,14 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
 
   const router = useRouter();
 
+  const { setOrderDraft } = useAppStorage();
+
   const userData = useUser();
-  const { isAuthenticated } = useAuth();
+  const isAuthenticated = useIsAuthenticated();
+  const isAdmin = userData?.role === 'Admin';
+  const isClient = userData?.role === 'Client';
 
   const formData = useWatch<OrderDraftFormValues>();
-  const clientName = `${userData?.firstName} ${userData?.lastName}`;
-  const phoneNumber = `${userData?.phoneNumber}`;
-  const isAdmin = userData?.role === 'Admin';
 
   // Создаем превью заказа
   const {
@@ -84,8 +87,12 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
   const totalPriceWithCurrency = getTotalPriceWithCurrency(totalPrice ?? 0);
 
   // форма с ФИО и номером телефона и другими стейтами
-  const defaultPhoneNumber = isAdmin ? '' : phoneNumber;
-  const defaultClientName = isAdmin ? '' : clientName;
+  const clientName = isAuthenticated ? `${userData?.firstName} ${userData?.lastName}` : null;
+  const phoneNumber = isAuthenticated ? `${userData?.phoneNumber}` : null;
+
+  const defaultPhoneNumber = !isAdmin && phoneNumber ? phoneNumber : '';
+  const defaultClientName = !isAdmin && clientName ? clientName : '';
+
   const { formState, isFormValid, setClientName, setClientPhone, setPrivacyPolicy, setRulesCheck } =
     useVenueForm(defaultPhoneNumber, defaultClientName, isAdmin);
 
@@ -93,6 +100,17 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
   const { addClient, isLoading: isAddingClient } = useAddClientToOrder();
 
   // Ниже навешиваем на кнопки события
+  const handleAuthClick = () => {
+    if (isAuthenticated) return;
+    setOrderDraft({
+      form: formData as OrderDraftFormValues,
+      pendingRedirect: `/client/${formData.instructorId}/schedule`,
+      shouldShowPreview: false,
+    });
+
+    router.push('/login');
+  };
+
   const handleCancel = () => {
     if (isAddingClient || isCreatingOrder || isCreatingOrderPreview) return;
 
@@ -234,6 +252,15 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
         <DrawerLayout
           className="max-h-screen"
           contentClassName="relative pt-0 w-full flex flex-col gap-2.5 pb-0"
+          footer={
+            <DrawerFooter>
+              {!isAuthenticated && !isAdmin && (
+                <Button onClick={handleAuthClick} variant="default">
+                  Авторизоваться
+                </Button>
+              )}
+            </DrawerFooter>
+          }
           header={
             <DrawerHeader className="pb-8 px-0 pt-0">
               <div className="relative mt-top">
@@ -294,100 +321,103 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ disableContinueButton, instr
               Итого: {totalPriceWithCurrency}
             </Typography>
           </div>
-
-          <form>
-            <div className="mb-[15px]">
-              <Label className="pl-[15px] pb-[5px]" htmlFor="FnameLname" required>
-                ФИО{isAdmin && ' гостя'}
-              </Label>
-              <Input
-                id="FnameLname"
-                onChange={(e: ChangeEvent<HTMLInputElement>) => setClientName(e.target.value)}
-                placeholder={`Введите ФИО ${isAdmin ? 'клиента' : ''}`}
-                value={formState.clientName}
-              />
-            </div>
-
-            <div className="mb-7">
-              <Label className="pl-[15px] pb-[5px]" htmlFor="phoneNumber" required>
-                Номер телефона{isAdmin && ' гостя'}
-              </Label>
-              <Input
-                id="phoneNumber"
-                onChange={(e: ChangeEvent<HTMLInputElement>) => setClientPhone(e.target.value)}
-                placeholder={`Введите номер телефона ${isAdmin ? 'клиента' : ''}`}
-                value={formState.clientPhone}
-              />
-            </div>
-
-            {!isAdmin && (
-              <div className="pb-7">
-                <div className="flex items-center gap-2.5 mb-[15px]">
-                  <Checkbox
-                    checked={formState.privacyPolicy}
-                    id="termsPersonalData"
-                    onClick={() => setPrivacyPolicy(!formState.privacyPolicy)}
-                  />
-                  <Label htmlFor="termsPersonalData">
-                    <a
-                      className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
-                      href="/"
-                    >
-                      Согласие на обработку персональных данных
-                    </a>
-                  </Label>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <Checkbox
-                    checked={formState.rulesCheck}
-                    id="termService"
-                    onClick={() => setRulesCheck(!formState.rulesCheck)}
-                  />
-                  <Label htmlFor="termService">
-                    <a
-                      className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
-                      href="/"
-                    >
-                      Соглашение с политикой сервиса
-                    </a>
-                  </Label>
-                </div>
+          {isAuthenticated && (
+            <form>
+              <div className="mb-[15px]">
+                <Label className="pl-[15px] pb-[5px]" htmlFor="FnameLname" required>
+                  ФИО{isAdmin && ' гостя'}
+                </Label>
+                <Input
+                  disabled={isClient}
+                  id="FnameLname"
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setClientName(e.target.value)}
+                  placeholder={`Введите ФИО ${isAdmin ? 'клиента' : ''}`}
+                  value={formState.clientName}
+                />
               </div>
-            )}
 
-            <div className="flex flex-col gap-2.5 w-full max-w-maximum">
+              <div className="mb-7">
+                <Label className="pl-[15px] pb-[5px]" htmlFor="phoneNumber" required>
+                  Номер телефона{isAdmin && ' гостя'}
+                </Label>
+                <Input
+                  disabled={isClient}
+                  id="phoneNumber"
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setClientPhone(e.target.value)}
+                  placeholder={`Введите номер телефона ${isAdmin ? 'клиента' : ''}`}
+                  value={formState.clientPhone}
+                />
+              </div>
+
               {!isAdmin && (
-                <Button
-                  disabled={!isFormValid || isCreatingOrder}
-                  onClick={handlePay}
-                  variant="confirm"
-                >
-                  Оплатить
-                </Button>
+                <div className="pb-7">
+                  <div className="flex items-center gap-2.5 mb-[15px]">
+                    <Checkbox
+                      checked={formState.privacyPolicy}
+                      id="termsPersonalData"
+                      onClick={() => setPrivacyPolicy(!formState.privacyPolicy)}
+                    />
+                    <Label htmlFor="termsPersonalData">
+                      <a
+                        className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
+                        href="/"
+                      >
+                        Согласие на обработку персональных данных
+                      </a>
+                    </Label>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <Checkbox
+                      checked={formState.rulesCheck}
+                      id="termService"
+                      onClick={() => setRulesCheck(!formState.rulesCheck)}
+                    />
+                    <Label htmlFor="termService">
+                      <a
+                        className="text-link duration-200 ease-in-out hover:opacity-70 active:opacity-50"
+                        href="/"
+                      >
+                        Соглашение с политикой сервиса
+                      </a>
+                    </Label>
+                  </div>
+                </div>
               )}
 
-              {isAdmin && (
-                <>
+              <div className="flex flex-col gap-2.5 w-full max-w-maximum">
+                {!isAdmin && isAuthenticated && (
                   <Button
-                    disabled={!isFormValid || isAddingClient}
-                    onClick={handleSendPaymentLink}
+                    disabled={!isFormValid || isCreatingOrder}
+                    onClick={handlePay}
                     variant="confirm"
                   >
-                    Отправить ссылку на оплату
+                    Оплатить
                   </Button>
+                )}
 
-                  <Button
-                    disabled={!isFormValid || isAddingClient}
-                    onClick={handleCashPayment}
-                    variant="confirm"
-                  >
-                    Банковская карта или наличные
-                  </Button>
-                </>
-              )}
-            </div>
-          </form>
+                {isAdmin && isAuthenticated && (
+                  <>
+                    <Button
+                      disabled={!isFormValid || isAddingClient}
+                      onClick={handleSendPaymentLink}
+                      variant="confirm"
+                    >
+                      Отправить ссылку на оплату
+                    </Button>
+
+                    <Button
+                      disabled={!isFormValid || isAddingClient}
+                      onClick={handleCashPayment}
+                      variant="confirm"
+                    >
+                      Банковская карта или наличные
+                    </Button>
+                  </>
+                )}
+              </div>
+            </form>
+          )}
         </DrawerLayout>
       </DrawerContent>
     </Drawer>

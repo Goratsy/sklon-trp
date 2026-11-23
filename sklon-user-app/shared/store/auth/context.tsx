@@ -35,7 +35,7 @@ function getDefaultUrlForRole(role?: Role): string {
 }
 
 interface AuthContextValue extends AuthState {
-  login: (credentials: LoginCredentials) => Promise<void>;
+  login: (credentials: LoginCredentials, redirectURL?: string) => Promise<void>;
   register: (data: RegisterClientData) => Promise<void>;
   registerTemporary: (phoneNumber: string) => Promise<void>;
   sendSmsCode: (
@@ -159,7 +159,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [loadUser]);
 
   const login = useCallback(
-    async (credentials: LoginCredentials): Promise<void> => {
+    async (credentials: LoginCredentials, redirectURL?: string): Promise<void> => {
       try {
         setState((prev) => ({ ...prev, isLoading: true }));
 
@@ -291,7 +291,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
           const returnUrl = sessionStorage.getItem('returnUrl');
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(returnUrl || defaultUrl);
+          router.push(redirectURL || returnUrl || defaultUrl);
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -424,7 +424,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
           const returnUrl = sessionStorage.getItem('returnUrl');
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(returnUrl || defaultUrl);
+          router.push(redirectURL || returnUrl || defaultUrl);
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -614,7 +614,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         const returnUrl = sessionStorage.getItem('returnUrl');
         const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-        router.push(returnUrl || defaultUrl);
+        router.push(redirectURL || returnUrl || defaultUrl);
         if (returnUrl) {
           sessionStorage.removeItem('returnUrl');
         }

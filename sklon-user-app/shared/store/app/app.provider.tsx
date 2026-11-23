@@ -6,31 +6,44 @@ import { useIsAuthenticated } from '@/shared/store/auth/hooks';
 
 import { AppStorageContext } from './app.context';
 import { useAppStorageInternal } from './app.internal';
-import { useResorts } from './dictionaries/';
-import { useSports } from './dictionaries/';
+import { useResorts } from './dictionaries';
+import { useSports } from './dictionaries';
+import { useOrderDraftStorage } from './hooks/useOrderDraftStorage';
 
 export function AppStorageProvider({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useIsAuthenticated();
 
   const { reset, setState, state } = useAppStorageInternal();
 
-  // используем хуки для загрузки справочников
+  const orderDraftApi = useOrderDraftStorage({
+    isAuthenticated,
+    setState,
+    state,
+  });
+
   const { data: resorts } = useResorts();
   const { data: sports } = useSports();
 
-  // загружаем справочники в состояние
+  // загрузка справочников
   useEffect(() => {
-    if (!isAuthenticated) return;
     if (!resorts || !sports) return;
 
-    setState({
+    setState((prev) => ({
+      ...prev,
       resorts,
       sports,
-    });
+    }));
   }, [isAuthenticated, resorts, sports, setState]);
 
   return (
-    <AppStorageContext.Provider value={{ reset, setState, state }}>
+    <AppStorageContext.Provider
+      value={{
+        reset,
+        setState,
+        state,
+        ...orderDraftApi,
+      }}
+    >
       {children}
     </AppStorageContext.Provider>
   );

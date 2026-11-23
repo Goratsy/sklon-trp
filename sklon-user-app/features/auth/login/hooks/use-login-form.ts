@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 
 import type { AuthMethod } from '@/shared/store/auth/types';
 
+import { useAppStorage } from '@/shared/store/app';
 import { useAuth } from '@/shared/store/auth';
 import { normalizePhoneNumber } from '@/shared/store/auth/utils';
 
@@ -27,6 +28,8 @@ interface UseLoginFormReturn {
  */
 export function useLoginForm(): UseLoginFormReturn {
   const router = useRouter();
+  const { getOrderDraft, setOrderDraft } = useAppStorage();
+
   const { isLoading, login, sendSmsCode } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -98,12 +101,22 @@ export function useLoginForm(): UseLoginFormReturn {
           return;
         }
 
+        const orderValues = getOrderDraft();
+        const redirectURL = orderValues?.pendingRedirect;
+
         // Для метода phone-password (инструкторы/админы) используем стандартную логику входа
-        await login({
-          email: email,
-          method: authMethod,
-          password,
-        });
+        await login(
+          {
+            email: email,
+            method: authMethod,
+            password,
+          },
+          redirectURL,
+        );
+
+        if (redirectURL) {
+          setOrderDraft({ form: orderValues.form, shouldShowPreview: true });
+        }
       }
     } catch (error_) {
       setError(

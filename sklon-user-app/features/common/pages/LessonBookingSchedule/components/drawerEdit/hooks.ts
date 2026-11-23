@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useFormContext, UseFormSetValue } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 
 import { ScheduleDay, ScheduleSlot } from '@/entities/common/schedule/helpers/schedule.types';
 import { DURATIONS, MAX_STUDENTS, MIN_STUDENTS } from '@/features/common/instructorForms/constants';
@@ -7,57 +7,8 @@ import { OrderDraftFormValues } from '@/features/common/order';
 import { Age } from '@/shared/api';
 import { useAppStorage } from '@/shared/store/app';
 
-type LocalState = {
-  selectedDayId: string | null;
-  selectedSlotId: string | null;
-  durationHours: number | null;
-  bookedSlotIds: Set<string>;
-  resortId: number | null;
-  sportId: number | null;
-  studentType: Age | null;
-  studentCount: number;
-};
-
-const addHoursToLocalIso = (iso: string, hours: number): string => {
-  // iso: YYYY-MM-DDTHH:mm:ss
-  const [datePart, timePart] = iso.split('T');
-  const [h, m, s = '00'] = timePart.split(':').map(Number);
-
-  const totalMinutes = h * 60 + m + hours * 60;
-
-  const newH = Math.floor(totalMinutes / 60) % 24;
-  const newM = totalMinutes % 60;
-
-  return `${datePart}T${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-};
-
-const updateFormState = (
-  state: LocalState,
-  setValue: UseFormSetValue<OrderDraftFormValues>,
-  selectedSlot: ScheduleSlot | null,
-) => {
-  // Обновляем данные о клиентах
-  setValue('lessons.0.clientsCount', state.studentCount);
-  setValue('lessons.0.age', state.studentType || undefined);
-
-  // Обновляем время занятия
-  if (selectedSlot) {
-    setValue('lessons.0.startDate', selectedSlot.start);
-
-    const duration = state.durationHours ?? 1;
-
-    setValue('lessons.0.endDate', addHoursToLocalIso(selectedSlot.start, duration));
-  }
-
-  // Обновляем курорт и вид спорта
-  if (state.resortId) {
-    setValue('resortId', state.resortId);
-  }
-
-  if (state.sportId) {
-    setValue('lessons.0.sportId', state.sportId);
-  }
-};
+import { updateFormState } from '../../hooks';
+import { LocalState } from '../../types';
 
 export const useDrawerEditState = (
   scheduleDays: ScheduleDay[],

@@ -14,7 +14,7 @@ export default function ClientLessonBookingSchedulePage() {
   }
 
   return (
-    <ProtectedRoute requiredRole={['Client']}>
+    <ProtectedRoute requiredRole={[]}>
       <LessonBookingSchedule />
     </ProtectedRoute>
   );
