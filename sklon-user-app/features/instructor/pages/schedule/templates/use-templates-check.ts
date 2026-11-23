@@ -12,15 +12,18 @@ function toDayKey(iso: string): string {
   return `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`;
 }
 
-export function useTemplatesCheck() {
+export function useTemplatesCheck(instructorId?: number) {
   const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth();
   const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
   const [dayKeys, setDayKeys] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Для админа используем переданный instructorId, для инструктора — свой user.id
+  const effectiveInstructorId = instructorId ?? user?.id;
+
   const fetchCheck = useCallback(async () => {
     if (isAuthLoading) return;
-    if (!isAuthenticated || !user?.id) {
+    if (!isAuthenticated || !effectiveInstructorId) {
       setUnavailableDates([]);
       setDayKeys([]);
       setIsLoading(false);
@@ -28,7 +31,7 @@ export function useTemplatesCheck() {
     }
     try {
       setIsLoading(true);
-      const res = await templatesApi.check({ instructorId: user.id });
+      const res = await templatesApi.check({ instructorId: effectiveInstructorId });
       if ('error' in res && res.error) {
         setUnavailableDates([]);
         setDayKeys([]);
@@ -50,7 +53,7 @@ export function useTemplatesCheck() {
     } finally {
       setIsLoading(false);
     }
-  }, [isAuthLoading, isAuthenticated, user?.id]);
+  }, [isAuthLoading, isAuthenticated, effectiveInstructorId]);
 
   useEffect(() => {
     void fetchCheck();

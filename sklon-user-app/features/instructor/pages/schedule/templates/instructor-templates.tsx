@@ -19,7 +19,14 @@ interface Period {
   endTime: string;
 }
 
-export function InstructorTemplates(): React.JSX.Element {
+interface InstructorTemplatesProps {
+  /**
+   * ID инструктора (для админа — ID выбранного инструктора; для инструктора не передаётся)
+   */
+  instructorId?: number;
+}
+
+export function InstructorTemplates({ instructorId }: InstructorTemplatesProps = {}): React.JSX.Element {
   const router = useRouter();
   const {
     create,
@@ -28,7 +35,12 @@ export function InstructorTemplates(): React.JSX.Element {
     remove,
     templates,
     update,
-  } = useTemplates();
+  } = useTemplates(instructorId);
+
+  // Определяем базовый путь для маршрутов (для админа другой)
+  const basePath = instructorId
+    ? `/admin/extensiveSearchResult/schedule/templates`
+    : `/instructor/schedule/templates`;
 
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = React.useState(false);
@@ -217,7 +229,7 @@ export function InstructorTemplates(): React.JSX.Element {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto">
       <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
-        <BackLink href="/instructor/schedule" />
+        <BackLink href={instructorId ? `/admin/extensiveSearchResult/schedule${instructorId ? `?instructorId=${instructorId}` : ''}` : '/instructor/schedule'} />
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
           color="primary"
@@ -249,7 +261,7 @@ export function InstructorTemplates(): React.JSX.Element {
               <div
                 className="flex items-center justify-between rounded-xl px-4 h-[47px] bg-white border border-secondary cursor-pointer transition hover:opacity-70"
                 key={t.id}
-                onClick={() => router.push(`/instructor/schedule/templates/${t.id}/install`)}
+                onClick={() => router.push(`${basePath}/${t.id}/install${instructorId ? `?instructorId=${instructorId}` : ''}`)}
               >
                 <Typography weight="medium">{t.name}</Typography>
 

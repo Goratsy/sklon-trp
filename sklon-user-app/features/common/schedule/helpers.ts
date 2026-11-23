@@ -60,7 +60,8 @@ export const mapDayScheduleToGridDay = (
     let status: ScheduleSlotStatus = 'available';
 
     if (busySlot) {
-      status = busySlot.isOccupiedByCurrent ? 'reserved' : 'unavailable';
+      // Та же логика, что у инструктора: booked = занят текущим пользователем, reserved = занят другим
+      status = busySlot.isOccupiedByCurrent ? 'booked' : 'reserved';
     }
 
     // Правило 1: если слот в прошлом, делаем его unavailable
@@ -83,9 +84,9 @@ export const mapDayScheduleToGridDay = (
   // 3️⃣ Правило 3: удаляем группы available слотов меньше часа (4 слотов по 15 мин)
   const slotsAfterDurationCheck = removeShortAvailableGroups(slotsWithPauses);
 
-  // Правило 4: если все слоты unavailable (нет available или reserved) и день сегодняшний, удаляем день
+  // Правило 4: если все слоты unavailable (нет available, reserved или booked) и день сегодняшний, удаляем день
   const hasAvailableOrReservedSlot = slotsAfterDurationCheck.some(
-    (slot) => slot && (slot.status === 'available' || slot.status === 'reserved'),
+    (slot) => slot && (slot.status === 'available' || slot.status === 'reserved' || slot.status === 'booked'),
   );
 
   // Если это сегодняшний день и нет доступных слотов, не показываем день
@@ -117,8 +118,8 @@ function addPausesAroundBookings(
   for (let i = 0; i < result.length; i++) {
     const slot = result[i];
 
-    // Если слот забронирован (reserved или unavailable из-за занятости)
-    if (slot && (slot.originalStatus === 'reserved' || slot.originalStatus === 'unavailable')) {
+    // Если слот забронирован (booked, reserved или unavailable из-за занятости)
+    if (slot && (slot.originalStatus === 'booked' || slot.originalStatus === 'reserved' || slot.originalStatus === 'unavailable')) {
       // Делаем слот слева unavailable, если он available
       if (i > 0) {
         const leftSlot = result[i - 1];
@@ -170,12 +171,13 @@ function removeShortAvailableGroups(slots: Array<ScheduleSlot | null>): Array<Sc
         const leftNeighborStatus = leftBoundary ? null : result[startGroup - 1]?.status;
         const rightNeighborStatus = rightBoundary ? null : result[startGroup + groupLength]?.status;
 
-        // Слоты по краям должны быть 'reserved', 'unavailable' или границей массива
+        // Слоты по краям должны быть 'booked', 'reserved', 'unavailable' или границей массива
         const leftCondition =
-          leftBoundary || leftNeighborStatus === 'reserved' || leftNeighborStatus === 'unavailable';
+          leftBoundary || leftNeighborStatus === 'booked' || leftNeighborStatus === 'reserved' || leftNeighborStatus === 'unavailable';
 
         const rightCondition =
           rightBoundary ||
+          rightNeighborStatus === 'booked' ||
           rightNeighborStatus === 'reserved' ||
           rightNeighborStatus === 'unavailable';
 
@@ -222,12 +224,20 @@ export const generateTimeLabels = (
   return labels;
 };
 
-// Временные метки с интервалом 15 минут
+// Временные метки с интервалом 15 минут (7:00–21:00)
 export const timeLabels15min = generateTimeLabels(
   Number(TIME.at(0)?.split(':')[0]),
   Number(TIME.at(-1)?.split(':')[0]),
   15,
 );
+
+// Временные метки как на основном расписании (8:00–21:00)
+export const mainScheduleTimeLabels = Array.from({ length: 53 }, (_, i) => {
+  const total = 8 * 60 + i * 15;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+});
 
 // Преобразование таблицы в полную таблицу
 

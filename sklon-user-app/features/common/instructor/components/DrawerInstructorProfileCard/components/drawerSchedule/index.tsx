@@ -1,13 +1,16 @@
 'use client';
 
-import { FC } from 'react';
+import { FC, useState } from 'react';
 
 import { ScheduleGrid } from '@/entities/common/schedule';
-import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
-import { createFullSchedule, timeLabels15min } from '@/features/common/schedule/helpers';
-import { useInstructorSchedule } from '@/features/common/schedule/hook';
+import { TIME_LABELS, useInstructorSchedule } from '@/features/instructor/pages/schedule/use-instructor-schedule';
 import { cn } from '@/shared/lib/utils';
 import { Button, Typography } from '@/shared/ui';
+
+import { TariffsPreview } from './TariffsPreview';
+
+const stylePrimaryButton = 'bg-primary text-white text-[13px]';
+const styleGhostButton = 'bg-white text-primary text-[13px] border border-secondary';
 
 interface DrawerScheduleProps {
   className?: string;
@@ -22,35 +25,35 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
   redirect,
   shouldGetSchedule,
 }) => {
-  const { days, isLoading } = useInstructorSchedule({
-    enabled: shouldGetSchedule,
-    instructorId,
-    scheduleEnd,
-    scheduleStart,
-  });
+  const [view, setView] = useState<'schedule' | 'tariffs'>('schedule');
 
-  const fullDays2Weeks = createFullSchedule(days, { daysCount: 14 });
-  const columnCount = fullDays2Weeks.length;
+  const { days, isLoading } = useInstructorSchedule(
+    instructorId,
+    false,
+    shouldGetSchedule && view === 'schedule',
+  );
+
+  const columnCount = days.length;
 
   return (
     <div className={cn('overflow-hidden', className)}>
       <div>
         <Typography className="text-center mb-2.5" color="primary" variant="h2">
-          Расписание
+          {view === 'schedule' ? 'Расписание' : 'Тарифы'}
         </Typography>
 
         <div className="flex gap-[5px] px-[78px]">
           <Button
-            className="bg-primary text-white text-[13px]"
-            onClick={redirect}
+            className={view === 'schedule' ? stylePrimaryButton : styleGhostButton}
+            onClick={() => setView('schedule')}
             size="md"
             variant="custom"
           >
             Расписание
           </Button>
           <Button
-            className="bg-white text-primary text-[13px] border border-secondary"
-            onClick={redirect}
+            className={view === 'tariffs' ? stylePrimaryButton : styleGhostButton}
+            onClick={() => setView('tariffs')}
             size="md"
             variant="custom"
           >
@@ -59,6 +62,7 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
         </div>
       </div>
 
+      {view === 'schedule' && (
       <div
         className="pl-2.5 pt-[15px] cursor-pointer duration-200 active:opacity-70"
         onClick={redirect}
@@ -68,9 +72,9 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
             <ScheduleGrid
               className="max-h-full"
               columnCount={columnCount}
-              days={fullDays2Weeks}
+              days={days}
               readonly
-              timeLabels={timeLabels15min}
+              timeLabels={TIME_LABELS}
             />
           )}
 
@@ -81,6 +85,16 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
           {isLoading && <div className="text-center">Загрузка расписания...</div>}
         </div>
       </div>
+      )}
+
+      {view === 'tariffs' && (
+        <div className="pt-[15px] overflow-y-auto max-h-[50vh]">
+          <TariffsPreview
+            enabled={view === 'tariffs'}
+            instructorId={instructorId}
+          />
+        </div>
+      )}
     </div>
   );
 };

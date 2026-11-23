@@ -71,6 +71,10 @@ interface OpenSlotsModalProps {
    * Callback после успешного обновления слотов (для перезагрузки расписания)
    */
   onSlotsUpdated?: () => void;
+  /**
+   * ID инструктора (для админа — ID выбранного инструктора; для инструктора не передаётся)
+   */
+  defaultInstructorId?: number;
 }
 
 interface Period {
@@ -88,6 +92,7 @@ interface Period {
  */
 export function OpenSlotsModal({
   days,
+  defaultInstructorId,
   mode = 'open',
   onOpenChange,
   onSave,
@@ -174,8 +179,13 @@ export function OpenSlotsModal({
     return timeLabels.at(-1) || '';
   }, [isDateToday, timeLabels]);
 
-  // Форматируем дату для отображения в формате ДД.ММ.ГГГГ
+  // Форматируем дату для отображения в формате ДД.ММ.ГГГГ (поддержка common/schedule: day.id = YYYY-MM-DD)
   const formatDate = React.useCallback((day: ScheduleDay): string => {
+    const isoMatch = day.id?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) {
+      const [, year, month, dayNum] = isoMatch;
+      return `${dayNum}.${month}.${year}`;
+    }
     // Парсим дату из subLabel (например "18 Января")
     const dateMatch = day.subLabel?.match(/^(\d+)\s/);
     if (!dateMatch) {
@@ -325,8 +335,9 @@ export function OpenSlotsModal({
     [isDateToday, isTimePast, getFirstAvailableTime, maxTime],
   );
 
-  // Используем хук для работы со слотами
-  const { closeErrorModal, errorMessage, handleSave, isErrorModalOpen, isSaving, saveError } = useOpenSlots({
+  // Используем хук для работы со слотами (инструктор — свой id, админ — defaultInstructorId)
+  const { closeErrorModal, errorMessage, handleSave, isErrorModalOpen, isSaving } = useOpenSlots({
+    defaultInstructorId,
     mode,
     onClose: () => onOpenChange(false),
     onSave,
@@ -407,6 +418,7 @@ export function OpenSlotsModal({
                         <SelectContent>
                           {days.map((day) => {
                             const dateStr = formatDate(day);
+                            if (!dateStr) return null;
                             const isPast = isDatePast(dateStr);
                             return (
                               <SelectItem

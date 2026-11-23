@@ -43,8 +43,10 @@ export function ExtensiveSearchResultProfiles() {
                   sports: profile.sports,
                   tariffs: profile.tariffs,
                 }}
+                isOnlyReadSchedule
                 key={profile.id}
-                redirectUrl="/admin/extensiveSearchResult"
+                query={`instructorId=${profile?.id ?? 0}`}
+                redirectUrl="/admin/extensiveSearchResult/schedule"
               />
             ))}
         </div>

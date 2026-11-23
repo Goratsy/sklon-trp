@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 import type { ItemsResponseOfDayScheduleResponse } from '@/shared/api/types.gen';
 
-import { mapDayScheduleToGridDay, timeLabels15min } from '@/features/common/schedule/helpers';
+import { mainScheduleTimeLabels, mapDayScheduleToGridDay } from '@/features/common/schedule/helpers';
 import { api } from '@/shared/api/client';
 
 interface UseInstructorScheduleParams {
@@ -18,6 +18,7 @@ interface UseInstructorScheduleParams {
 interface UseInstructorScheduleResult {
   days: ScheduleDay[];
   isLoading: boolean;
+  refetch: () => Promise<void>;
 }
 
 export const useInstructorSchedule = ({
@@ -29,46 +30,34 @@ export const useInstructorSchedule = ({
   const [data, setData] = useState<ItemsResponseOfDayScheduleResponse | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    if (!enabled) return;
+  const fetchSchedule = useCallback(async () => {
+    if (!enabled || !instructorId) return;
 
-    const controller = new AbortController();
-
-    queueMicrotask(() => setIsLoading(true));
-
-    api.instructors
-      .getScheduleById({
+    setIsLoading(true);
+    try {
+      const res = await api.instructors.getScheduleById({
         path: { id: instructorId },
         query: {
           scheduleEnd,
           scheduleStart,
         },
-        signal: controller.signal,
-      })
-      .then((res) => {
-        setData(res.data);
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') {
-          throw error;
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
       });
+      setData(res.data);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [enabled, instructorId, scheduleEnd, scheduleStart]);
 
-    return () => {
-      controller.abort();
-    };
-  }, [enabled, instructorId, scheduleStart, scheduleEnd]);
+  useEffect(() => {
+    if (!enabled) return;
+    void fetchSchedule();
+  }, [enabled, fetchSchedule]);
 
   const days = useMemo<ScheduleDay[]>(() => {
     if (!data) return [];
 
     const result = data.items
-      .map((item) => mapDayScheduleToGridDay(item, timeLabels15min, new Date()))
+      .map((item) => mapDayScheduleToGridDay(item, mainScheduleTimeLabels, new Date()))
       .filter((day): day is ScheduleDay => day !== null)
       .toSorted((a, b) => {
         const dateA = new Date(a.id).getTime();
@@ -79,5 +68,5 @@ export const useInstructorSchedule = ({
     return result;
   }, [data]);
 
-  return { days, isLoading };
+  return { days, isLoading, refetch: fetchSchedule };
 };

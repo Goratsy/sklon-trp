@@ -108,8 +108,10 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
 function SelectItem({
   children,
   className,
+  value,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+  if (value === '') return null;
   return (
     <SelectPrimitive.Item
       className={cn(
@@ -117,6 +119,7 @@ function SelectItem({
         className,
       )}
       data-slot="select-item"
+      value={value}
       {...props}
     >
       <span className="absolute right-2 flex size-3.5 items-center justify-center">

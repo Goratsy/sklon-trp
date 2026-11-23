@@ -1,6 +1,5 @@
-'use client';
+ 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { FC, useState } from 'react';
 
@@ -9,6 +8,7 @@ import { formatInstructorExperience } from '@/features/common/instructor/helpers
 import CheckMark from '@/public/reactSVG/CheckMark';
 import { useUser } from '@/shared/store/auth';
 import {
+  Avatar,
   Button,
   Drawer,
   DrawerContent,
@@ -86,12 +86,13 @@ export const DrawerInstructorProfileCard: FC<DrawerInstructorProfileCardProps> =
           header={
             <DrawerHeader>
               <DrawerTitle className="flex flex-col justify-center items-center">
-                <Image
-                  alt={data.lastName}
-                  className="block size-[100px] shrink-0 rounded-[15px] object-cover mb-3.5 mt-[30px]"
-                  height={75}
+                <Avatar
+                  alt={`${data.firstName} ${data.lastName}`}
+                  className="mb-3.5 mt-[30px] size-[100px]"
+                  height={100}
+                  size={100}
                   src={data.imageURL}
-                  width={75}
+                  width={100}
                 />
                 <div className="flex items-center gap-[5px] mb-2">
                   <Typography className="text-primary font-nl" variant="p">

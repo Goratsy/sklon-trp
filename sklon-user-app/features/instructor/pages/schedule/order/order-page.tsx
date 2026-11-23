@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, ChevronUp, Copy } from 'lucide-react';
+import { ChevronDown, ChevronUp, Copy, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import * as React from 'react';
 
@@ -8,7 +8,7 @@ import type { OrderResponse } from '@/shared/api';
 
 import { api } from '@/shared/api';
 import { useUser } from '@/shared/store/auth';
-import { Button, Checkbox, ErrorMessage, Label, Typography } from '@/shared/ui';
+import { Button, Checkbox, ErrorMessage, Input, Label, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 const INSTRUCTOR_BACK = '/instructor/schedule';
@@ -41,6 +41,8 @@ interface LessonFromStorage {
 interface OrderPageProps {
   /** Если передан — загружаем заказ с API. Если нет — корзина из sessionStorage */
   orderId?: string;
+  /** Для админа: ID инструктора (для back link и блока ФИО/телефон) */
+  instructorId?: number;
 }
 
 function isoToDateDisplay(iso: string): string {
@@ -134,10 +136,23 @@ function usePaymentCountdown(active: boolean): string {
 /**
  * Одна страница заказа: и корзина (без orderId), и просмотр созданного заказа (с orderId).
  */
-export function OrderPage({ orderId }: OrderPageProps): React.JSX.Element {
+/** ФИО "Фамилия Имя Отчество" → { firstName, lastName } для API */
+function parseFioForApi(fio: string): { firstName: string; lastName?: string } {
+  const parts = fio.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { firstName: '' };
+  if (parts.length === 1) return { firstName: parts[0] };
+  return { firstName: parts.slice(1).join(' '), lastName: parts[0] };
+}
+
+export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.Element {
   const user = useUser();
   const isAdmin = user?.role === 'Admin';
-  const backHref = isAdmin ? '/admin/findInstructorBy' : INSTRUCTOR_BACK;
+  const backHref =
+    isAdmin && instructorId != null
+      ? `/admin/extensiveSearchResult/schedule?instructorId=${instructorId}`
+      : isAdmin
+        ? '/admin/findInstructorBy'
+        : INSTRUCTOR_BACK;
   const homeHref = isAdmin ? ADMIN_HOME : INSTRUCTOR_HOME;
 
   const isOrderMode = Boolean(orderId && orderId.trim() !== '');
@@ -148,6 +163,12 @@ export function OrderPage({ orderId }: OrderPageProps): React.JSX.Element {
   const [agreementService, setAgreementService] = React.useState(true);
   const [isLinkCopied, setIsLinkCopied] = React.useState(false);
   const [lessons, setLessons] = React.useState<CartLesson[]>([]);
+  // Для админа: ФИО и телефон гостя (ручка POST /api/orders/add-client с createClient)
+  const [clientFio, setClientFio] = React.useState('');
+  const [clientPhone, setClientPhone] = React.useState('');
+  const [isAddingClient, setIsAddingClient] = React.useState(false);
+  const [addClientError, setAddClientError] = React.useState<string | null>(null);
+  const [clientAttached, setClientAttached] = React.useState(false);
 
   const isWaitingForPayment = isOrderMode && order?.status === 'WaitingForPayment';
   const paymentCountdown = usePaymentCountdown(Boolean(isWaitingForPayment));
@@ -251,6 +272,47 @@ export function OrderPage({ orderId }: OrderPageProps): React.JSX.Element {
     }
   }, []);
 
+  /** POST /api/orders/add-client — привязать клиента (админ создаёт по ФИО и телефону) */
+  const handleAddClient = React.useCallback(async () => {
+    if (!order?.id || !clientFio.trim() || !clientPhone.trim()) {
+      setAddClientError('Заполните ФИО и номер телефона');
+      return;
+    }
+    setIsAddingClient(true);
+    setAddClientError(null);
+    try {
+      const { firstName, lastName } = parseFioForApi(clientFio);
+      if (!firstName.trim()) {
+        setAddClientError('Введите ФИО гостя');
+        return;
+      }
+      const res = await api.orders.addClient({
+        body: {
+          createClient: {
+            firstName: firstName.trim(),
+            lastName: lastName?.trim() || undefined,
+            phoneNumber: clientPhone.trim(),
+          },
+          orderId: order.id,
+        },
+      });
+      if ('error' in res && res.error) {
+        const err = res.error as { detail?: string; message?: string };
+        setAddClientError(err.detail ?? err.message ?? 'Не удалось привязать клиента');
+        return;
+      }
+      setClientAttached(true);
+    } catch (error_) {
+      setAddClientError(error_ instanceof Error ? error_.message : 'Не удалось привязать клиента');
+    } finally {
+      setIsAddingClient(false);
+    }
+  }, [order?.id, clientFio, clientPhone]);
+
+  const handleBankCardOrCash = React.useCallback(() => {
+    // TODO: привязать к оплате банковской картой/наличными по макету
+  }, []);
+
   const formatDateForDisplay = React.useCallback((dateStr: string) => {
     const parts = dateStr.split('.');
     return parts.length >= 3 ? `${parts[0]}.${parts[1]}.${parts[2]}` : dateStr;
@@ -291,7 +353,7 @@ export function OrderPage({ orderId }: OrderPageProps): React.JSX.Element {
             color="primary"
             variant="h2"
           >
-            Ваш заказ
+            {isAdmin ? 'Состав заказа' : 'Ваш заказ'}
           </Typography>
           <Link className="text-link text-sm" href={homeHref}>
             Главная
@@ -397,6 +459,54 @@ export function OrderPage({ orderId }: OrderPageProps): React.JSX.Element {
           </div>
         )}
 
+        {/* Для админа: ФИО и телефон гостя + привязать к заказу (POST /api/orders/add-client) */}
+        {isAdmin && isOrderMode && order?.id && (
+          <div className="px-5 mb-6 space-y-3">
+            <Typography className="font-medium" variant="p">
+              Данные гостя
+            </Typography>
+            <div className="space-y-2">
+              <Label htmlFor="clientFio">ФИО гостя <span className="text-red-500">*</span></Label>
+              <Input
+                disabled={clientAttached}
+                id="clientFio"
+                onChange={(e) => setClientFio(e.target.value)}
+                placeholder="Введите ФИО гостя"
+                value={clientFio}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="clientPhone">Номер телефона гостя <span className="text-red-500">*</span></Label>
+              <Input
+                disabled={clientAttached}
+                id="clientPhone"
+                onChange={(e) => setClientPhone(e.target.value)}
+                placeholder="Введите номер телефона гостя"
+                type="tel"
+                value={clientPhone}
+              />
+            </div>
+            {addClientError && (
+              <ErrorMessage message={addClientError} />
+            )}
+            {!clientAttached && (
+              <Button
+                disabled={isAddingClient || !clientFio.trim() || !clientPhone.trim()}
+                onClick={handleAddClient}
+                size="default"
+                variant="default"
+              >
+                {isAddingClient ? 'Привязка...' : 'Привязать клиента к заказу'}
+              </Button>
+            )}
+            {clientAttached && (
+              <Typography className="text-green-600 text-sm" variant="span">
+                Клиент привязан
+              </Typography>
+            )}
+          </div>
+        )}
+
         <div className="px-5 mb-24 space-y-3">
           <div className="flex items-start gap-3">
             <Checkbox
@@ -423,24 +533,55 @@ export function OrderPage({ orderId }: OrderPageProps): React.JSX.Element {
         </div>
 
         <div className="fixed bottom-0 left-0 right-0 px-[25px] pb-8 pt-4 bg-white border-t border-secondary">
-          <div className="w-full max-w-maximum mx-auto">
-            <Button
-              className="w-full"
-              onClick={handleCopyPaymentLink}
-              size="default"
-              variant={isLinkCopied ? 'ghost' : 'confirm'}
-            >
-              {isLinkCopied ? (
-                <Typography className="text-primary" variant="p">
-                  Ссылка скопирована в буфер обмена!
-                </Typography>
-              ) : (
-                <>
-                  <Copy className="size-5 mr-2" />
-                  Скопировать ссылку на оплату
-                </>
-              )}
-            </Button>
+          <div className="w-full max-w-maximum mx-auto space-y-3">
+            {isAdmin && isOrderMode ? (
+              <>
+                <Button
+                  className="w-full"
+                  onClick={handleCopyPaymentLink}
+                  size="default"
+                  variant={isLinkCopied ? 'ghost' : 'confirm'}
+                >
+                  {isLinkCopied ? (
+                    <Typography className="text-primary" variant="p">
+                      Ссылка скопирована!
+                    </Typography>
+                  ) : (
+                    <>
+                      <Copy className="size-5 mr-2" />
+                      Отправить ссылку на оплату
+                    </>
+                  )}
+                </Button>
+                <Button
+                  className="w-full"
+                  onClick={handleBankCardOrCash}
+                  size="default"
+                  variant="confirm"
+                >
+                  <CreditCard className="size-5 mr-2" />
+                  Банковская карта или наличные
+                </Button>
+              </>
+            ) : (
+              <Button
+                className="w-full"
+                onClick={handleCopyPaymentLink}
+                size="default"
+                variant={isLinkCopied ? 'ghost' : 'confirm'}
+              >
+                {isLinkCopied ? (
+                  <Typography className="text-primary" variant="p">
+                    Ссылка скопирована в буфер обмена!
+                  </Typography>
+                ) : (
+                  <>
+                    <Copy className="size-5 mr-2" />
+                    Скопировать ссылку на оплату
+                  </>
+                )}
+              </Button>
+            )}
           </div>
         </div>
       </div>
