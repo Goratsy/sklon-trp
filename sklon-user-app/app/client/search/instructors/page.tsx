@@ -1,5 +1,6 @@
+import { Suspense } from 'react';
+
 import { SearchInstructors } from '@/features/common/pages';
-import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница поиска инструктора с фильтром и строкой поиска
@@ -13,8 +14,8 @@ export default function SearchInstructorsPage() {
   }
 
   return (
-    <ProtectedRoute requiredRole={[]}>
+    <Suspense>
       <SearchInstructors />
-    </ProtectedRoute>
+    </Suspense>
   );
 }

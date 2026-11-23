@@ -1,5 +1,6 @@
+import { Suspense } from 'react';
+
 import { Home } from '@/features/client';
-import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Главная страница приложения для клиента
@@ -13,10 +14,8 @@ export default function HomePage() {
   }
 
   return (
-    <>
-      <ProtectedRoute requiredRole={[]}>
-        <Home />
-      </ProtectedRoute>
-    </>
+    <Suspense>
+      <Home />
+    </Suspense>
   );
 }

@@ -18,9 +18,9 @@ export default function HomePage() {
       return;
     }
 
-    // Если пользователь не авторизован, перенаправляем на страницу авторизации
+    // Если пользователь не авторизован, перенаправляем на страницу клиента
     if (!isAuthenticated || !user) {
-      router.push('/login');
+      router.push('/client');
       return;
     }
 
@@ -35,13 +35,16 @@ export default function HomePage() {
         router.push('/instructor');
         break;
       }
-      case 'Admin':
+      case 'Admin': {
+        router.push('/admin');
+        break;
+      }
       case 'Owner': {
         router.push('/admin');
         break;
       }
       default: {
-        router.push('/login');
+        router.push('/client');
         break;
       }
     }

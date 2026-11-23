@@ -1,5 +1,6 @@
+import { Suspense } from 'react';
+
 import { LessonBookingSchedule } from '@/features/common/pages/LessonBookingSchedule';
-import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница дешборда (для клиента) для просмотра расписания инстрктора,
@@ -14,8 +15,8 @@ export default function ClientLessonBookingSchedulePage() {
   }
 
   return (
-    <ProtectedRoute requiredRole={[]}>
+    <Suspense>
       <LessonBookingSchedule />
-    </ProtectedRoute>
+    </Suspense>
   );
 }

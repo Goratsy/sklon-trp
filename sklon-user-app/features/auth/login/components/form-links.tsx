@@ -25,6 +25,13 @@ export function FormLinks({ showForgotPassword = false }: FormLinksProps) {
           Зарегистрироваться
         </Link>
       </div>
+      {!showForgotPassword && (
+        <div>
+          <Link className="text-link text-sm" href="/">
+            Войти без регистрации
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

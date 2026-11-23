@@ -1,5 +1,4 @@
 import { ClientHistory } from '@/features/client';
-import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
  * Страница истории заказов с предстоящими и прошедшими занятиями
@@ -12,9 +11,5 @@ export default function ClientHistoryPage() {
     return <ClientHistory />;
   }
 
-  return (
-    <ProtectedRoute requiredRole={[]}>
-      <ClientHistory />
-    </ProtectedRoute>
-  );
+  return <ClientHistory />;
 }

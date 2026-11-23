@@ -47,12 +47,12 @@ export const DrawerInstructorProfileCard: FC<DrawerInstructorProfileCardProps> =
 
     const defaultUrl =
       redirectUrl ||
-      (role === 'Client'
-        ? `/client/${data.instructorId}/schedule`
-        : `/admin/${data.instructorId}/schedule`);
+      (role === 'Admin' || role === 'Owner'
+        ? `/admin/${data.instructorId}/schedule`
+        : `/client/${data.instructorId}/schedule`);
 
-    if (role === 'Client') router.push(`${defaultUrl}?${query}`);
-    else if (role === 'Admin') router.push(`${defaultUrl}?${query}`);
+    if (role === 'Admin') router.push(`${defaultUrl}?${query}`);
+    else if (role === 'Client') router.push(`${defaultUrl}?${query}`);
     else router.push(`${defaultUrl}?${query}`);
   };
 

@@ -27,12 +27,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
 
     const paths: RequiredPaths = normalizedPaths(customPaths);
 
-    // TODO убрать temporaryIsAdmin и isDevMode как настроется авторизация
-    const isDevMode = process.env.NODE_ENV === 'development';
-    const isClient = (user?.role === 'Client' || isDevMode) && !temporaryIsAdmin;
-    const isAdmin = (user?.role === 'Admin' || isDevMode) && temporaryIsAdmin;
-    // История заказов: для клиента и для инструктора (у каждого свой путь из paths)
-    const showHistory = isClient || user?.role === 'Instructor';
+    const isAdmin = user?.role === 'Admin' && temporaryIsAdmin;
 
     return (
       <>
@@ -52,7 +47,7 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
               <HomeIcon />
             </Link>
 
-            {showHistory && (
+            {!isAdmin && (
               <Link
                 className={pathname === paths.history ? 'text-orange' : 'text-white'}
                 href={paths.history}
