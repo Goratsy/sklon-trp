@@ -63,28 +63,28 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
       </div>
 
       {view === 'schedule' && (
-      <div
-        className="pl-2.5 pt-[15px] cursor-pointer duration-200 active:opacity-70"
-        onClick={redirect}
-      >
-        <div className="pointer-events-none">
-          {!isLoading && columnCount > 0 && (
-            <ScheduleGrid
-              className="max-h-full"
-              columnCount={columnCount}
-              days={days}
-              readonly
-              timeLabels={TIME_LABELS}
-            />
-          )}
+        <div
+          className="pl-2.5 pt-[15px] cursor-pointer duration-200 active:opacity-70"
+          onClick={redirect}
+        >
+          <div className="pointer-events-none">
+            {!isLoading && columnCount > 0 && (
+              <ScheduleGrid
+                className="max-h-full"
+                columnCount={columnCount}
+                days={days}
+                readonly
+                timeLabels={TIME_LABELS}
+              />
+            )}
 
-          {!isLoading && columnCount === 0 && (
-            <div className="text-center">Не удолось загрузить расписание</div>
-          )}
+            {!isLoading && columnCount === 0 && (
+              <div className="text-center">Не удолось загрузить расписание</div>
+            )}
 
-          {isLoading && <div className="text-center">Загрузка расписания...</div>}
+            {isLoading && <div className="text-center">Загрузка расписания...</div>}
+          </div>
         </div>
-      </div>
       )}
 
       {view === 'tariffs' && (

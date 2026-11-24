@@ -16,14 +16,15 @@ export const formatDateTimeToISO = (date: Date, time: string): string => {
   return result.toISOString();
 };
 
-export const extractTimeValue = (date: Date | null): TimeValue | null => {
-  if (!date) return null;
+export const extractTimeValue = (value: Date | string | null): TimeValue | null => {
+  if (!value) return null;
 
+  const date = new Date(value);
   const hours = date.getHours();
   const minutes = date.getMinutes();
-  const value = `${hours}:${minutes.toString().padStart(2, '0')}`;
+  const timeValue = `${hours}:${minutes.toString().padStart(2, '0')}`;
 
-  return TIME.includes(value as TimeValue) ? (value as TimeValue) : null;
+  return TIME.includes(timeValue as TimeValue) ? (timeValue as TimeValue) : null;
 };
 
 export const parseNumber = (v: string | null): number | null => {

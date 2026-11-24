@@ -4,6 +4,7 @@ import { calculateDuration, formatDateToFull } from '@/features/common/instructo
 import { OrderDraftFormValues } from '@/features/common/order';
 import {
   api,
+  HttpValidationProblemDetails,
   OrderAddClientRequest,
   OrderPreviewResponse,
   OrderResponse,
@@ -61,19 +62,24 @@ export const useVenueForm = (defaultPhone: string, defaultName: string, isAdmin:
 
 // Запрос на создание превью заказа
 
+type BadResponseData = HttpValidationProblemDetails | string | undefined;
+type SuccessResponseData = OrderResponse | undefined;
+
 interface UseCreateOrderPreviewResult {
   createOrderPreview: (formData: OrderDraftFormValues) => Promise<void>;
-  responseData?: OrderResponse;
+  responseData: SuccessResponseData;
   isLoading: boolean;
   error: Error | null;
   status: number;
   setStatus: (status: number) => void;
+  badResponseData: BadResponseData;
 }
 
 export const usePreviewOrder = (): UseCreateOrderPreviewResult => {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(0);
-  const [responseData, setResponseData] = useState<OrderResponse | undefined>({});
+  const [responseData, setResponseData] = useState<SuccessResponseData>(undefined);
+  const [badResponseData, setBadResponseData] = useState<BadResponseData>(undefined);
   const [error, setError] = useState<Error | null>(null);
 
   const createOrderPreview = useCallback(async (formData: Partial<OrderDraftFormValues>) => {
@@ -109,8 +115,14 @@ export const usePreviewOrder = (): UseCreateOrderPreviewResult => {
         },
       });
 
-      setResponseData(response.data);
       setStatus(response.response.status);
+
+      const isSuccessResponse = response.response.ok;
+      if (isSuccessResponse) {
+        setResponseData(response.data);
+      } else {
+        setBadResponseData(response.error);
+      }
     } catch (error_) {
       setError(error_ as Error);
       setStatus(400);
@@ -121,6 +133,7 @@ export const usePreviewOrder = (): UseCreateOrderPreviewResult => {
   }, []);
 
   return {
+    badResponseData,
     createOrderPreview,
     error,
     isLoading,
@@ -130,7 +143,7 @@ export const usePreviewOrder = (): UseCreateOrderPreviewResult => {
   };
 };
 
-// Запрос на создание превью заказа
+// Запрос на создание заказа
 
 interface UseCreateOrderResult {
   createOrder: (formData: OrderDraftFormValues) => Promise<void>;
@@ -138,11 +151,13 @@ interface UseCreateOrderResult {
   isLoading: boolean;
   orderId: number;
   error: Error | null;
+  badResponseData: BadResponseData;
 }
 
 export const useCreateOrder = (): UseCreateOrderResult => {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState(0);
+  const [badResponseData, setBadResponseData] = useState<BadResponseData>(undefined);
   const [orderId, setOrderId] = useState(0);
   const [error, setError] = useState<Error | null>(null);
 
@@ -165,25 +180,12 @@ export const useCreateOrder = (): UseCreateOrderResult => {
       setIsLoading(true);
       setError(null);
 
-      // Всегда отправляем время в локальном часовом поясе пользователя в формате "2026-02-14T13:30"
-      // (источник мог прийти в UTC — тогда 10:30Z = 13:30 МСК, парсим Date и форматируем локально)
-      const toApiDateTime = (iso: string): string => {
-        const d = new Date(iso);
-        const y = d.getFullYear();
-        const M = String(d.getMonth() + 1).padStart(2, '0');
-        const D = String(d.getDate()).padStart(2, '0');
-        const h = String(d.getHours()).padStart(2, '0');
-        const m = String(d.getMinutes()).padStart(2, '0');
-        return `${y}-${M}-${D}T${h}:${m}`;
-      };
-
-      // Тело строго как в Swagger: только instructorId, resortId, lessons (без meetingPlaceId, без clientsNames)
       const lessons = formData.lessons!.map((lesson) => ({
         age: lesson.age!,
         clientsCount: lesson.clientsCount!,
-        endDate: toApiDateTime(lesson.endDate!),
+        endDate: `${lesson.endDate!}.000Z`,
         sportId: lesson.sportId!,
-        startDate: toApiDateTime(lesson.startDate!),
+        startDate: `${lesson.startDate!}.000Z`,
       }));
 
       const body: Record<string, unknown> = {
@@ -196,6 +198,11 @@ export const useCreateOrder = (): UseCreateOrderResult => {
 
       setStatus(response.response.status);
       setOrderId(response.data?.id ?? 0);
+
+      const isSuccessResponse = response.response.ok;
+      if (!isSuccessResponse) {
+        setBadResponseData(response.error);
+      }
     } catch (error_) {
       setError(error_ as Error);
       setStatus(400);
@@ -206,6 +213,7 @@ export const useCreateOrder = (): UseCreateOrderResult => {
   }, []);
 
   return {
+    badResponseData,
     createOrder,
     error,
     isLoading,

@@ -12,12 +12,16 @@ type UseClientHistoryInstructorsResult = {
   isLoading: boolean;
 };
 
-export function useClientHistoryInstructors(): UseClientHistoryInstructorsResult {
+export function useClientHistoryInstructors(
+  enable: boolean = true,
+): UseClientHistoryInstructorsResult {
   const [history, setHistory] = useState<LessonResponse[]>([]);
   const [future, setFuture] = useState<LessonResponse[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    if (!enable) return;
+
     let cancelled = false;
 
     const load = async () => {
@@ -40,7 +44,7 @@ export function useClientHistoryInstructors(): UseClientHistoryInstructorsResult
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [enable]);
 
   return {
     futureLessons: future,

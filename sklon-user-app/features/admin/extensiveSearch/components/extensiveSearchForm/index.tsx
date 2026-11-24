@@ -3,20 +3,28 @@ import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 
 import { SearchInstructorFilterDrawers } from '@/features/common/instructorForms/components/SearchInstructorFilterDrawers';
 import { DEFAULT_EXTENSIVE_SEARCH_FORM_DATA } from '@/features/common/instructorForms/constants';
+import { getNormalizedSearchExtensiveFormValues } from '@/features/common/instructorForms/helpers';
 import { useSportNameToId } from '@/features/common/instructorForms/hooks';
 import { mapExtensiveFormToQuery } from '@/features/common/instructorForms/query';
 import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
+import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Button, Input, Label, Typography } from '@/shared/ui';
 
 export const ExtensiveSearchForm = () => {
   const router = useRouter();
   const getSportNameToId = useSportNameToId();
 
-  const methods = useForm<ExtensiveSearchFormData>({
-    defaultValues: DEFAULT_EXTENSIVE_SEARCH_FORM_DATA,
-  });
+  // Получаем данные из стораджа для применения дефолтных значений
+  const {
+    clearInstructorExtensiveSearch,
+    getInstructorExtensiveSearch,
+    setInstructorExtensiveSearch,
+  } = useInstructorSearchStorage();
+  const defaultValues = getNormalizedSearchExtensiveFormValues(getInstructorExtensiveSearch());
 
-  const { handleSubmit, register } = methods;
+  const methods = useForm<ExtensiveSearchFormData>({ defaultValues });
+
+  const { handleSubmit, register, reset } = methods;
 
   const onSubmit: SubmitHandler<ExtensiveSearchFormData> = (data) => {
     const query = mapExtensiveFormToQuery(data, getSportNameToId);
@@ -31,16 +39,22 @@ export const ExtensiveSearchForm = () => {
       }
     }
 
-    const finalQuery = searchParams.toString();
+    setInstructorExtensiveSearch(data);
 
+    const finalQuery = searchParams.toString();
     router.push(`/admin/extensiveSearchResult?${finalQuery}`);
+  };
+
+  const resetForm = () => {
+    clearInstructorExtensiveSearch();
+    reset(DEFAULT_EXTENSIVE_SEARCH_FORM_DATA);
   };
 
   return (
     <FormProvider {...methods}>
       <div className="pt-top px-[25px] mb-[35px]" onSubmit={handleSubmit(onSubmit)}>
         <Typography className="text-center leading-none mb-5" color="primary" variant="h2">
-          Поиск
+          Расширенный поиск
         </Typography>
 
         <form className="flex flex-col gap-2.5" onSubmit={handleSubmit(onSubmit)}>
@@ -82,7 +96,14 @@ export const ExtensiveSearchForm = () => {
           </div>
 
           <SearchInstructorFilterDrawers disableFilters={false} shouldDisplayDuration={false} />
-          <Button>Найти</Button>
+
+          <div className="flex gap-2.5 justify-center items-center">
+            <Button className="text-button-blue" onClick={resetForm} type="button" variant="ghost">
+              Очистить
+            </Button>
+
+            <Button type="submit">Найти</Button>
+          </div>
         </form>
       </div>
     </FormProvider>

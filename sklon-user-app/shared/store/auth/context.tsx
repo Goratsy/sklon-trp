@@ -292,10 +292,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
           // Всегда редиректим на главную страницу для роли пользователя
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(redirectURL || defaultUrl);
+          const returnUrl = sessionStorage.getItem('returnUrl');
+
+          router.push(redirectURL || returnUrl || defaultUrl);
 
           // Очищаем returnUrl если он был установлен, но не используем его
-          const returnUrl = sessionStorage.getItem('returnUrl');
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -428,11 +429,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
           // Всегда редиректим на главную страницу для роли пользователя
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(redirectURL || defaultUrl);
+          const returnUrl = sessionStorage.getItem('returnUrl');
+
+          router.push(redirectURL || returnUrl || defaultUrl);
 
           // Очищаем returnUrl если он был установлен, но не используем его
-          const returnUrl = sessionStorage.getItem('returnUrl');
-          router.push(redirectURL || returnUrl || defaultUrl);
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -622,11 +623,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         // Всегда редиректим на главную страницу для роли пользователя
         const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-        router.push(redirectURL || defaultUrl);
-
-        // Очищаем returnUrl если он был установлен, но не используем его
         const returnUrl = sessionStorage.getItem('returnUrl');
 
+        router.push(redirectURL || returnUrl || defaultUrl);
+
+        // Очищаем returnUrl если он был установлен, но не используем его
         if (returnUrl) {
           sessionStorage.removeItem('returnUrl');
         }

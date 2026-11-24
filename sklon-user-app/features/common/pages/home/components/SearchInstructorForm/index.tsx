@@ -9,24 +9,32 @@ import { getSearchFormStateFromValues } from '@/features/common/instructorForms/
 import { buildSearchQuery } from '@/features/common/instructorForms/query';
 import { SearchFormData } from '@/features/common/instructorForms/types';
 import { useUser } from '@/shared/store/auth';
+import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Button, Input, Typography } from '@/shared/ui';
 
-import { DEFAULT_SEARCH_FORM_DATA } from './searchInstructorForm.constants';
-import { getRedirectPathByUserRole } from './searchInstructorForm.helpers';
+// import { DEFAULT_SEARCH_FORM_DATA } from './searchInstructorForm.constants';
+import {
+  getNormalizedSearchFormValues,
+  getRedirectPathByUserRole,
+} from './searchInstructorForm.helpers';
 
 export const SearchInstructorForm = () => {
   const router = useRouter();
   const userData = useUser();
 
+  // Получаем данные из стораджа для применения дефолтных значений
+  const { getInstructorSearch, setInstructorSearch } = useInstructorSearchStorage();
+  const defaultValues = getNormalizedSearchFormValues(getInstructorSearch());
+
   const methods = useForm<SearchFormData>({
-    defaultValues: DEFAULT_SEARCH_FORM_DATA,
+    defaultValues,
   });
 
   const { handleSubmit, register } = methods;
 
   const values = useWatch<SearchFormData>({
     control: methods.control,
-    defaultValue: DEFAULT_SEARCH_FORM_DATA,
+    defaultValue: defaultValues,
   });
 
   const { isAnyFilterFilled, isInstructorFilled } = getSearchFormStateFromValues({
@@ -41,6 +49,9 @@ export const SearchInstructorForm = () => {
       console.log(data);
       console.groupEnd();
     }
+
+    // Сохраняем значения формы для будущих дефолтных значений
+    setInstructorSearch(data);
 
     const qs = buildSearchQuery(data);
     router.push(qs ? `${redirectPath}?${qs}` : redirectPath);
@@ -62,7 +73,7 @@ export const SearchInstructorForm = () => {
           <div className="flex rounded-xl w-full">
             <div className="flex-1">
               <Input
-                disabled={isAnyFilterFilled}
+                disabled={isAnyFilterFilled && !isInstructorFilled}
                 {...register('instructor')}
                 className="w-full rounded-r-none"
                 placeholder="Поиск инструктора"

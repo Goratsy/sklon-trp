@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import { useMemo } from 'react';
 
@@ -7,7 +5,8 @@ import type { TypeAccordion } from '@/shared/ui';
 
 import { InstructorLgCard, InstructorSmCard } from '@/entities';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
-import { formatDateToFull } from '@/features/common/instructorForms/utils';
+import { extractTimeValue, formatDateToFull } from '@/features/common/instructorForms/utils';
+import { useIsAuthenticated } from '@/shared/auth';
 
 import { DrawerLessonCard } from '../../common/instructor/components/DrawerLessonCard';
 import { useClientHistoryInstructors } from './hooks';
@@ -20,7 +19,9 @@ type InjectedProps = {
 
 export function withClientHistoryInstructors(Component: React.ComponentType<InjectedProps>) {
   return function ClientHistoryInstructorsContainer() {
-    const { futureLessons, historyLessons, isLoading } = useClientHistoryInstructors();
+    const isAuth = useIsAuthenticated();
+
+    const { futureLessons, historyLessons, isLoading } = useClientHistoryInstructors(isAuth);
     const isLessons = futureLessons.length > 0 || historyLessons.length > 0;
 
     const accordionData: TypeAccordion | null = useMemo(() => {
@@ -46,7 +47,7 @@ export function withClientHistoryInstructors(Component: React.ComponentType<Inje
                   resort={lesson.resort?.name ?? ''}
                   sport={lesson.sport?.name ?? ''}
                   tariff={lesson.tariff?.clients ?? ''}
-                  time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
+                  time={extractTimeValue(lesson.startDate ?? '') ?? ''}
                 />
               </DrawerLessonCard>
             ))}
