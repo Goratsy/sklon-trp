@@ -14,11 +14,18 @@ export const ExtensiveSearchResultBasic = () => {
   const lesson = data?.lessons ? data?.lessons[0] : null;
   const profile = data?.instructors ? data.instructors[0] : null;
 
-  if (!lesson && !profile)
+  if (!lesson && !profile && !isLoading)
     return (
       <Typography className="text-center" color="greyLight" variant="p">
         Пожалуйста, упростите фильтры!
       </Typography>
+    );
+
+  if (isLoading)
+    return (
+      <div className="flex justify-center items-center">
+        <SpinnerLogo className="size-9" />
+      </div>
     );
 
   return (
@@ -27,12 +34,6 @@ export const ExtensiveSearchResultBasic = () => {
         <Typography className="mb-[15px] text-center" color="foreground" variant="p" weight="light">
           Профили
         </Typography>
-
-        {isLoading && (
-          <div className="flex justify-center items-center">
-            <SpinnerLogo className="size-16" />
-          </div>
-        )}
 
         {!isLoading && profile && (
           <DrawerInstructorProfileCard
@@ -68,12 +69,6 @@ export const ExtensiveSearchResultBasic = () => {
         <Typography className="mb-[15px] text-center" color="foreground" variant="p" weight="light">
           Занятия
         </Typography>
-
-        {isLoading && (
-          <div className="flex justify-center items-center">
-            <SpinnerLogo className="size-16" />
-          </div>
-        )}
 
         {/* todo category */}
         {!isLoading && lesson && (

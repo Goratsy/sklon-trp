@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ReactNode } from 'react';
 
+import { DisableZoom } from '@/shared/pwa/disable-zoom';
 import { InstallPrompt } from '@/shared/pwa/install-prompt';
 import { PushNotificationManager } from '@/shared/pwa/push-notification-manager';
 import { AppStorageProvider } from '@/shared/store/app';
@@ -27,10 +28,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  initialScale: 1,
+  maximumScale: 1,
   themeColor: [
     { color: '#3721DD', media: '(prefers-color-scheme: light)' },
     { color: '#0F172A', media: '(prefers-color-scheme: dark)' },
   ],
+  userScalable: false,
+  viewportFit: 'cover',
+  width: 'device-width',
 };
 
 /**
@@ -50,8 +56,10 @@ export default function RootLayout({
         <AuthProvider>
           <AppStorageProvider>
             {children}
+
             <PushNotificationManager />
             <InstallPrompt />
+            <DisableZoom />
           </AppStorageProvider>
         </AuthProvider>
       </body>

@@ -48,7 +48,7 @@ export const ClientHistoryView = ({
 
       {isLoading && (
         <div className="relative top-[30vh] flex justify-center items-center">
-          <SpinnerLogo className="size-16" />
+          <SpinnerLogo className="size-9" />
         </div>
       )}
 

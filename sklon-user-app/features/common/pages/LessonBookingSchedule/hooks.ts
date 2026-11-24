@@ -8,13 +8,9 @@ import type { InstructorMainInfoResponse } from '@/shared/api/types.gen';
 import { ScheduleDay, ScheduleSlot } from '@/entities/common/schedule/helpers/schedule.types';
 import { api } from '@/shared/api/client';
 
-import { OrderDraftFormValues } from '../../order';
-import {
-  LocalState,
-  UseApplyInitialBookingToScheduleParams,
-  UseInstructorParams,
-  UseInstructorResult,
-} from './types';
+import { OrderDraftFormValues, OrderLessonDraft } from '../../order';
+import { addPausesAroundBookings } from '../../schedule/helpers';
+import { LocalState, UseInstructorParams, UseInstructorResult } from './types';
 
 export const useInstructor = ({
   enabled = true,
@@ -78,63 +74,77 @@ export const updateFormState = (
   state: LocalState,
   setValue: UseFormSetValue<OrderDraftFormValues>,
   selectedSlot: ScheduleSlot | null,
+  lessonIndex: number = 0, // Добавляем индекс занятия с значением по умолчанию
 ) => {
-  // Обновляем данные о клиентах
-  setValue('lessons.0.clientsCount', state.studentCount);
-  setValue('lessons.0.age', state.studentType || undefined);
+  // Обновляем данные о клиентах для конкретного занятия
+  setValue(`lessons.${lessonIndex}.clientsCount`, state.studentCount);
+  setValue(`lessons.${lessonIndex}.age`, state.studentType || undefined);
 
-  // Обновляем время занятия
+  // Обновляем время занятия для конкретного занятия
   if (selectedSlot) {
-    setValue('lessons.0.startDate', selectedSlot.start);
+    setValue(`lessons.${lessonIndex}.startDate`, selectedSlot.start);
 
     const duration = state.durationHours ?? 1;
 
-    setValue('lessons.0.endDate', addHoursToLocalIso(selectedSlot.start, duration));
+    setValue(`lessons.${lessonIndex}.endDate`, addHoursToLocalIso(selectedSlot.start, duration));
   }
 
-  // Обновляем курорт и вид спорта
+  // Обновляем вид спорта для конкретного занятия
+  if (state.sportId) {
+    setValue(`lessons.${lessonIndex}.sportId`, state.sportId);
+  }
+
+  // Курорт остается общим для всего заказа
   if (state.resortId) {
     setValue('resortId', state.resortId);
-  }
-
-  if (state.sportId) {
-    setValue('lessons.0.sportId', state.sportId);
   }
 };
 
 // Обновление таблицы
 export const useApplyDraftBookingToSchedule = () => {
-  const applyDraftBooking = useCallback(
-    ({ lesson, scheduleDays }: UseApplyInitialBookingToScheduleParams): ScheduleDay[] => {
-      if (!lesson?.startDate || !lesson?.endDate) {
-        return scheduleDays;
+  return useCallback(
+    ({
+      lessons, // теперь массив
+      scheduleDays,
+    }: {
+      lessons: OrderLessonDraft[];
+      scheduleDays: ScheduleDay[];
+    }) => {
+      let nextDays = [...scheduleDays];
+
+      // Применяем ВСЕ занятия из draft
+      for (const lesson of lessons) {
+        if (!lesson?.startDate || !lesson?.endDate) continue;
+
+        const bookingStart = new Date(lesson.startDate).getTime();
+        const bookingEnd = new Date(lesson.endDate).getTime();
+
+        nextDays = nextDays.map((day) => ({
+          ...day,
+          slots: day.slots.map((slot) => {
+            if (!slot) return null;
+
+            const slotStart = new Date(slot.start).getTime();
+
+            if (slotStart >= bookingStart && slotStart < bookingEnd) {
+              return {
+                ...slot,
+                originalStatus: slot.status,
+                status: 'booked' as const,
+              };
+            }
+
+            return slot;
+          }),
+        }));
       }
 
-      const bookingStart = new Date(lesson.startDate).getTime();
-      const bookingEnd = new Date(lesson.endDate).getTime();
-
-      return scheduleDays.map((day) => ({
+      // Добавляем паузы после всех бронирований
+      return nextDays.map((day) => ({
         ...day,
-        slots: day.slots.map((slot) => {
-          if (!slot) return slot;
-
-          const slotStart = new Date(slot.start).getTime();
-
-          const isInside = slotStart >= bookingStart && slotStart < bookingEnd;
-
-          if (isInside) {
-            return {
-              ...slot,
-              status: 'booked',
-            } as ScheduleSlot;
-          }
-
-          return slot;
-        }),
+        slots: addPausesAroundBookings(day.slots),
       }));
     },
     [],
   );
-
-  return applyDraftBooking;
 };

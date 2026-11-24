@@ -109,36 +109,53 @@ export const mapDayScheduleToGridDay = (
 };
 
 // Вспомогательная функция для добавления пауз вокруг занятий
-function addPausesAroundBookings(
-  slots: Array<(ScheduleSlot & { originalStatus?: string }) | null>,
-): Array<ScheduleSlot | null> {
-  const result = [...slots];
+export function addPausesAroundBookings(
+  slots: Array<ScheduleSlot | undefined | null>,
+): Array<ScheduleSlot | undefined | null> {
+  const result: Array<
+    (ScheduleSlot & { originalStatus?: string; isPause?: boolean }) | undefined | null
+  > = [...slots];
 
-  for (let i = 0; i < result.length; i++) {
-    const slot = result[i];
+  // Сначала находим все индексы забронированных слотов
+  const bookedIndices: number[] = [];
 
-    // Если слот забронирован (reserved или unavailable из-за занятости)
-    if (slot && (slot.originalStatus === 'reserved' || slot.originalStatus === 'unavailable')) {
-      // Делаем слот слева unavailable, если он available
-      if (i > 0) {
-        const leftSlot = result[i - 1];
-        if (leftSlot && leftSlot.status === 'available') {
-          result[i - 1] = {
-            ...leftSlot,
-            status: 'unavailable',
-          };
-        }
+  for (const [i, slot] of result.entries()) {
+    // Считаем забронированными слоты со статусом 'booked' или те, у которых originalStatus был 'reserved'/'unavailable'
+    if (
+      slot &&
+      (slot.status === 'booked' ||
+        slot.originalStatus === 'reserved' ||
+        slot.originalStatus === 'unavailable')
+    ) {
+      bookedIndices.push(i);
+    }
+  }
+
+  // Для каждого забронированного слота делаем соседние слоты недоступными
+  for (const index of bookedIndices) {
+    // Делаем слот слева unavailable, если он существует и доступен
+    if (index > 0) {
+      const leftSlot = result[index - 1];
+      if (leftSlot && leftSlot.status === 'available') {
+        result[index - 1] = {
+          ...leftSlot,
+          // Сохраняем информацию, что это пауза
+          isPause: true,
+          status: 'unavailable' as const,
+        };
       }
+    }
 
-      // Делаем слот справа unavailable, если он available
-      if (i < result.length - 1) {
-        const rightSlot = result[i + 1];
-        if (rightSlot && rightSlot.status === 'available') {
-          result[i + 1] = {
-            ...rightSlot,
-            status: 'unavailable',
-          };
-        }
+    // Делаем слот справа unavailable, если он существует и доступен
+    if (index < result.length - 1) {
+      const rightSlot = result[index + 1];
+      if (rightSlot && rightSlot.status === 'available') {
+        result[index + 1] = {
+          ...rightSlot,
+          // Сохраняем информацию, что это пауза
+          isPause: true,
+          status: 'unavailable' as const,
+        };
       }
     }
   }
@@ -147,52 +164,35 @@ function addPausesAroundBookings(
 }
 
 // Вспомогательная функция для удаления коротких групп available слотов
-function removeShortAvailableGroups(slots: Array<ScheduleSlot | null>): Array<ScheduleSlot | null> {
+function removeShortAvailableGroups(
+  slots: Array<ScheduleSlot | undefined | null>,
+): Array<ScheduleSlot | undefined | null> {
   const result = [...slots];
 
   let startGroup = -1;
   let groupLength = 0;
 
   for (let i = 0; i <= result.length; i++) {
-    // Если текущий слот available и мы в начале группы
-    if (i < result.length && result[i] && result[i]!.status === 'available') {
+    const slot = result[i];
+
+    if (slot && slot.status === 'available') {
       if (startGroup === -1) {
         startGroup = i;
       }
       groupLength++;
     } else {
-      // Мы вышли из группы available слотов
+      // Конец группы
       if (groupLength > 0 && groupLength < 4) {
-        // Проверяем окружение группы
-        const leftBoundary = startGroup === 0;
-        const rightBoundary = startGroup + groupLength === result.length;
-
-        const leftNeighborStatus = leftBoundary ? null : result[startGroup - 1]?.status;
-        const rightNeighborStatus = rightBoundary ? null : result[startGroup + groupLength]?.status;
-
-        // Слоты по краям должны быть 'reserved', 'unavailable' или границей массива
-        const leftCondition =
-          leftBoundary || leftNeighborStatus === 'reserved' || leftNeighborStatus === 'unavailable';
-
-        const rightCondition =
-          rightBoundary ||
-          rightNeighborStatus === 'reserved' ||
-          rightNeighborStatus === 'unavailable';
-
-        // Если группа окружена с обеих сторон, делаем все слоты unavailable
-        if (leftCondition && rightCondition) {
-          for (let j = startGroup; j < startGroup + groupLength; j++) {
-            if (result[j]) {
-              result[j] = {
-                ...result[j]!,
-                status: 'unavailable',
-              };
-            }
+        for (let j = startGroup; j < startGroup + groupLength; j++) {
+          if (result[j]) {
+            result[j] = {
+              ...result[j]!,
+              status: 'unavailable',
+            };
           }
         }
       }
 
-      // Сбрасываем счетчик группы
       startGroup = -1;
       groupLength = 0;
     }
@@ -211,7 +211,7 @@ export const generateTimeLabels = (
   const totalMinutes = (endHour - startHour) * 60;
   const intervals = totalMinutes / intervalMinutes;
 
-  for (let i = 0; i < intervals; i++) {
+  for (let i = 0; i <= intervals; i++) {
     const total = startHour * 60 + i * intervalMinutes;
     const hours = Math.floor(total / 60);
     const minutes = total % 60;
@@ -460,10 +460,15 @@ export const createFullSchedule = (
   const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   const today = new Date().toISOString().split('T')[0];
 
-  // Если сегодня нет доступных слотов, то не отображаем день
-  const startDate = existingDays[0]?.slots.some((slot) => slot?.status === 'available')
-    ? tomorrow
-    : today;
+  // Проверяем, есть ли сегодняшний день в существующих днях и есть ли в нем доступные слоты
+  const hasTodayAvailable = existingDays.some((day) => {
+    // Извлекаем дату из id дня (предполагаем, что id содержит дату в формате YYYY-MM-DD)
+    const dayDate = day.id;
+    return dayDate === today && day.slots.some((slot) => slot?.status === 'available');
+  });
+
+  // Если сегодня есть доступные слоты, начинаем с сегодня, иначе с завтра
+  const startDate = hasTodayAvailable ? today : tomorrow;
 
   // Создаем дни с пустыми слотами (каждые 15 минут)
   const emptyDays = createEmptyScheduleDays({

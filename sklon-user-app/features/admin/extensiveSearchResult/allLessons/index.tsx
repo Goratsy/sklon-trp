@@ -24,7 +24,7 @@ export function ExtensiveSearchResultLessons() {
         <div className="flex flex-col gap-[15px]">
           {isLoading && (
             <div className="flex justify-center items-center">
-              <SpinnerLogo className="size-16" />
+              <SpinnerLogo className="size-9" />
             </div>
           )}
 

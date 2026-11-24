@@ -1,12 +1,13 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
 import { parseSearchParamsToForm } from '@/features/common/instructorForms/query';
 import { SearchFormData } from '@/features/common/instructorForms/types';
-import { OrderFormProvider } from '@/features/common/order';
+import { OrderDraftFormValues, OrderFormProvider } from '@/features/common/order';
 import { CREATE_DEFAULT_ORDER_FORM } from '@/features/common/order/constants';
 import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
 import { createFullSchedule } from '@/features/common/schedule/helpers';
@@ -27,6 +28,8 @@ const styleGhostButton = 'bg-white text-primary text-[13px] border border-second
 type PageType = 'schedule' | 'tariffs';
 
 export const LessonBookingSchedule = () => {
+  const resetStatesRef = useRef<() => void>(() => {});
+
   const pathname = usePathname();
   const instructorId = Number(pathname.split('/')[2]);
 
@@ -42,9 +45,10 @@ export const LessonBookingSchedule = () => {
 
   const isDraftApplicable = draft?.form?.instructorId === instructorId;
   const shouldShowPreview = draft?.shouldShowPreview;
+  const shouldApplyDraftForm = isDraftApplicable && shouldShowPreview;
 
-  const initialValues = useMemo(() => {
-    if (isDraftApplicable && shouldShowPreview) {
+  const [initialValues] = useState<OrderDraftFormValues>(() => {
+    if (shouldApplyDraftForm) {
       return draft!.form;
     }
 
@@ -52,17 +56,20 @@ export const LessonBookingSchedule = () => {
       instructorId,
       `${currentUser?.firstName} ${currentUser?.lastName}`,
     );
-  }, [
-    isDraftApplicable,
-    shouldShowPreview,
-    draft,
-    instructorId,
-    currentUser?.firstName,
-    currentUser?.lastName,
-  ]);
+  });
+
+  const methods = useForm<OrderDraftFormValues>({
+    defaultValues: initialValues,
+    mode: 'onChange',
+  });
+
+  const [isDrawerEditOpen, setIsDrawerEditOpen] = useState(false);
 
   const [scheduleDays, setScheduleDays] = useState<ScheduleDay[]>([]);
-  const fullDays2Weeks = createFullSchedule(scheduleDays, { daysCount: 14 });
+  const fullDays2Weeks = useMemo(
+    () => createFullSchedule(scheduleDays, { daysCount: 14 }),
+    [scheduleDays],
+  );
 
   const [searchFormData, setSearchFormData] = useState<Partial<SearchFormData>>({});
 
@@ -82,7 +89,21 @@ export const LessonBookingSchedule = () => {
     scheduleStart,
   });
 
-  const resetBookedSlots = () => {
+  const resetBookedSlots = ({ shouldResetStates = false }: { shouldResetStates?: boolean }) => {
+    if (shouldResetStates) {
+      // reset drawer state
+      resetStatesRef.current?.();
+
+      // reset form
+      methods.reset(
+        CREATE_DEFAULT_ORDER_FORM(
+          instructorId,
+          `${currentUser?.firstName} ${currentUser?.lastName}`,
+        ),
+      );
+    }
+
+    // reset schedule
     setScheduleDays(scheduleMappedDays);
   };
 
@@ -98,9 +119,10 @@ export const LessonBookingSchedule = () => {
   useEffect(() => {
     if (scheduleMappedDays.length === 0) return;
     if (!isDraftApplicable || !shouldShowPreview || !isClient) return;
+    if (!draft?.form?.lessons?.length) return;
 
     const nextDays = applyDraftBooking({
-      lesson: draft?.form?.lessons?.[0],
+      lessons: draft.form.lessons,
       scheduleDays: scheduleMappedDays,
     });
 
@@ -113,13 +135,14 @@ export const LessonBookingSchedule = () => {
     shouldShowPreview,
     applyDraftBooking,
     clearOrderDraft,
-    draft?.form.lessons,
+    draft?.form?.lessons,
     isClient,
   ]);
+
   return (
-    <OrderFormProvider initialValues={initialValues}>
+    <OrderFormProvider methods={methods}>
       <section
-        className={`relative pt-top max-w-maximum mx-auto no-scrollbar ${isSchedulePage ? 'flex flex-col h-screen' : 'pb-bottom-padding'}`}
+        className={`relative pt-top max-w-maximum mx-auto no-scrollbar ${isSchedulePage ? 'flex flex-col h-dvh touch-pan-y' : 'pb-bottom-padding'}`}
       >
         <div className="relative flex items-center justify-between gap-2 pr-5 overflow-y-hidden shrink-0">
           <BackLink />
@@ -133,12 +156,18 @@ export const LessonBookingSchedule = () => {
           </Typography>
 
           <DrawerEdit
+            initialValues={initialValues}
             instructorData={instructorData}
+            isDrawerEditOpen={isDrawerEditOpen}
             isInstructorDataLoading={isInstructorDataLoading}
+            onResetStatesReady={(fn) => {
+              resetStatesRef.current = fn;
+            }}
             page={page}
             resetBookedSlots={resetBookedSlots}
             scheduleDays={scheduleMappedDays}
             searchFormData={searchFormData}
+            setIsDrawerEditOpen={setIsDrawerEditOpen}
             setScheduleDays={setScheduleDays}
           />
         </div>
@@ -170,6 +199,8 @@ export const LessonBookingSchedule = () => {
             instructorData={instructorData}
             isLoading={scheduleIsLoading}
             resetBookedSlots={resetBookedSlots}
+            setIsDrawerEditOpen={setIsDrawerEditOpen}
+            shouldOpenDrawerByDefault={shouldApplyDraftForm}
           />
         )}
 

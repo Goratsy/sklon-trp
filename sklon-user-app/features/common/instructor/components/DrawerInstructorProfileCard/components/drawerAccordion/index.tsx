@@ -61,7 +61,7 @@ export const DrawerAccordion: FC<DrawerAccordionProps> = ({
 
             {isLoading && (
               <div className="flex justify-center">
-                <SpinnerLogo className="size-14" />
+                <SpinnerLogo className="size-7" />
               </div>
             )}
           </div>

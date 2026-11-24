@@ -103,19 +103,20 @@ export const DrawerInputDate: FC<DrawerInputDateProps> = ({
     }
   };
 
+  const handleOpenDrawer = (open: boolean) => {
+    setIsDrawerOpen(open);
+    if (open) {
+      setLocalDate(formData?.date ?? null);
+      setLocalStartTime(formData?.startTime ?? null);
+      setLocalEndTime(formData?.endTime ?? null);
+      setLocalDuration(formData?.duration ?? null);
+    } else {
+      handleSave();
+    }
+  };
+
   return (
-    <Drawer
-      onOpenChange={(open) => {
-        setIsDrawerOpen(open);
-        if (open) {
-          setLocalDate(formData?.date ?? null);
-          setLocalStartTime(formData?.startTime ?? null);
-          setLocalEndTime(formData?.endTime ?? null);
-          setLocalDuration(formData?.duration ?? null);
-        }
-      }}
-      open={isDrawerOpen}
-    >
+    <Drawer onOpenChange={handleOpenDrawer} open={isDrawerOpen}>
       <DrawerTrigger>
         <Input
           className="cursor-pointer"

@@ -14,6 +14,7 @@ interface ScheduleGridProps {
   onSlotClick?: (_payload: ScheduleSlotClickPayload) => void;
   readonly?: boolean;
   className?: string;
+  showLastTimeLabel?: boolean; // Новый параметр
 }
 
 /**
@@ -62,12 +63,16 @@ export function ScheduleGrid({
   days,
   onSlotClick,
   readonly = false,
+  showLastTimeLabel = true,
   timeLabels,
 }: ScheduleGridProps) {
   const skipCounters = React.useMemo(
     () => calculateSkipCounters(days, timeLabels),
     [days, timeLabels],
   );
+
+  // Определяем, какие timeLabels показывать в слотах
+  const slotTimeLabels = showLastTimeLabel ? timeLabels.slice(0, -1) : timeLabels;
 
   return (
     <div className={cn('h-full min-h-0 max-h-screen', className)}>
@@ -104,7 +109,7 @@ export function ScheduleGrid({
               <div className="pt-2.5 h-full flex flex-col gap-1.5">
                 {timeLabels.map((timeLabel, slotIndex) => (
                   <div
-                    className="h-5 flex items-start text-right justify-end pr-2 text-[11px] font-medium leading-none text-secondary-gray-light -translate-y-2"
+                    className="h-5 last:h-1 flex items-start text-right justify-end pr-2 text-[11px] font-medium leading-none text-secondary-gray-light -translate-y-2"
                     key={`${timeLabel}-${slotIndex}-timelabel`}
                   >
                     {timeLabel}
@@ -121,7 +126,7 @@ export function ScheduleGrid({
                 gridTemplateColumns: `repeat(${columnCount}, minmax(96px, 1fr))`,
               }}
             >
-              {timeLabels.map((timeLabel, slotIndex) => (
+              {slotTimeLabels.map((timeLabel, slotIndex) => (
                 <React.Fragment key={`${timeLabel}-${slotIndex}`}>
                   {days.map((day, dayIndex) => {
                     const skip = skipCounters[dayIndex][slotIndex];

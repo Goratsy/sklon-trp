@@ -1,92 +1,125 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { ScheduleDay, ScheduleSlot } from '@/entities/common/schedule/helpers/schedule.types';
 import { DURATIONS, MAX_STUDENTS, MIN_STUDENTS } from '@/features/common/instructorForms/constants';
+import { calculateDuration } from '@/features/common/instructorForms/utils';
 import { OrderDraftFormValues } from '@/features/common/order';
+import { addPausesAroundBookings } from '@/features/common/schedule/helpers';
 import { Age } from '@/shared/api';
 import { useAppStorage } from '@/shared/store/app';
 
 import { updateFormState } from '../../hooks';
 import { LocalState } from '../../types';
 
+const DEFAULT_FORM_STATES: LocalState = {
+  bookedSlotIds: new Set<string>(),
+  durationHours: null,
+  resortId: 1,
+  selectedDayId: null,
+  selectedSlotId: null,
+  sportId: null,
+  studentCount: 0,
+  studentType: null,
+};
+
+// Тип для состояния нескольких занятий
+type MultiLessonState = {
+  lessons: LocalState[];
+  activeLessonIndex: number;
+};
+
 export const useDrawerEditState = (
   scheduleDays: ScheduleDay[],
   setScheduleDays: (days: ScheduleDay[]) => void,
-  resetBookedSlots: () => void,
+  resetBookedSlots: ({ shouldResetStates }: { shouldResetStates?: boolean }) => void,
+  initialValues: OrderDraftFormValues,
 ) => {
   const { getValues, setValue } = useFormContext<OrderDraftFormValues>();
   const {
     state: { resorts, sports },
   } = useAppStorage();
 
-  const [state, setState] = useState<LocalState>({
-    bookedSlotIds: new Set(),
-    durationHours: null,
-    resortId: null,
-    selectedDayId: null,
-    selectedSlotId: null,
-    sportId: null,
-    studentCount: 0,
-    studentType: null,
+  const [initialState, setInitialState] = useState<MultiLessonState>({
+    activeLessonIndex: 0,
+    lessons: [{ ...DEFAULT_FORM_STATES, bookedSlotIds: new Set() }],
   });
 
-  // Получаем выбранный день
-  const selectedDay = useMemo(() => {
-    if (!state.selectedDayId) return null;
-    return scheduleDays.find((d) => d.id === state.selectedDayId);
-  }, [scheduleDays, state.selectedDayId]);
+  const [state, setState] = useState<MultiLessonState>({
+    activeLessonIndex: 0,
+    lessons: [{ ...DEFAULT_FORM_STATES, bookedSlotIds: new Set() }],
+  });
 
-  // Получаем выбранный слот
+  // Текущее активное занятие
+  const activeLesson = useMemo(() => {
+    return state.lessons[state.activeLessonIndex] || DEFAULT_FORM_STATES;
+  }, [state.lessons, state.activeLessonIndex]);
+
+  // Объединяем все забронированные слоты из всех занятий
+  const allBookedSlotIds = useMemo(() => {
+    const bookedSet = new Set<string>();
+    for (const lesson of state.lessons) {
+      for (const id of lesson.bookedSlotIds) bookedSet.add(id);
+    }
+    return bookedSet;
+  }, [state.lessons]);
+
+  // Получаем выбранный день для активного занятия
+  const selectedDay = useMemo(() => {
+    if (!activeLesson.selectedDayId) return null;
+    return scheduleDays.find((d) => d.id === activeLesson.selectedDayId);
+  }, [scheduleDays, activeLesson.selectedDayId]);
+
+  // Получаем выбранный слот для активного занятия
   const selectedSlot = useMemo(() => {
-    if (!state.selectedSlotId || !selectedDay) return null;
+    if (!activeLesson.selectedSlotId || !selectedDay) return null;
 
     const slot = selectedDay.slots.find(
-      (s): s is ScheduleSlot => !!s && s.id === state.selectedSlotId,
+      (s): s is ScheduleSlot => !!s && s.id === activeLesson.selectedSlotId,
     );
 
-    // Если слот был ранее забронирован, возвращаем его с исходным статусом 'available'
-    if (slot && state.bookedSlotIds.has(slot.id)) {
-      return { ...slot, status: 'available' as const };
-    }
-
     return slot;
-  }, [selectedDay, state.selectedSlotId, state.bookedSlotIds]);
+  }, [selectedDay, activeLesson.selectedSlotId]);
 
-  // Получаем все доступные слоты для выбранного дня
+  // Получаем все доступные слоты для выбранного дня (исключая забронированные другими занятиями)
   const availableSlots = useMemo<ScheduleSlot[]>(() => {
     if (!selectedDay) return [];
+
+    const currentLessonBooked = activeLesson.bookedSlotIds;
 
     return selectedDay.slots.filter((slot): slot is ScheduleSlot => {
       if (!slot) return false;
 
-      return slot.status === 'available' || state.bookedSlotIds.has(slot.id);
+      const isBookedByOtherLesson =
+        allBookedSlotIds.has(slot.id) && !currentLessonBooked.has(slot.id);
+
+      const isCurrentLessonSlot = slot.id === activeLesson.selectedSlotId;
+
+      return (slot.status === 'available' && !isBookedByOtherLesson) || isCurrentLessonSlot;
     });
-  }, [selectedDay, state.bookedSlotIds]);
+  }, [selectedDay, activeLesson.selectedSlotId, activeLesson.bookedSlotIds, allBookedSlotIds]);
 
   // Определяем доступные продолжительности на основе выбранного слота
   const availableDurations = useMemo(() => {
     if (!selectedSlot || !selectedDay) return [];
 
-    // Находим индекс выбранного слота в массиве слотов дня
     const selectedSlotIndex = selectedDay.slots.findIndex(
       (slot) => slot && slot.id === selectedSlot.id,
     );
 
     if (selectedSlotIndex === -1) return [];
 
-    // Проверяем каждую продолжительность
+    const currentLessonBooked = activeLesson.bookedSlotIds;
+
     const result: number[] = [];
 
     for (const duration of DURATIONS) {
-      const slotsNeeded = duration * 4; // 4 слота по 15 минут в часе
+      const slotsNeeded = duration * 4;
       let canBook = true;
 
-      // Проверяем доступность следующих слотов
       for (let i = 0; i < slotsNeeded; i++) {
         const slotIndex = selectedSlotIndex + i;
 
-        // Если выходим за пределы массива
         if (slotIndex >= selectedDay.slots.length) {
           canBook = false;
           break;
@@ -94,8 +127,17 @@ export const useDrawerEditState = (
 
         const slot = selectedDay.slots[slotIndex];
 
-        // Если слот null или недоступен (не 'available' и не временно забронирован)
-        if (!slot || (slot.status !== 'available' && !state.bookedSlotIds.has(slot.id))) {
+        if (!slot) {
+          canBook = false;
+          break;
+        }
+
+        const isBookedByOtherLesson =
+          allBookedSlotIds.has(slot.id) && !currentLessonBooked.has(slot.id);
+
+        const isCurrentLessonSlot = slot.id === activeLesson.selectedSlotId;
+
+        if ((slot.status !== 'available' && !isCurrentLessonSlot) || isBookedByOtherLesson) {
           canBook = false;
           break;
         }
@@ -107,183 +149,407 @@ export const useDrawerEditState = (
     }
 
     return result;
-  }, [selectedSlot, selectedDay, state.bookedSlotIds]);
+  }, [
+    selectedSlot,
+    selectedDay,
+    activeLesson.selectedSlotId,
+    activeLesson.bookedSlotIds,
+    allBookedSlotIds,
+  ]);
 
-  const handleIncrementWithType = (type: Age) => {
+  // Обновить конкретное занятие
+  const updateLesson = (lessonIndex: number, updates: Partial<LocalState>) => {
+    setState((prev) => ({
+      ...prev,
+      lessons: prev.lessons.map((lesson, index) =>
+        index === lessonIndex ? { ...lesson, ...updates } : lesson,
+      ),
+    }));
+  };
+
+  // Добавить новое занятие
+  const addLesson = () => {
+    const newLesson: LocalState = {
+      ...DEFAULT_FORM_STATES,
+      bookedSlotIds: new Set<string>(),
+    };
+
+    console.log(newLesson);
+
+    setState((prev) => ({
+      activeLessonIndex: prev.lessons.length, // Активируем новое занятие
+      lessons: [...prev.lessons, newLesson],
+    }));
+  };
+
+  // Удалить занятие
+  const removeLesson = (lessonIndex: number) => {
+    if (state.lessons.length <= 1) return; // Нельзя удалить последнее занятие
+
     setState((prev) => {
-      // Если выбран другой тип - меняем тип и ставим MIN_STUDENTS
-      if (prev.studentType !== type) {
-        const newState = {
-          ...prev,
-          studentCount: MIN_STUDENTS + 1,
-          studentType: type,
-        };
-        return newState;
-      }
+      const newLessons = prev.lessons.filter((_, index) => index !== lessonIndex);
+      const newActiveIndex = Math.min(prev.activeLessonIndex, newLessons.length - 1);
 
-      // Если уже выбран этот тип - увеличиваем счетчик
-      const newCount = Math.min(prev.studentCount + 1, MAX_STUDENTS);
-
-      const newState = {
-        ...prev,
-        studentCount: newCount,
+      return {
+        activeLessonIndex: newActiveIndex,
+        lessons: newLessons,
       };
+    });
+  };
 
-      return newState;
+  // Переключиться на другое занятие
+  const setActiveLesson = (index: number) => {
+    setState((prev) => ({
+      ...prev,
+      activeLessonIndex: index,
+    }));
+  };
+
+  // Обработчики для активного занятия
+  const handleIncrementWithType = (type: Age) => {
+    if (state.activeLessonIndex === undefined) return;
+
+    updateLesson(state.activeLessonIndex, {
+      studentCount: Math.min(
+        activeLesson.studentType === type ? activeLesson.studentCount + 1 : MIN_STUDENTS + 1,
+        MAX_STUDENTS,
+      ),
+      studentType: type,
     });
   };
 
   const handleDecrementWithType = (type: Age) => {
-    setState((prev) => {
-      // Уменьшаем только если выбран этот тип
-      if (prev.studentType !== type) return prev;
+    if (state.activeLessonIndex === undefined || activeLesson.studentType !== type) return;
 
-      const newCount = Math.max(prev.studentCount - 1, MIN_STUDENTS);
-      const newState = {
-        ...prev,
-        studentCount: newCount,
-      };
-
-      return newState;
+    updateLesson(state.activeLessonIndex, {
+      studentCount: Math.max(activeLesson.studentCount - 1, MIN_STUDENTS),
     });
   };
 
   const selectDay = (dayId: string) => {
-    const newState = {
-      ...state,
+    if (state.activeLessonIndex === undefined) return;
+
+    updateLesson(state.activeLessonIndex, {
       durationHours: null,
       selectedDayId: dayId,
       selectedSlotId: null,
-    };
+    });
 
-    setState(newState);
-    updateFormState(newState, setValue, null); // selectedSlot будет null
+    // Очищаем время занятия в форме для конкретного индекса
+    setValue(`lessons.${state.activeLessonIndex}.startDate`, '');
+    setValue(`lessons.${state.activeLessonIndex}.endDate`, '');
 
-    // Очищаем время занятия
-    setValue('lessons.0.startDate', '');
-    setValue('lessons.0.endDate', '');
+    // Обновляем форму с новым состоянием
+    const updatedLesson = { ...activeLesson, selectedDayId: dayId, selectedSlotId: null };
+    updateFormState(updatedLesson, setValue, null, state.activeLessonIndex);
   };
 
-  const selectResort = (resortName: string) => {
-    const resortResponse = resorts?.find((resort) => resort.name === resortName);
-    const newState = {
-      ...state,
-      resortId: resortResponse?.id ?? null,
-    };
+  const selectResort = (value: string) => {
+    const id = Number(value);
+    const resortId = Number.isNaN(id) ? (resorts?.find((s) => s.name === value)?.id ?? null) : id;
 
-    setState(newState);
-    updateFormState(newState, setValue, selectedSlot ?? null);
+    // Курорт общий для всех занятий
+    setState((prev) => ({
+      ...prev,
+      lessons: prev.lessons.map((lesson) => ({ ...lesson, resortId })),
+    }));
   };
 
   const selectSport = (value: string) => {
-    // value приходит как id спорта (строка) из селекта "виды спорта с бэка"
+    if (state.activeLessonIndex === undefined) return;
+
     const id = Number(value);
     const sportId = Number.isNaN(id) ? (sports?.find((s) => s.name === value)?.id ?? null) : id;
-    const newState = {
-      ...state,
-      sportId,
-    };
 
-    setState(newState);
-    updateFormState(newState, setValue, selectedSlot ?? null);
+    updateLesson(state.activeLessonIndex, { sportId });
+
+    // Обновляем форму с новым видом спорта
+    const updatedLesson = { ...activeLesson, sportId };
+    updateFormState(updatedLesson, setValue, selectedSlot ?? null, state.activeLessonIndex);
   };
 
   const selectSlot = (slot: ScheduleSlot) => {
-    // Если слот уже забронирован временно, не позволяем выбрать его снова
-    if (state.bookedSlotIds.has(slot.id)) {
-      return;
-    }
+    if (state.activeLessonIndex === undefined || allBookedSlotIds.has(slot.id)) return;
 
-    const newState = {
-      ...state,
+    updateLesson(state.activeLessonIndex, {
       durationHours: null,
       selectedSlotId: slot.id,
-    };
+    });
 
-    setState(newState);
-    updateFormState(newState, setValue, slot);
+    // Обновляем форму с новым слотом
+    const updatedLesson = { ...activeLesson, selectedSlotId: slot.id };
+    updateFormState(updatedLesson, setValue, slot, state.activeLessonIndex);
   };
 
   const selectDuration = (value: number) => {
-    if (!availableDurations.includes(value) || !selectedSlot) return;
+    if (
+      state.activeLessonIndex === undefined ||
+      !availableDurations.includes(value) ||
+      !selectedSlot ||
+      !selectedDay
+    )
+      return;
 
-    const newState = {
-      ...state,
+    const selectedSlotIndex = selectedDay.slots.findIndex(
+      (slot) => slot && slot.id === selectedSlot.id,
+    );
+
+    const slotsNeeded = value * 4;
+    const newBooked = new Set<string>();
+
+    for (let i = 0; i < slotsNeeded; i++) {
+      const slot = selectedDay.slots[selectedSlotIndex + i];
+      if (slot) newBooked.add(slot.id);
+    }
+
+    updateLesson(state.activeLessonIndex, {
+      bookedSlotIds: newBooked,
+      durationHours: value,
+    });
+
+    const updatedLesson = {
+      ...activeLesson,
+      bookedSlotIds: newBooked,
       durationHours: value,
     };
 
-    setState(newState);
-    updateFormState(newState, setValue, selectedSlot);
+    updateFormState(updatedLesson, setValue, selectedSlot, state.activeLessonIndex);
   };
 
-  const canSave = Boolean(
-    state.selectedSlotId &&
-    state.durationHours &&
-    state.sportId &&
-    state.resortId &&
-    state.selectedDayId &&
-    state.studentType &&
-    state.studentCount > 0,
-  );
+  const isSameState = (a: MultiLessonState, b: MultiLessonState) => {
+    if (a.lessons.length !== b.lessons.length) return false;
+
+    for (let i = 0; i < a.lessons.length; i++) {
+      const lessonA = a.lessons[i];
+      const lessonB = b.lessons[i];
+
+      if (
+        lessonA.durationHours !== lessonB.durationHours ||
+        lessonA.resortId !== lessonB.resortId ||
+        lessonA.selectedDayId !== lessonB.selectedDayId ||
+        lessonA.selectedSlotId !== lessonB.selectedSlotId ||
+        lessonA.sportId !== lessonB.sportId ||
+        lessonA.studentCount !== lessonB.studentCount ||
+        lessonA.studentType !== lessonB.studentType
+      ) {
+        return false;
+      }
+
+      if (lessonA.bookedSlotIds.size !== lessonB.bookedSlotIds.size) {
+        return false;
+      }
+
+      for (const id of lessonA.bookedSlotIds) {
+        if (!lessonB.bookedSlotIds.has(id)) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  };
+
+  const resetStates = () => {
+    setInitialState({
+      activeLessonIndex: 0,
+      lessons: [{ ...DEFAULT_FORM_STATES, bookedSlotIds: new Set<string>() }],
+    });
+    setState({
+      activeLessonIndex: 0,
+      lessons: [{ ...DEFAULT_FORM_STATES, bookedSlotIds: new Set<string>() }],
+    });
+  };
 
   const apply = () => {
     const { lessons } = getValues();
-    const startDate = lessons[0]?.startDate;
-    const endDate = lessons[0]?.endDate;
 
-    if (!startDate || !endDate) return;
-
-    const bookingStart = new Date(startDate).getTime();
-    const bookingEnd = new Date(endDate).getTime();
-
-    resetBookedSlots();
+    resetBookedSlots({});
 
     // Создаем обновленные дни с новыми бронированиями
-    const nextDays: ScheduleDay[] = scheduleDays.map((day) => ({
+    let nextDays: ScheduleDay[] = [...scheduleDays];
+
+    // Сначала применяем все бронирования от всех занятий
+    for (const [index, lessonState] of state.lessons.entries()) {
+      const lessonData = lessons[index];
+      if (!lessonData?.startDate || !lessonData?.endDate) continue;
+
+      const bookingStart = new Date(lessonData.startDate).getTime();
+      const bookingEnd = new Date(lessonData.endDate).getTime();
+
+      nextDays = nextDays.map((day) => ({
+        ...day,
+        slots: day.slots.map((slot) => {
+          if (!slot) return null;
+
+          const slotStart = new Date(slot.start).getTime();
+
+          // Проверяем пересечение временных интервалов
+          if (slotStart >= bookingStart && slotStart < bookingEnd) {
+            // Помечаем слот как забронированный и сохраняем оригинальный статус
+            return {
+              ...slot,
+              originalStatus: slot.status, // сохраняем для последующей обработки пауз
+              status: 'booked' as const,
+            };
+          }
+
+          // Если слот был временно забронирован, но не попадает в интервал - освобождаем
+          if (
+            lessonState.bookedSlotIds.has(slot.id) &&
+            !(slotStart >= bookingStart && slotStart < bookingEnd)
+          ) {
+            return { ...slot, status: 'available' as const };
+          }
+
+          return slot;
+        }),
+      }));
+    }
+
+    // Теперь добавляем паузы (unavailable) вокруг забронированных слотов
+    nextDays = nextDays.map((day) => ({
       ...day,
-      slots: day.slots.map((slot) => {
-        if (!slot) return null;
-
-        const slotStart = new Date(slot.start).getTime();
-
-        // Проверяем пересечение временных интервалов
-        if (slotStart >= bookingStart && slotStart < bookingEnd) {
-          return { ...slot, status: 'booked' as const };
-        }
-
-        // Если слот был временно забронирован, но не попадает в интервал - освобождаем
-        if (
-          state.bookedSlotIds.has(slot.id) &&
-          !(slotStart >= bookingStart && slotStart < bookingEnd)
-        ) {
-          return { ...slot, status: 'available' as const };
-        }
-
-        return slot;
-      }),
+      slots: addPausesAroundBookings(day.slots),
     }));
 
-    // Обновляем форму с последними данными
-    updateFormState(state, setValue, selectedSlot ?? null);
+    // Обновляем форму с последними данными для всех занятий с использованием индекса
+    for (const [index, lessonState] of state.lessons.entries()) {
+      const slot =
+        scheduleDays
+          .find((d) => d.id === lessonState.selectedDayId)
+          ?.slots.find((s) => s?.id === lessonState.selectedSlotId) || null;
+
+      // Теперь передаем индекс занятия
+      updateFormState(lessonState, setValue, slot, index);
+    }
 
     // Обновляем расписание
     setScheduleDays(nextDays);
+
+    setInitialState({
+      activeLessonIndex: state.activeLessonIndex,
+      lessons: state.lessons.map((lesson) => ({
+        ...lesson,
+        bookedSlotIds: new Set(lesson.bookedSlotIds),
+      })),
+    });
   };
 
+  const canSave = state.lessons.every((lesson) =>
+    Boolean(
+      lesson.selectedSlotId &&
+      lesson.durationHours &&
+      lesson.sportId &&
+      lesson.resortId &&
+      lesson.selectedDayId &&
+      lesson.studentType &&
+      lesson.studentCount > 0,
+    ),
+  );
+
+  const isDirty = !isSameState(state, initialState);
+
+  useEffect(() => {
+    if (scheduleDays.length === 0 || initialValues.lessons.length === 0) return;
+
+    const findDayAndSlot = (dateString?: string) => {
+      if (!dateString) return { dayId: null, slotId: null };
+
+      const date = new Date(dateString).getTime();
+
+      for (const day of scheduleDays) {
+        for (const slot of day.slots) {
+          if (!slot) continue;
+
+          const slotStart = new Date(slot.start).getTime();
+
+          if (slotStart === date) {
+            return {
+              dayId: day.id,
+              slotId: slot.id,
+            };
+          }
+        }
+      }
+
+      return { dayId: null, slotId: null };
+    };
+
+    const getBookedSlotIds = (
+      dayId: string | null,
+      slotId: string | null,
+      durationHours: number | null,
+    ) => {
+      if (!dayId || !slotId || !durationHours) return new Set<string>();
+
+      const day = scheduleDays.find((d) => d.id === dayId);
+      if (!day) return new Set<string>();
+
+      const slotIndex = day.slots.findIndex((s) => s?.id === slotId);
+      if (slotIndex === -1) return new Set<string>();
+
+      const slotsNeeded = durationHours * 4;
+      const booked = new Set<string>();
+
+      for (let i = 0; i < slotsNeeded; i++) {
+        const slot = day.slots[slotIndex + i];
+        if (slot) booked.add(slot.id);
+      }
+
+      return booked;
+    };
+
+    const lessons = initialValues.lessons.map((lesson) => {
+      const duration =
+        lesson.startDate && lesson.endDate
+          ? calculateDuration(lesson.startDate, lesson.endDate)
+          : null;
+
+      const { dayId, slotId } = findDayAndSlot(lesson.startDate);
+
+      return {
+        ...DEFAULT_FORM_STATES,
+        bookedSlotIds: getBookedSlotIds(dayId, slotId, duration),
+        durationHours: duration,
+        selectedDayId: dayId,
+        selectedSlotId: slotId,
+        sportId: lesson.sportId ?? null,
+        studentCount: lesson.clientsCount || 0,
+        studentType: lesson.age ?? null,
+      };
+    });
+
+    const newState = {
+      activeLessonIndex: 0,
+      lessons,
+    };
+
+    queueMicrotask(() => {
+      setInitialState(newState);
+      setState(newState);
+    });
+  }, [scheduleDays, initialValues.lessons]);
+
   return {
+    activeLesson,
+    activeLessonIndex: state.activeLessonIndex,
+    addLesson,
+    allBookedSlotIds,
     apply,
     availableDurations,
     availableSlots,
     canSave,
     handleDecrementWithType,
     handleIncrementWithType,
+    isDirty,
+    lessons: state.lessons,
+    removeLesson,
+    resetStates,
     selectDay,
     selectDuration,
-    selectedDay,
-    selectedSlot,
     selectResort,
     selectSlot,
     selectSport,
-    state,
+    setActiveLesson,
   };
 };

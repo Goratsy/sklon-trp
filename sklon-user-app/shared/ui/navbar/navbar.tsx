@@ -24,10 +24,11 @@ export const Navbar = forwardRef<HTMLElement, NavbarProps>(
   ) => {
     const pathname = usePathname();
     const user = useUser();
+    const role = user?.role;
 
     const paths: RequiredPaths = normalizedPaths(customPaths);
 
-    const isAdmin = user?.role === 'Admin' && temporaryIsAdmin;
+    const isAdmin = role === 'Admin' || temporaryIsAdmin;
 
     return (
       <>
