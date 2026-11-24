@@ -9,7 +9,7 @@ import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.ty
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
 import { useCreateOrderFromAssigned } from '@/features/common/assignOrder';
 import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
-import { useInstructorSchedule } from '@/features/common/schedule/hook';
+import { useInstructorSchedule } from '@/features/common/schedule/hooks';
 import { AssignStudentModal } from '@/features/instructor/pages/schedule/assign-student-modal';
 import { instructorApi } from '@/shared/network/instructor';
 import { useAppStorage } from '@/shared/store/app';
@@ -34,7 +34,10 @@ function getAdminInstructorProfileCacheKey(instructorId: number): string {
 }
 
 /** Страница назначения заказа: расписание с бэка, создание заказа по instructorId из пропа. */
-export function InstructorSchedule({ instructorId, instructorType = 'open' }: InstructorScheduleProps) {
+export function InstructorSchedule({
+  instructorId,
+  instructorType = 'open',
+}: InstructorScheduleProps) {
   const router = useRouter();
   const { state: appStorage } = useAppStorage();
   const firstResortId = appStorage.resorts?.[0]?.id;
@@ -128,7 +131,11 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
     }>
   >([]);
 
-  const { createOrder, error: orderError, isCreating: isCreatingOrder } = useCreateOrderFromAssigned({
+  const {
+    createOrder,
+    error: orderError,
+    isCreating: isCreatingOrder,
+  } = useCreateOrderFromAssigned({
     assignedLessons,
     instructorId: instructorId ?? null,
     resortId: firstResortId ?? null,
@@ -494,7 +501,12 @@ export function InstructorSchedule({ instructorId, instructorType = 'open' }: In
             Загрузка расписания...
           </div>
         ) : (
-          <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={timeLabels15min} />
+          <ScheduleGrid
+            columnCount={columnCount}
+            days={days}
+            readonly
+            timeLabels={timeLabels15min}
+          />
         )}
       </div>
 

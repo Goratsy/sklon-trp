@@ -1,4 +1,4 @@
-import { Dispatch, FC, SetStateAction } from 'react';
+import { Dispatch, FC, memo, SetStateAction, useCallback } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
@@ -9,6 +9,7 @@ import { InstructorMainInfoResponse } from '@/shared/api';
 import { Button } from '@/shared/ui';
 
 import { DrawerVenue } from './components/drawerVenue';
+import { useHorizontalScrollEnd } from './hooks';
 
 type ScheduleProps = {
   days: ScheduleDay[];
@@ -17,12 +18,14 @@ type ScheduleProps = {
   instructorData: InstructorMainInfoResponse | undefined;
   setIsDrawerEditOpen: Dispatch<SetStateAction<boolean>>;
   shouldOpenDrawerByDefault?: boolean;
+  loadNextChunk: () => Promise<void>;
 };
 
-export const Schedule: FC<ScheduleProps> = ({
+const Component: FC<ScheduleProps> = ({
   days,
   instructorData,
   isLoading,
+  loadNextChunk,
   resetBookedSlots,
   setIsDrawerEditOpen,
   shouldOpenDrawerByDefault = false,
@@ -31,6 +34,16 @@ export const Schedule: FC<ScheduleProps> = ({
   const columnCount = days.length;
 
   const formValues = watch();
+
+  const { onScroll } = useHorizontalScrollEnd({
+    disabled: isLoading,
+    offset: 150,
+    onEndReached: loadNextChunk,
+  });
+
+  const hadnleSlotClick = useCallback(() => {
+    setIsDrawerEditOpen(true);
+  }, [setIsDrawerEditOpen]);
 
   const isFormValid = (): boolean => {
     if (!formValues.instructorId) return false;
@@ -55,12 +68,13 @@ export const Schedule: FC<ScheduleProps> = ({
   return (
     <div className="h-full flex-1 flex flex-col min-h-0 gap-2.5">
       <div className="flex-1 min-h-0 pl-2.5">
-        {!isLoading && columnCount !== 0 && (
+        {columnCount !== 0 && (
           <ScheduleGrid
             className="h-full"
             columnCount={columnCount}
             days={days}
-            onSlotClick={() => setIsDrawerEditOpen(true)}
+            onScroll={onScroll}
+            onSlotClick={hadnleSlotClick}
             timeLabels={timeLabels15min}
           />
         )}
@@ -68,12 +82,6 @@ export const Schedule: FC<ScheduleProps> = ({
         {!isLoading && columnCount === 0 && (
           <div className="h-full flex items-center justify-center text-center">
             Не удалось загрузить расписание
-          </div>
-        )}
-
-        {isLoading && (
-          <div className="h-full flex items-center justify-center text-center">
-            Загрузка расписания...
           </div>
         )}
       </div>
@@ -91,3 +99,5 @@ export const Schedule: FC<ScheduleProps> = ({
     </div>
   );
 };
+
+export const Schedule = memo(Component);

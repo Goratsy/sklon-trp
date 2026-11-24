@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
@@ -9,23 +9,19 @@ import { parseSearchParamsToForm } from '@/features/common/instructorForms/query
 import { SearchFormData } from '@/features/common/instructorForms/types';
 import { OrderDraftFormValues, OrderFormProvider } from '@/features/common/order';
 import { CREATE_DEFAULT_ORDER_FORM } from '@/features/common/order/constants';
-import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
+import { scheduleStart } from '@/features/common/schedule/constants';
 import { createFullSchedule } from '@/features/common/schedule/helpers';
-import { useInstructorSchedule } from '@/features/common/schedule/hook';
+import { useInfiniteInstructorSchedule } from '@/features/common/schedule/hooks';
 import { useAppStorage } from '@/shared/store/app';
 import { useUser } from '@/shared/store/auth';
-import { Button, Typography } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
 
-import { DrawerEdit } from './components/drawerEdit';
+import { Header } from './components/headerComponent';
+import { PageToggleButtons } from './components/pageToggleButtons';
 import { Schedule } from './components/schedule';
 import { Tariffs } from './components/tariffs';
 import { useApplyDraftBookingToSchedule, useInstructor } from './hooks';
 
-const stylePrimaryButton = 'bg-primary text-white text-[13px]';
-const styleGhostButton = 'bg-white text-primary text-[13px] border border-secondary';
-
-type PageType = 'schedule' | 'tariffs';
+export type PageType = 'schedule' | 'tariffs';
 
 export const LessonBookingSchedule = () => {
   const resetStatesRef = useRef<() => void>(() => {});
@@ -66,10 +62,6 @@ export const LessonBookingSchedule = () => {
   const [isDrawerEditOpen, setIsDrawerEditOpen] = useState(false);
 
   const [scheduleDays, setScheduleDays] = useState<ScheduleDay[]>([]);
-  const fullDays2Weeks = useMemo(
-    () => createFullSchedule(scheduleDays, { daysCount: 14 }),
-    [scheduleDays],
-  );
 
   const [searchFormData, setSearchFormData] = useState<Partial<SearchFormData>>({});
 
@@ -83,37 +75,58 @@ export const LessonBookingSchedule = () => {
   });
 
   // Запрос на получение расписания инструктора
-  const { days: scheduleMappedDays, isLoading: scheduleIsLoading } = useInstructorSchedule({
-    instructorId: instructorId,
-    scheduleEnd,
-    scheduleStart,
+  const {
+    isLoading: scheduleIsLoading,
+    loadNextChunk,
+    rawDays: scheduleMappedDays,
+  } = useInfiniteInstructorSchedule({
+    initialScheduleStart: scheduleStart,
+    instructorId,
+    setLocalRewDays: setScheduleDays,
   });
 
-  const resetBookedSlots = ({ shouldResetStates = false }: { shouldResetStates?: boolean }) => {
-    if (shouldResetStates) {
-      // reset drawer state
-      resetStatesRef.current?.();
+  const fullDays2Weeks = useMemo(() => {
+    if (scheduleDays.length === 0) return scheduleDays;
+    return createFullSchedule(scheduleDays, { daysCount: 14 });
+  }, [scheduleDays]);
 
-      // reset form
-      methods.reset(
-        CREATE_DEFAULT_ORDER_FORM(
-          instructorId,
-          `${currentUser?.firstName} ${currentUser?.lastName}`,
-        ),
-      );
-    }
+  const handleResetStatesReady = useCallback((fn: () => void) => {
+    resetStatesRef.current = fn;
+  }, []);
 
-    // reset schedule
-    setScheduleDays(scheduleMappedDays);
-  };
+  const resetBookedSlots = useCallback(
+    ({ shouldResetStates = false }: { shouldResetStates?: boolean }) => {
+      if (shouldResetStates) {
+        resetStatesRef.current?.();
+
+        methods.reset(
+          CREATE_DEFAULT_ORDER_FORM(
+            instructorId,
+            `${currentUser?.firstName} ${currentUser?.lastName}`,
+          ),
+        );
+      }
+
+      setScheduleDays(scheduleMappedDays);
+    },
+    [instructorId, currentUser?.firstName, currentUser?.lastName, methods, scheduleMappedDays],
+  );
 
   useEffect(() => {
     const partial = parseSearchParamsToForm(new URLSearchParams(qs));
-    setSearchFormData(partial);
+    queueMicrotask(() => {
+      setSearchFormData(partial);
+    });
   }, [qs]);
 
   useEffect(() => {
-    setScheduleDays(scheduleMappedDays);
+    queueMicrotask(() => {
+      setScheduleDays((prev: ScheduleDay[]) => {
+        const existing = new Set(prev.map((d) => d.id));
+        const next = scheduleMappedDays.filter((d) => !existing.has(d.id));
+        return [...prev, ...next];
+      });
+    });
   }, [scheduleMappedDays]);
 
   useEffect(() => {
@@ -126,7 +139,9 @@ export const LessonBookingSchedule = () => {
       scheduleDays: scheduleMappedDays,
     });
 
-    setScheduleDays(nextDays);
+    queueMicrotask(() => {
+      setScheduleDays(nextDays);
+    });
 
     clearOrderDraft();
   }, [
@@ -144,60 +159,27 @@ export const LessonBookingSchedule = () => {
       <section
         className={`relative pt-top max-w-maximum mx-auto no-scrollbar ${isSchedulePage ? 'flex flex-col h-dvh touch-pan-y' : 'pb-bottom-padding'}`}
       >
-        <div className="relative flex items-center justify-between gap-2 pr-5 overflow-y-hidden shrink-0">
-          <BackLink />
-
-          <Typography
-            className="absolute left-1/2 -translate-x-1/2 text-center"
-            color="primary"
-            variant="h2"
-          >
-            Расписание
-          </Typography>
-
-          <DrawerEdit
-            initialValues={initialValues}
-            instructorData={instructorData}
-            isDrawerEditOpen={isDrawerEditOpen}
-            isInstructorDataLoading={isInstructorDataLoading}
-            onResetStatesReady={(fn) => {
-              resetStatesRef.current = fn;
-            }}
-            page={page}
-            resetBookedSlots={resetBookedSlots}
-            scheduleDays={scheduleMappedDays}
-            searchFormData={searchFormData}
-            setIsDrawerEditOpen={setIsDrawerEditOpen}
-            setScheduleDays={setScheduleDays}
-          />
-        </div>
-
-        <div className="pt-2.5 pb-[15px] shrink-0">
-          <div className="flex gap-[5px] px-[78px]">
-            <Button
-              className={page === 'schedule' ? stylePrimaryButton : styleGhostButton}
-              onClick={() => setPage('schedule')}
-              size="md"
-              variant="custom"
-            >
-              Расписание
-            </Button>
-            <Button
-              className={page === 'tariffs' ? stylePrimaryButton : styleGhostButton}
-              onClick={() => setPage('tariffs')}
-              size="md"
-              variant="custom"
-            >
-              Тарифы
-            </Button>
-          </div>
-        </div>
+        <Header
+          initialValues={initialValues}
+          instructorData={instructorData}
+          isDrawerEditOpen={isDrawerEditOpen}
+          isInstructorDataLoading={isInstructorDataLoading}
+          onResetStatesReady={handleResetStatesReady}
+          page={page}
+          resetBookedSlots={resetBookedSlots}
+          scheduleDays={scheduleMappedDays}
+          searchFormData={searchFormData}
+          setIsDrawerEditOpen={setIsDrawerEditOpen}
+          setScheduleDays={setScheduleDays}
+        />
+        <PageToggleButtons page={page} setPage={setPage} />
 
         {isSchedulePage && (
           <Schedule
             days={fullDays2Weeks}
             instructorData={instructorData}
             isLoading={scheduleIsLoading}
+            loadNextChunk={loadNextChunk}
             resetBookedSlots={resetBookedSlots}
             setIsDrawerEditOpen={setIsDrawerEditOpen}
             shouldOpenDrawerByDefault={shouldApplyDraftForm}

@@ -5,7 +5,7 @@ import { FC } from 'react';
 import { ScheduleGrid } from '@/entities/common/schedule';
 import { scheduleEnd, scheduleStart } from '@/features/common/schedule/constants';
 import { createFullSchedule, timeLabels15min } from '@/features/common/schedule/helpers';
-import { useInstructorSchedule } from '@/features/common/schedule/hook';
+import { useInstructorSchedule } from '@/features/common/schedule/hooks';
 import { cn } from '@/shared/lib/utils';
 import { Button, Typography } from '@/shared/ui';
 
