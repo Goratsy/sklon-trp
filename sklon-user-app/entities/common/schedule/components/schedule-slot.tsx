@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react';
+import { type CSSProperties, memo } from 'react';
 
 import { cn } from '@/shared/lib/utils';
 
@@ -27,12 +27,7 @@ interface ScheduleSlotProps {
   readonly?: boolean;
 }
 
-/**
- * Компонент слота расписания
- * @param props - Свойства компонента
- * @returns JSX элемент слота
- */
-export function ScheduleSlot({
+function ScheduleSlotComponent({
   day,
   dayIndex,
   onClick,
@@ -48,11 +43,9 @@ export function ScheduleSlot({
   const resolvedStatus = slot.status;
   const ariaLabel = createSlotAriaLabel(day, timeLabel, slot, statusLabels[resolvedStatus]);
 
-  // Определяем, должен ли слот быть отключен
   const shouldDisable =
     readonly || resolvedStatus === 'unavailable' || resolvedStatus === 'reserved' || !onClick;
 
-  // Определяем классы в зависимости от режима readonly
   const getStatusClasses = () => {
     const baseClasses = cn(
       'flex h-5 w-full items-center justify-center rounded-[3px] border border-transparent bg-schedule-unavailable text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
@@ -60,14 +53,9 @@ export function ScheduleSlot({
     );
 
     if (readonly) {
-      // В режиме только для чтения убираем все интерактивные классы
-      return cn(
-        baseClasses,
-        'cursor-default opacity-100', // Явно задаем opacity
-      );
+      return cn(baseClasses, 'cursor-default opacity-100');
     }
 
-    // В интерактивном режиме
     return cn(
       baseClasses,
       !shouldDisable
@@ -84,15 +72,13 @@ export function ScheduleSlot({
       data-status={resolvedStatus}
       disabled={shouldDisable}
       onClick={(event) => {
-        // Если режим readonly, полностью блокируем клик
         if (readonly) {
           event.preventDefault();
           return;
         }
 
-        // В обычном режиме вызываем обработчик
         if (!shouldDisable && onClick) {
-          onClick?.({
+          onClick({
             day,
             dayIndex,
             slot,
@@ -112,3 +98,40 @@ export function ScheduleSlot({
     />
   );
 }
+
+/**
+ * Comparator для мемоизации
+ */
+function areEqual(prev: ScheduleSlotProps, next: ScheduleSlotProps) {
+  // readonly
+  if (prev.readonly !== next.readonly) return false;
+
+  // slot index
+  if (prev.slotIndex !== next.slotIndex) return false;
+
+  // day index
+  if (prev.dayIndex !== next.dayIndex) return false;
+
+  // time label
+  if (prev.timeLabel !== next.timeLabel) return false;
+
+  // handler
+  if (prev.onClick !== next.onClick) return false;
+
+  // slot reference
+  if (prev.slot === next.slot) return true;
+
+  // если один из них undefined
+  if (!prev.slot || !next.slot) return false;
+
+  // сравниваем только важные поля
+  if (prev.slot.id !== next.slot.id) return false;
+  if (prev.slot.status !== next.slot.status) return false;
+  if (prev.slot.span !== next.slot.span) return false;
+  if (prev.slot.start !== next.slot.start) return false;
+  if (prev.slot.end !== next.slot.end) return false;
+
+  return true;
+}
+
+export const ScheduleSlot = memo(ScheduleSlotComponent, areEqual);

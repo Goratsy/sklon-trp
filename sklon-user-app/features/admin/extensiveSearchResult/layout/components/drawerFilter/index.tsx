@@ -1,6 +1,6 @@
 'use client';
 
-import { BrushCleaning, Funnel } from 'lucide-react';
+import { Funnel } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { FC, useState } from 'react';
 import { SubmitHandler, useFormContext } from 'react-hook-form';
@@ -83,13 +83,12 @@ export const DrawerFilter: FC = () => {
             <DrawerFooter className="fixed bottom-2 left-1/2 -translate-x-1/2 w-full">
               <div className="flex gap-2.5 justify-center items-center">
                 <Button
-                  className="size-[46px] aspect-square text-primary"
+                  className="text-button-blue"
                   onClick={resetForm}
-                  size="icon"
                   type="button"
                   variant="ghost"
                 >
-                  <BrushCleaning className="size-6" />
+                  Очистить
                 </Button>
 
                 <Button onClick={handleSubmit(onSubmit)}>Найти</Button>
