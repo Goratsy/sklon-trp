@@ -21,9 +21,23 @@ const AnimateSpinnerLogo: FC<SVGProps<SVGElement>> = ({ className }) => (
             stroke-dashoffset: 0;
             stroke-dasharray: 83;
           }
-         
           100% {
-            stroke-dashoffset: -60;
+            stroke-dashoffset: 83;
+            stroke-dasharray: 83;
+          }
+        }
+
+        @keyframes draw-stroke-reverse {
+          0% {
+            stroke-dashoffset: 83;
+            stroke-dasharray: 83;
+          }
+          50% {
+            stroke-dashoffset: 0;
+            stroke-dasharray: 83;
+          }
+          100% {
+            stroke-dashoffset: 83;
             stroke-dasharray: 83;
           }
         }
@@ -37,7 +51,7 @@ const AnimateSpinnerLogo: FC<SVGProps<SVGElement>> = ({ className }) => (
         .svg-elem-2 {
           stroke-dasharray: 83;
           stroke-dashoffset: 83;
-          animation: draw-stroke 2s ease-in-out infinite;
+          animation: draw-stroke-reverse 2s ease-in-out infinite;
           animation-delay: 0.3s;
         }
         `}
