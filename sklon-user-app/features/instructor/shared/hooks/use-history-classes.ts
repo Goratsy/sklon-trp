@@ -153,7 +153,7 @@ export function useHistoryClasses(useMock = false): UseHistoryClassesReturn {
       }
 
       // Преобразуем данные API в формат компонента
-      const transformedClasses: UpcomingClass[] = data.items.filter(Boolean).map((item) => {
+      const transformedClasses: UpcomingClass[] = data.items.filter(Boolean).map((item, index) => {
         const studentName = item.instructor
           ? `${item.instructor.firstName || ''} ${item.instructor.lastName || ''}`.trim()
           : 'Клиент';
@@ -194,11 +194,14 @@ export function useHistoryClasses(useMock = false): UseHistoryClassesReturn {
 
         const statusLabel = item.status ? LESSON_STATUS_LABELS[item.status] ?? item.status : undefined;
 
+        const numericId = item.id != null ? Number(item.id) : NaN;
+        const safeId = Number.isFinite(numericId) ? numericId : index;
+
         return {
-          chatId: item.id ? Number(item.id) : 0,
+          chatId: Number.isFinite(numericId) ? numericId : 0,
           date: formattedDate,
           durationHours,
-          id: item.id ? Number(item.id) : 0,
+          id: safeId,
           isVerified: item.status === 'Closed' || false,
           meetingPlace: item.resort?.meetingPlace || 'Место встречи не указано',
           orderId: item.orderId,

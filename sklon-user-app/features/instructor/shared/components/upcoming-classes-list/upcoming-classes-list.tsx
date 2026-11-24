@@ -126,8 +126,11 @@ export const UpcomingClassesList = React.forwardRef<HTMLDivElement, UpcomingClas
             {/* Разбиваем карточки на пары для двух рядов */}
             {Array.from({ length: Math.ceil(classes.length / 2) }, (_, rowIndex) => (
               <div className="flex gap-4" data-row key={rowIndex}>
-                {classes.slice(rowIndex * 2, rowIndex * 2 + 2).map((classItem) => (
-                  <UpcomingClassCard key={classItem.id} {...classItem} />
+                {classes.slice(rowIndex * 2, rowIndex * 2 + 2).map((classItem, idx) => (
+                  <UpcomingClassCard
+                    key={Number.isFinite(classItem.id) ? classItem.id : `row-${rowIndex}-${idx}`}
+                    {...classItem}
+                  />
                 ))}
               </div>
             ))}

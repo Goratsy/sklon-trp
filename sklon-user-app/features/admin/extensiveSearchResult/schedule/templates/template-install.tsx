@@ -12,6 +12,9 @@ import {
   Calendar,
   Drawer,
   DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
   DrawerTitle,
   Input,
   Label,
@@ -543,21 +546,41 @@ export function TemplateInstall(): React.JSX.Element {
             }}
             open
           >
-            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-              <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
-                <Typography className="text-center" variant="h3">
-                  {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
-                </Typography>
-                <button
-                  className="absolute right-0 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                  onClick={handleCloseClick}
-                  type="button"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-4">
+            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-[30px] overflow-hidden">
+              <DrawerLayout
+                className="max-h-[85vh]"
+                contentClassName="overflow-y-auto px-5 pb-6"
+                footer={
+                  <DrawerFooter>
+                    <Button
+                      className="w-full max-w-maximum mx-auto"
+                      onClick={handleSave}
+                      size="default"
+                      variant="orange"
+                    >
+                      Сохранить
+                    </Button>
+                  </DrawerFooter>
+                }
+                header={
+                  <DrawerHeader>
+                    <div className="relative flex items-center justify-center">
+                      <DrawerTitle className="text-center font-medium">
+                        {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
+                      </DrawerTitle>
+                      <button
+                        aria-label="Закрыть"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                        onClick={handleCloseClick}
+                        type="button"
+                      >
+                        <X className="size-5" />
+                      </button>
+                    </div>
+                  </DrawerHeader>
+                }
+              >
+              <div className="flex flex-col gap-4 pt-2">
                 <div>
                   <Label>Название</Label>
                   <Input
@@ -630,13 +653,7 @@ export function TemplateInstall(): React.JSX.Element {
                   </Button>
                 </div>
               </div>
-
-              {/* Кнопка Сохранить */}
-              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
-                <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-                  Сохранить
-                </Button>
-              </div>
+              </DrawerLayout>
             </DrawerContent>
           </Drawer>
 
@@ -651,7 +668,7 @@ export function TemplateInstall(): React.JSX.Element {
               `}</style>
               {createPortal(
                 <div
-                  className="fixed inset-0 z-10000 flex items-center justify-center p-4"
+                  className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
                   onClick={handleCancelExit}
                   style={{ pointerEvents: 'auto' }}
                 >
@@ -718,31 +735,43 @@ export function TemplateInstall(): React.JSX.Element {
       {/* Success Modal */}
       {mounted && isSuccessModalOpen && (
         <Drawer direction="bottom" onOpenChange={setIsSuccessModalOpen} open={isSuccessModalOpen}>
-          <DrawerContent
-            className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
-            shouldDisplayCloser={false}
-          >
-            <DrawerTitle className="sr-only">Шаблон успешно применен</DrawerTitle>
-            <div className="flex flex-col gap-6 pt-6 pb-8">
-              <Typography className="text-center" variant="h3" weight="semibold">
-                Шаблон успешно применен!
-              </Typography>
-
-              <Typography className="text-center leading-relaxed" weight="light">
-                Шаблон был применен на {appliedDatesText}. Определенные даты не вошли в этот список.
-              </Typography>
-
-              <button
-                className="text-center text-primary hover:opacity-70 active:opacity-50 transition-opacity"
-                onClick={handleGoToMain}
-                type="button"
-              >
-                <Typography className="text-primary" weight="light">
-                  Перейти на главную
+          <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-[30px] overflow-hidden">
+            <DrawerLayout
+              className="max-h-[85vh]"
+              contentClassName="overflow-y-auto px-5 pb-6"
+              footer={
+                <DrawerFooter>
+                  <Button
+                    className="w-full max-w-maximum mx-auto"
+                    onClick={handleEditSchedule}
+                    size="default"
+                    variant="confirm"
+                  >
+                    Редактировать расписание
+                  </Button>
+                </DrawerFooter>
+              }
+              header={
+                <DrawerHeader>
+                  <DrawerTitle className="text-center font-medium">Шаблон успешно применен!</DrawerTitle>
+                </DrawerHeader>
+              }
+            >
+              <div className="flex flex-col gap-6 pt-2">
+                <Typography className="text-center leading-relaxed" weight="light">
+                  Шаблон был применен на {appliedDatesText}. Определенные даты не вошли в этот список.
                 </Typography>
-              </button>
 
-              <div className="flex flex-col gap-4">
+                <button
+                  className="text-center text-primary hover:opacity-70 active:opacity-50 transition-opacity"
+                  onClick={handleGoToMain}
+                  type="button"
+                >
+                  <Typography className="text-primary" weight="light">
+                    Перейти на главную
+                  </Typography>
+                </button>
+
                 <button
                   className="text-center text-primary hover:opacity-70 active:opacity-50 transition-opacity"
                   onClick={() => setIsSuccessModalOpen(false)}
@@ -752,19 +781,8 @@ export function TemplateInstall(): React.JSX.Element {
                     Хотите внести дополнительные изменения?
                   </Typography>
                 </button>
-
-                <div className="px-[25px] max-w-maximum mx-auto w-full">
-                  <Button
-                    className="w-full"
-                    onClick={handleEditSchedule}
-                    size="default"
-                    variant="confirm"
-                  >
-                    Редактировать расписание
-                  </Button>
-                </div>
               </div>
-            </div>
+            </DrawerLayout>
           </DrawerContent>
         </Drawer>
       )}

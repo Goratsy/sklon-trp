@@ -11,8 +11,10 @@ import { useAuth } from '@/shared/store/auth';
 import {
   Button,
   Drawer,
-  DrawerClose,
   DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
   DrawerTitle,
   ErrorModal,
   InstructorSelect,
@@ -370,37 +372,42 @@ export function OpenSlotsModal({
   return (
     <>
       <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-        <DrawerContent
-          className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
-          shouldDisplayCloser={false}
-        >
-          <DrawerTitle className="sr-only">
-            {mode === 'open' ? 'Открыть слоты' : 'Закрыть слоты'}
-          </DrawerTitle>
-          <DrawerClose className="hidden" />
-          <div className="flex flex-col gap-4 pt-6 pb-8">
-            {/* Заголовок с кнопкой закрытия */}
-            <div className="flex items-center justify-center shrink-0 relative mb-6">
-              <Typography
-                className="text-center"
-                color="black"
-                size="title"
-                variant="p"
-                weight="medium"
-              >
-                {mode === 'open' ? 'Открыть слоты' : 'Закрыть слоты'}
-              </Typography>
-              <button
-                aria-label="Закрыть"
-                className="absolute right-0 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
-                onClick={handleCloseClick}
-                type="button"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-
-            {/* Список периодов */}
+        <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-[30px] overflow-hidden">
+          <DrawerLayout
+            className="max-h-[85vh]"
+            contentClassName="overflow-y-auto px-5 pb-6"
+            footer={
+              <DrawerFooter>
+                <Button
+                  className="w-full max-w-maximum mx-auto"
+                  disabled={isSaving}
+                  onClick={handleSave}
+                  size="default"
+                  variant="orange"
+                >
+                  {isSaving ? 'Сохранение...' : 'Сохранить'}
+                </Button>
+              </DrawerFooter>
+            }
+            header={
+              <DrawerHeader>
+                <div className="relative flex items-center justify-center">
+                  <DrawerTitle className="text-center font-medium">
+                    {mode === 'open' ? 'Открыть слоты' : 'Закрыть слоты'}
+                  </DrawerTitle>
+                  <button
+                    aria-label="Закрыть"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                    onClick={handleCloseClick}
+                    type="button"
+                  >
+                    <X className="size-5" />
+                  </button>
+                </div>
+              </DrawerHeader>
+            }
+          >
+          <div className="flex flex-col gap-4 pt-2">
             <div className="flex flex-col gap-4">
               {periods.map((period) => (
                 <div className="flex flex-col gap-4" key={period.id}>
@@ -528,21 +535,8 @@ export function OpenSlotsModal({
                 <Plus className="size-5 ml-1" />
               </Button>
             </div>
-
-
-            {/* Кнопка Сохранить */}
-            <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
-              <Button
-                className="w-full"
-                disabled={isSaving}
-                onClick={handleSave}
-                size="default"
-                variant="orange"
-              >
-                {isSaving ? 'Сохранение...' : 'Сохранить'}
-              </Button>
-            </div>
           </div>
+          </DrawerLayout>
         </DrawerContent>
       </Drawer>
 

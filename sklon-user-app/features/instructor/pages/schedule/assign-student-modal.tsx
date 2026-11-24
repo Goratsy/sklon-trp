@@ -8,6 +8,9 @@ import {
   Button,
   Drawer,
   DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
   DrawerTitle,
   Label,
   Select,
@@ -306,24 +309,39 @@ export function AssignStudentModal({
 
   return (
     <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-      <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-        <DrawerTitle className="sr-only">Назначить ученика</DrawerTitle>
-
-        <div className="flex flex-col pt-6">
-          {/* Крестик в правом верхнем углу - sticky */}
-          <div className="sticky top-0 bg-background z-10 flex justify-end mb-2 h-8">
-            <button
-              className="text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-              onClick={() => {
-                // Всегда показываем модальное окно подтверждения при нажатии на крестик
-                setIsConfirmDialogOpen(true);
-              }}
-              type="button"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-
+      <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-[30px] overflow-hidden">
+        <DrawerLayout
+          className="max-h-[85vh]"
+          contentClassName="overflow-y-auto px-5 pb-6"
+          footer={
+            <DrawerFooter>
+              <Button
+                className="w-full max-w-maximum mx-auto"
+                onClick={handleSave}
+                size="default"
+                variant="orange"
+              >
+                Сохранить
+              </Button>
+            </DrawerFooter>
+          }
+          header={
+            <DrawerHeader>
+              <div className="relative flex items-center justify-center">
+                <DrawerTitle className="text-center font-medium">Назначить ученика</DrawerTitle>
+                <button
+                  aria-label="Закрыть"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                  onClick={() => setIsConfirmDialogOpen(true)}
+                  type="button"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+            </DrawerHeader>
+          }
+        >
+        <div className="flex flex-col pt-2">
           {/* Список сохраненных занятий */}
           {savedLessons
             .toSorted((a, b) => a.number - b.number)
@@ -612,13 +630,7 @@ export function AssignStudentModal({
             </div>
           )}
         </div>
-
-        {/* Кнопка Сохранить - всегда внизу */}
-        <div className="flex justify-center mt-6 pb-8 px-[25px] max-w-maximum mx-auto w-full">
-          <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-            Сохранить
-          </Button>
-        </div>
+        </DrawerLayout>
       </DrawerContent>
 
       {/* Модальное окно подтверждения выхода */}
