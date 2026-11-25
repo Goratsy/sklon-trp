@@ -3,7 +3,7 @@
 import * as React from 'react';
 
 import { cn } from '@/shared/lib/utils';
-import { Typography } from '@/shared/ui';
+import { Carousel, Typography } from '@/shared/ui';
 
 import { UpcomingClassCard } from '../upcoming-class-card';
 
@@ -33,6 +33,10 @@ interface UpcomingClassesListProps extends React.HTMLAttributes<HTMLDivElement> 
    * Список предстоящих занятий
    */
   classes: UpcomingClass[];
+  /**
+   * Делает карточки кликабельными — по клику открывается дровер с деталями занятия
+   */
+  cardClickable?: boolean;
 }
 
 /**
@@ -41,67 +45,14 @@ interface UpcomingClassesListProps extends React.HTMLAttributes<HTMLDivElement> 
  * @returns JSX элемент списка предстоящих занятий
  */
 export const UpcomingClassesList = React.forwardRef<HTMLDivElement, UpcomingClassesListProps>(
-  ({ classes, className, ...props }, ref) => {
-    const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-    const [currentPage, setCurrentPage] = React.useState(0);
-    const isScrollingRef = React.useRef(false);
-
-    // Вычисляем количество страниц (по 2 карточки на страницу)
-    const totalPages = Math.ceil(classes.length / 2);
-
-    /**
-     * Обработчик прокрутки контейнера
-     * Определяет активную страницу на основе видимости рядов карточек
-     */
-    const handleScroll = (): void => {
-      // Игнорируем события прокрутки во время программной прокрутки
-      if (isScrollingRef.current) {
-        return;
-      }
-
-      if (!scrollContainerRef.current) {
-        return;
-      }
-
-      const container = scrollContainerRef.current;
-      const scrollLeft = container.scrollLeft;
-      const containerWidth = container.clientWidth;
-      const rows = container.querySelectorAll('[data-row]');
-
-      // Находим ряд, который больше всего виден (центр ряда ближе всего к центру контейнера)
-      let newPage = 0;
-      let minDistance = Infinity;
-      const containerCenter = scrollLeft + containerWidth / 2;
-
-      for (const [i, row_] of rows.entries()) {
-        const row = row_ as HTMLElement;
-        const rowLeft = row.offsetLeft;
-        const rowWidth = row.offsetWidth;
-        const rowCenter = rowLeft + rowWidth / 2;
-        const distance = Math.abs(containerCenter - rowCenter);
-
-        if (distance < minDistance) {
-          minDistance = distance;
-          newPage = i;
-        }
-      }
-
-      setCurrentPage(newPage);
-    };
-
-    React.useEffect(() => {
-      const container = scrollContainerRef.current;
-      if (!container) {
-        return;
-      }
-
-      container.addEventListener('scroll', handleScroll);
-      handleScroll();
-
-      return () => {
-        container.removeEventListener('scroll', handleScroll);
-      };
-    }, [classes.length]);
+  ({ classes, className, cardClickable = false, ...props }, ref) => {
+    // Группируем занятия по 2 карточки на слайд, как и раньше по 2 в "ряду"
+    const slides = React.useMemo(
+      () => Array.from({ length: Math.ceil(classes.length / 2) }, (_, index) =>
+        classes.slice(index * 2, index * 2 + 2),
+      ),
+      [classes],
+    );
 
     if (classes.length === 0) {
       return (
@@ -121,79 +72,23 @@ export const UpcomingClassesList = React.forwardRef<HTMLDivElement, UpcomingClas
 
     return (
       <div className={cn('w-full', className)} ref={ref} {...props}>
-        <div className="overflow-x-auto py-2 no-scrollbar px-4" ref={scrollContainerRef}>
-          <div className="inline-flex flex-col gap-4" style={{ width: 'max-content' }}>
-            {/* Разбиваем карточки на пары для двух рядов */}
-            {Array.from({ length: Math.ceil(classes.length / 2) }, (_, rowIndex) => (
-              <div className="flex gap-4" data-row key={rowIndex}>
-                {classes.slice(rowIndex * 2, rowIndex * 2 + 2).map((classItem, idx) => (
-                  <UpcomingClassCard
-                    key={Number.isFinite(classItem.id) ? classItem.id : `row-${rowIndex}-${idx}`}
-                    {...classItem}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Индикатор слайдера (точки) */}
-        {totalPages > 1 && (
-          <div className="flex justify-center gap-2 mt-4">
-            {Array.from({ length: totalPages }, (_, index) => {
-              const isActive = index === currentPage;
-              return (
-                <button
-                  aria-label={`Перейти на страницу ${index + 1}`}
-                  className={cn(
-                    'h-2 w-2 rounded-full transition-colors duration-300',
-                    isActive ? 'bg-primary' : 'bg-secondary',
-                  )}
-                  key={index}
-                  onClick={() => {
-                    if (!scrollContainerRef.current) {
-                      return;
-                    }
-                    const container = scrollContainerRef.current;
-                    const rows = container.querySelectorAll('[data-row]');
-                    const targetRow = rows[index] as HTMLElement;
-                    if (targetRow) {
-                      // Обновляем состояние сразу для мгновенной обратной связи
-                      setCurrentPage(index);
-
-                      // Устанавливаем флаг программной прокрутки
-                      isScrollingRef.current = true;
-
-                      // Для первого элемента прокручиваем к началу
-                      // Для остальных прокручиваем на ширину одного столбца (карточка 300px + gap 16px = 316px)
-                      // offsetLeft второго ряда уже включает ширину первого ряда, поэтому вычитаем только padding
-                      const cardWidth = 300;
-                      const gap = 16;
-                      const columnWidth = cardWidth + gap; // 316px
-                      const targetScrollLeft = index === 0 ? 0 : columnWidth * index;
-
-                      // Используем requestAnimationFrame для более надежной прокрутки
-                      requestAnimationFrame(() => {
-                        container.scrollTo({
-                          behavior: 'smooth',
-                          left: targetScrollLeft,
-                        });
-                      });
-
-                      // Сбрасываем флаг после завершения прокрутки
-                      setTimeout(() => {
-                        isScrollingRef.current = false;
-                        // Убеждаемся, что активная страница правильная
-                        setCurrentPage(index);
-                      }, 600);
-                    }
-                  }}
-                  type="button"
+        <Carousel
+          className="w-full"
+          classNameSlide="min-w-[290px] py-0"
+          classNameSlideContainer="pr-4 mb-0 pt-5 pb-3"
+        >
+          {slides.map((slideClasses, slideIndex) => (
+            <div className="flex flex-col gap-4" key={slideIndex}>
+              {slideClasses.map((classItem, idx) => (
+                <UpcomingClassCard
+                  key={Number.isFinite(classItem.id) ? classItem.id : `slide-${slideIndex}-${idx}`}
+                  clickable={cardClickable}
+                  {...classItem}
                 />
-              );
-            })}
-          </div>
-        )}
+              ))}
+            </div>
+          ))}
+        </Carousel>
       </div>
     );
   },

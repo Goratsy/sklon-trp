@@ -1,12 +1,19 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { cn } from '@/shared/lib/utils';
+import type { InstructorMainInfoResponse } from '@/shared/api';
+
+import { api } from '@/shared/api';
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/shadcn/popover';
+import { useAppStorage } from '@/shared/store/app';
 import { useAuth } from '@/shared/store/auth';
+import { cn } from '@/shared/lib/utils';
 import {
   Button,
+  Checkbox,
   Input,
   Label,
   Link,
@@ -21,21 +28,105 @@ import {
 } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
+const BREAK_DURATION_OPTIONS = [
+  { value: '15 минут', minutes: 15 },
+  { value: '30 минут', minutes: 30 },
+  { value: '45 минут', minutes: 45 },
+  { value: '1 час', minutes: 60 },
+];
+
+function breakMinutesToLabel(minutes?: number | null): string {
+  if (minutes == null || minutes <= 0) return BREAK_DURATION_OPTIONS[1].value;
+  const found = BREAK_DURATION_OPTIONS.find((o) => o.minutes === minutes);
+  return found?.value ?? `${minutes} мин.`;
+}
+
+function breakLabelToMinutes(label: string): number {
+  const found = BREAK_DURATION_OPTIONS.find((o) => o.value === label);
+  return found?.minutes ?? 30;
+}
+
 export function InstructorSettings() {
   const router = useRouter();
   const { logout, user } = useAuth();
+  const { state: appStorage } = useAppStorage();
+
+  const [profile, setProfile] = useState<InstructorMainInfoResponse | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+
   const [description, setDescription] = useState('');
   const [groupClasses, setGroupClasses] = useState(false);
   const [childrenTariff, setChildrenTariff] = useState(true);
   const [adultTariff, setAdultTariff] = useState(true);
-  const [sport, setSport] = useState('Сноуборд');
+  const [sports, setSports] = useState<string[]>([]);
   const [breaksEnabled, setBreaksEnabled] = useState(true);
   const [breakDuration, setBreakDuration] = useState('30 минут');
-  const [email, setEmail] = useState(user?.email || 'redich.m4@gmail.com');
-  const [phone, setPhone] = useState(user?.phoneNumber || '+7(982) 110-56-58');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
 
   const maxDescriptionLength = 250;
   const descriptionLength = description.length;
+
+  const sportsOptions = appStorage.sports ?? [];
+  const sportsOptionNames = sportsOptions.length > 0
+    ? sportsOptions.map((s) => String(s.name ?? '')).filter(Boolean)
+    : ['Сноуборд', 'Горные лыжи', 'Фрирайд'];
+  const selectedSportsSet = new Set(sports);
+  const sportsTriggerLabel = sports.length > 0 ? sports.join(', ') : 'Выберите виды спорта';
+  const allSportsSelected = sportsOptionNames.length > 0 && selectedSportsSet.size === sportsOptionNames.length;
+  const noSportsSelected = selectedSportsSet.size === 0;
+  const someSportsSelected = !noSportsSelected && !allSportsSelected;
+
+  const handleToggleSport = (name: string, checked: boolean) => {
+    if (checked) {
+      setSports((prev) => (prev.includes(name) ? prev : [...prev, name]));
+    } else {
+      setSports((prev) => prev.filter((s) => s !== name));
+    }
+  };
+
+  const handleSelectAllSports = (checked: boolean | 'indeterminate') => {
+    setSports(checked === true ? [...sportsOptionNames] : []);
+  };
+
+  useEffect(() => {
+    if (!user?.id) {
+      setProfileLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setProfileLoading(true);
+    api.instructors
+      .getById({ path: { id: user.id } })
+      .then((result) => {
+        if (cancelled) return;
+        if ('data' in result && result.data) {
+          const data = result.data as InstructorMainInfoResponse;
+          setProfile(data);
+          setDescription(data.description ?? '');
+          setBreaksEnabled((data.lessonsGapInMinutes ?? 0) > 0);
+          setBreakDuration(breakMinutesToLabel(data.lessonsGapInMinutes));
+          if (data.sports?.length) {
+            setSports([...data.sports]);
+          }
+          const tariffs = (data.tariffs ?? []).map((t) => t.toLowerCase());
+          setChildrenTariff(tariffs.some((t) => t.includes('детск')));
+          setAdultTariff(tariffs.some((t) => t.includes('взросл')));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setProfileLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (user?.email) setEmail(user.email);
+    if (user?.phoneNumber) setPhone(user.phoneNumber ?? '');
+  }, [user?.email, user?.phoneNumber]);
 
   const handleSave = async (): Promise<void> => {
     try {
@@ -50,8 +141,8 @@ export function InstructorSettings() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-24">
-      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+    <div className="flex min-h-screen flex-col bg-background pb-24 pt-4">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
         <BackLink />
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
@@ -115,20 +206,68 @@ export function InstructorSettings() {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-r border-secondary pr-4">
+          <div className="flex items-center justify-between gap-4">
             <Label className="flex-shrink-0" htmlFor="sport">
               Вид спорта
             </Label>
-            <Select onValueChange={setSport} value={sport}>
-              <SelectTrigger className="w-[130px] shadow-none" id="sport">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Сноуборд">Сноуборд</SelectItem>
-                <SelectItem value="Горные лыжи">Горные лыжи</SelectItem>
-                <SelectItem value="Фрирайд">Фрирайд</SelectItem>
-              </SelectContent>
-            </Select>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  className={cn(
+                    'flex min-h-9 w-[180px] items-center justify-between gap-2 rounded-xl border border-input bg-white px-3 py-2 text-left text-sm font-normal shadow-none outline-none transition-colors',
+                    'hover:border-border focus:border-primary disabled:cursor-not-allowed disabled:opacity-50',
+                  )}
+                  disabled={profileLoading}
+                  id="sport"
+                  type="button"
+                >
+                  <span className={cn('truncate', !sports.length && 'text-secondary')}>
+                    {sportsTriggerLabel}
+                  </span>
+                  <ChevronDown className="size-4 shrink-0 opacity-50" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-[240px] p-2" sideOffset={6}>
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50">
+                    <Checkbox
+                      checked={allSportsSelected ? true : someSportsSelected ? 'indeterminate' : false}
+                      id="sports-select-all"
+                      onCheckedChange={handleSelectAllSports}
+                    />
+                    <Label className="cursor-pointer text-sm font-normal" htmlFor="sports-select-all">
+                      Выбрать всё
+                    </Label>
+                  </div>
+                  <div className="my-1 h-px bg-border" />
+                  {sportsOptionNames.map((name) => (
+                    <div
+                      className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50"
+                      key={name}
+                      onClick={() => handleToggleSport(name, !selectedSportsSet.has(name))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleToggleSport(name, !selectedSportsSet.has(name));
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                    >
+                      <Checkbox
+                        checked={selectedSportsSet.has(name)}
+                        id={`sport-${name}`}
+                        onCheckedChange={(checked) => handleToggleSport(name, checked === true)}
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      <Label className="cursor-pointer flex-1 text-sm font-normal" htmlFor={`sport-${name}`}>
+                        {name}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
 
           <div className="flex items-center justify-between border-t border-border pt-2">

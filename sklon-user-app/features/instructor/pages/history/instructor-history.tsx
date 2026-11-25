@@ -2,6 +2,7 @@
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/shadcn';
 import { ErrorMessage, Navbar, Typography } from '@/shared/ui';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
 import { HistoryClassesList } from '../../shared/components';
 import { useHistoryClasses, useUpcomingClasses } from '../../shared/hooks';
@@ -43,9 +44,7 @@ export function InstructorHistory() {
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Typography color="secondary" variant="p" weight="light">
-                Загрузка...
-              </Typography>
+              <SpinnerLogo className="size-9" />
             </div>
           ) : (
             <>

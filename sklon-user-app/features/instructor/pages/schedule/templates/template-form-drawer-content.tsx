@@ -23,6 +23,13 @@ import {
 
 import { timeLabels15min } from '../mock';
 
+/** Сравнение времени: t1 <= t2 (в минутах) */
+function isTimeBeforeOrEqual(t1: string, t2: string): boolean {
+  const [h1, m1] = t1.split(':').map(Number);
+  const [h2, m2] = t2.split(':').map(Number);
+  return h1 * 60 + m1 <= h2 * 60 + m2;
+}
+
 export interface TemplateFormPeriod {
   id: string;
   startTime: string;
@@ -73,14 +80,14 @@ export function TemplateFormDrawerContent({
   templateName,
 }: TemplateFormDrawerContentProps): React.JSX.Element {
   return (
-    <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-[30px] overflow-hidden">
+    <DrawerContent className="rounded-t-[30px] overflow-hidden data-[vaul-drawer-direction=bottom]:!max-w-full data-[vaul-drawer-direction=bottom]:!mx-0">
       <DrawerLayout
-        className="max-h-[85vh]"
-        contentClassName="overflow-y-auto px-5 pb-6"
+        className="h-full"
+        contentClassName="overflow-y-auto px-5 pb-6 w-full !max-w-full !mx-0"
         footer={
-          <DrawerFooter>
+          <DrawerFooter className="w-full !max-w-full !mx-0">
             <Button
-              className="w-full max-w-maximum mx-auto"
+              className="w-full"
               disabled={isSaving}
               onClick={onSave}
               size="default"
@@ -91,7 +98,7 @@ export function TemplateFormDrawerContent({
           </DrawerFooter>
         }
         header={
-          <DrawerHeader>
+          <DrawerHeader className="w-full !max-w-full !mx-0">
             <div className="relative flex items-center justify-center">
               <DrawerTitle className="text-center font-medium">
                 {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
@@ -147,11 +154,19 @@ export function TemplateFormDrawerContent({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {timeLabels15min.map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {t}
-                      </SelectItem>
-                    ))}
+                    {timeLabels15min.map((t) => {
+                      const disabledEnd =
+                        field === 'endTime' && isTimeBeforeOrEqual(t, p.startTime);
+                      return (
+                        <SelectItem
+                          disabled={disabledEnd}
+                          key={t}
+                          value={t}
+                        >
+                          {t}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>

@@ -116,7 +116,7 @@ export function LoginForm() {
             </div>
           </form>
 
-          <FormLinks showForgotPassword={isInstructorMode} />
+          <FormLinks showForgotPassword={isInstructorMode} showRegister={!isInstructorMode} />
         </div>
       </div>
     </div>

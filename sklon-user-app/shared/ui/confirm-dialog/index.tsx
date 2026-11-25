@@ -53,12 +53,24 @@ export default function ConfirmDialog({
                 `}
       </style>
 
-      <div className={cn('fixed inset-0 z-9999 flex items-center justify-center p-4', className)}>
+      <div
+        className={cn('fixed inset-0 z-[10001] flex items-center justify-center p-4', className)}
+        // Гарантируем, что события клика не проходят сквозь модалку к дроверу под ней
+        style={{ pointerEvents: 'auto' }}
+      >
         {/* Overlay */}
-        <div aria-hidden="true" className="absolute inset-0 bg-black/50" onClick={onCancel} />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-black/50"
+          onClick={onCancel}
+          style={{ pointerEvents: 'auto' }}
+        />
 
         {/* Dialog */}
-        <div className="relative z-10 w-full max-w-[320px] bg-white overflow-hidden rounded-[14px]">
+        <div
+          className="relative z-10 w-full max-w-[320px] bg-white overflow-hidden rounded-[14px]"
+          style={{ pointerEvents: 'auto' }}
+        >
           <div className="p-4">
             <Typography
               className="text-center text-[17px] leading-[22px] font-ga mb-0.5"

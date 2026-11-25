@@ -1,6 +1,6 @@
 'use client';
 
-import { FilePen, Info, Plus, X } from 'lucide-react';
+import { Info, Plus, SquarePen, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
@@ -22,10 +22,11 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { timeLabels15min } from '../mock';
-import { ScheduleInstructionModal } from '../schedule-modal';
+import { ScheduleInstructionModal } from '@/shared/ui';
 
 interface Template {
   id: string;
@@ -148,8 +149,8 @@ export function InstructorTemplates(): React.JSX.Element {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto">
-      <div className="relative flex items-center justify-between gap-2 px-5 pt-top pb-4">
+    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto pt-4">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
         <BackLink href="/admin/findInstructorBy/schedule" />
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
@@ -190,7 +191,7 @@ export function InstructorTemplates(): React.JSX.Element {
                   openEdit(t);
                 }}
               >
-                <FilePen className="size-5" />
+                <SquarePen className="size-5" />
               </button>
             </div>
           ))}
@@ -221,9 +222,12 @@ export function InstructorTemplates(): React.JSX.Element {
         <>
           <Drawer
             direction="bottom"
-            onOpenChange={() => {
-              setEditingId(null);
-              setIsCreatingNew(false);
+            onOpenChange={(open) => {
+              if (!open) {
+                setIsConfirmDialogOpen(false);
+                setEditingId(null);
+                setIsCreatingNew(false);
+              }
             }}
             open
           >
@@ -338,78 +342,17 @@ export function InstructorTemplates(): React.JSX.Element {
             </DrawerContent>
           </Drawer>
 
-          {/* Модальное окно подтверждения выхода */}
-          {isConfirmDialogOpen && mounted && (
-            <>
-              {/* Блокируем overlay Drawer */}
-              <style>{`
-                [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-                  pointer-events: none !important;
-                }
-              `}</style>
-              {createPortal(
-                <div
-                  className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-                  onClick={handleCancelExit}
-                  style={{ pointerEvents: 'auto' }}
-                >
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-                  {/* Dialog */}
-                  <div
-                    className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ pointerEvents: 'auto' }}
-                  >
-                    <Typography
-                      className="text-center"
-                      color="black"
-                      size="title"
-                      variant="p"
-                      weight="medium"
-                    >
-                      Выйти без сохранения?
-                    </Typography>
-                    <Typography
-                      className="mb-2 text-center leading-relaxed"
-                      color="black"
-                      size="md"
-                      variant="p"
-                      weight="light"
-                    >
-                      Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
-                      сохранения?
-                    </Typography>
-                    <div className="-mx-6 -mb-6 flex border-t border-secondary">
-                      <button
-                        className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleConfirmExit();
-                        }}
-                        type="button"
-                      >
-                        Выйти
-                      </button>
-                      <button
-                        className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleCancelExit();
-                        }}
-                        type="button"
-                      >
-                        Отмена
-                      </button>
-                    </div>
-                  </div>
-                </div>,
-                document.body,
-              )}
-            </>
-          )}
+          <ConfirmDialog
+            cancelButtonColor="text-destructive"
+            cancelText="Выйти"
+            confirmButtonColor="text-button-blue"
+            confirmText="Отмена"
+            isOpen={isConfirmDialogOpen}
+            message="Если вы выйдете сейчас, все внесённые изменения будут потеряны."
+            onCancel={handleConfirmExit}
+            onConfirm={handleCancelExit}
+            title="Выйти без сохранения?"
+          />
         </>
       )}
     </div>

@@ -9,6 +9,12 @@ const STORAGE_KEYS = {
 } as const;
 
 /**
+ * Дефолтное время жизни access-токена (минуты), если бэкенд вернул 0 или неверное значение.
+ * В Swagger пример с expiresInMinutes: 0 — тогда токен не должен «истечь сразу».
+ */
+const DEFAULT_EXPIRES_IN_MINUTES = 15;
+
+/**
  * Утилиты для работы с хранилищем токенов
  * Использует localStorage для поддержки PWA
  */
@@ -96,10 +102,15 @@ export const authStorage = {
 
   /**
    * Сохраняет время истечения токена
+   * Если бэкенд вернул 0 или невалидное значение — используем дефолт, чтобы токен не истекал мгновенно.
    */
   setTokenExpiresAt(expiresInMinutes: number): void {
     if (globalThis.window !== undefined) {
-      const expiresAt = Date.now() + expiresInMinutes * 60 * 1000;
+      const minutes =
+        typeof expiresInMinutes === 'number' && expiresInMinutes > 0
+          ? expiresInMinutes
+          : DEFAULT_EXPIRES_IN_MINUTES;
+      const expiresAt = Date.now() + minutes * 60 * 1000;
       localStorage.setItem(STORAGE_KEYS.TOKEN_EXPIRES_AT, expiresAt.toString());
     }
   },

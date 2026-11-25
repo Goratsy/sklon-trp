@@ -20,7 +20,6 @@ const initialFormData: RegisterFormData = {
   agreementPersonalData: false,
   agreementService: false,
   confirmPassword: '',
-  email: '',
   fullName: '',
   gender: '',
   password: '',
@@ -57,18 +56,6 @@ export function useRegisterForm(): UseRegisterFormReturn {
     // Валидация обязательных полей
     if (!formData.fullName || formData.fullName.trim() === '') {
       setError('Введите ФИО');
-      return;
-    }
-
-    if (!formData.email || formData.email.trim() === '') {
-      setError('Введите электронную почту');
-      return;
-    }
-
-    // Валидация формата email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email.trim())) {
-      setError('Неверный формат адреса электронной почты');
       return;
     }
 
@@ -117,29 +104,17 @@ export function useRegisterForm(): UseRegisterFormReturn {
         return;
       }
 
-      // Проверяем, что email не пустой
-      const trimmedEmail = formData.email.trim();
-      if (!trimmedEmail) {
-        setError('Введите электронную почту');
-        setIsLoading(false);
-        return;
-      }
-
       // Сохраняем данные регистрации в sessionStorage для использования на странице подтверждения
       const registerData = {
         age: formData.age || undefined,
-        email: trimmedEmail,
         fullName: formData.fullName.trim(),
         gender: formData.gender || undefined,
       };
 
       sessionStorage.setItem('registerData', JSON.stringify(registerData));
 
-      // Отправляем SMS код с данными для регистрации
-      await sendSmsCode(normalizedPhone, {
-        email: trimmedEmail,
-        firstName: trimmedFirstName,
-      });
+      // Отправляем SMS код
+      await sendSmsCode(normalizedPhone);
 
       // Проверяем, что approvalId действительно сохранился перед редиректом
       // Это гарантирует, что при переходе на страницу verify-phone approvalId уже будет в sessionStorage

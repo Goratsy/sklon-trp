@@ -8,9 +8,12 @@ import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.ty
 
 import { HeatScheduleGrid, HeatScheduleLegend } from '@/entities/common/heatSchedule';
 import { OpenSlotsModal } from '@/features/instructor/pages/schedule/open-slots-modal';
-import { Button } from '@/shared/ui';
+import { Button, ErrorMessage, Typography } from '@/shared/ui';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
-import { heatMapDays, timeLabels15min } from './mock';
+import { useAdminHeatMap } from '../../hooks/use-admin-heat-map';
+import { useCurrentSchool } from '../../hooks/use-current-school';
+import { timeLabels15min } from './mock';
 
 interface ScheduleProps {
   onEditModeChange?: (isEditMode: boolean) => void;
@@ -44,13 +47,19 @@ const convertHeatScheduleToSchedule = (heatDays: HeatScheduleDay[]): ScheduleDay
 
 function Schedule({ onEditModeChange }: ScheduleProps) {
   const router = useRouter();
-  // const [days, setDays] = React.useState<HeatScheduleDay[]>(() => structuredClone(heatMapDays));
-  const days = React.useState<HeatScheduleDay[]>(() => structuredClone(heatMapDays))[0];
+  const { schoolId, isLoading: isLoadingSchool, error: schoolError } = useCurrentSchool();
+  const { days: heatMapDaysFromApi, error: heatMapError, isLoading: isLoadingHeatMap } = useAdminHeatMap(schoolId);
+
+  const hasData = heatMapDaysFromApi.length > 0;
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isOpenSlotsModalOpen, setIsOpenSlotsModalOpen] = React.useState(false);
   const [slotsModalMode, setSlotsModalMode] = React.useState<'open' | 'close'>('open');
 
-  const columnCount = days.length;
+  const isLoading = isLoadingSchool || isLoadingHeatMap;
+  const error = schoolError ?? heatMapError;
+
+  const columnCount = hasData ? heatMapDaysFromApi.length : 0;
+  const days: HeatScheduleDay[] = heatMapDaysFromApi;
 
   // Конвертируем для модала
   const scheduleDays = React.useMemo(() => convertHeatScheduleToSchedule(days), [days]);
@@ -82,11 +91,31 @@ function Schedule({ onEditModeChange }: ScheduleProps) {
 
   return (
     <>
-      <div className="pl-2.5 pb-72 max-h-[calc(100vh-300px)] overflow-y-auto">
-        <HeatScheduleGrid columnCount={columnCount} days={days} timeLabels={timeLabels15min} />
-      </div>
+      {error && (
+        <div className="px-2.5 pb-4">
+          <ErrorMessage message={error} />
+        </div>
+      )}
+      {isLoading && (
+        <div className="flex flex-1 flex-col items-center justify-center min-h-[60vh]">
+          <SpinnerLogo className="size-9" />
+        </div>
+      )}
+      {!hasData && !isLoading && !error && (
+        <div className="px-2.5 pb-4">
+          <Typography className="text-secondary-gray-light text-sm">
+            Нет данных для отображения тепловой карты.
+          </Typography>
+        </div>
+      )}
+      {hasData && (
+        <div className="pl-2.5 pb-72 max-h-[calc(100vh-300px)] overflow-y-auto">
+          <HeatScheduleGrid columnCount={columnCount} days={days} timeLabels={timeLabels15min} />
+        </div>
+      )}
 
-      <HeatScheduleLegend>
+      {hasData && (
+        <HeatScheduleLegend>
         {isEditMode ? (
           <div className="grid grid-cols-2 gap-2.5 w-full">
             <Button className="font-medium w-full" onClick={handleCloseSlots} variant="ghost">
@@ -106,7 +135,8 @@ function Schedule({ onEditModeChange }: ScheduleProps) {
             </Button>
           </div>
         )}
-      </HeatScheduleLegend>
+        </HeatScheduleLegend>
+      )}
 
       {isEditMode && (
         <OpenSlotsModal

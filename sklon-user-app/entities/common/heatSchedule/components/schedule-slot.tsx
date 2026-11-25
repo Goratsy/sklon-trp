@@ -48,12 +48,12 @@ export function ScheduleSlot({
   const ariaLabel = createSlotAriaLabel(day, timeLabel, slot, statusLabels[resolvedStatus]);
 
   // Определяем, должен ли слот быть отключен
-  const shouldDisable = readonly || resolvedStatus === 'unavailable' || !onClick;
+  const shouldDisable = readonly || !onClick;
 
   // Определяем классы в зависимости от режима readonly
   const getStatusClasses = () => {
     const baseClasses = cn(
-      'flex h-5 w-full items-center justify-center rounded-[3px] border border-transparent bg-schedule-unavailable text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+      'flex h-5 w-full items-center justify-center rounded-[3px] border border-transparent text-white transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
       statusClasses[resolvedStatus],
     );
 

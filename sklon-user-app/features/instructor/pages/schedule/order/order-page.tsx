@@ -10,6 +10,7 @@ import { api } from '@/shared/api';
 import { useUser } from '@/shared/store/auth';
 import { Button, Checkbox, ErrorMessage, Input, Label, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
 const INSTRUCTOR_BACK = '/instructor/schedule';
 const INSTRUCTOR_HOME = '/instructor';
@@ -157,7 +158,6 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
 
   const isOrderMode = Boolean(orderId && orderId.trim() !== '');
   const [order, setOrder] = React.useState<OrderResponse | null>(null);
-  const [, setIsLoading] = React.useState(isOrderMode);
   const [error, setError] = React.useState<string | null>(null);
   const [agreementPersonalData, setAgreementPersonalData] = React.useState(false);
   const [agreementService, setAgreementService] = React.useState(true);
@@ -169,6 +169,7 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
   const [isAddingClient, setIsAddingClient] = React.useState(false);
   const [addClientError, setAddClientError] = React.useState<string | null>(null);
   const [clientAttached, setClientAttached] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(isOrderMode);
 
   const isWaitingForPayment = isOrderMode && order?.status === 'WaitingForPayment';
   const paymentCountdown = usePaymentCountdown(Boolean(isWaitingForPayment));
@@ -334,19 +335,54 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
 
   if (isOrderMode && error) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="w-full max-w-maximum mx-auto bg-white min-h-screen px-5 py-6">
-          <BackLink href={backHref} />
-          <ErrorMessage message={error} />
+      <div className="min-h-screen bg-background pt-4">
+        <div className="w-full max-w-maximum mx-auto bg-white min-h-screen">
+          <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
+            <BackLink href={backHref} />
+            <Typography
+              className="absolute left-1/2 -translate-x-1/2 text-center"
+              color="primary"
+              variant="h2"
+            >
+              {isAdmin ? 'Состав заказа' : 'Ваш заказ'}
+            </Typography>
+            <div className="w-8" />
+          </div>
+          <div className="px-5 py-6">
+            <ErrorMessage message={error} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isOrderMode && isLoading) {
+    return (
+      <div className="min-h-screen bg-background pt-4">
+        <div className="w-full max-w-maximum mx-auto bg-white min-h-screen">
+          <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
+            <BackLink href={backHref} />
+            <Typography
+              className="absolute left-1/2 -translate-x-1/2 text-center"
+              color="primary"
+              variant="h2"
+            >
+              {isAdmin ? 'Состав заказа' : 'Ваш заказ'}
+            </Typography>
+            <div className="w-8" />
+          </div>
+          <div className="flex flex-1 items-center justify-center min-h-[50vh]">
+            <SpinnerLogo className="size-9" />
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pt-4">
       <div className="w-full max-w-maximum mx-auto bg-white min-h-screen">
-        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
           <BackLink href={backHref} />
           <Typography
             className="absolute left-1/2 -translate-x-1/2 text-center"

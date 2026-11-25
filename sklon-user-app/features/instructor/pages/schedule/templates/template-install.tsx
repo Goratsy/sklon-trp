@@ -4,15 +4,16 @@ import type { DateRange } from 'react-day-picker';
 
 import { useParams, useRouter } from 'next/navigation';
 import * as React from 'react';
-import { createPortal } from 'react-dom';
 
 import { useSchoolInstructors } from '@/features/admin/adminSchedule/hooks/use-school-instructors';
 import { useAuth } from '@/shared/auth';
 import { templatesApi } from '@/shared/network/shared';
-import { Button, Drawer, DrawerContent, DrawerTitle, Typography } from '@/shared/ui';
+import { Button, Drawer, DrawerContent, DrawerTitle, ScheduleInstructionModal, Typography } from '@/shared/ui';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 
-import { ScheduleInstructionModal } from '../schedule-instruction-modal';
+import { timeLabels15min } from '../mock';
 import { useResorts } from '../use-resorts';
+import { mergeTimeIntervals } from './merge-template-intervals';
 import { TemplateFormDrawerContent } from './template-form-drawer-content';
 import { TemplateInstallPageView } from './template-install-page-view';
 import { useTemplates } from './use-templates';
@@ -71,6 +72,7 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
     : `/instructor/schedule/templates`;
 
   const [currentTemplateId, setCurrentTemplateId] = React.useState(urlTemplateId || '');
+  const [isSwitchingTemplate, setIsSwitchingTemplate] = React.useState(false);
   const [mode, setMode] = React.useState<Mode>('period');
   const [currentMonth, setCurrentMonth] = React.useState(() => new Date());
   const [isSuccessModalOpen, setIsSuccessModalOpen] = React.useState(false);
@@ -117,10 +119,12 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
       return;
     }
     if (!ids.includes(currentTemplateId)) {
-      router.replace(`/instructor/schedule/templates/${ids[0]}/install`);
+      router.replace(
+        `${basePath}/${ids[0]}/install${instructorId != null ? `?instructorId=${instructorId}` : ''}`,
+      );
       setCurrentTemplateId(ids[0]);
     }
-  }, [isLoadingTemplates, templates, urlTemplateId, router, currentTemplateId]);
+  }, [isLoadingTemplates, templates, urlTemplateId, router, currentTemplateId, basePath, instructorId]);
 
   const [templatesData, setTemplatesData] = React.useState<Record<string, TemplateData>>({});
 
@@ -240,14 +244,21 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
 
   const handleTemplateChange = React.useCallback(
     (templateId: string) => {
+      if (templateId === currentTemplateId) return;
+      setIsSwitchingTemplate(true);
       setCurrentTemplateId(templateId);
+      router.replace(
+        `${basePath}/${templateId}/install${instructorId != null ? `?instructorId=${instructorId}` : ''}`,
+      );
     },
-    [],
+    [router, basePath, instructorId, currentTemplateId],
   );
 
   React.useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!isSwitchingTemplate) return;
+    const t = setTimeout(() => setIsSwitchingTemplate(false), 200);
+    return () => clearTimeout(t);
+  }, [currentTemplateId]);
 
   const [installError, setInstallError] = React.useState<string | null>(null);
   const [isInstalling, setIsInstalling] = React.useState(false);
@@ -445,7 +456,33 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
 
   const handlePeriodChange = React.useCallback(
     (periodId: string, field: keyof Period, value: string) => {
-      setPeriods((prev) => prev.map((p) => (p.id === periodId ? { ...p, [field]: value } : p)));
+      const getNextTime = (list: string[], time: string): string => {
+        const i = list.indexOf(time);
+        if (i < 0 || i >= list.length - 1) return time;
+        return list[i + 1] ?? time;
+      };
+      const isBeforeOrEqual = (t1: string, t2: string): boolean => {
+        const [h1, m1] = t1.split(':').map(Number);
+        const [h2, m2] = t2.split(':').map(Number);
+        return h1 * 60 + m1 <= h2 * 60 + m2;
+      };
+      setPeriods((prev) =>
+        prev.map((p) => {
+          if (p.id !== periodId) return p;
+          const next = { ...p, [field]: value };
+          if (field === 'startTime') {
+            if (isBeforeOrEqual(next.endTime, value)) {
+              next.endTime = getNextTime(timeLabels15min, value);
+            }
+          }
+          if (field === 'endTime') {
+            if (isBeforeOrEqual(value, next.startTime)) {
+              next.endTime = getNextTime(timeLabels15min, next.startTime);
+            }
+          }
+          return next;
+        }),
+      );
     },
     [],
   );
@@ -470,7 +507,8 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
         return;
       }
     }
-    const items = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+    const rawItems = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+    const items = mergeTimeIntervals(rawItems);
     setIsSaving(true);
     setSaveError(null);
     try {
@@ -566,6 +604,7 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
             : undefined
         }
         isLoadingTemplates={isLoadingTemplates}
+        isSwitchingTemplate={isSwitchingTemplate}
         mode={mode}
         onAddTemplate={handleAddTemplate}
         onDateChange={handleDateChange}
@@ -607,78 +646,17 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
             />
           </Drawer>
 
-          {/* Модальное окно подтверждения выхода */}
-          {isConfirmDialogOpen && mounted && (
-            <>
-              {/* Блокируем overlay Drawer */}
-              <style>{`
-                [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-                  pointer-events: none !important;
-                }
-              `}</style>
-              {createPortal(
-                <div
-                  className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-                  onClick={handleCancelExit}
-                  style={{ pointerEvents: 'auto' }}
-                >
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-                  {/* Dialog */}
-                  <div
-                    className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ pointerEvents: 'auto' }}
-                  >
-                    <Typography
-                      className="text-center"
-                      color="black"
-                      size="title"
-                      variant="p"
-                      weight="medium"
-                    >
-                      Выйти без сохранения?
-                    </Typography>
-                    <Typography
-                      className="mb-2 text-center leading-relaxed"
-                      color="black"
-                      size="md"
-                      variant="p"
-                      weight="light"
-                    >
-                      Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
-                      сохранения?
-                    </Typography>
-                    <div className="-mx-6 -mb-6 flex border-t border-secondary">
-                      <button
-                        className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleConfirmExit();
-                        }}
-                        type="button"
-                      >
-                        Выйти
-                      </button>
-                      <button
-                        className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleCancelExit();
-                        }}
-                        type="button"
-                      >
-                        Отмена
-                      </button>
-                    </div>
-                  </div>
-                </div>,
-                document.body,
-              )}
-            </>
-          )}
+          <ConfirmDialog
+            cancelButtonColor="text-destructive"
+            cancelText="Выйти"
+            confirmButtonColor="text-button-blue"
+            confirmText="Отмена"
+            isOpen={isConfirmDialogOpen}
+            message="Если вы выйдете сейчас, все внесённые изменения будут потеряны."
+            onCancel={handleConfirmExit}
+            onConfirm={handleCancelExit}
+            title="Выйти без сохранения?"
+          />
         </>
       )}
 

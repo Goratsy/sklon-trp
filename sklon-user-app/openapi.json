@@ -1404,6 +1404,19 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "Dates",
+            "in": "query",
+            "description": "Дни, в которые нужно получить тепловую карту",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            }
           }
         ],
         "responses": {

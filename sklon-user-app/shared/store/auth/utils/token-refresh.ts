@@ -22,6 +22,18 @@ const refreshQueue: Array<{
 }> = [];
 
 /**
+ * Проверяет, является ли URL запросом на обновление токена (чтобы не повторять его при 401)
+ */
+export function isRefreshRequestUrl(url: string): boolean {
+  try {
+    const path = new URL(url, 'http://_').pathname;
+    return path.includes('/api/auth/refresh');
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Проверяет, нужно ли обновить токен
  * @returns true если токен истек или скоро истечет
  */
@@ -116,11 +128,15 @@ export async function refreshAccessToken(): Promise<string> {
       throw new Error('Не удалось получить новый токен');
     }
 
-    // Сохраняем новый токен
+    // Сохраняем новый токен (и refresh, если бэкенд его возвращает)
     setAccessToken(data.accessToken);
     authStorage.setAccessToken(data.accessToken);
     if (data.expiresInMinutes) {
       authStorage.setTokenExpiresAt(data.expiresInMinutes);
+    }
+    const newRefreshToken = (data as { refreshToken?: string }).refreshToken;
+    if (newRefreshToken) {
+      authStorage.setRefreshToken(newRefreshToken);
     }
 
     // Разрешаем все ожидающие запросы

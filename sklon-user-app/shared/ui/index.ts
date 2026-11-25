@@ -26,6 +26,7 @@ export { Label } from './label/label';
 export { Link } from './link/link';
 export { Navbar } from './navbar/navbar';
 export { QuantitiesButton } from './quantitiesButton/quantitiesButton';
+export { ScheduleInstructionModal } from './schedule-instruction-modal';
 export {
   Select,
   SelectGroup,

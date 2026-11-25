@@ -17,9 +17,8 @@ interface ScheduleInstructionModalProps {
 }
 
 /**
- * Модальное окно с инструкцией по работе с расписанием
- * @param props - Свойства модального окна
- * @returns JSX элемент модального окна
+ * Единое модальное окно с инструкцией по работе с расписанием
+ * (для инструктора и админа — по макету Figma)
  */
 export function ScheduleInstructionModal({
   onOpenChange,
@@ -35,55 +34,66 @@ export function ScheduleInstructionModal({
     return null;
   }
 
+  const handleClose = () => {
+    onOpenChange(false);
+  };
+
   return createPortal(
-    <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-black/50" onClick={() => onOpenChange(false)} />
-      {/* Dialog */}
-      <div className="relative z-10 flex w-full max-w-[305px] flex-col rounded-2xl bg-white overflow-hidden">
+    <div
+      className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
+      onClick={handleClose}
+      style={{ pointerEvents: 'auto' }}
+    >
+      <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
+
+      <div
+        className="relative z-10 flex w-full max-w-[309px] flex-col overflow-hidden rounded-[22px] bg-white"
+        onClick={(e) => e.stopPropagation()}
+        style={{ pointerEvents: 'auto' }}
+      >
+        {/* Контент по макету Figma */}
         <div className="flex flex-col gap-4 p-5 pt-6">
           <Typography
-            className="text-center text-xl"
-            color="black"
+            className="text-center"
             size="title"
-            variant="h2"
-            weight="medium"
+            variant="h3"
           >
             Инструкция по работе с расписанием
           </Typography>
 
-          <div className="flex flex-col text-center gap-3">
-            <Typography className="" color="black" size="md" variant="p" weight="light">
+          <div className="flex flex-col gap-3 text-center">
+            <Typography color="black" size="md" variant="p" weight="light">
               Для того, чтобы открыть новое время в расписании, необходимо нажать на закрытый слот.
               Затем ползунками изменить время на желаемое.
             </Typography>
 
-            <Typography className="" color="black" size="md" variant="p" weight="light">
+            <Typography color="black" size="md" variant="p" weight="light">
               Для того, чтобы изменить уже открытое время в расписании, необходимо нажать на
               открытый слот. Затем ползунками изменить время на желаемое.
             </Typography>
 
-            <Typography className="" color="black" size="md" variant="p" weight="light">
+            <Typography color="black" size="md" variant="p" weight="light">
               Также доступная возможность добавления шаблонов. Их можно изменить во вкладке
               «шаблоны».
             </Typography>
 
-            <Typography className="" color="black" size="md" variant="p" weight="light">
+            <Typography color="black" size="md" variant="p" weight="light">
               Применять шаблоны доступно только в дни, когда отсутствуют брони клиентов.
             </Typography>
 
-            <Typography className="" color="black" size="md" variant="p" weight="light">
+            <Typography color="black" size="md" variant="p" weight="light">
               Изменять уже забронированные слоты нельзя!
             </Typography>
           </div>
         </div>
 
-        <div className="border-t border-secondary">
+        {/* Кнопка и легенда слотов по макету */}
+        <div className="border-t border-[var(--border)]">
           <Button
-            className="w-full rounded-none rounded-b-2xl"
-            onClick={() => onOpenChange(false)}
+            className="w-full rounded-none rounded-b-[22px] bg-[#4C2EDC] font-bold text-white hover:opacity-90"
+            onClick={handleClose}
             size="default"
-            variant="confirm"
+            variant="custom"
           >
             Понятно
           </Button>

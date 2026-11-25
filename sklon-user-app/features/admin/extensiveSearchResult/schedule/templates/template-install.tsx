@@ -2,10 +2,9 @@
 
 import type { DateRange } from 'react-day-picker';
 
-import { FilePen, Info, Plus, X } from 'lucide-react';
+import { Info, Plus, SquarePen, X } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import * as React from 'react';
-import { createPortal } from 'react-dom';
 
 import {
   Button,
@@ -25,11 +24,14 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 import { BackLink } from '@/shared/ui/backButton/backButton';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
 import { timeLabels15min } from '../mock';
-import { ScheduleInstructionModal } from '../schedule-modal';
+import { ScheduleInstructionModal } from '@/shared/ui';
 import '../calendar.css';
+import './template-calendar.css';
 
 type Mode = 'period' | 'single';
 
@@ -62,6 +64,7 @@ export function TemplateInstall(): React.JSX.Element {
   ];
 
   const [currentTemplateId, setCurrentTemplateId] = React.useState(templateId || '1');
+  const [isSwitchingTemplate, setIsSwitchingTemplate] = React.useState(false);
   const [mode, setMode] = React.useState<Mode>('period');
   const [currentMonth, setCurrentMonth] = React.useState(new Date(2025, 0, 1)); // Январь 2025
   const [isSuccessModalOpen, setIsSuccessModalOpen] = React.useState(false);
@@ -239,13 +242,21 @@ export function TemplateInstall(): React.JSX.Element {
     [mode, currentTemplateId],
   );
 
-  const handleTemplateChange = React.useCallback((templateId: string) => {
-    setCurrentTemplateId(templateId);
-  }, []);
+  const handleTemplateChange = React.useCallback(
+    (templateId: string) => {
+      if (templateId === currentTemplateId) return;
+      setIsSwitchingTemplate(true);
+      setCurrentTemplateId(templateId);
+      router.replace(`/admin/extensiveSearchResult/schedule/templates/${templateId}/install`);
+    },
+    [router, currentTemplateId],
+  );
 
   React.useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!isSwitchingTemplate) return;
+    const t = setTimeout(() => setIsSwitchingTemplate(false), 200);
+    return () => clearTimeout(t);
+  }, [currentTemplateId]);
 
   const handleInstall = React.useCallback(() => {
     // TODO: Реализовать установку шаблона через API
@@ -394,8 +405,8 @@ export function TemplateInstall(): React.JSX.Element {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-24 relative w-full max-w-maximum mx-auto">
-      <div className="relative flex items-center justify-between gap-2 px-5 pt-top pb-4">
+    <div className="flex min-h-screen flex-col bg-background pb-24 relative w-full max-w-maximum mx-auto pt-4 overflow-x-hidden">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
         <BackLink href="/admin/findInstructorBy/schedule/templates" />
 
         <Typography
@@ -419,7 +430,12 @@ export function TemplateInstall(): React.JSX.Element {
       {/* template selector */}
       <div className="flex flex-col items-center px-4 mb-4">
         <div className="w-full max-w-maximum flex flex-col gap-3">
-          {templates.map((template) => (
+          {isSwitchingTemplate ? (
+            <div className="flex items-center justify-center py-8">
+              <SpinnerLogo className="size-9" />
+            </div>
+          ) : (
+            templates.map((template) => (
             <div
               className={`flex items-center justify-between rounded-xl px-4 h-[47px] transition-colors
                 ${currentTemplateId === template.id ? 'bg-orange' : 'bg-white border border-secondary'}`}
@@ -447,14 +463,15 @@ export function TemplateInstall(): React.JSX.Element {
                 }}
                 type="button"
               >
-                <FilePen
+                <SquarePen
                   className={`size-5 ${currentTemplateId === template.id ? 'text-white' : 'text-black'}`}
                 />
               </button>
             </div>
-          ))}
+          )))}
         </div>
         {/* add button - по центру */}
+        {!isSwitchingTemplate && (
         <div className="flex justify-center mt-6">
           <Button
             className="justify-center bg-button-blue text-white hover:opacity-90 w-auto"
@@ -466,6 +483,7 @@ export function TemplateInstall(): React.JSX.Element {
             <Plus className="size-5 ml-1" />
           </Button>
         </div>
+        )}
       </div>
 
       {/* segmented */}
@@ -488,19 +506,25 @@ export function TemplateInstall(): React.JSX.Element {
       </div>
 
       {/* calendar */}
-      <div className="w-full mb-6 justify-items-center">
+      <div className="template-calendar-install flex w-full max-w-maximum mx-auto mb-6 flex-col items-center justify-center px-4 min-w-0 overflow-x-hidden">
+        {isSwitchingTemplate ? (
+          <div className="flex items-center justify-center min-h-[200px]">
+            <SpinnerLogo className="size-9" />
+          </div>
+        ) : (
         <Calendar
           className="calendar-range-fix [&_.rdp-day_button]:p-3"
           classNames={{
             range_middle: 'rounded-none !bg-transparent',
           }}
-          disablePastDates={false}
+          disablePastDates
           mode={mode === 'period' ? 'range' : 'multiple'}
           month={currentMonth}
           onChange={handleDateChange}
           onMonthChange={setCurrentMonth}
           value={mode === 'period' ? selectedRange : selectedDates}
         />
+        )}
       </div>
 
       {/* selected */}
@@ -540,9 +564,12 @@ export function TemplateInstall(): React.JSX.Element {
         <>
           <Drawer
             direction="bottom"
-            onOpenChange={() => {
-              setEditingId(null);
-              setIsCreatingNew(false);
+            onOpenChange={(open) => {
+              if (!open) {
+                setIsConfirmDialogOpen(false);
+                setEditingId(null);
+                setIsCreatingNew(false);
+              }
             }}
             open
           >
@@ -657,78 +684,17 @@ export function TemplateInstall(): React.JSX.Element {
             </DrawerContent>
           </Drawer>
 
-          {/* Модальное окно подтверждения выхода */}
-          {isConfirmDialogOpen && mounted && (
-            <>
-              {/* Блокируем overlay Drawer */}
-              <style>{`
-                [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-                  pointer-events: none !important;
-                }
-              `}</style>
-              {createPortal(
-                <div
-                  className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-                  onClick={handleCancelExit}
-                  style={{ pointerEvents: 'auto' }}
-                >
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-                  {/* Dialog */}
-                  <div
-                    className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ pointerEvents: 'auto' }}
-                  >
-                    <Typography
-                      className="text-center"
-                      color="black"
-                      size="title"
-                      variant="p"
-                      weight="medium"
-                    >
-                      Выйти без сохранения?
-                    </Typography>
-                    <Typography
-                      className="mb-2 text-center leading-relaxed"
-                      color="black"
-                      size="md"
-                      variant="p"
-                      weight="light"
-                    >
-                      Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
-                      сохранения?
-                    </Typography>
-                    <div className="-mx-6 -mb-6 flex border-t border-secondary">
-                      <button
-                        className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleConfirmExit();
-                        }}
-                        type="button"
-                      >
-                        Выйти
-                      </button>
-                      <button
-                        className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleCancelExit();
-                        }}
-                        type="button"
-                      >
-                        Отмена
-                      </button>
-                    </div>
-                  </div>
-                </div>,
-                document.body,
-              )}
-            </>
-          )}
+          <ConfirmDialog
+            cancelButtonColor="text-destructive"
+            cancelText="Выйти"
+            confirmButtonColor="text-button-blue"
+            confirmText="Отмена"
+            isOpen={isConfirmDialogOpen}
+            message="Если вы выйдете сейчас, все внесённые изменения будут потеряны."
+            onCancel={handleConfirmExit}
+            onConfirm={handleCancelExit}
+            title="Выйти без сохранения?"
+          />
         </>
       )}
 
