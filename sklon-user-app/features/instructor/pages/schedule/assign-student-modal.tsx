@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronUp, Minus, Plus as PlusIcon, Trash2, X } from 'lucide-react';
+import { ChevronUp, Plus as PlusIcon, Trash2, X } from 'lucide-react';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -8,8 +8,11 @@ import {
   Button,
   Drawer,
   DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
   DrawerTitle,
-  Label,
+  QuantitiesButton,
   Select,
   SelectContent,
   SelectItem,
@@ -301,59 +304,62 @@ export function AssignStudentModal({
     return null;
   }
 
-  // Длительность занятия
+  // Длительность занятия (как у инструктора: 1.5–6, 5 и 6 disabled)
   const durations = ['1.5', '2', '3', '4', '5', '6'];
 
   return (
     <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-      <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-        <DrawerTitle className="sr-only">Назначить ученика</DrawerTitle>
-
-        <div className="flex flex-col pt-6">
-          {/* Крестик в правом верхнем углу - sticky */}
-          <div className="sticky top-0 bg-background z-10 flex justify-end mb-2 h-8">
-            <button
-              className="text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-              onClick={() => {
-                // Всегда показываем модальное окно подтверждения при нажатии на крестик
-                setIsConfirmDialogOpen(true);
-              }}
-              type="button"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-
-          {/* Список сохраненных занятий */}
+      <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl overflow-y-auto">
+        <DrawerLayout
+          footer={
+            <DrawerFooter>
+              <Button className="w-full" onClick={handleSave} size="default" variant="orange">
+                Сохранить
+              </Button>
+            </DrawerFooter>
+          }
+          header={
+            <DrawerHeader className="relative">
+              <DrawerTitle>Назначить ученика</DrawerTitle>
+              <button
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                onClick={() => setIsConfirmDialogOpen(true)}
+                type="button"
+              >
+                <X className="size-5" />
+              </button>
+            </DrawerHeader>
+          }
+        >
+          {/* Список сохраненных занятий — отступы как у клиента */}
           {savedLessons
             .toSorted((a, b) => a.number - b.number)
             .map((lesson) => (
-              <div className="mb-4 pb-4 border-b border-secondary pt-4" key={lesson.number}>
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
-                    <Typography className="font-medium" variant="h3">
-                      Занятие №{lesson.number}
-                    </Typography>
+              <div className="mb-[25px] pb-4 border-b border-secondary" key={lesson.number}>
+                <div className="flex justify-between items-center">
+                  <Typography variant="h3">Занятие №{lesson.number}</Typography>
+                  <div className="flex items-center gap-2">
                     <button
-                      className="text-destructive cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                      aria-label="Удалить"
+                      className="shrink-0 text-destructive cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
                       onClick={() => handleDelete(lesson.number)}
                       type="button"
                     >
                       <Trash2 className="size-4" />
                     </button>
+                    <button
+                      className="text-secondary-foreground cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                      onClick={() => toggleLessonExpanded(lesson.number)}
+                      type="button"
+                    >
+                      <ChevronUp
+                        className={`size-4 transition-transform ${lesson.isExpanded ? '' : 'rotate-180'}`}
+                      />
+                    </button>
                   </div>
-                  <button
-                    className="text-secondary-foreground cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0 ml-2"
-                    onClick={() => toggleLessonExpanded(lesson.number)}
-                    type="button"
-                  >
-                    <ChevronUp
-                      className={`size-4 transition-transform ${lesson.isExpanded ? '' : 'rotate-180'}`}
-                    />
-                  </button>
                 </div>
                 {lesson.isExpanded && (
-                  <div className="flex flex-col gap-2 text-sm text-secondary-foreground">
+                  <div className="flex flex-col gap-2 text-sm text-secondary-foreground mt-2">
                     <div>Вид спорта: {lesson.sportType}</div>
                     <div>Дата: {lesson.date}</div>
                     <div>Время: {lesson.startTime}</div>
@@ -366,21 +372,18 @@ export function AssignStudentModal({
               </div>
             ))}
 
-          {/* Текущее занятие */}
-          <div className="relative mb-6 pt-4 shrink-0 pb-3">
-            <div className="flex items-start justify-between relative pb-3">
-              <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
-                <Typography className="font-medium" variant="h3">
-                  Занятие №{lessonNumber}
-                </Typography>
-                <button
-                  className="text-destructive cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                  onClick={() => handleDelete(lessonNumber)}
-                  type="button"
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              </div>
+          {/* Текущее занятие — как у клиента: Занятие №X + кнопка Удалить */}
+          <div className="flex justify-between items-center mb-[25px]">
+            <Typography variant="h3">Занятие №{lessonNumber}</Typography>
+            <div className="flex items-center gap-2">
+              <button
+                aria-label="Удалить"
+                className="shrink-0 text-destructive cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                onClick={() => handleDelete(lessonNumber)}
+                type="button"
+              >
+                <Trash2 className="size-4" />
+              </button>
               <button
                 className="text-secondary-foreground cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
                 onClick={() => setIsExpanded(!isExpanded)}
@@ -394,10 +397,10 @@ export function AssignStudentModal({
           </div>
 
           {isExpanded && (
-            <div className="flex flex-col gap-6 pb-6">
-              {/* Вид спорта */}
-              <div className="flex justify-between items-center">
-                <Label>Вид спорта</Label>
+            <>
+              {/* Поля — отступы и стили как у клиента (drawerEdit) */}
+              <div className="flex justify-between items-center mb-3.5">
+                <Typography variant="h3">Вид спорта</Typography>
                 <Select
                   onValueChange={(value) => {
                     const selectedSport = sportsList.find((s) => s.id.toString() === value);
@@ -408,7 +411,7 @@ export function AssignStudentModal({
                   }}
                   value={sportId.toString()}
                 >
-                  <SelectTrigger className="w-[140px] h-8 text-[13px]">
+                  <SelectTrigger className="shadow-sm">
                     <SelectValue placeholder="Выберите вид спорта" />
                   </SelectTrigger>
                   <SelectContent>
@@ -421,12 +424,11 @@ export function AssignStudentModal({
                 </Select>
               </div>
 
-              {/* Дата занятия */}
-              <div className="flex justify-between items-center">
-                <Label>Дата занятия</Label>
+              <div className="flex justify-between items-center mb-3.5">
+                <Typography variant="h3">Дата занятия</Typography>
                 <Select onValueChange={handleDateChange} value={date}>
-                  <SelectTrigger className="w-[140px] h-8 text-[13px]">
-                    <SelectValue />
+                  <SelectTrigger className="shadow-sm">
+                    <SelectValue placeholder="Выберите дату" />
                   </SelectTrigger>
                   <SelectContent>
                     {dateOptions.map((d) => {
@@ -441,12 +443,11 @@ export function AssignStudentModal({
                 </Select>
               </div>
 
-              {/* Время начала занятия */}
-              <div className="flex justify-between items-center">
-                <Label>Время начала занятия</Label>
+              <div className="flex justify-between items-center mb-6">
+                <Typography variant="h3">Время начала занятия</Typography>
                 <Select onValueChange={setStartTime} value={startTime}>
-                  <SelectTrigger className="w-[140px] h-8 text-[13px]">
-                    <SelectValue />
+                  <SelectTrigger className="shadow-sm">
+                    <SelectValue placeholder="Выберите время" />
                   </SelectTrigger>
                   <SelectContent>
                     {timeLabels15min.map((time) => {
@@ -461,112 +462,90 @@ export function AssignStudentModal({
                 </Select>
               </div>
 
-              {/* Ученики */}
-              <div className="flex flex-col gap-4">
-                <Typography className="font-medium">Ученики</Typography>
-
-                {/* Взрослые */}
-                <div className="flex flex-col">
+              {/* Ученики — стили и отступы как у клиента */}
+              <div className="mb-[35px]">
+                <Typography className="mb-5" variant="h3">
+                  Ученики
+                </Typography>
+                <div className="flex flex-col gap-[18px] pl-2.5">
                   <div className="flex justify-between items-center">
-                    <div className="flex flex-col gap-0.5">
-                      <Typography className="pl-4" variant="p">
+                    <div className="flex flex-col gap-2">
+                      <Typography className="leading-none" variant="p">
                         Взрослые
                       </Typography>
-                      <Typography className="text-[12px] text-secondary pl-4">
+                      <Typography className="leading-none" color="greyLight" variant="span">
                         старше 16 лет
                       </Typography>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                    <div className="flex gap-[22px] items-center">
+                      <QuantitiesButton
+                        disabled={adults === 0}
+                        isIncrement={false}
                         onClick={decrementAdults}
-                        type="button"
-                      >
-                        <Minus className="size-4" />
-                      </button>
-                      <Typography className="w-8 text-center ">{adults}</Typography>
-                      <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                        onClick={incrementAdults}
-                        type="button"
-                      >
-                        <PlusIcon className="size-4" />
-                      </button>
+                      />
+                      <span className="w-4 text-center">{adults}</span>
+                      <QuantitiesButton isIncrement onClick={incrementAdults} />
                     </div>
                   </div>
-                </div>
-
-                {/* Дети */}
-                <div className="flex flex-col">
                   <div className="flex justify-between items-center">
-                    <div className="flex flex-col gap-0.5">
-                      <Typography className="pl-4" variant="p">
+                    <div className="flex flex-col gap-2">
+                      <Typography className="leading-none" variant="p">
                         Дети
                       </Typography>
-                      <Typography className="text-[12px] text-secondary pl-4">
+                      <Typography className="leading-none" color="greyLight" variant="span">
                         от 3-х до 16-ти лет
                       </Typography>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                    <div className="flex gap-[22px] items-center">
+                      <QuantitiesButton
+                        disabled={children === 0}
+                        isIncrement={false}
                         onClick={decrementChildren}
-                        type="button"
-                      >
-                        <Minus className="size-4" />
-                      </button>
-                      <Typography className="w-8 text-center font-medium">{children}</Typography>
-                      <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                        onClick={incrementChildren}
-                        type="button"
-                      >
-                        <PlusIcon className="size-4" />
-                      </button>
+                      />
+                      <span className="w-4 text-center">{children}</span>
+                      <QuantitiesButton isIncrement onClick={incrementChildren} />
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Длительность занятия в часах */}
-              <div className="flex flex-col gap-3">
-                <Typography className="text-center" variant="h3">
+              {/* Длительность занятия в часах — отступы как у клиента, выделение как у инструктора (оранжевый) */}
+              <div className="px-[66px]">
+                <Typography className="mb-4 text-center" color="grey" variant="p" weight="light">
                   Длительность занятия в часах
                 </Typography>
-                <div className="grid grid-cols-3 gap-2 max-w-[280px] mx-auto pb-4">
+                <div className="grid grid-cols-3 gap-2.5">
                   {durations.map((d) => {
                     const isDisabled = d === '5' || d === '6';
                     return (
-                      <button
-                        className={`h-10 py-2 px-6 rounded-lg shadow-md transition-colors font-semibold
-                        ${
+                      <Button
+                        className={
                           isDisabled
-                            ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-50'
+                            ? 'cursor-not-allowed bg-gray-100 text-gray-400 opacity-50'
                             : duration === d
                               ? 'bg-orange text-white border-orange'
-                              : 'bg-white border-secondary text-secondary-foreground hover:opacity-70'
-                        }`}
+                              : 'bg-white text-secondary-foreground shadow-sm'
+                        }
                         disabled={isDisabled}
                         key={d}
                         onClick={() => !isDisabled && setDuration(d)}
+                        size="md"
                         type="button"
+                        variant="custom"
                       >
-                        <span className="">{d}</span>
-                      </button>
+                        {d}
+                      </Button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Кнопка Добавить занятие */}
-              <div className="flex justify-center pt-6">
+              {/* Кнопка Добавить занятие — как у инструктора */}
+              <div className="flex justify-center pt-6 pb-2">
                 <Button
                   className="bg-button-blue text-white hover:opacity-90 w-auto"
                   onClick={() => {
-                    // Сохраняем текущее занятие
-                    if (!sportId) {
-                      return;
-                    }
+                    if (!sportId) return;
                     const data: LessonData = {
                       adults,
                       children,
@@ -577,20 +556,16 @@ export function AssignStudentModal({
                       startTime,
                     };
                     onSave?.(data);
-                    // Добавляем в список сохраненных занятий (свернутое)
                     setSavedLessons((prev) => {
                       const existingIndex = prev.findIndex((l) => l.number === lessonNumber);
                       const lessonData = { ...data, isExpanded: false, number: lessonNumber };
                       if (existingIndex !== -1) {
-                        // Обновляем существующее занятие
                         const updated = [...prev];
                         updated[existingIndex] = lessonData;
                         return updated;
                       }
-                      // Добавляем новое занятие
                       return [...prev, lessonData];
                     });
-                    // Сбрасываем форму для нового занятия
                     setSportId(sportsList[0]!.id);
                     setSportType(sportsList[0]!.name);
                     setDate(getTodayDate());
@@ -599,7 +574,6 @@ export function AssignStudentModal({
                     setChildren(0);
                     setDuration('2');
                     setIsExpanded(true);
-                    // Добавляем новое занятие со следующим номером
                     onAddLesson?.(lessonNumber + 1);
                   }}
                   size="md"
@@ -609,16 +583,9 @@ export function AssignStudentModal({
                   <PlusIcon className="size-5 ml-1" />
                 </Button>
               </div>
-            </div>
+            </>
           )}
-        </div>
-
-        {/* Кнопка Сохранить - всегда внизу */}
-        <div className="flex justify-center mt-6 pb-8 px-[25px] max-w-maximum mx-auto w-full">
-          <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-            Сохранить
-          </Button>
-        </div>
+        </DrawerLayout>
       </DrawerContent>
 
       {/* Модальное окно подтверждения выхода */}
