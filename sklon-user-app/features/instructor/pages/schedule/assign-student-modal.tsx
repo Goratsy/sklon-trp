@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronUp, Plus as PlusIcon, Trash2, X } from 'lucide-react';
+import { Plus as PlusIcon } from 'lucide-react';
 import * as React from 'react';
 
 import {
@@ -91,28 +91,29 @@ export function AssignStudentModal({
   const [adults, setAdults] = React.useState(1);
   const [children, setChildren] = React.useState(0);
   const [duration, setDuration] = React.useState('2');
-  const [isExpanded, setIsExpanded] = React.useState(true);
-  const [savedLessons, setSavedLessons] = React.useState<
-    Array<LessonData & { number: number; isExpanded: boolean }>
-  >([]);
+  const [savedLessons, setSavedLessons] = React.useState<Array<LessonData & { number: number }>>(
+    [],
+  );
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
 
-  // Если дровер закрыли (по бэку, свайпу, клику по оверлею и т.п.) — гарантированно прячем окно "Выйти без сохранения?"
-  React.useEffect(() => {
-    if (!open && isConfirmDialogOpen) {
-      setIsConfirmDialogOpen(false);
-    }
-  }, [open, isConfirmDialogOpen]);
-
-  const handleCloseClick = React.useCallback(() => {
-    setIsConfirmDialogOpen(true);
-  }, []);
+  // При попытке закрыть дровер (крестик, оверлей) — показываем модалку, дровер не закрываем до выбора
+  const handleDrawerOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (!nextOpen) {
+        setIsConfirmDialogOpen(true);
+        return; // не закрываем дровер, пока пользователь не выберет в модалке
+      }
+      onOpenChange(nextOpen);
+    },
+    [onOpenChange],
+  );
 
   const handleConfirmExit = React.useCallback(() => {
     setIsConfirmDialogOpen(false);
     onOpenChange(false);
   }, [onOpenChange]);
 
+  // Отмена выхода — только закрываем модалку, дровер остаётся открытым
   const handleCancelExit = React.useCallback(() => {
     setIsConfirmDialogOpen(false);
   }, []);
@@ -164,30 +165,33 @@ export function AssignStudentModal({
   /**
    * Получает первое доступное (не прошедшее) время для указанной даты
    */
-  const getFirstAvailableTime = React.useCallback((dateStr: string): string => {
-    // Если дата не сегодняшняя, возвращаем первое время из списка
-    if (!isDateToday(dateStr)) {
-      return timeLabels15min[0] || '00:00';
-    }
-    
-    // Для сегодняшней даты находим первое не прошедшее время
-    const now = new Date();
-    const currentHour = now.getHours();
-    const currentMinute = now.getMinutes();
-    
-    // Ищем первое время, которое еще не прошло
-    for (const timeLabel of timeLabels15min) {
-      const [hours, minutes] = timeLabel.split(':').map(Number);
-      
-      // Если время в будущем (больше текущего), возвращаем его
-      if (hours > currentHour || (hours === currentHour && minutes > currentMinute)) {
-        return timeLabel;
+  const getFirstAvailableTime = React.useCallback(
+    (dateStr: string): string => {
+      // Если дата не сегодняшняя, возвращаем первое время из списка
+      if (!isDateToday(dateStr)) {
+        return timeLabels15min[0] || '00:00';
       }
-    }
-    
-    // Если все времена прошли, возвращаем последнее время из списка
-    return timeLabels15min.at(-1) || '00:00';
-  }, [isDateToday]);
+
+      // Для сегодняшней даты находим первое не прошедшее время
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+
+      // Ищем первое время, которое еще не прошло
+      for (const timeLabel of timeLabels15min) {
+        const [hours, minutes] = timeLabel.split(':').map(Number);
+
+        // Если время в будущем (больше текущего), возвращаем его
+        if (hours > currentHour || (hours === currentHour && minutes > currentMinute)) {
+          return timeLabel;
+        }
+      }
+
+      // Если все времена прошли, возвращаем последнее время из списка
+      return timeLabels15min.at(-1) || '00:00';
+    },
+    [isDateToday],
+  );
 
   // Генерируем список дат на ближайшие 60 дней
   const dateOptions = React.useMemo(() => {
@@ -209,9 +213,7 @@ export function AssignStudentModal({
     (d: string) => {
       if (isDatePast(d)) return false;
       const baseTimes = getAvailableTimes ? getAvailableTimes(d) : timeLabels15min;
-      const futureTimes = baseTimes.filter(
-        (time) => !(isDateToday(d) && isTimePast(d, time)),
-      );
+      const futureTimes = baseTimes.filter((time) => !(isDateToday(d) && isTimePast(d, time)));
       return futureTimes.length > 0;
     },
     [getAvailableTimes, isDatePast, isDateToday, isTimePast],
@@ -222,9 +224,7 @@ export function AssignStudentModal({
     (dateStr: string): string => {
       if (!getAvailableTimes) return getFirstAvailableTime(dateStr);
       const baseTimes = getAvailableTimes(dateStr);
-      const first = baseTimes.find(
-        (time) => !(isDateToday(dateStr) && isTimePast(dateStr, time)),
-      );
+      const first = baseTimes.find((time) => !(isDateToday(dateStr) && isTimePast(dateStr, time)));
       return first ?? getFirstAvailableTime(dateStr);
     },
     [getAvailableTimes, isDateToday, isTimePast, getFirstAvailableTime],
@@ -235,9 +235,7 @@ export function AssignStudentModal({
     (excludeDates: string[] = []): { date: string; startTime: string } => {
       const excludeSet = new Set(excludeDates);
       const todayDate = getTodayDate();
-      const firstWithSlots = dateOptions.find(
-        (d) => !excludeSet.has(d) && hasFutureSlotsOnDate(d),
-      );
+      const firstWithSlots = dateOptions.find((d) => !excludeSet.has(d) && hasFutureSlotsOnDate(d));
       if (firstWithSlots) {
         return {
           date: firstWithSlots,
@@ -289,16 +287,9 @@ export function AssignStudentModal({
         setChildren(0);
         setDuration('2');
       }
-      setIsExpanded(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- date omitted on purpose: do not reset when user changes date
-  }, [
-    open,
-    lessonNumber,
-    sportsList,
-    getFirstAvailableDateAndTime,
-    initialLesson,
-  ]);
+  }, [open, lessonNumber, sportsList, getFirstAvailableDateAndTime, initialLesson]);
 
   // Обработчик изменения даты с автоматической подстановкой первого доступного времени
   const handleDateChange = React.useCallback(
@@ -334,9 +325,9 @@ export function AssignStudentModal({
     const existingIndex = savedLessons.findIndex((l) => l.number === lessonNumber);
     const updatedLessons = [...savedLessons];
     if (existingIndex !== -1) {
-      updatedLessons[existingIndex] = { ...currentData, isExpanded: false, number: lessonNumber };
+      updatedLessons[existingIndex] = { ...currentData, number: lessonNumber };
     } else {
-      updatedLessons.push({ ...currentData, isExpanded: false, number: lessonNumber });
+      updatedLessons.push({ ...currentData, number: lessonNumber });
     }
 
     const allLessons = updatedLessons.map((l) => ({
@@ -369,19 +360,27 @@ export function AssignStudentModal({
 
   const handleDelete = React.useCallback(
     (lessonNum: number) => {
-      setSavedLessons((prev) => prev.filter((l) => l.number !== lessonNum));
-      if (lessonNum === lessonNumber && savedLessons.length === 0) {
-        onOpenChange(false);
+      const remaining = savedLessons.filter((l) => l.number !== lessonNum);
+      setSavedLessons(remaining);
+
+      if (lessonNum === lessonNumber) {
+        if (remaining.length === 0) {
+          onOpenChange(false);
+        } else {
+          const next = remaining[0]!;
+          setSportId(next.sportId);
+          setSportType(next.sportType);
+          setDate(next.date);
+          setStartTime(next.startTime);
+          setAdults(next.adults);
+          setChildren(next.children);
+          setDuration(next.duration);
+          onAddLesson?.(next.number);
+        }
       }
     },
-    [lessonNumber, savedLessons.length, onOpenChange],
+    [lessonNumber, savedLessons, onOpenChange, onAddLesson],
   );
-
-  const toggleLessonExpanded = React.useCallback((lessonNum: number) => {
-    setSavedLessons((prev) =>
-      prev.map((l) => (l.number === lessonNum ? { ...l, isExpanded: !l.isExpanded } : l)),
-    );
-  }, []);
 
   const incrementAdults = React.useCallback(() => {
     setAdults((prev) => {
@@ -470,10 +469,10 @@ export function AssignStudentModal({
   // Форма заполнена: дата, время, длительность (из доступных), спорт, минимум один ученик
   const canSave = Boolean(
     date &&
-      startTime &&
-      sportId &&
-      (adults > 0 || children > 0) &&
-      availableDurationsForCurrentSelection.includes(duration),
+    startTime &&
+    sportId &&
+    (adults > 0 || children > 0) &&
+    availableDurationsForCurrentSelection.includes(duration),
   );
 
   const totalLessonsCount = React.useMemo(
@@ -512,11 +511,10 @@ export function AssignStudentModal({
       if (currentIndex !== -1) {
         updatedLessons[currentIndex] = {
           ...currentData,
-          isExpanded: false,
           number: lessonNumber,
         };
       } else {
-        updatedLessons.push({ ...currentData, isExpanded: false, number: lessonNumber });
+        updatedLessons.push({ ...currentData, number: lessonNumber });
       }
 
       setSavedLessons(updatedLessons);
@@ -535,7 +533,6 @@ export function AssignStudentModal({
       setAdults(target.adults);
       setChildren(target.children);
       setDuration(target.duration);
-      setIsExpanded(true);
       onAddLesson?.(targetLessonNumber);
     },
     [
@@ -558,108 +555,39 @@ export function AssignStudentModal({
 
   return (
     <>
-      <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-        <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl overflow-y-auto">
+      <Drawer direction="bottom" onOpenChange={handleDrawerOpenChange} open={open}>
+        <DrawerContent shouldDisplayCloser>
           <DrawerLayout
             contentClassName="w-full"
             footer={
-              <DrawerFooter>
-                <Button
-                  className="w-full max-w-maximum mx-auto"
-                  disabled={!canSave}
-                  onClick={handleSave}
-                  size="default"
-                  variant="orange"
-                >
-                  Сохранить
+              <DrawerFooter className="flex flex-col gap-3 pt-0">
+                <Button disabled={!canSave} onClick={handleSave}>
+                  Сохранить занятия
                 </Button>
               </DrawerFooter>
             }
             header={
               <DrawerHeader>
-                <div className="relative flex items-center justify-center">
-                  <DrawerTitle className="text-center font-medium">Назначить ученика</DrawerTitle>
-                  <button
-                    aria-label="Закрыть"
-                    className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
-                    onClick={handleCloseClick}
-                    type="button"
-                  >
-                    <X className="size-5" />
-                  </button>
-                </div>
+                <DrawerTitle>Назначить ученика</DrawerTitle>
               </DrawerHeader>
             }
           >
-            <div className="flex flex-col pt-2">
-              {/* Список сохраненных занятий — отступы как у клиента */}
-              {savedLessons
-            .toSorted((a, b) => a.number - b.number)
-            .map((lesson) => (
-              <div className="mb-[25px] pb-4 border-b border-secondary" key={lesson.number}>
-                <div className="flex justify-between items-center">
-                  <Typography variant="h3">Занятие №{lesson.number}</Typography>
-                  <div className="flex items-center gap-2">
-                    <button
-                      aria-label="Удалить"
-                      className="shrink-0 text-destructive cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                      onClick={() => handleDelete(lesson.number)}
-                      type="button"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                    <button
-                      className="text-secondary-foreground cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
-                      onClick={() => toggleLessonExpanded(lesson.number)}
-                      type="button"
-                    >
-                      <ChevronUp
-                        className={`size-4 transition-transform ${lesson.isExpanded ? '' : 'rotate-180'}`}
-                      />
-                    </button>
-                  </div>
-                </div>
-                {lesson.isExpanded && (
-                  <div className="flex flex-col gap-2 text-sm text-secondary-foreground mt-2">
-                    <div>Вид спорта: {lesson.sportType}</div>
-                    <div>Дата: {lesson.date}</div>
-                    <div>Время: {lesson.startTime}</div>
-                    <div>
-                      Взрослые: {lesson.adults}, Дети: {lesson.children}
-                    </div>
-                    <div>Длительность: {lesson.duration} ч</div>
-                  </div>
-                )}
-              </div>
-            ))}
-
-              {/* Текущее занятие — как у клиента: Занятие №X + кнопка Удалить */}
+            {/* Одна форма текущего занятия — как у клиента (LessonForm) */}
+            <div className="border-b border-gray-200 pb-6 mb-6 last:border-0">
               <div className="flex justify-between items-center mb-[25px]">
                 <Typography variant="h3">Занятие №{lessonNumber}</Typography>
-                <div className="flex items-center gap-2">
-                  <button
-                    aria-label="Удалить"
-                    className="shrink-0 text-destructive cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                    onClick={() => handleDelete(lessonNumber)}
-                    type="button"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                  <button
-                    className="text-secondary-foreground cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
-                    onClick={() => setIsExpanded(!isExpanded)}
-                    type="button"
-                  >
-                    <ChevronUp
-                      className={`size-4 transition-transform ${isExpanded ? '' : 'rotate-180'}`}
-                    />
-                  </button>
-                </div>
+
+                <Button
+                  className="w-1/3"
+                  disabled={lessonNumbers.length <= 1}
+                  onClick={() => handleDelete(lessonNumber)}
+                  size="md"
+                  variant="delete"
+                >
+                  Удалить
+                </Button>
               </div>
 
-          {isExpanded && (
-            <>
-              {/* Поля — отступы и стили как у клиента (drawerEdit) */}
               <div className="flex justify-between items-center mb-3.5">
                 <Typography variant="h3">Вид спорта</Typography>
                 <Select
@@ -779,7 +707,7 @@ export function AssignStudentModal({
                 </div>
               </div>
 
-              {/* Длительность занятия в часах — отступы как у клиента, выделение как у инструктора (оранжевый) */}
+              {/* Длительность занятия в часах — как у клиента (bg-button-tertiary) */}
               <div className="px-[66px]">
                 <Typography className="mb-4 text-center" color="grey" variant="p" weight="light">
                   Длительность занятия в часах
@@ -794,7 +722,7 @@ export function AssignStudentModal({
                           isDisabled
                             ? 'cursor-not-allowed bg-gray-100 text-gray-400 opacity-50'
                             : duration === d
-                              ? 'bg-orange text-white border-orange'
+                              ? 'bg-button-tertiary text-white'
                               : 'bg-white text-secondary-foreground shadow-sm'
                         }
                         disabled={isDisabled}
@@ -810,78 +738,71 @@ export function AssignStudentModal({
                   })}
                 </div>
               </div>
-            </>
-          )}
+            </div>
 
-          {/* Навигация по номерам занятий + кнопка добавления (из develop-r1) */}
-          <div className="mt-4 pt-4 border-t border-secondary flex items-center justify-between gap-2 ml-[5px] mr-[5px]">
-            {lessonNumbers.length > 1 &&
-              lessonNumbers.map((num) => (
+            {/* Навигация по занятиям — та же ширина что и кнопка Сохранить (как DrawerFooter: px-[25px]) */}
+            <div className="-mx-5 flex items-center justify-between gap-2 px-[25px]">
+              {lessonNumbers.length > 1 &&
+                lessonNumbers.map((num) => (
+                  <Button
+                    className="aspect-square"
+                    key={num}
+                    onClick={() => handleSwitchLesson(num)}
+                    size="md"
+                    variant={lessonNumber === num ? 'blue' : 'lightBlue'}
+                  >
+                    {num}
+                  </Button>
+                ))}
+
+              {canAddMoreLessons && (
                 <Button
-                  className="aspect-square"
-                  key={num}
-                  onClick={() => handleSwitchLesson(num)}
+                  className="flex w-full items-center justify-center gap-1.5"
+                  onClick={() => {
+                    if (!sportId) return;
+                    const data: LessonData = {
+                      adults,
+                      children,
+                      date,
+                      duration,
+                      sportId,
+                      sportType,
+                      startTime,
+                    };
+                    onSave?.(data);
+                    setSavedLessons((prev) => {
+                      const existingIndex = prev.findIndex((l) => l.number === lessonNumber);
+                      const lessonData = { ...data, number: lessonNumber };
+                      if (existingIndex !== -1) {
+                        const updated = [...prev];
+                        updated[existingIndex] = lessonData;
+                        return updated;
+                      }
+                      return [...prev, lessonData];
+                    });
+                    const usedDates = [date, ...savedLessons.map((l) => l.date)];
+                    const { date: nextDate, startTime: nextStartTime } =
+                      getFirstAvailableDateAndTime(usedDates);
+                    setSportId(sportsList[0]!.id);
+                    setSportType(sportsList[0]!.name);
+                    setDate(nextDate);
+                    setStartTime(nextStartTime);
+                    setAdults(1);
+                    setChildren(0);
+                    setDuration('2');
+                    const maxNumber =
+                      lessonNumbers.length > 0 ? Math.max(...lessonNumbers) : lessonNumber;
+                    const nextLessonNumber = maxNumber + 1;
+                    onAddLesson?.(nextLessonNumber);
+                  }}
                   size="md"
-                  variant={lessonNumber === num ? 'blue' : 'lightBlue'}
+                  variant="blue"
                 >
-                  {num}
+                  {lessonNumbers.length < 3 && 'Добавить занятие'}
+                  <PlusIcon className="size-6" />
                 </Button>
-              ))}
-
-            {canAddMoreLessons && (
-              <Button
-                className="flex items-center gap-1.5"
-                onClick={() => {
-                  if (!sportId) {
-                    return;
-                  }
-                  const data: LessonData = {
-                    adults,
-                    children,
-                    date,
-                    duration,
-                    sportId,
-                    sportType,
-                    startTime,
-                  };
-                  onSave?.(data);
-                  setSavedLessons((prev) => {
-                    const existingIndex = prev.findIndex((l) => l.number === lessonNumber);
-                    const lessonData = { ...data, isExpanded: false, number: lessonNumber };
-                    if (existingIndex !== -1) {
-                      const updated = [...prev];
-                      updated[existingIndex] = lessonData;
-                      return updated;
-                    }
-                    return [...prev, lessonData];
-                  });
-                  const usedDates = [date, ...savedLessons.map((l) => l.date)];
-                  const { date: nextDate, startTime: nextStartTime } =
-                    getFirstAvailableDateAndTime(usedDates);
-                  setSportId(sportsList[0]!.id);
-                  setSportType(sportsList[0]!.name);
-                  setDate(nextDate);
-                  setStartTime(nextStartTime);
-                  setAdults(1);
-                  setChildren(0);
-                  setDuration('2');
-                  setIsExpanded(true);
-                  const maxNumber =
-                    lessonNumbers.length > 0
-                      ? Math.max(...lessonNumbers)
-                      : lessonNumber;
-                  const nextLessonNumber = maxNumber + 1;
-                  onAddLesson?.(nextLessonNumber);
-                }}
-                size="md"
-                variant="blue"
-              >
-                {totalLessonsCount < 3 && 'Добавить занятие'}
-                <PlusIcon className="size-5 ml-1" />
-              </Button>
-            )}
-          </div>
-        </div>
+              )}
+            </div>
           </DrawerLayout>
         </DrawerContent>
       </Drawer>

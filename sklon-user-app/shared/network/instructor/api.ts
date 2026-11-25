@@ -50,8 +50,20 @@ export type FilterParams = {
 
 const client = () => getApiClient();
 
+type InstructorProfileSettings = {
+  description?: string;
+  excludedTariff?: {
+    ages?: Array<'Child' | 'GrownUp'>;
+    isGroupAllowed?: boolean;
+  };
+  isGapActive?: boolean;
+  lessonsGapInMinutes?: number;
+  email?: string;
+  phoneNumber?: string;
+};
+
 /**
- * API инструкторов — все пути из бэкенда (Swagger).
+ * API инструкторов — все пути из бэкенда (Swagger) и ручные расширения.
  * Фото не обрабатываются здесь, остаются как есть.
  */
 export const instructorApi = {
@@ -64,9 +76,15 @@ export const instructorApi = {
 
   /** GET /api/instructors/{id} — инструктор по id (без query, в отличие от schedule) */
   getById: (params: GetByIdParams) =>
-    client().get<{ 200: InstructorMainInfoResponse }>({
+    client().get<InstructorMainInfoResponse>({
       path: params.path,
       url: '/api/instructors/{id}',
+    }),
+
+  /** GET /api/instructors/{id}/profile — профиль инструктора (настройки) */
+  getProfile: (id: number) =>
+    client().get<InstructorProfileSettings>({
+      url: `/api/instructors/${id}/profile`,
     }),
 
   /** GET /api/instructors/{id}/schedule — расписание инструктора */
@@ -90,9 +108,24 @@ export const instructorApi = {
       ...params,
       client: client(),
     }),
+
+  /** POST /api/instructors/profile — сохранить настройки профиля инструктора */
+  updateProfile: (body: {
+    description?: string;
+    isGapActive: boolean;
+    lessonsGapInMinutes: number;
+    excludedTariff: NonNullable<InstructorProfileSettings['excludedTariff']>;
+  }) =>
+    client().post<{ 200: void }>({
+      body,
+      url: '/api/instructors/profile',
+    }),
 };
 
-
-
-export {type InstructorMainInfoResponse, type ItemsResponseOfInstructorMainInfoResponse, type ItemsResponseOfResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel, type InstructorFilterRequest} from '@/shared/api';
+export {
+  type InstructorMainInfoResponse,
+  type ItemsResponseOfInstructorMainInfoResponse,
+  type ItemsResponseOfResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel,
+  type InstructorFilterRequest,
+} from '@/shared/api';
 export type { InstructorMainInfoResponse as InstructorAllInfoResponse } from '@/shared/api';

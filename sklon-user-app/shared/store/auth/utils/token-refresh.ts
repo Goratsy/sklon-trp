@@ -4,9 +4,9 @@ import { authStorage } from '../storage';
 
 /**
  * Время до истечения токена, когда нужно начать обновление (в миллисекундах)
- * Обновляем токен за 2 минуты до истечения
+ * Обновляем токен за 5 минут до истечения
  */
-const REFRESH_BEFORE_EXPIRY_MS = 2 * 60 * 1000; // 2 минуты
+const REFRESH_BEFORE_EXPIRY_MS = 5 * 60 * 1000; // 5 минут
 
 /**
  * Флаг для предотвращения одновременных запросов на обновление токена
@@ -93,14 +93,9 @@ export async function refreshAccessToken(): Promise<string> {
   isRefreshing = true;
 
   try {
-    const refreshToken = authStorage.getRefreshToken();
-    if (!refreshToken) {
-      throw new Error('Нет refresh токена');
-    }
-
-    // Используем API для обновления токена
-    // Refresh endpoint использует bearer токен из security (Authorization header)
-    // Токен берется из конфигурации клиента, установленной через setAccessToken
+    // Используем API для обновления токена.
+    // Refresh endpoint опирается на refresh token на стороне бэкенда (обычно httpOnly cookie),
+    // поэтому на фронте не проверяем наличие refresh токена в localStorage.
     const result = await api.auth.refresh();
 
     if ('error' in result && result.error) {

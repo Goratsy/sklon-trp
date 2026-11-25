@@ -12,8 +12,11 @@ import { useCreateOrderFromAssigned } from '@/features/common/assignOrder';
 import { timeLabels15min } from '@/features/common/schedule/helpers';
 import { AssignStudentModal } from '@/features/instructor/pages/schedule/assign-student-modal';
 import { OpenSlotsModal } from '@/features/instructor/pages/schedule/open-slots-modal';
-import { TIME_LABELS, useInstructorSchedule } from '@/features/instructor/pages/schedule/use-instructor-schedule';
-import { instructorApi } from '@/shared/network/instructor';
+import {
+  TIME_LABELS,
+  useInstructorSchedule,
+} from '@/features/instructor/pages/schedule/use-instructor-schedule';
+import { type InstructorAllInfoResponse, instructorApi } from '@/shared/network/instructor';
 import { useAppStorage } from '@/shared/store/app';
 import { Button, ScheduleInstructionModal, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
@@ -41,7 +44,8 @@ export function InstructorSchedule({
   const { state: appStorage } = useAppStorage();
   const { resortId: schoolResortId } = useCurrentSchool();
   const firstResortId = appStorage.resorts?.[0]?.id;
-  const effectiveResortId = instructorId != null ? (schoolResortId ?? firstResortId) : firstResortId;
+  const effectiveResortId =
+    instructorId != null ? (schoolResortId ?? firstResortId) : firstResortId;
   const [instructorSportsNames, setInstructorSportsNames] = React.useState<string[]>([]);
 
   const hasInstructorId = instructorId != null && instructorId > 0;
@@ -73,8 +77,9 @@ export function InstructorSchedule({
       try {
         const result = await instructorApi.getById({ path: { id } });
         if (cancelled) return;
-        if ('data' in result && result.data) {
-          const sports = result.data.sports ?? [];
+        const data = result.data as InstructorAllInfoResponse | undefined;
+        if (data) {
+          const sports = data.sports ?? [];
           setInstructorSportsNames(sports);
           try {
             globalThis.window.sessionStorage.setItem(cacheKey, JSON.stringify({ sports }));
@@ -101,9 +106,11 @@ export function InstructorSchedule({
   }, [appStorage.sports, instructorSportsNames]);
 
   // Используем тот же хук, что и инструктор (он сам генерирует диапазон дат)
-  const { days: backendDays, isLoading: scheduleLoading, refetch: refetchSchedule } = useInstructorSchedule(
-    hasInstructorId ? instructorId : undefined,
-  );
+  const {
+    days: backendDays,
+    isLoading: scheduleLoading,
+    refetch: refetchSchedule,
+  } = useInstructorSchedule(hasInstructorId ? instructorId : undefined);
 
   const [days, setDays] = React.useState<ScheduleDay[]>([]);
   React.useEffect(() => {
@@ -130,10 +137,7 @@ export function InstructorSchedule({
     }>
   >([]);
 
-  const {
-    createOrder,
-    isCreating: isCreatingOrder,
-  } = useCreateOrderFromAssigned({
+  const { createOrder, isCreating: isCreatingOrder } = useCreateOrderFromAssigned({
     assignedLessons,
     instructorId: instructorId ?? null,
     resortId: effectiveResortId ?? null,
@@ -388,7 +392,9 @@ export function InstructorSchedule({
     const idToSend = instructorId != null && instructorId > 0 ? instructorId : undefined;
     const orderId = await createOrder(idToSend);
     if (orderId != null && idToSend != null) {
-      router.push(`/admin/extensiveSearchResult/schedule/order/${orderId}?instructorId=${idToSend}`);
+      router.push(
+        `/admin/extensiveSearchResult/schedule/order/${orderId}?instructorId=${idToSend}`,
+      );
     } else if (orderId != null) {
       router.push(`/instructor/schedule/order/${orderId}`);
     }
@@ -524,7 +530,7 @@ export function InstructorSchedule({
       </div>
 
       <div className="pl-2.5 flex-1 min-h-0">
-          {hasInstructorId && scheduleLoading ? (
+        {hasInstructorId && scheduleLoading ? (
           <div className="flex items-center justify-center h-full text-secondary-foreground">
             <SpinnerLogo className="size-9" />
           </div>

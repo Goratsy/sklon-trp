@@ -10,7 +10,7 @@ import type { Age } from '@/shared/api';
 import { ScheduleGrid, ScheduleLegend } from '@/entities/common/schedule';
 import { api } from '@/shared/api';
 import { useAuth } from '@/shared/auth';
-import { instructorApi } from '@/shared/network/instructor';
+import { type InstructorAllInfoResponse, instructorApi } from '@/shared/network/instructor';
 import { useAppStorage } from '@/shared/store/app';
 import { Button, ErrorMessage, ScheduleInstructionModal, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
@@ -64,19 +64,23 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   const { state: appStorage } = useAppStorage();
   const { firstResortId: resortIdFromHook } = useResorts();
   const firstResortId = appStorage.resorts?.[0]?.id ?? resortIdFromHook;
-  const [instructorProfile, setInstructorProfile] = React.useState<{ sports?: string[] } | null>(() => {
-    if (globalThis.window === undefined || !user?.id) return null;
-    try {
-      const raw = globalThis.window.sessionStorage.getItem(getInstructorProfileCacheKey(user.id));
-      if (raw) {
-        const parsed = JSON.parse(raw) as { sports?: string[] };
-        return parsed && typeof parsed === 'object' ? { sports: Array.isArray(parsed.sports) ? parsed.sports : [] } : null;
+  const [instructorProfile, setInstructorProfile] = React.useState<{ sports?: string[] } | null>(
+    () => {
+      if (globalThis.window === undefined || !user?.id) return null;
+      try {
+        const raw = globalThis.window.sessionStorage.getItem(getInstructorProfileCacheKey(user.id));
+        if (raw) {
+          const parsed = JSON.parse(raw) as { sports?: string[] };
+          return parsed && typeof parsed === 'object'
+            ? { sports: Array.isArray(parsed.sports) ? parsed.sports : [] }
+            : null;
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
-    return null;
-  });
+      return null;
+    },
+  );
   const [isAccredited, setIsAccredited] = React.useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = React.useState(false);
   const [orderError, setOrderError] = React.useState<string | null>(null);
@@ -90,13 +94,16 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     const fetchInstructorData = async () => {
       try {
         const result = await instructorApi.getById({ path: { id: user.id } });
-        if ('data' in result && result.data) {
-          const data = result.data;
+        const data = result.data as InstructorAllInfoResponse | undefined;
+        if (data) {
           const profile = { isAccredited: data.isAccredited ?? false, sports: data.sports ?? [] };
           setInstructorProfile({ sports: profile.sports });
           setIsAccredited(profile.isAccredited);
           try {
-            globalThis.window.sessionStorage.setItem(cacheKey, JSON.stringify({ isAccredited: profile.isAccredited, sports: profile.sports }));
+            globalThis.window.sessionStorage.setItem(
+              cacheKey,
+              JSON.stringify({ isAccredited: profile.isAccredited, sports: profile.sports }),
+            );
           } catch {
             // ignore
           }
@@ -135,10 +142,10 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
 
   // Загружаем расписание с бэкенда
   const { days: backendDays, error, isLoading, refetch: refetchSchedule } = useInstructorSchedule();
-  
+
   // Локальное состояние для редактирования (инициализируется данными с бэка)
   const [days, setDays] = React.useState<ScheduleDay[]>([]);
-  
+
   // Синхронизируем с данными бэкенда
   React.useEffect(() => {
     if (backendDays.length > 0) {
@@ -559,7 +566,14 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       setEditAssignedLessonIndex(null);
       setIsAssignStudentModalOpen(false);
     },
-    [assignedLessons, editAssignedLessonIndex, days, findSlotIndex, durationToSlots, formatDateForSubLabel],
+    [
+      assignedLessons,
+      editAssignedLessonIndex,
+      days,
+      findSlotIndex,
+      durationToSlots,
+      formatDateForSubLabel,
+    ],
   );
 
   const handleClearAssignedSlots = React.useCallback(() => {
@@ -755,10 +769,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
             type="button"
           >
             <SquarePen className="size-5" />
-            <span
-              aria-hidden
-              className="absolute left-0 top-0 size-2 rounded-full bg-[#ff3636]"
-            />
+            <span aria-hidden className="absolute left-0 top-0 size-2 rounded-full bg-[#ff3636]" />
           </button>
         )}
 
