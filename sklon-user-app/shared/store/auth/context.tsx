@@ -51,6 +51,12 @@ interface AuthContextValue extends AuthState {
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
   hasRole: (role: Role | Role[]) => boolean;
+  setUser: (user: User | null) => void;
+  updateUser: (userData: Partial<User>) => void;
+  setLoading: (loading: boolean) => void;
+  setTokens: (tokens: AuthTokens | null) => void;
+  setAuthenticated: (authenticated: boolean) => void;
+  resetAuth: () => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -1269,6 +1275,50 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [state.user],
   );
 
+  const setLoading = useCallback((loading: boolean) => {
+    setState((prev) => ({ ...prev, isLoading: loading }));
+  }, []);
+
+  const setUser = useCallback((user: User | null) => {
+    setState((prev) => ({ ...prev, user }));
+    if (user) authStorage.setUser(user);
+  }, []);
+
+  const setTokens = useCallback((tokens: AuthTokens | null) => {
+    setState((prev) => ({ ...prev, tokens }));
+  }, []);
+
+  const setAuthenticated = useCallback((isAuthenticated: boolean) => {
+    setState((prev) => ({ ...prev, isAuthenticated }));
+  }, []);
+
+  const updateUser = useCallback((userData: Partial<User>) => {
+    setState((prev) => ({
+      ...prev,
+      user: prev.user
+        ? { ...prev.user, ...userData }
+        : {
+            email: userData.email ?? '',
+            firstName: userData.firstName ?? '',
+            id: userData.id ?? -1,
+            instructorType: userData.instructorType ?? undefined,
+            isAccredited: userData.isAccredited ?? undefined,
+            lastName: userData.lastName ?? '',
+            phoneNumber: userData.phoneNumber ?? '',
+            role: userData.role ?? undefined,
+          },
+    }));
+  }, []);
+
+  const resetAuth = useCallback(() => {
+    setState({
+      isAuthenticated: false,
+      isLoading: false,
+      tokens: null,
+      user: null,
+    });
+  }, []);
+
   const value: AuthContextValue = {
     ...state,
     hasRole,
@@ -1277,7 +1327,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     refreshSession,
     register,
     registerTemporary,
+    resetAuth,
     sendSmsCode,
+    setAuthenticated,
+    setLoading,
+    setTokens,
+    setUser,
+    updateUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,7 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ChangeEvent, ComponentProps, FC, FormEvent, useEffect, useState } from 'react';
+import {
+  ChangeEvent,
+  ComponentProps,
+  FC,
+  FormEvent,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useWatch } from 'react-hook-form';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
@@ -9,14 +19,12 @@ import { isResponseStatusSuccess } from '@/features/common/common.utils';
 import { OrderDraftFormValues } from '@/features/common/order';
 import { InstructorMainInfoResponse, OrderAddClientRequest } from '@/shared/api';
 import { useIsAuthenticated, useUser } from '@/shared/auth';
-import { useAppStorage } from '@/shared/store/app';
 import {
   Accordion,
   Button,
   Checkbox,
   Drawer,
   DrawerContent,
-  DrawerFooter,
   DrawerHeader,
   DrawerLayout,
   DrawerTitle,
@@ -36,6 +44,7 @@ import {
   usePreviewOrder,
   useVenueForm,
 } from './hooks';
+import { usePhoneAuth } from './hooks/useAuth';
 import { getFirstNameOfClientName, getLastNameOfClientName, handleAddClient } from './utils';
 
 type DrawerOrderProps = ComponentProps<typeof DrawerPrimitive.Root> & {
@@ -46,26 +55,50 @@ type DrawerOrderProps = ComponentProps<typeof DrawerPrimitive.Root> & {
   shouldOpenDrawerByDefault?: boolean;
 };
 
-export const DrawerOrder: FC<DrawerOrderProps> = ({
+const DrawerOrderComponent: FC<DrawerOrderProps> = ({
   disableContinueButton,
   handleClosePreviewErrorMessage,
   handleOpenPreviewErrorMessage,
   instructorData,
   shouldOpenDrawerByDefault = false,
 }) => {
+  const isAuthenticated = useIsAuthenticated();
+  const userData = useUser();
+
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
 
   const router = useRouter();
 
-  const { setOrderDraft } = useAppStorage();
+  // Данные для создания заказа
+  const lessons: OrderDraftFormValues['lessons'] = useWatch({ name: 'lessons' });
+  const instructorId: OrderDraftFormValues['instructorId'] = useWatch({ name: 'instructorId' });
+  const resortId: OrderDraftFormValues['resortId'] = useWatch({ name: 'resortId' });
+  const meetingPlaceId: OrderDraftFormValues['meetingPlaceId'] = useWatch({
+    name: 'meetingPlaceId',
+  });
+  const meetingPlaceNameWatch: OrderDraftFormValues['meetingPlaceName'] = useWatch({
+    name: 'meetingPlaceName',
+  });
 
-  const userData = useUser();
-  const isAuthenticated = useIsAuthenticated();
-  const isAdmin = userData?.role === 'Admin';
-  const isClient = userData?.role === 'Client';
+  const formData = {
+    instructorId: instructorId,
+    lessons,
+    meetingPlaceId,
+    meetingPlaceName: meetingPlaceNameWatch,
+    resortId,
+  } satisfies OrderDraftFormValues;
 
-  const formData = useWatch<OrderDraftFormValues>();
+  // Хук для авторизации по телефону
+  const {
+    errorText: errorTextPhoneAuth,
+    isLoading: isLoadingPhoneAuth,
+    startPhoneAuth,
+    status: statusPhoneAuth,
+    statusText: statusTextPhoneAuth,
+    verifyCode,
+  } = usePhoneAuth();
 
   // Создаем превью заказа
   const {
@@ -96,71 +129,104 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
   } = useOrderDetails({ responseData: responseOrderPreview });
   const totalPriceWithCurrency = getTotalPriceWithCurrency(totalPrice ?? 0);
 
-  // форма с ФИО и номером телефона и другими стейтами
-  const clientName = isAuthenticated ? `${userData?.firstName} ${userData?.lastName}` : null;
-  const phoneNumber = isAuthenticated ? `${userData?.phoneNumber}` : null;
+  const { defaultClientName, defaultPhoneNumber, isAdmin, isClient } = useMemo(() => {
+    const isAdmin = userData?.role === 'Admin';
+    const isClient = userData?.role === 'Client';
 
-  const defaultPhoneNumber = !isAdmin && phoneNumber ? phoneNumber : '';
-  const defaultClientName = !isAdmin && clientName ? clientName : '';
+    const clientName =
+      isAuthenticated && userData ? `${userData.firstName} ${userData.lastName}` : '';
+
+    const phoneNumber = isAuthenticated && userData ? `${userData.phoneNumber}` : '';
+
+    return {
+      defaultClientName: !isAdmin ? clientName : '',
+      defaultPhoneNumber: !isAdmin ? phoneNumber : '',
+      isAdmin,
+      isClient,
+    };
+  }, [userData, isAuthenticated]);
 
   const { formState, isFormValid, setClientName, setClientPhone, setPrivacyPolicy, setRulesCheck } =
-    useVenueForm(defaultPhoneNumber, defaultClientName, isAdmin);
+    useVenueForm(defaultPhoneNumber, defaultClientName, isAdmin, isAuthenticated);
+
+  const isProcessOfAuth =
+    statusPhoneAuth !== 'idle' && statusPhoneAuth !== 'error' && !isAuthenticated;
 
   // Добавить к заказу доп. информацию о пользователе
   const { addClient, isLoading: isAddingClient } = useAddClientToOrder();
 
+  // После успешной авторизации подставляем данные из профиля
+  useEffect(() => {
+    if (statusPhoneAuth !== 'success' || !userData) return;
+
+    const name = `${userData.firstName ?? ''} ${userData.lastName ?? ''}`.trim();
+    const phone = userData.phoneNumber ?? '';
+
+    if (formState.clientName !== name) {
+      setClientName(name);
+    }
+
+    if (formState.clientPhone !== phone) {
+      setClientPhone(phone);
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    statusPhoneAuth,
+    userData?.firstName,
+    userData?.lastName,
+    userData?.phoneNumber,
+    formState.clientName,
+    formState.clientPhone,
+  ]);
+
   // Ниже навешиваем на кнопки события
-  const handleAuthClick = () => {
-    if (isAuthenticated) return;
-    setOrderDraft({
-      form: formData as OrderDraftFormValues,
-      pendingRedirect: `/client/${formData.instructorId}/schedule`,
-      shouldShowPreview: false,
-    });
-
-    router.push('/login');
-  };
-
   const handleCancel = () => {
     if (isAddingClient || isCreatingOrder || isCreatingOrderPreview) return;
-
     setStatusOrderPreview(0);
     setIsDrawerOpen(false);
+    setVerificationCode('');
   };
 
-  const handlePreviewOrder = async (e: FormEvent) => {
-    e.preventDefault();
-
-    handleClosePreviewErrorMessage();
-    // todo types
-    await createOrderPreview(formData as OrderDraftFormValues);
-  };
+  const handlePreviewOrder = useCallback(
+    async (e: FormEvent) => {
+      e.preventDefault();
+      handleClosePreviewErrorMessage();
+      await createOrderPreview(formData);
+    },
+    [formData, createOrderPreview, handleClosePreviewErrorMessage],
+  );
 
   const handlePay = async () => {
-    // todo types
     await createOrder(formData as OrderDraftFormValues);
-
     // дальше — логика оплаты (позже)
   };
 
   const handleSendPaymentLink = async (e: FormEvent) => {
     e.preventDefault();
-
     await createOrder(formData as OrderDraftFormValues);
-
     // дальше — отправка ссылки
   };
 
   const handleCashPayment = async (e: FormEvent) => {
     e.preventDefault();
-
     await createOrder(formData as OrderDraftFormValues);
-
     // дальше — наличка / карта
   };
 
   const handleOnCloseErrorMessage = () => {
     setShowErrorMessage(false);
+  };
+
+  const handleStartAuth = () => {
+    setVerificationCode('');
+    startPhoneAuth(formState.clientPhone);
+  };
+
+  const handleVerifyCode = () => {
+    const firstName = getFirstNameOfClientName(formState.clientName);
+    const lastName = getLastNameOfClientName(formState.clientName);
+    verifyCode(verificationCode, firstName, lastName);
   };
 
   useEffect(() => {
@@ -174,7 +240,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
 
     mounting();
 
-    return () => { };
+    return () => {};
   }, [statusOrderPreview, handleOpenPreviewErrorMessage]);
 
   useEffect(() => {
@@ -191,7 +257,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
 
     load();
 
-    return () => { };
+    return () => {};
   }, [statusCreateOrder, router, isAuthenticated, isAdmin]);
 
   useEffect(() => {
@@ -217,7 +283,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
 
     load();
 
-    return () => { };
+    return () => {};
   }, [
     statusCreateOrder,
     orderId,
@@ -230,58 +296,41 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
   ]);
 
   useEffect(() => {
-    const load = async () => {
-      if (shouldOpenDrawerByDefault && isAuthenticated) {
-        handleClosePreviewErrorMessage();
-        // todo types
-        await createOrderPreview(formData as OrderDraftFormValues);
-      }
-    };
+    if (!shouldOpenDrawerByDefault || !isAuthenticated) return;
 
-    load();
-  }, [
-    shouldOpenDrawerByDefault,
-    createOrderPreview,
-    formData,
-    handleClosePreviewErrorMessage,
-    isAuthenticated,
-  ]);
+    handleClosePreviewErrorMessage();
+    createOrderPreview(formData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shouldOpenDrawerByDefault, isAuthenticated]);
 
-  const accordionItems =
-    responseOrderPreview?.instructions?.flatMap((instruction) => {
+  const accordionItems = useMemo(() => {
+    if (!responseOrderPreview?.instructions) return [];
+
+    return responseOrderPreview.instructions.flatMap((instruction) => {
       const instructionSportName = instruction.sport?.name || sportName;
 
       return (
         instruction.lessons?.map((lesson) => {
-          // Форматируем дату и время для каждого занятия
           const lessonDate = lesson?.startDate
             ? new Date(lesson.startDate).toLocaleDateString('ru-RU', {
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })
-            : orderDate;
-
-          const lessonDateShort = lesson?.startDate
-            ? new Date(lesson.startDate).toLocaleDateString('ru-RU', {
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-            })
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
             : orderDate;
 
           const lessonStartTime = lesson?.startDate
             ? new Date(lesson.startDate).toLocaleTimeString('ru-RU', {
-              hour: '2-digit',
-              minute: '2-digit',
-            })
+                hour: '2-digit',
+                minute: '2-digit',
+              })
             : orderStartDate;
 
           const lessonEndTime = lesson?.endDate
             ? new Date(lesson.endDate).toLocaleTimeString('ru-RU', {
-              hour: '2-digit',
-              minute: '2-digit',
-            })
+                hour: '2-digit',
+                minute: '2-digit',
+              })
             : orderEndDate;
 
           return {
@@ -313,43 +362,44 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
                 </div>
               </div>
             ),
-            title: `Занятие ${lessonDateShort} в ${lessonStartTime}`,
+            title: `Занятие ${lessonDate} ${lessonStartTime}`,
           };
         }) || []
       );
-    }) || [];
+    });
+  }, [responseOrderPreview, sportName, orderDate, orderStartDate, orderEndDate, meetingPlaceName]);
 
   // Если нет responseOrderPreview, используем formData.lessons
   if (accordionItems.length === 0 && formData.lessons?.length) {
     for (const [index, lesson] of formData.lessons.entries()) {
       const lessonDate = lesson?.startDate
         ? new Date(lesson.startDate).toLocaleDateString('ru-RU', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
         : orderDate;
 
       const lessonDateShort = lesson?.startDate
         ? new Date(lesson.startDate).toLocaleDateString('ru-RU', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-        })
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          })
         : orderDate;
 
       const lessonStartTime = lesson?.startDate
         ? new Date(lesson.startDate).toLocaleTimeString('ru-RU', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
+            hour: '2-digit',
+            minute: '2-digit',
+          })
         : orderStartDate;
 
       const lessonEndTime = lesson?.endDate
         ? new Date(lesson.endDate).toLocaleTimeString('ru-RU', {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
+            hour: '2-digit',
+            minute: '2-digit',
+          })
         : orderEndDate;
 
       accordionItems.push({
@@ -386,8 +436,80 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
     }
   }
 
+  // Блок авторизации для неавторизованных пользователей (не админов)
+  const authBlock = !isAuthenticated && !isAdmin && (
+    <div className="flex flex-col gap-2.5">
+      {statusPhoneAuth === 'idle' && (
+        <Button
+          disabled={!isFormValid || !formState.clientPhone || isLoadingPhoneAuth}
+          onClick={handleStartAuth}
+          variant="default"
+        >
+          Авторизоваться
+        </Button>
+      )}
+
+      {statusPhoneAuth === 'creatingApproval' && (
+        <Button disabled variant="default">
+          {statusTextPhoneAuth}
+        </Button>
+      )}
+
+      {statusPhoneAuth === 'awaitingCode' && (
+        <>
+          <Input
+            disabled={isLoadingPhoneAuth}
+            maxLength={6}
+            onChange={(e) => setVerificationCode(e.target.value.replaceAll(/\D/g, '').slice(0, 6))}
+            placeholder="Введите код из SMS"
+            value={verificationCode}
+          />
+          <Button
+            disabled={verificationCode.length !== 6 || isLoadingPhoneAuth}
+            onClick={handleVerifyCode}
+            variant="confirm"
+          >
+            Подтвердить код
+          </Button>
+          {errorTextPhoneAuth && (
+            <Typography color="destructive" variant="p" weight="light">
+              {errorTextPhoneAuth}
+            </Typography>
+          )}
+        </>
+      )}
+
+      {(statusPhoneAuth === 'verifyingCode' ||
+        statusPhoneAuth === 'checkingClient' ||
+        statusPhoneAuth === 'registering' ||
+        statusPhoneAuth === 'loggingIn') && (
+        <Button disabled variant="default">
+          {statusTextPhoneAuth}
+        </Button>
+      )}
+
+      {statusPhoneAuth === 'error' && (
+        <>
+          <Typography color="destructive" variant="p" weight="light">
+            {errorTextPhoneAuth || 'Ошибка авторизации'}
+          </Typography>
+          <Button onClick={handleStartAuth} variant="default">
+            Попробовать снова
+          </Button>
+        </>
+      )}
+    </div>
+  );
+
   return (
-    <Drawer direction="right" onOpenChange={handleCancel} open={isDrawerOpen}>
+    <Drawer
+      direction="right"
+      onOpenChange={(open) => {
+        if (!open) handleCancel();
+        else setIsDrawerOpen(true);
+      }}
+      open={isDrawerOpen}
+    >
       <DrawerTrigger asChild>
         <Button
           disabled={disableContinueButton || isCreatingOrderPreview}
@@ -402,15 +524,6 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
         <DrawerLayout
           className="max-h-screen"
           contentClassName="relative pt-0 w-full flex flex-col gap-2.5 pb-0"
-          footer={
-            <DrawerFooter>
-              {!isAuthenticated && !isAdmin && (
-                <Button onClick={handleAuthClick} variant="default">
-                  Авторизоваться
-                </Button>
-              )}
-            </DrawerFooter>
-          }
           header={
             <DrawerHeader className="pb-8 px-0 pt-0">
               <div className="relative mt-top">
@@ -424,17 +537,8 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
         >
           <div className="flex flex-col gap-2.5 mb-2.5">
             <Typography variant="p" weight="light">
-              Инструктор: {instructorData?.firstName} {instructorData?.firstName}
+              Инструктор: {instructorData?.firstName} {instructorData?.lastName}
             </Typography>
-            {/* <Typography variant="p" weight="light">
-              Количество учеников: {formData.lessons![0].clientsCount}
-            </Typography> */}
-            {/* <Typography variant="p" weight="light">
-              Тариф: {formData.lessons![0].age === 'GrownUp' ? 'Взрослый' : 'Детский'}
-            </Typography> */}
-            {/* <Typography variant="p" weight="light">
-              Вид спорта: {sportName}
-            </Typography> */}
             <Typography variant="p" weight="light">
               Курорт: {resortName}
             </Typography>
@@ -454,20 +558,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
           </div>
 
           <div className="mb-4">
-            {/* <Typography className="mb-0.5" color="destructive" variant="p" weight="light">
-              Скидка: -3000₽
-            </Typography>
-            <Typography
-              as="div"
-              className="leading-none mb-2"
-              color="destructive"
-              variant="span"
-              weight="light"
-            >
-              Скидка предоставляется в соответствии с тарифным планом
-            </Typography> */}
             <Typography color="black" variant="p" weight="light">
-              {/* todo */}
               Итого: {totalPriceWithCurrency}
             </Typography>
           </div>
@@ -478,7 +569,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
                 ФИО{isAdmin && ' гостя'}
               </Label>
               <Input
-                disabled={isClient}
+                disabled={isClient || isProcessOfAuth}
                 id="FnameLname"
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setClientName(e.target.value)}
                 placeholder={`Введите ФИО ${isAdmin ? 'клиента' : ''}`}
@@ -491,7 +582,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
                 Номер телефона{isAdmin && ' гостя'}
               </Label>
               <Input
-                disabled={isClient}
+                disabled={isClient || isProcessOfAuth}
                 id="phoneNumber"
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setClientPhone(e.target.value)}
                 placeholder={`Введите номер телефона ${isAdmin ? 'клиента' : ''}`}
@@ -504,6 +595,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
                 <div className="flex items-center gap-2.5 mb-[15px]">
                   <Checkbox
                     checked={formState.privacyPolicy}
+                    disabled={isAuthenticated || isProcessOfAuth}
                     id="termsPersonalData"
                     onClick={() => setPrivacyPolicy(!formState.privacyPolicy)}
                   />
@@ -520,6 +612,7 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
                 <div className="flex items-center gap-2.5">
                   <Checkbox
                     checked={formState.rulesCheck}
+                    disabled={isAuthenticated || isProcessOfAuth}
                     id="termService"
                     onClick={() => setRulesCheck(!formState.rulesCheck)}
                   />
@@ -562,7 +655,6 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
                   >
                     Отправить ссылку на оплату
                   </Button>
-
                   <Button
                     disabled={!isFormValid || isAddingClient}
                     onClick={handleCashPayment}
@@ -572,6 +664,8 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
                   </Button>
                 </>
               )}
+
+              {authBlock}
             </div>
           </form>
         </DrawerLayout>
@@ -579,3 +673,5 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({
     </Drawer>
   );
 };
+
+export const DrawerOrder = memo(DrawerOrderComponent);

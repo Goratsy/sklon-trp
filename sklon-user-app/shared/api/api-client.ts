@@ -1,3 +1,4 @@
+import { authStorage } from '../auth';
 import { type Client, createClient } from './client/index';
 import * as sdk from './sdk.gen';
 
@@ -46,10 +47,12 @@ export function initApiClient(options?: {
  * Получает дефолтный клиент API
  */
 export function getApiClient(): Client {
-  if (!defaultClient) {
-    defaultClient = createApiClient();
-  }
-  return defaultClient;
+  const token = authStorage.getAccessToken();
+  console.log(token);
+
+  return createApiClient({
+    accessToken: token ?? undefined,
+  });
 }
 
 /**
@@ -94,33 +97,35 @@ export function clearAccessToken() {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Typed helper для sdk-методов
- */
-
-type SdkMethod<TArgs extends object, TResult> = (args: TArgs & { client: Client }) => TResult;
-
-/**
  * Helper для sdk-методов с обязательными аргументами
  */
-export function withClient<TArgs extends object, TResult>(fn: SdkMethod<TArgs, TResult>) {
-  return (args: TArgs): TResult =>
-    fn({
+export function withClient<TArgs extends object, TResult>(
+  fn: (args: TArgs & { client: Client }) => TResult,
+) {
+  return (args: TArgs): TResult => {
+    return fn({
       ...args,
       client: getApiClient(),
     });
+  };
 }
 
 /**
  * Helper для sdk-методов с опциональными аргументами
  */
-export function withOptionalClient<TArgs extends { client: Client }, TResult>(
-  fn: (args?: TArgs) => TResult,
+export function withOptionalClient<TArgs extends object, TResult>(
+  fn: (args: (TArgs & { client: Client }) | undefined) => TResult,
 ) {
-  return (args?: Omit<TArgs, 'client'>): TResult =>
-    fn({
-      ...args,
-      client: getApiClient(),
-    } as TArgs);
+  return (args?: TArgs): TResult => {
+    return fn(
+      args
+        ? {
+            ...args,
+            client: getApiClient(),
+          }
+        : ({ client: getApiClient() } as TArgs & { client: Client }),
+    );
+  };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -129,6 +134,19 @@ export function withOptionalClient<TArgs extends { client: Client }, TResult>(
 
 export const api = {
   auth: {
+    approvals: {
+      phoneApprovals: {
+        approve: withClient(sdk.postApiAuthApprovalsPhoneApprovalsApprove),
+        create: withClient(sdk.postApiAuthApprovalsPhoneApprovalsCreate),
+      },
+    },
+    // Новые методы
+    clients: {
+      isExisting: withClient(sdk.postApiAuthClientsIsExisting),
+      login: withClient(sdk.postApiAuthClientsLogin),
+      register: withClient(sdk.postApiAuthClientsRegister),
+    },
+    // Существующие методы
     login: withClient(sdk.postApiAuthLogin),
     loginClient: withClient(sdk.postApiAuthLoginClient),
     logout: withOptionalClient(sdk.postApiAuthLogOut),
@@ -148,11 +166,14 @@ export const api = {
   instructors: {
     filter: withClient(sdk.postApiInstructorsFilter),
     filterCount: withClient(sdk.postApiInstructorsFilterCount),
+
     getById: withClient(sdk.getApiInstructorsById),
+    getProfileById: withClient(sdk.getApiInstructorsByIdProfile),
     getScheduleById: withClient(sdk.getApiInstructorsByIdSchedule),
     getTariffsById: withClient(sdk.getApiInstructorsByIdTariffs),
     getTop: withOptionalClient(sdk.getApiInstructorsTop),
     search: withClient(sdk.getApiInstructorsSearch),
+    updateProfile: withClient(sdk.postApiInstructorsProfile),
   },
 
   lessons: {

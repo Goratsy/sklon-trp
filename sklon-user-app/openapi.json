@@ -5,10 +5,187 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/auth/clients/isExisting": {
+      "post": {
+        "tags": ["AuthClients"],
+        "summary": "Проверить существует ли клиент",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/clients/register": {
+      "post": {
+        "tags": ["AuthClients"],
+        "summary": "Зарегистрироваться в системе как пользователь",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterClientRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/clients/login": {
+      "post": {
+        "tags": ["AuthClients"],
+        "summary": "Войти в систему как клиент",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/approvals/phoneApprovals/create": {
+      "post": {
+        "tags": ["AuthApprovals"],
+        "summary": "Создать подтверждение телефона",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneNumberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/approvals/phoneApprovals/approve": {
+      "post": {
+        "tags": ["AuthApprovals"],
+        "summary": "Подтвердить номер телефона",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/registerClient": {
       "post": {
         "tags": ["Auth"],
-        "summary": "Зарегистрироваться в системе как пользователь",
+        "summary": "Зарегистрироваться в системе как пользователь (лучше использовать группу AuthClients)",
         "requestBody": {
           "content": {
             "application/json": {
@@ -46,7 +223,7 @@
     "/api/auth/loginClient": {
       "post": {
         "tags": ["Auth"],
-        "summary": "Войти в систему как клиент",
+        "summary": "Войти в систему как клиент (лучше использовать группу AuthClients)",
         "requestBody": {
           "content": {
             "application/json": {
@@ -84,7 +261,7 @@
     "/api/auth/phoneApprovals/create": {
       "post": {
         "tags": ["Auth"],
-        "summary": "Создать подтверждение телефона",
+        "summary": "Создать подтверждение телефона (лучше использовать группу AuthApprovals)",
         "requestBody": {
           "content": {
             "application/json": {
@@ -113,7 +290,7 @@
     "/api/auth/phoneApprovals/approve": {
       "post": {
         "tags": ["Auth"],
-        "summary": "Подтвердить номер телефона",
+        "summary": "Подтвердить номер телефона (лучше использовать группу AuthApprovals)",
         "requestBody": {
           "content": {
             "application/json": {
@@ -654,6 +831,98 @@
             }
           }
         }
+      }
+    },
+    "/api/instructors/{id}/profile": {
+      "get": {
+        "tags": ["Instructors"],
+        "summary": "Получить профиль",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instructors/profile": {
+      "post": {
+        "tags": ["Instructors"],
+        "summary": "Редактировать профиль инструктора",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorProfileEditRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstructorProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": ["instructors-web"]
+          }
+        ]
       }
     },
     "/api/lessons/future": {
@@ -2105,11 +2374,11 @@
         "description": "Для какого возраста тариф"
       },
       "Age2": {
-        "enum": ["GrownUp", "Child"],
-        "description": "Возраст занятия"
+        "enum": ["GrownUp", "Child"]
       },
       "Age3": {
-        "enum": ["GrownUp", "Child"]
+        "enum": ["GrownUp", "Child"],
+        "description": "Возраст занятия"
       },
       "AverageRatingApiModel": {
         "type": "object",
@@ -2270,18 +2539,56 @@
           }
         }
       },
-      "ExcludedTariffInstructorEditRequest": {
+      "ExcludedTariffApiModel": {
         "type": "object",
         "properties": {
-          "instructorId": {
-            "type": "integer",
-            "description": "Id инструктора",
-            "format": "int32"
-          },
           "ages": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Age3"
+              "$ref": "#/components/schemas/Age2"
+            },
+            "description": "Исключенные возраста",
+            "nullable": true
+          },
+          "isGroupAllowed": {
+            "type": "boolean",
+            "description": "Разрешены ли групповые занятия"
+          },
+          "clientsCount": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Исключенные количества клиентов"
+          },
+          "instructionsDurationsInMinutes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Исключенные длительности занятий"
+          },
+          "subscriptionsDurationsInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Исключенные длительности абонементов"
+          }
+        },
+        "description": "Исключенные тарифы",
+        "nullable": true
+      },
+      "ExcludedTariffEditApiModel": {
+        "type": "object",
+        "properties": {
+          "ages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Age2"
             },
             "description": "Исключенные возраста",
             "nullable": true
@@ -2300,7 +2607,59 @@
             "description": "Исключенные количества клиентов",
             "nullable": true
           },
-          "instructionsDurationsInDays": {
+          "instructionsDurationsInMinutes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Исключенные длительности занятий",
+            "nullable": true
+          },
+          "subscriptionsDurationsInDays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Исключенные длительности абонементов",
+            "nullable": true
+          }
+        },
+        "description": "Исключенные тарифы",
+        "nullable": true
+      },
+      "ExcludedTariffInstructorEditRequest": {
+        "type": "object",
+        "properties": {
+          "instructorId": {
+            "type": "integer",
+            "description": "Id инструктора",
+            "format": "int32"
+          },
+          "ages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Age2"
+            },
+            "description": "Исключенные возраста",
+            "nullable": true
+          },
+          "isGroupAllowed": {
+            "type": "boolean",
+            "description": "Разрешены ли групповые занятия",
+            "nullable": true
+          },
+          "clientsCount": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Исключенные количества клиентов",
+            "nullable": true
+          },
+          "instructionsDurationsInMinutes": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -2331,7 +2690,7 @@
           "ages": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/Age3"
+              "$ref": "#/components/schemas/Age2"
             },
             "description": "Исключенные возраста",
             "nullable": true
@@ -2350,7 +2709,7 @@
             "description": "Исключенные количества клиентов",
             "nullable": true
           },
-          "instructionsDurationsInDays": {
+          "instructionsDurationsInMinutes": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -2717,6 +3076,92 @@
           }
         },
         "nullable": true
+      },
+      "InstructorProfileEditRequest": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Описание",
+            "nullable": true
+          },
+          "excludedTariff": {
+            "$ref": "#/components/schemas/ExcludedTariffEditApiModel"
+          },
+          "isGapActive": {
+            "type": "boolean",
+            "description": "Включены ли перерывы между занятиями",
+            "nullable": true
+          },
+          "lessonsGapInMinutes": {
+            "type": "integer",
+            "description": "Перерывы между занятиями в минутах",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "InstructorProfileResponse": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Описание",
+            "nullable": true
+          },
+          "excludedTariff": {
+            "$ref": "#/components/schemas/ExcludedTariffApiModel"
+          },
+          "isGapActive": {
+            "type": "boolean",
+            "description": "Включены ли перерывы между занятиями"
+          },
+          "lessonsGapInMinutes": {
+            "type": "integer",
+            "description": "Перерывы между занятиями в минутах",
+            "format": "int32"
+          },
+          "isAccredited": {
+            "type": "boolean",
+            "description": "Аккредитованный ли инструктор"
+          },
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Номер телефона"
+          },
+          "email": {
+            "type": "string",
+            "description": "Почта",
+            "nullable": true
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия",
+            "nullable": true
+          },
+          "age": {
+            "type": "integer",
+            "description": "Возраст",
+            "format": "int32",
+            "nullable": true
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          }
+        }
       },
       "InstructorScheduleResponse": {
         "type": "object",
@@ -3784,7 +4229,7 @@
             "$ref": "#/components/schemas/Clients"
           },
           "age": {
-            "$ref": "#/components/schemas/Age2"
+            "$ref": "#/components/schemas/Age3"
           }
         },
         "description": "Тариф"
@@ -3801,7 +4246,7 @@
             "$ref": "#/components/schemas/Clients"
           },
           "age": {
-            "$ref": "#/components/schemas/Age2"
+            "$ref": "#/components/schemas/Age3"
           }
         }
       },
@@ -4156,6 +4601,12 @@
     }
   },
   "tags": [
+    {
+      "name": "AuthClients"
+    },
+    {
+      "name": "AuthApprovals"
+    },
     {
       "name": "Auth"
     },

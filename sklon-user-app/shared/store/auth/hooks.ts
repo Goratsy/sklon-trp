@@ -103,3 +103,57 @@ export function useIsClosedInstructor(): boolean {
   const { user } = useAuth();
   return isClosedInstructor(user);
 }
+
+/**
+ * Хук для обновления данных пользователя
+ * @returns Функция для обновления пользователя
+ */
+export function useSetUser() {
+  const { setUser } = useAuth();
+  return setUser;
+}
+
+/**
+ * Хук для частичного обновления данных пользователя
+ * @returns Функция для частичного обновления пользователя
+ */
+export function useUpdateUser() {
+  const { updateUser } = useAuth();
+  return updateUser;
+}
+
+/**
+ * Хук для установки состояния загрузки
+ * @returns Функция для установки состояния загрузки
+ */
+export function useSetLoading() {
+  const { setLoading } = useAuth();
+  return setLoading;
+}
+
+/**
+ * Хук для установки статуса авторизации
+ * @returns Функция для установки статуса авторизации
+ */
+export function useSetAuthenticated() {
+  const { setAuthenticated } = useAuth();
+  return setAuthenticated;
+}
+
+/**
+ * Хук для установки токенов
+ * @returns Функция для установки токенов
+ */
+export function useSetTokens() {
+  const { setTokens } = useAuth();
+  return setTokens;
+}
+
+/**
+ * Хук для сброса состояния авторизации
+ * @returns Функция для сброса состояния
+ */
+export function useResetAuth() {
+  const { resetAuth } = useAuth();
+  return resetAuth;
+}

@@ -48,11 +48,11 @@ export type AdminCreateRequest = {
  */
 export type Age = 'GrownUp' | 'Child';
 
+export type Age2 = 'GrownUp' | 'Child';
+
 /**
  * Возраст занятия
  */
-export type Age2 = 'GrownUp' | 'Child';
-
 export type Age3 = 'GrownUp' | 'Child';
 
 /**
@@ -174,15 +174,40 @@ export type DayTemplateApplyResultApiModel = {
     errorMessage?: string | null;
 };
 
-export type ExcludedTariffInstructorEditRequest = {
-    /**
-     * Id инструктора
-     */
-    instructorId?: number;
+/**
+ * Исключенные тарифы
+ */
+export type ExcludedTariffApiModel = {
     /**
      * Исключенные возраста
      */
-    ages?: Array<Age3> | null;
+    ages?: Array<Age2> | null;
+    /**
+     * Разрешены ли групповые занятия
+     */
+    isGroupAllowed?: boolean;
+    /**
+     * Исключенные количества клиентов
+     */
+    clientsCount?: Array<number>;
+    /**
+     * Исключенные длительности занятий
+     */
+    instructionsDurationsInMinutes?: Array<number>;
+    /**
+     * Исключенные длительности абонементов
+     */
+    subscriptionsDurationsInDays?: Array<number>;
+} | null;
+
+/**
+ * Исключенные тарифы
+ */
+export type ExcludedTariffEditApiModel = {
+    /**
+     * Исключенные возраста
+     */
+    ages?: Array<Age2> | null;
     /**
      * Разрешены ли групповые занятия
      */
@@ -194,7 +219,34 @@ export type ExcludedTariffInstructorEditRequest = {
     /**
      * Исключенные длительности занятий
      */
-    instructionsDurationsInDays?: Array<number> | null;
+    instructionsDurationsInMinutes?: Array<number> | null;
+    /**
+     * Исключенные длительности абонементов
+     */
+    subscriptionsDurationsInDays?: Array<number> | null;
+} | null;
+
+export type ExcludedTariffInstructorEditRequest = {
+    /**
+     * Id инструктора
+     */
+    instructorId?: number;
+    /**
+     * Исключенные возраста
+     */
+    ages?: Array<Age2> | null;
+    /**
+     * Разрешены ли групповые занятия
+     */
+    isGroupAllowed?: boolean | null;
+    /**
+     * Исключенные количества клиентов
+     */
+    clientsCount?: Array<number> | null;
+    /**
+     * Исключенные длительности занятий
+     */
+    instructionsDurationsInMinutes?: Array<number> | null;
     /**
      * Исключенные длительности абонементов
      */
@@ -209,7 +261,7 @@ export type ExcludedTariffSchoolEditRequest = {
     /**
      * Исключенные возраста
      */
-    ages?: Array<Age3> | null;
+    ages?: Array<Age2> | null;
     /**
      * Разрешены ли групповые занятия
      */
@@ -221,7 +273,7 @@ export type ExcludedTariffSchoolEditRequest = {
     /**
      * Исключенные длительности занятий
      */
-    instructionsDurationsInDays?: Array<number> | null;
+    instructionsDurationsInMinutes?: Array<number> | null;
     /**
      * Исключенные длительности абонементов
      */
@@ -456,6 +508,68 @@ export type InstructorMainInfoResponse2 = {
      */
     lessonsGapInMinutes?: number;
 } | null;
+
+export type InstructorProfileEditRequest = {
+    /**
+     * Описание
+     */
+    description?: string | null;
+    excludedTariff?: ExcludedTariffEditApiModel;
+    /**
+     * Включены ли перерывы между занятиями
+     */
+    isGapActive?: boolean | null;
+    /**
+     * Перерывы между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number | null;
+};
+
+export type InstructorProfileResponse = {
+    /**
+     * Описание
+     */
+    description?: string | null;
+    excludedTariff?: ExcludedTariffApiModel;
+    /**
+     * Включены ли перерывы между занятиями
+     */
+    isGapActive?: boolean;
+    /**
+     * Перерывы между занятиями в минутах
+     */
+    lessonsGapInMinutes?: number;
+    /**
+     * Аккредитованный ли инструктор
+     */
+    isAccredited?: boolean;
+    /**
+     * Id
+     */
+    id?: number;
+    /**
+     * Номер телефона
+     */
+    phoneNumber?: string;
+    /**
+     * Почта
+     */
+    email?: string | null;
+    role?: Role;
+    /**
+     * Имя
+     */
+    firstName?: string | null;
+    /**
+     * Фамилия
+     */
+    lastName?: string | null;
+    /**
+     * Возраст
+     */
+    age?: number | null;
+    gender?: Gender;
+};
 
 export type InstructorScheduleResponse = {
     /**
@@ -1133,7 +1247,7 @@ export type TariffSmallApiModel = {
      */
     id?: string;
     clients?: Clients;
-    age?: Age2;
+    age?: Age3;
 };
 
 export type TariffSmallApiModel2 = {
@@ -1142,7 +1256,7 @@ export type TariffSmallApiModel2 = {
      */
     id?: string;
     clients?: Clients;
-    age?: Age2;
+    age?: Age3;
 };
 
 export type TemplateApplyRequest = {
@@ -1399,6 +1513,124 @@ export type UserSmallWithRatingApiModel = {
      */
     lastName?: string;
     rating?: AverageRatingApiModel;
+};
+
+export type PostApiAuthClientsIsExistingData = {
+    body: ClientLoginRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/clients/isExisting';
+};
+
+export type PostApiAuthClientsIsExistingErrors = {
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PostApiAuthClientsIsExistingError = PostApiAuthClientsIsExistingErrors[keyof PostApiAuthClientsIsExistingErrors];
+
+export type PostApiAuthClientsIsExistingResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiAuthClientsIsExistingResponse = PostApiAuthClientsIsExistingResponses[keyof PostApiAuthClientsIsExistingResponses];
+
+export type PostApiAuthClientsRegisterData = {
+    body: RegisterClientRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/clients/register';
+};
+
+export type PostApiAuthClientsRegisterErrors = {
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PostApiAuthClientsRegisterError = PostApiAuthClientsRegisterErrors[keyof PostApiAuthClientsRegisterErrors];
+
+export type PostApiAuthClientsRegisterResponses = {
+    /**
+     * OK
+     */
+    200: AccessTokenResponse;
+};
+
+export type PostApiAuthClientsRegisterResponse = PostApiAuthClientsRegisterResponses[keyof PostApiAuthClientsRegisterResponses];
+
+export type PostApiAuthClientsLoginData = {
+    body: ClientLoginRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/clients/login';
+};
+
+export type PostApiAuthClientsLoginErrors = {
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PostApiAuthClientsLoginError = PostApiAuthClientsLoginErrors[keyof PostApiAuthClientsLoginErrors];
+
+export type PostApiAuthClientsLoginResponses = {
+    /**
+     * OK
+     */
+    200: AccessTokenResponse;
+};
+
+export type PostApiAuthClientsLoginResponse = PostApiAuthClientsLoginResponses[keyof PostApiAuthClientsLoginResponses];
+
+export type PostApiAuthApprovalsPhoneApprovalsCreateData = {
+    body: PhoneNumberRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/approvals/phoneApprovals/create';
+};
+
+export type PostApiAuthApprovalsPhoneApprovalsCreateResponses = {
+    /**
+     * OK
+     */
+    200: string;
+};
+
+export type PostApiAuthApprovalsPhoneApprovalsCreateResponse = PostApiAuthApprovalsPhoneApprovalsCreateResponses[keyof PostApiAuthApprovalsPhoneApprovalsCreateResponses];
+
+export type PostApiAuthApprovalsPhoneApprovalsApproveData = {
+    body: PhoneApprovalRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/approvals/phoneApprovals/approve';
+};
+
+export type PostApiAuthApprovalsPhoneApprovalsApproveErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PostApiAuthApprovalsPhoneApprovalsApproveError = PostApiAuthApprovalsPhoneApprovalsApproveErrors[keyof PostApiAuthApprovalsPhoneApprovalsApproveErrors];
+
+export type PostApiAuthApprovalsPhoneApprovalsApproveResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
 };
 
 export type PostApiAuthRegisterClientData = {
@@ -1823,6 +2055,62 @@ export type GetApiInstructorsByIdTariffsResponses = {
 };
 
 export type GetApiInstructorsByIdTariffsResponse = GetApiInstructorsByIdTariffsResponses[keyof GetApiInstructorsByIdTariffsResponses];
+
+export type GetApiInstructorsByIdProfileData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/instructors/{id}/profile';
+};
+
+export type GetApiInstructorsByIdProfileErrors = {
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type GetApiInstructorsByIdProfileError = GetApiInstructorsByIdProfileErrors[keyof GetApiInstructorsByIdProfileErrors];
+
+export type GetApiInstructorsByIdProfileResponses = {
+    /**
+     * OK
+     */
+    200: InstructorProfileResponse;
+};
+
+export type GetApiInstructorsByIdProfileResponse = GetApiInstructorsByIdProfileResponses[keyof GetApiInstructorsByIdProfileResponses];
+
+export type PostApiInstructorsProfileData = {
+    body: InstructorProfileEditRequest;
+    path?: never;
+    query?: never;
+    url: '/api/instructors/profile';
+};
+
+export type PostApiInstructorsProfileErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: string;
+};
+
+export type PostApiInstructorsProfileError = PostApiInstructorsProfileErrors[keyof PostApiInstructorsProfileErrors];
+
+export type PostApiInstructorsProfileResponses = {
+    /**
+     * OK
+     */
+    200: InstructorProfileResponse;
+};
+
+export type PostApiInstructorsProfileResponse = PostApiInstructorsProfileResponses[keyof PostApiInstructorsProfileResponses];
 
 export type GetApiLessonsFutureData = {
     body?: never;

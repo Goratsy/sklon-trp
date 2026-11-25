@@ -12,6 +12,12 @@ export {
   usePermission,
   useRole,
   useUser,
+  useSetUser,
+  useUpdateUser,
+  useSetLoading,
+  useSetAuthenticated,
+  useSetTokens,
+  useResetAuth,
 } from './hooks';
 export { hasPermission, PERMISSIONS, getUserPermissions } from './permissions';
 export type { Permission } from './permissions';

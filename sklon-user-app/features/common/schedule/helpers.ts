@@ -22,6 +22,13 @@ export const mapDayScheduleToGridDay = (
   const today = currentDate || new Date();
   const currentTime = today.getTime();
 
+  // если день полностью в прошлом — не показываем столбец
+  const endOfDay = new Date(date);
+  endOfDay.setHours(23, 59, 59, 999);
+
+  if (endOfDay.getTime() < currentTime) {
+    return null;
+  }
   // Проверяем, является ли день сегодняшним
   const isToday = new Date(date).toDateString() === today.toDateString();
 
@@ -119,12 +126,7 @@ export function addPausesAroundBookings(
 
   for (const [i, slot] of result.entries()) {
     // Считаем забронированными слоты со статусом 'booked' или те, у которых originalStatus был 'reserved'/'unavailable'
-    if (
-      slot &&
-      (slot.status === 'booked' ||
-        slot.originalStatus === 'reserved' ||
-        slot.originalStatus === 'unavailable')
-    ) {
+    if (slot && (slot.status === 'booked' || slot.originalStatus === 'reserved')) {
       bookedIndices.push(i);
     }
   }
@@ -181,35 +183,12 @@ function removeShortAvailableGroups(
     } else {
       // Конец группы
       if (groupLength > 0 && groupLength < 4) {
-        // Проверяем окружение группы
-        const leftBoundary = startGroup === 0;
-        const rightBoundary = startGroup + groupLength === result.length;
-
-        const leftNeighborStatus = leftBoundary ? null : result[startGroup - 1]?.status;
-        const rightNeighborStatus = rightBoundary ? null : result[startGroup + groupLength]?.status;
-
-        // Слоты по краям должны быть 'booked', 'reserved', 'unavailable' или границей массива
-        const leftCondition =
-          leftBoundary ||
-          leftNeighborStatus === 'booked' ||
-          leftNeighborStatus === 'reserved' ||
-          leftNeighborStatus === 'unavailable';
-
-        const rightCondition =
-          rightBoundary ||
-          rightNeighborStatus === 'booked' ||
-          rightNeighborStatus === 'reserved' ||
-          rightNeighborStatus === 'unavailable';
-
-        // Если группа окружена с обеих сторон, делаем все слоты unavailable
-        if (leftCondition && rightCondition) {
-          for (let j = startGroup; j < startGroup + groupLength; j++) {
-            if (result[j]) {
-              result[j] = {
-                ...result[j]!,
-                status: 'unavailable',
-              };
-            }
+        for (let j = startGroup; j < startGroup + groupLength; j++) {
+          if (result[j]) {
+            result[j] = {
+              ...result[j]!,
+              status: 'unavailable',
+            };
           }
         }
       }
