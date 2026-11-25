@@ -48,7 +48,6 @@ export function initApiClient(options?: {
  */
 export function getApiClient(): Client {
   const token = authStorage.getAccessToken();
-  console.log(token);
 
   return createApiClient({
     accessToken: token ?? undefined,

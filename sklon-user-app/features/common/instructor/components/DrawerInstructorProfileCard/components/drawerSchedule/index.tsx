@@ -4,7 +4,7 @@ import { FC, useMemo, useState } from 'react';
 
 import { ScheduleGrid } from '@/entities/common/schedule';
 import { SCHEDULE_END_DATE, SCHEDULE_START_DATE } from '@/features/common/schedule/constants';
-import { timeLabels15min } from '@/features/common/schedule/helpers';
+import { createFullSchedule, timeLabels15min } from '@/features/common/schedule/helpers';
 import { useInstructorSchedule } from '@/features/common/schedule/hooks';
 import { cn } from '@/shared/lib/utils';
 import { useInstructorSearchStorage } from '@/shared/store/session';
@@ -43,10 +43,11 @@ export const DrawerSchedule: FC<DrawerScheduleProps> = ({
   const searchData = getInstructorSearch();
 
   const highlightedDays = useMemo(() => {
-    return highlightSelectedSlot(days, searchData);
+    const fullSchedule = createFullSchedule(days, { daysCount: 14 });
+    return highlightSelectedSlot(fullSchedule, searchData);
   }, [days, searchData]);
 
-  const columnCount = days.length;
+  const columnCount = highlightedDays.length;
 
   return (
     <div className={cn('', className)}>
