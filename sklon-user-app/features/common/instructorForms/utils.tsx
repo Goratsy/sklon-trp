@@ -1,7 +1,9 @@
+import { Spinner } from '@/shared/ui/spinner';
+
 import { TIME } from './constants';
 import { SearchFormData, TimeValue } from './types';
 
-export const parseDateFromISO = (v: string | null): Date | null => {
+export const parseDateFromLocalISO = (v: string | null): Date | null => {
   if (!v) return null;
   const d = new Date(v);
   return Number.isFinite(d.getTime()) ? d : null;
@@ -81,4 +83,52 @@ export const formatTimeRangeFromISO = (startDateISO: string, endDateISO: string)
   };
 
   return `${format(start)} – ${format(end)}`;
+};
+
+// Для кнопок поиска (показа количества инструкторов)
+/**
+ * Склонение слова "инструктор" в зависимости от числа
+ * @param count - количество инструкторов
+ * @returns строка с правильным склонением
+ */
+export const getInstructorWord = (count: number): string => {
+  if (count === 0) return 'инструктора';
+
+  const lastDigit = count % 10;
+  const lastTwoDigits = count % 100;
+
+  // Для чисел 11-14 используется "инструкторов"
+  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+    return 'инструкторов';
+  }
+
+  // Для остальных чисел смотрим на последнюю цифру
+  switch (lastDigit) {
+    case 1: {
+      return 'инструктор';
+    }
+    case 2:
+    case 3:
+    case 4: {
+      return 'инструктора';
+    }
+    default: {
+      return 'инструкторов';
+    }
+  }
+};
+
+/**
+ * Возвращает текст для кнопки с учетом количества инструкторов
+ */
+export const getButtonLabel = (count: number | null, isLoading: boolean) => {
+  if (isLoading) {
+    return <Spinner className="size-6" />;
+  }
+
+  if (count === null || count === 0) {
+    return 'Инструкторы не найдены';
+  }
+
+  return `Показать ${count} ${getInstructorWord(count)}`;
 };

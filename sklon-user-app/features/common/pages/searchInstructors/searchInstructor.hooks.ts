@@ -91,7 +91,13 @@ export function useInstructorsByFilter<TCard>({
         const sportId = findIdByName(sports, filter.sport);
         const body = buildInstructorFilterBody(filter, resortId, sportId);
 
-        const res = await api.instructors.filter({ body });
+        const res = await api.instructors.filter({
+          body,
+          query: {
+            PageNumber: 1,
+            PageSize: 50,
+          },
+        });
 
         const mapped =
           (res.data?.items

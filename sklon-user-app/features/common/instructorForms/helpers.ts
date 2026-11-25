@@ -1,8 +1,12 @@
 import type { InstructorFilterRequest, SportResponse } from '@/shared/api';
 
-import { DEFAULT_EXTENSIVE_SEARCH_FORM_DATA } from '@/features/common/instructorForms/constants';
+import {
+  DEFAULT_EXTENSIVE_SEARCH_FORM_DATA,
+  TIME,
+} from '@/features/common/instructorForms/constants';
 import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
 
+import { formatLocalIso } from '../common.time';
 import { DEFAULT_SEARCH_FORM_DATA } from './constants';
 import { SearchFormData } from './types';
 
@@ -81,6 +85,14 @@ export const buildInstructorFilterBody = (
 ): InstructorFilterRequest => {
   const { dateData, students } = data;
 
+  // Дефолтные значения для dateData
+  const effectiveDateData = {
+    date: dateData?.date ?? DEFAULT_SEARCH_FORM_DATA.dateData.date,
+    duration: dateData?.duration ?? undefined,
+    endTime: dateData?.endTime ?? TIME.at(-1)!,
+    startTime: dateData?.startTime ?? TIME[0],
+  };
+
   const age =
     students.type === 'adults' ? 'GrownUp' : students.type === 'children' ? 'Child' : null;
 
@@ -92,12 +104,13 @@ export const buildInstructorFilterBody = (
         : students.adults + students.children || undefined;
 
   let startWindows: InstructorFilterRequest['startWindows'] = [];
+  let instructionDurationInMinutes: InstructorFilterRequest['instructionDurationInMinutes'];
 
-  if (dateData.date && dateData.startTime && dateData.endTime) {
-    const base = dateData.date;
+  if (effectiveDateData.date) {
+    const base = effectiveDateData.date;
 
-    const [sh, sm] = dateData.startTime.split(':').map(Number);
-    const [eh, em] = dateData.endTime.split(':').map(Number);
+    const [sh, sm] = effectiveDateData.startTime.split(':').map(Number);
+    const [eh, em] = effectiveDateData.endTime.split(':').map(Number);
 
     const startDate = new Date(base);
     startDate.setHours(sh, sm, 0, 0);
@@ -107,18 +120,20 @@ export const buildInstructorFilterBody = (
 
     startWindows = [
       {
-        endDate: endDate.toISOString(),
-        startDate: startDate.toISOString(),
+        endDate: formatLocalIso(endDate, true),
+        startDate: formatLocalIso(startDate, true),
       },
     ];
+
+    instructionDurationInMinutes = effectiveDateData.duration
+      ? Number(effectiveDateData.duration) * 60
+      : undefined;
   }
 
   return {
     age,
     clientsAmount,
-    instructionDurationInMinutes: dateData.duration ?? undefined,
-    pageNumber: 1,
-    pageSize: 50,
+    instructionDurationInMinutes,
     resortId,
     sportId,
     startWindows,

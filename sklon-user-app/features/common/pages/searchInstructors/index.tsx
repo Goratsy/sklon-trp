@@ -55,7 +55,6 @@ export const SearchInstructors = () => {
   // Выбор даты из списка кнопок
   const selectedDate = useWatch({
     control: methods.control,
-    defaultValue: TWO_WEEK_DATES[0],
     name: 'dateData.date',
   });
 
@@ -69,7 +68,14 @@ export const SearchInstructors = () => {
   };
 
   // Функция применение фильтра
-  const applyFilter = () => {
+  const submitApplyFilter = () => {
+    handleSubmit((data) => {
+      setInstructorSearch(data);
+      setAppliedFilter({ ...data, instructor: '' });
+    })();
+  };
+
+  const submitNameFilter = () => {
     handleSubmit((data) => {
       setInstructorSearch(data);
       setAppliedFilter(data);
@@ -120,14 +126,13 @@ export const SearchInstructors = () => {
               <Button
                 className="flex-none w-[42px] h-[27px] rounded-[10px] p-0 rounded-l-none text-secondary bg-white border border-input border-l-0 shadow-none duration-200 ease-in-out focus:bg-primary hover:bg-primary hover:border-primary hover:text-white active:opacity-80"
                 disabled={isLoading}
-                onClick={() => void applyFilter()}
+                onClick={() => void submitNameFilter()}
                 variant="ghost"
               >
                 <Search className="size-4" />
               </Button>
             </div>
-
-            <DrawerFilter updateFilter={() => void applyFilter()} />
+            <DrawerFilter updateFilter={() => void submitApplyFilter()} />
           </div>
         </div>
 

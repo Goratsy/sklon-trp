@@ -4,8 +4,6 @@ import { Plus, SquarePen } from 'lucide-react';
 import { Dispatch, FC, SetStateAction, useEffect, useMemo, useState } from 'react';
 
 import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
-import { SearchFormData } from '@/features/common/instructorForms/types';
-import { OrderDraftFormValues } from '@/features/common/order';
 import { InstructorMainInfoResponse } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
 import { useAppStorage } from '@/shared/store/app';
@@ -25,11 +23,11 @@ import { LessonForm } from './components';
 import { useDrawerEditState } from './hooks';
 
 const MAX_AMOUNT_OF_LESSONS = 5;
+const AVARAGE_AMOUNT_OF_LESSONS = 3;
 
 type DrawerEditProps = {
   scheduleDays: ScheduleDay[];
   setScheduleDays: (days: ScheduleDay[]) => void;
-  searchFormData: Partial<SearchFormData>;
   page: string;
   resetBookedSlots: ({ shouldResetStates }: { shouldResetStates?: boolean }) => void;
   instructorData: InstructorMainInfoResponse | undefined;
@@ -37,11 +35,9 @@ type DrawerEditProps = {
   isDrawerEditOpen: boolean;
   setIsDrawerEditOpen: Dispatch<SetStateAction<boolean>>;
   onResetStatesReady: (resetFn: () => void) => void;
-  initialValues: OrderDraftFormValues;
 };
 
 export const DrawerEdit: FC<DrawerEditProps> = ({
-  initialValues,
   instructorData,
   isDrawerEditOpen,
   onResetStatesReady,
@@ -81,7 +77,7 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
     selectSlot,
     selectSport,
     setActiveLesson,
-  } = useDrawerEditState(scheduleDays, setScheduleDays, resetBookedSlots, initialValues);
+  } = useDrawerEditState(scheduleDays, setScheduleDays, resetBookedSlots);
 
   const handleOpenDrawer = (open: boolean) => {
     if (open) {
@@ -194,15 +190,20 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
                 ))}
 
               {lessons.length < MAX_AMOUNT_OF_LESSONS && (
-                <Button
-                  className="flex items-center gap-1.5"
-                  onClick={addLesson}
-                  size="md"
-                  variant="blue"
-                >
-                  {lessons.length < 3 && 'Добавить занятие'}
-                  <Plus className="size-6" />
-                </Button>
+                <div className="flex items-center justify-center w-full">
+                  <Button
+                    className={cn(
+                      'flex items-center justify-center gap-1.5 shrink-0',
+                      lessons.length < AVARAGE_AMOUNT_OF_LESSONS ? 'w-auto' : '',
+                    )}
+                    onClick={addLesson}
+                    size="md"
+                    variant="blue"
+                  >
+                    {lessons.length < AVARAGE_AMOUNT_OF_LESSONS && 'Добавить занятие'}
+                    <Plus className="size-6" />
+                  </Button>
+                </div>
               )}
             </div>
           </DrawerLayout>

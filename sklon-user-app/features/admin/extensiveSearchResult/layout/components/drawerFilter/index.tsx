@@ -96,8 +96,10 @@ export const DrawerFilter: FC = () => {
             </DrawerFooter>
           }
           header={
-            <DrawerHeader>
-              <DrawerTitle className="block font-nl text-[16px] pt-top">Фильтры</DrawerTitle>
+            <DrawerHeader className="relative pt-top px-0">
+              <DrawerTitle className="absolute left-1/2 -translate-x-1/2 text-center font-nl text-[16px]">
+                Фильтры
+              </DrawerTitle>
               <BackLink onClick={handleCancel} />
             </DrawerHeader>
           }

@@ -474,6 +474,26 @@
       "post": {
         "tags": ["Instructors"],
         "summary": "Применить фильтр по инструкторам",
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -491,6 +511,64 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ItemsResponseOfResponseWithMetaOfInstructorMainInfoResponseAndSlotApiModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instructors/filterCount": {
+      "post": {
+        "tags": ["Instructors"],
+        "summary": "Применить фильтр по инструкторам и получить количество отфильтрованных",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstructorFilterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsCountResponse"
                 }
               }
             }
@@ -1429,16 +1507,6 @@
                 }
               }
             }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -2002,7 +2070,7 @@
         }
       },
       "AdminCreateRequest": {
-        "required": ["password", "firstName", "lastName", "schoolId", "phoneNumber"],
+        "required": ["email", "password", "firstName", "lastName", "schoolId", "phoneNumber"],
         "type": "object",
         "properties": {
           "email": {
@@ -2309,7 +2377,7 @@
       "HeatMapResponse": {
         "type": "object",
         "properties": {
-          "resortId": {
+          "schoolId": {
             "type": "integer",
             "description": "Id курорта",
             "format": "int32"
@@ -2367,7 +2435,7 @@
             "format": "uuid"
           },
           "instructor": {
-            "$ref": "#/components/schemas/UserSmallApiModel"
+            "$ref": "#/components/schemas/UserSmallApiModel2"
           },
           "clientsCount": {
             "type": "integer",
@@ -2418,7 +2486,7 @@
             "format": "int32"
           },
           "instructor": {
-            "$ref": "#/components/schemas/UserSmallApiModel"
+            "$ref": "#/components/schemas/UserSmallApiModel2"
           },
           "resort": {
             "$ref": "#/components/schemas/ResortOrderApiModel2"
@@ -2452,7 +2520,7 @@
         "description": "Статус инструктажа"
       },
       "InstructorFilterRequest": {
-        "required": ["resortId"],
+        "required": ["resortId", "startWindows"],
         "type": "object",
         "properties": {
           "resortId": {
@@ -2487,14 +2555,6 @@
             "description": "Длительность занятия в минутах(can be null в случае если указана длина абонемента)",
             "format": "int32",
             "nullable": true
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },
@@ -2715,6 +2775,15 @@
           }
         }
       },
+      "ItemsCountResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ItemsResponseOfDayScheduleResponse": {
         "required": ["items"],
         "type": "object",
@@ -2895,6 +2964,9 @@
           "instructor": {
             "$ref": "#/components/schemas/UserSmallWithRatingApiModel"
           },
+          "client": {
+            "$ref": "#/components/schemas/UserSmallApiModel"
+          },
           "sport": {
             "$ref": "#/components/schemas/SportApiModel"
           },
@@ -2979,6 +3051,9 @@
           "instructor": {
             "$ref": "#/components/schemas/UserSmallWithRatingApiModel"
           },
+          "client": {
+            "$ref": "#/components/schemas/UserSmallApiModel"
+          },
           "sport": {
             "$ref": "#/components/schemas/SportApiModel"
           },
@@ -3061,6 +3136,7 @@
         "description": "Статус занятия"
       },
       "LoginRequest": {
+        "required": ["email"],
         "type": "object",
         "properties": {
           "password": {
@@ -3178,16 +3254,45 @@
             "description": "Цена заказа",
             "format": "int32"
           },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentInfoApiModel"
+          },
           "cancelReason": {
             "type": "string",
             "description": "Причина отмены",
             "nullable": true
+          },
+          "client": {
+            "$ref": "#/components/schemas/UserSmallApiModel"
           }
         }
       },
       "OrderStatus": {
         "enum": ["WaitingForPayment", "Payed", "Closed", "Canceled"],
         "description": "Статус брони"
+      },
+      "PaymentApiModel": {
+        "type": "object"
+      },
+      "PaymentInfoApiModel": {
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "description": "Необходимо оплатить до (UTC)",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentApiModel"
+            },
+            "description": "Оплаты"
+          }
+        },
+        "description": "Необходимо оплатить до (UTC)",
+        "nullable": true
       },
       "PhoneApprovalRequest": {
         "required": ["phoneNumber"],
@@ -3264,7 +3369,7 @@
             "format": "uuid"
           },
           "fromUser": {
-            "$ref": "#/components/schemas/UserSmallApiModel2"
+            "$ref": "#/components/schemas/UserSmallApiModel3"
           },
           "score": {
             "type": "integer",
@@ -3298,7 +3403,8 @@
           },
           "email": {
             "type": "string",
-            "description": "Почта"
+            "description": "Почта",
+            "nullable": true
           },
           "age": {
             "type": "integer",
@@ -3321,7 +3427,7 @@
         }
       },
       "RegisterInstructorRequest": {
-        "required": ["firstName", "phoneNumber"],
+        "required": ["firstName", "email", "phoneNumber"],
         "type": "object",
         "properties": {
           "password": {
@@ -3454,6 +3560,7 @@
         "description": "Роль в сервисе"
       },
       "ScheduleUpdateRequest": {
+        "required": ["toOpen", "toClose"],
         "type": "object",
         "properties": {
           "instructorsIds": {
@@ -3738,7 +3845,7 @@
             "format": "uuid"
           },
           "instructor": {
-            "$ref": "#/components/schemas/UserSmallApiModel3"
+            "$ref": "#/components/schemas/UserSmallApiModel4"
           },
           "applied": {
             "type": "array",
@@ -3955,7 +4062,8 @@
             "description": "Фамилия"
           }
         },
-        "description": "Инструктор"
+        "description": "Клиент",
+        "nullable": true
       },
       "UserSmallApiModel2": {
         "type": "object",
@@ -3974,9 +4082,28 @@
             "description": "Фамилия"
           }
         },
-        "description": "От пользователя"
+        "description": "Инструктор"
       },
       "UserSmallApiModel3": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "Имя"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Фамилия"
+          }
+        },
+        "description": "От пользователя"
+      },
+      "UserSmallApiModel4": {
         "type": "object",
         "properties": {
           "id": {

@@ -73,7 +73,7 @@ export const ExtensiveSearchResultBasic = () => {
 
         {/* todo category */}
         {!isLoading && lesson && (
-          <DrawerLessonCard lesson={lesson}>
+          <DrawerLessonCard lesson={lesson} shouldShowClientName>
             <InstructorLgCard
               action={() => {}}
               amountStudents={lesson.clientsCount ?? 0}
@@ -85,7 +85,7 @@ export const ExtensiveSearchResultBasic = () => {
               rating={lesson.instructor?.rating?.average ?? 0}
               resort={lesson.resort?.name ?? ''}
               sport={lesson.sport?.name ?? ''}
-              studentName={lesson.tariff?.clients}
+              studentName={`${lesson.client?.firstName} ${lesson.client?.lastName}`}
               tariff={lesson.tariff?.clients ?? ''}
               time={formatTimeRangeFromISO(lesson.startDate ?? '', lesson.endDate ?? '')}
             />

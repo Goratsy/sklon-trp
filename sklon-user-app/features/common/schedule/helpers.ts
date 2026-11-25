@@ -5,14 +5,9 @@ import {
 } from '@/entities/common/schedule/helpers/schedule.types';
 import { DayScheduleResponse } from '@/shared/api';
 
+import { formatLocalIso } from '../common.time';
 import { TIME } from '../instructorForms/constants';
 import { isInInterval } from './utils';
-
-const pad = (n: number) => n.toString().padStart(2, '0');
-
-const formatLocalIso = (date: Date) => {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
-};
 
 export const mapDayScheduleToGridDay = (
   day: DayScheduleResponse,

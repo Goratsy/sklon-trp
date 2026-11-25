@@ -20,7 +20,7 @@ export type AdminCreateRequest = {
     /**
      * Email
      */
-    email?: string;
+    email: string;
     /**
      * Пароль
      */
@@ -237,7 +237,7 @@ export type HeatMapResponse = {
     /**
      * Id курорта
      */
-    resortId?: number;
+    schoolId?: number;
     /**
      * Дни
      */
@@ -260,7 +260,7 @@ export type InstructionApiModel = {
      * Id
      */
     id?: string;
-    instructor?: UserSmallApiModel;
+    instructor?: UserSmallApiModel2;
     /**
      * Количество других клиентов
      */
@@ -291,7 +291,7 @@ export type InstructionPreviewApiModel = {
      * Количество других клиентов
      */
     clientsCount?: number;
-    instructor?: UserSmallApiModel;
+    instructor?: UserSmallApiModel2;
     resort?: ResortOrderApiModel2;
     /**
      * Тарифы инструктажа
@@ -330,13 +330,11 @@ export type InstructorFilterRequest = {
     /**
      * Временные окна начала занятия(может быть пустым массивом)
      */
-    startWindows?: Array<SlotApiModel2>;
+    startWindows: Array<SlotApiModel2>;
     /**
      * Длительность занятия в минутах(can be null в случае если указана длина абонемента)
      */
     instructionDurationInMinutes?: number | null;
-    pageNumber?: number;
-    pageSize?: number;
 };
 
 export type InstructorMainInfoApiModel = {
@@ -487,6 +485,10 @@ export type InstructorUpdateRequest = {
     sportsIds?: Array<number> | null;
 };
 
+export type ItemsCountResponse = {
+    count?: number;
+};
+
 export type ItemsResponseOfDayScheduleResponse = {
     items: Array<DayScheduleResponse>;
 };
@@ -554,6 +556,7 @@ export type LessonApiModel = {
      */
     instructionId?: string;
     instructor?: UserSmallWithRatingApiModel;
+    client?: UserSmallApiModel;
     sport?: SportApiModel;
     tariff?: TariffSmallApiModel;
     resort?: ResortOrderApiModel;
@@ -610,6 +613,7 @@ export type LessonResponse = {
      */
     instructionId?: string;
     instructor?: UserSmallWithRatingApiModel;
+    client?: UserSmallApiModel;
     sport?: SportApiModel;
     tariff?: TariffSmallApiModel;
     resort?: ResortOrderApiModel;
@@ -665,7 +669,7 @@ export type LoginRequest = {
     /**
      * Email
      */
-    email?: string;
+    email: string;
 };
 
 export type MeetingPlaceResponse = {
@@ -740,16 +744,36 @@ export type OrderResponse = {
      * Цена заказа
      */
     price?: number;
+    payment?: PaymentInfoApiModel;
     /**
      * Причина отмены
      */
     cancelReason?: string | null;
+    client?: UserSmallApiModel;
 };
 
 /**
  * Статус брони
  */
 export type OrderStatus = 'WaitingForPayment' | 'Payed' | 'Closed' | 'Canceled';
+
+export type PaymentApiModel = {
+    [key: string]: unknown;
+};
+
+/**
+ * Необходимо оплатить до (UTC)
+ */
+export type PaymentInfoApiModel = {
+    /**
+     * Необходимо оплатить до (UTC)
+     */
+    expiresAt?: string | null;
+    /**
+     * Оплаты
+     */
+    payments?: Array<PaymentApiModel>;
+} | null;
 
 export type PhoneApprovalRequest = {
     /**
@@ -804,7 +828,7 @@ export type RatingResponse = {
      * Id
      */
     id?: string;
-    fromUser?: UserSmallApiModel2;
+    fromUser?: UserSmallApiModel3;
     /**
      * Оценка
      */
@@ -831,7 +855,7 @@ export type RegisterClientRequest = {
     /**
      * Почта
      */
-    email?: string;
+    email?: string | null;
     /**
      * Возраст
      */
@@ -863,7 +887,7 @@ export type RegisterInstructorRequest = {
     /**
      * Почта
      */
-    email?: string;
+    email: string;
     /**
      * Id школы
      */
@@ -962,11 +986,11 @@ export type ScheduleUpdateRequest = {
     /**
      * Слоты для открытия
      */
-    toOpen?: Array<SlotWithResortApiModel>;
+    toOpen: Array<SlotWithResortApiModel>;
     /**
      * Слоты для закрытия
      */
-    toClose?: Array<SlotWithResortApiModel2>;
+    toClose: Array<SlotWithResortApiModel2>;
 };
 
 export type SchoolResponse = {
@@ -1145,7 +1169,7 @@ export type TemplateApplyResponse = {
      * Id шаблона
      */
     templateId?: string;
-    instructor?: UserSmallApiModel3;
+    instructor?: UserSmallApiModel4;
     /**
      * Успешные применения шаблона
      */
@@ -1287,7 +1311,7 @@ export type UserResponse = {
 };
 
 /**
- * Инструктор
+ * Клиент
  */
 export type UserSmallApiModel = {
     /**
@@ -1302,10 +1326,10 @@ export type UserSmallApiModel = {
      * Фамилия
      */
     lastName?: string;
-};
+} | null;
 
 /**
- * От пользователя
+ * Инструктор
  */
 export type UserSmallApiModel2 = {
     /**
@@ -1323,9 +1347,27 @@ export type UserSmallApiModel2 = {
 };
 
 /**
- * Инструктор
+ * От пользователя
  */
 export type UserSmallApiModel3 = {
+    /**
+     * Id
+     */
+    id?: number;
+    /**
+     * Имя
+     */
+    firstName?: string;
+    /**
+     * Фамилия
+     */
+    lastName?: string;
+};
+
+/**
+ * Инструктор
+ */
+export type UserSmallApiModel4 = {
     /**
      * Id
      */
@@ -1682,7 +1724,10 @@ export type GetApiInstructorsByIdScheduleResponse = GetApiInstructorsByIdSchedul
 export type PostApiInstructorsFilterData = {
     body: InstructorFilterRequest;
     path?: never;
-    query?: never;
+    query?: {
+        PageNumber?: number;
+        PageSize?: number;
+    };
     url: '/api/instructors/filter';
 };
 
@@ -1711,6 +1756,39 @@ export type PostApiInstructorsFilterResponses = {
 };
 
 export type PostApiInstructorsFilterResponse = PostApiInstructorsFilterResponses[keyof PostApiInstructorsFilterResponses];
+
+export type PostApiInstructorsFilterCountData = {
+    body: InstructorFilterRequest;
+    path?: never;
+    query?: never;
+    url: '/api/instructors/filterCount';
+};
+
+export type PostApiInstructorsFilterCountErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Not Found
+     */
+    404: string;
+    /**
+     * Internal Server Error
+     */
+    500: string;
+};
+
+export type PostApiInstructorsFilterCountError = PostApiInstructorsFilterCountErrors[keyof PostApiInstructorsFilterCountErrors];
+
+export type PostApiInstructorsFilterCountResponses = {
+    /**
+     * OK
+     */
+    200: ItemsCountResponse;
+};
+
+export type PostApiInstructorsFilterCountResponse = PostApiInstructorsFilterCountResponses[keyof PostApiInstructorsFilterCountResponses];
 
 export type GetApiInstructorsByIdTariffsData = {
     body?: never;
@@ -2244,23 +2322,14 @@ export type GetApiSchoolsByIdHeatMapData = {
          */
         id: number;
     };
-    query?: {
+    query: {
         /**
-         * Дни, в которые нужно получить тепловую карту (YYYY-MM-DD)
+         * Дни, в которые нужно получить тепловую карту
          */
-        Dates?: string[];
+        Dates: Array<string>;
     };
     url: '/api/schools/{id}/heatMap';
 };
-
-export type GetApiSchoolsByIdHeatMapErrors = {
-    /**
-     * Not Found
-     */
-    404: string;
-};
-
-export type GetApiSchoolsByIdHeatMapError = GetApiSchoolsByIdHeatMapErrors[keyof GetApiSchoolsByIdHeatMapErrors];
 
 export type GetApiSchoolsByIdHeatMapResponses = {
     /**

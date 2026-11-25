@@ -2,6 +2,7 @@ import { type FC, type HTMLAttributes } from 'react';
 
 import { InstructorLgCard } from '@/entities';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
+import { DrawerLessonCard } from '@/features/common/instructor/components/DrawerLessonCard';
 import { extractTimeValue, formatDateToFull } from '@/features/common/instructorForms/utils';
 import { LessonResponse } from '@/shared/api';
 import { Carousel, Typography } from '@/shared/ui';
@@ -22,25 +23,26 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ futureLessons, ...props })
           classNameSlideContainer="pr-4 mb-0 py-5"
         >
           {futureLessons.map((lesson) => (
-            <InstructorLgCard
-              action={() => {}}
-              amountStudents={lesson.clientsCount ?? 0}
-              date={formatDateToFull(lesson.startDate ?? '')}
-              imageUrl={buildUserPhotoUrl(lesson.id)}
-              key={lesson.id}
-              location={lesson.resort?.meetingPlace ?? ''}
-              name={
-                [lesson.instructor?.firstName, lesson.instructor?.lastName]
-                  .filter(Boolean)
-                  .join(' ') || 'Инструктор'
-              }
-              numberReviews={lesson.instructor?.rating?.count ?? 0}
-              rating={lesson.instructor?.rating?.average ?? 0}
-              resort={lesson.resort?.name ?? ''}
-              sport={lesson.sport?.name ?? ''}
-              tariff={lesson.tariff?.clients ?? ''}
-              time={extractTimeValue(lesson.startDate ?? '') ?? ''}
-            />
+            <DrawerLessonCard key={lesson.id} lesson={lesson}>
+              <InstructorLgCard
+                action={() => {}}
+                amountStudents={lesson.clientsCount ?? 0}
+                date={formatDateToFull(lesson.startDate ?? '')}
+                imageUrl={buildUserPhotoUrl(lesson.id)}
+                location={lesson.resort?.meetingPlace ?? ''}
+                name={
+                  [lesson.instructor?.firstName, lesson.instructor?.lastName]
+                    .filter(Boolean)
+                    .join(' ') || 'Инструктор'
+                }
+                numberReviews={lesson.instructor?.rating?.count ?? 0}
+                rating={lesson.instructor?.rating?.average ?? 0}
+                resort={lesson.resort?.name ?? ''}
+                sport={lesson.sport?.name ?? ''}
+                tariff={lesson.tariff?.clients ?? ''}
+                time={extractTimeValue(lesson.startDate ?? '') ?? ''}
+              />
+            </DrawerLessonCard>
           ))}
         </Carousel>
       ) : (

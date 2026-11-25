@@ -1,4 +1,3 @@
-// components/DrawerLessonCards.tsx
 'use client';
 
 import { FC, ReactNode, useState } from 'react';
@@ -19,9 +18,10 @@ import {
   DrawerLayout,
   DrawerTitle,
   DrawerTrigger,
-  // Timer,
+  Timer,
   Typography,
 } from '@/shared/ui';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
 import { getClientTypeLabel } from '../../utils';
 import { getLessonStatusLabel } from './helpers';
@@ -31,19 +31,26 @@ import { useGetOrderById } from './hooks';
 type DrawerCardProps = {
   children: ReactNode;
   lesson: LessonResponse;
+  shouldShowClientName?: boolean;
 };
 
-export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
+export const DrawerLessonCard: FC<DrawerCardProps> = ({
+  children,
+  lesson,
+  shouldShowClientName = false,
+}) => {
   const [open, setOpen] = useState(false);
   const [isDrawerReviewOpen, setIsDrawerReviewOpen] = useState(false);
 
-  const { order } = useGetOrderById(lesson.orderId ?? 0, open);
+  const { isLoading, order } = useGetOrderById(lesson.orderId ?? 0, open);
 
   // Используем хелпер для форматирования заказа
   const accordionItems = formatOrderForAccordion(order);
 
   // Получаем дату создания (можно использовать createdDate из заказа или урока)
-  // const createdDate = new Date().toISOString();
+  const createdDate = `${order?.payment?.expiresAt}`;
+
+  const clientName = `${lesson.client?.firstName} ${lesson.client?.lastName}`;
 
   // Оставить оценку
   const labelLessonDate = getLabelDrawerRating(lesson.startDate ?? '');
@@ -71,7 +78,6 @@ export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
           contentClassName="w-full px-[25px] py-0 -translate-y-10"
           footer={
             <DrawerFooter>
-              {/* ... существующая логика кнопок ... */}
               {lesson.status === 'Closed' && (
                 <>
                   <Button variant="confirm">Повторить заказ</Button>
@@ -215,6 +221,12 @@ export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
                 Количество учеников: {lesson.clientsCount}
               </Typography>
 
+              {shouldShowClientName && (
+                <Typography className="leading-none" variant="p" weight="light">
+                  Ученик: {clientName}
+                </Typography>
+              )}
+
               {/* Обновленный блок статуса с таймером */}
               <div className="flex gap-1">
                 <Typography
@@ -230,13 +242,13 @@ export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
                 </Typography>
 
                 {/* Таймер оплаты только для статуса Created */}
-                {/* {lesson.status === 'Created' && (
+                {!isLoading && lesson.status === 'Created' && (
                   <Timer
                     createdAt={createdDate}
-                    onTimerExpired={() => { }}
+                    onTimerExpired={() => {}}
                     paymentTimeMinutes={15}
                   />
-                )} */}
+                )}
               </div>
 
               <Typography className="leading-none" variant="p" weight="light">
@@ -245,17 +257,25 @@ export const DrawerLessonCard: FC<DrawerCardProps> = ({ children, lesson }) => {
 
               {/* Используем сформатированные accordion items */}
               <div className="pb-2">
-                {accordionItems.length > 0 ? (
+                {!isLoading && accordionItems.length > 0 && (
                   <Accordion
                     accordionItems={accordionItems}
                     collapsible
                     type="single"
                     variant="asCard"
                   />
-                ) : (
+                )}
+
+                {!isLoading && accordionItems.length === 0 && (
                   <Typography color="secondary" variant="p" weight="light">
                     Нет информации о занятиях
                   </Typography>
+                )}
+
+                {isLoading && (
+                  <div className="flex justify-center items-center">
+                    <SpinnerLogo className="size-10" />
+                  </div>
                 )}
               </div>
             </div>

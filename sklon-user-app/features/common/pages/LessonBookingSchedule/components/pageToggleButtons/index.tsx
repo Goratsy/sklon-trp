@@ -14,7 +14,7 @@ const styleGhostButton = 'bg-white text-primary text-[13px] border border-second
 
 const PageToggleButtonsComponent = ({ page, setPage }: PageToggleButtonsProps) => {
   return (
-    <div className="pt-2.5 pb-[15px] shrink-0">
+    <div className="pb-[15px] shrink-0">
       <div className="flex gap-[5px] px-[78px]">
         <Button
           className={page === 'schedule' ? stylePrimaryButton : styleGhostButton}

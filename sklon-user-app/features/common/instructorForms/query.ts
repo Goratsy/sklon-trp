@@ -1,12 +1,13 @@
 import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
 import { GetApiSchoolsInstructorsData } from '@/shared/api';
 
+import { formatLocalIso } from '../common.time';
 import { TIME } from './constants';
 import { SearchFormData } from './types';
 import {
   extractTimeValue,
   formatDateTimeToISO,
-  parseDateFromISO,
+  parseDateFromLocalISO,
   parseNumber,
   parseStudentsType,
 } from './utils';
@@ -64,8 +65,8 @@ export const buildSearchQuery = (
       endDate.setHours(hours, minutes, 0, 0);
     }
 
-    set('startDate', startDate.toISOString());
-    set('endDate', endDate.toISOString());
+    set('startDate', formatLocalIso(startDate, true));
+    set('endDate', formatLocalIso(endDate, true));
     set('duration', data.dateData.duration);
   }
 
@@ -85,11 +86,11 @@ export const parseSearchParamsToForm = (params: URLSearchParams): Partial<Search
   const children = parseNumber(params.get('children')) ?? 0;
   const studentsType = parseStudentsType(params.get('studentsType'));
 
-  const startDateISO = params.get('startDate');
-  const endDateISO = params.get('endDate');
+  const startDateLocalISO = params.get('startDate');
+  const endDateLocalISO = params.get('endDate');
 
-  const startDate = parseDateFromISO(startDateISO);
-  const endDate = parseDateFromISO(endDateISO);
+  const startDate = parseDateFromLocalISO(startDateLocalISO);
+  const endDate = parseDateFromLocalISO(endDateLocalISO);
   const duration = parseNumber(params.get('duration'));
 
   const date = startDate

@@ -30,7 +30,7 @@ export function ExtensiveSearchResultLessons() {
 
           {!isLoading &&
             data?.lessons?.map((lesson) => (
-              <DrawerLessonCard key={lesson.id} lesson={lesson}>
+              <DrawerLessonCard key={lesson.id} lesson={lesson} shouldShowClientName>
                 <InstructorLgCard
                   action={() => {}}
                   amountStudents={lesson.clientsCount ?? 0}
@@ -42,7 +42,7 @@ export function ExtensiveSearchResultLessons() {
                   rating={lesson.instructor?.rating?.average ?? 0}
                   resort={lesson.resort?.name ?? ''}
                   sport={lesson.sport?.name ?? ''}
-                  studentName={lesson.tariff?.clients}
+                  studentName={`${lesson.client?.firstName} ${lesson.client?.lastName}`}
                   tariff={lesson.tariff?.clients ?? ''}
                   time={formatTimeRangeFromISO(lesson.startDate ?? '', lesson.endDate ?? '')}
                 />

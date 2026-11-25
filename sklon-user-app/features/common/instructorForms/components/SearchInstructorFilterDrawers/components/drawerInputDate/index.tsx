@@ -4,6 +4,7 @@ import { CalendarDays } from 'lucide-react';
 import { FC, useMemo, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 
+import { formatLocalIso } from '@/features/common/common.time';
 import { DURATIONS, TIME } from '@/features/common/instructorForms/constants';
 import { SearchFormData, TimeValue } from '@/features/common/instructorForms/types';
 import {
@@ -30,6 +31,10 @@ type DrawerInputDateProps = {
 
 type DrawerDateData = SearchFormData['dateData'];
 
+// Сегодняшняя дата для дефолтного отображения в календаре (но не для сохранения)
+const TODAY = new Date();
+TODAY.setHours(0, 0, 0, 0);
+
 export const DrawerInputDate: FC<DrawerInputDateProps> = ({
   disabledInput,
   isExtensiveForm = true,
@@ -39,25 +44,61 @@ export const DrawerInputDate: FC<DrawerInputDateProps> = ({
   }>();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [localDate, setLocalDate] = useState<Date | null>(null);
-  const [localStartTime, setLocalStartTime] = useState<TimeValue | null>(null);
-  const [localEndTime, setLocalEndTime] = useState<TimeValue | null>(null);
-  const [localDuration, setLocalDuration] = useState<number | null>(null);
 
+  // Инициализируем локальные значения из формы при открытии drawer
   const formData = watch('dateData');
 
-  // Проверка изменения данных
+  // Используем useState с инициализацией от formData, но обновляем только при открытии
+  const [localDate, setLocalDate] = useState<Date | null>(() => formData?.date ?? null);
+  const [localStartTime, setLocalStartTime] = useState<TimeValue | null>(
+    () => formData?.startTime ?? null,
+  );
+  const [localEndTime, setLocalEndTime] = useState<TimeValue | null>(
+    () => formData?.endTime ?? null,
+  );
+  const [localDuration, setLocalDuration] = useState<number | null>(
+    () => formData?.duration ?? null,
+  );
+
+  // Обновляем локальные значения только при открытии drawer
+  const handleOpenDrawer = (open: boolean) => {
+    if (open) {
+      // При открытии синхронизируем с актуальными данными формы
+      setLocalDate(formData?.date ?? null);
+      setLocalStartTime(formData?.startTime ?? null);
+      setLocalEndTime(formData?.endTime ?? null);
+      setLocalDuration(formData?.duration ?? null);
+    } else {
+      handleSave();
+    }
+    setIsDrawerOpen(open);
+  };
+
+  // Проверка изменения данных относительно начального состояния
   const isChanged = useMemo(() => {
-    return (
-      (formData?.date?.getTime() ?? null) !== (localDate?.getTime() ?? null) ||
-      formData?.startTime !== localStartTime ||
-      formData?.endTime !== localEndTime ||
-      formData?.duration !== localDuration
-    );
-  }, [formData, localDate, localStartTime, localEndTime, localDuration]);
+    // Если все локальные значения null и в форме тоже ничего нет - изменений нет
+    if (!localDate && !localStartTime && !localEndTime && !localDuration) {
+      return !(
+        !formData?.date &&
+        !formData?.startTime &&
+        !formData?.endTime &&
+        !formData?.duration
+      );
+    }
+
+    const dateChanged = localDate?.getTime() !== formData?.date?.getTime();
+    const startTimeChanged = localStartTime !== formData?.startTime;
+    const endTimeChanged = localEndTime !== formData?.endTime;
+    const durationChanged = localDuration !== formData?.duration;
+
+    return dateChanged || startTimeChanged || endTimeChanged || durationChanged;
+  }, [localDate, localStartTime, localEndTime, localDuration, formData]);
 
   const formatDisplayDate = (data?: DrawerDateData) => {
-    if (!data) return '';
+    if (!data || (!data.date && !data.startTime && !data.endTime && !data.duration)) {
+      return '';
+    }
+
     const parts: string[] = [];
     if (data.date) {
       parts.push(
@@ -77,18 +118,20 @@ export const DrawerInputDate: FC<DrawerInputDateProps> = ({
 
   const handleSave = () => {
     if (!localDate) return;
-
+    // Сохраняем только то, что выбрал пользователь
     const dateData: DrawerDateData = {
       date: localDate,
       duration: localDuration,
       endTime: localEndTime,
       startTime: localStartTime,
     };
+
     setValue('dateData', dateData, { shouldValidate: true });
     setIsDrawerOpen(false);
   };
 
   const handleClear = () => {
+    // Очищаем все фильтры (устанавливаем в null)
     setLocalDate(null);
     setLocalStartTime(null);
     setLocalEndTime(null);
@@ -103,29 +146,22 @@ export const DrawerInputDate: FC<DrawerInputDateProps> = ({
     }
   };
 
-  const handleOpenDrawer = (open: boolean) => {
-    setIsDrawerOpen(open);
-    if (open) {
-      setLocalDate(formData?.date ?? null);
-      setLocalStartTime(formData?.startTime ?? null);
-      setLocalEndTime(formData?.endTime ?? null);
-      setLocalDuration(formData?.duration ?? null);
-    } else {
-      handleSave();
-    }
-  };
+  // Значение для календаря: если localDate есть, используем его, иначе TODAY для отображения
+  const calendarValue = localDate ?? TODAY;
 
   return (
     <Drawer onOpenChange={handleOpenDrawer} open={isDrawerOpen}>
-      <DrawerTrigger>
-        <Input
-          className="cursor-pointer"
-          disabled={disabledInput}
-          icon={<CalendarDays className="size-[17px] translate-x-px" />}
-          placeholder="Дата и время"
-          readOnly
-          value={formatDisplayDate(formData)}
-        />
+      <DrawerTrigger asChild>
+        <div>
+          <Input
+            className="cursor-pointer"
+            disabled={disabledInput}
+            icon={<CalendarDays className="size-[17px] translate-x-px" />}
+            placeholder="Дата и время"
+            readOnly
+            value={formatDisplayDate(formData)}
+          />
+        </div>
       </DrawerTrigger>
 
       <DrawerContent
@@ -140,7 +176,7 @@ export const DrawerInputDate: FC<DrawerInputDateProps> = ({
                 Очистить
               </Button>
               <DrawerClose asChild>
-                <Button disabled={!isChanged || !localDate} onClick={handleSave}>
+                <Button disabled={!isChanged} onClick={handleSave}>
                   Сохранить
                 </Button>
               </DrawerClose>
@@ -156,8 +192,11 @@ export const DrawerInputDate: FC<DrawerInputDateProps> = ({
           <Calendar
             className="flex justify-center border-b border-secondary pb-7 px-[45px]"
             mode="single"
-            onChange={(date) => setLocalDate(date as Date)}
-            value={localDate ?? undefined}
+            onChange={(date) => {
+              const localDate = new Date(formatLocalIso(date as Date));
+              setLocalDate(localDate);
+            }}
+            value={calendarValue}
           />
 
           {/* Выбор времени */}

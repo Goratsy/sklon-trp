@@ -147,6 +147,7 @@ export const api = {
 
   instructors: {
     filter: withClient(sdk.postApiInstructorsFilter),
+    filterCount: withClient(sdk.postApiInstructorsFilterCount),
     getById: withClient(sdk.getApiInstructorsById),
     getScheduleById: withClient(sdk.getApiInstructorsByIdSchedule),
     getTariffsById: withClient(sdk.getApiInstructorsByIdTariffs),
@@ -210,7 +211,6 @@ export const api = {
     update: withClient(sdk.putApiTemplates),
   },
 
-  // НОВЫЙ РАЗДЕЛ: Test endpoints (только для админов/тестирования)
   test: {
     createAdmin: withClient(sdk.postApiTestAdmin),
     updateInstructor: withClient(sdk.putApiTestInstructor),

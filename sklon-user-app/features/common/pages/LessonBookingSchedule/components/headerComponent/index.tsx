@@ -1,8 +1,6 @@
 import { Dispatch, memo, SetStateAction } from 'react';
 
 import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
-import { SearchFormData } from '@/features/common/instructorForms/types';
-import { OrderDraftFormValues } from '@/features/common/order';
 import { InstructorMainInfoResponse } from '@/shared/api';
 import { Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
@@ -14,18 +12,15 @@ interface HeaderProps {
   instructorData: InstructorMainInfoResponse | undefined;
   isDrawerEditOpen: boolean;
   isInstructorDataLoading: boolean;
-  initialValues: OrderDraftFormValues;
   page: PageType;
   resetBookedSlots: ({ shouldResetStates }: { shouldResetStates?: boolean }) => void;
   scheduleDays: ScheduleDay[];
-  searchFormData: Partial<SearchFormData>;
   setIsDrawerEditOpen: Dispatch<SetStateAction<boolean>>;
   setScheduleDays: Dispatch<SetStateAction<ScheduleDay[]>>;
   onResetStatesReady: (fn: () => void) => void;
 }
 
 const HeaderComponent = ({
-  initialValues,
   instructorData,
   isDrawerEditOpen,
   isInstructorDataLoading,
@@ -33,7 +28,6 @@ const HeaderComponent = ({
   page,
   resetBookedSlots,
   scheduleDays,
-  searchFormData,
   setIsDrawerEditOpen,
   setScheduleDays,
 }: HeaderProps) => {
@@ -50,7 +44,6 @@ const HeaderComponent = ({
       </Typography>
 
       <DrawerEdit
-        initialValues={initialValues}
         instructorData={instructorData}
         isDrawerEditOpen={isDrawerEditOpen}
         isInstructorDataLoading={isInstructorDataLoading}
@@ -58,7 +51,6 @@ const HeaderComponent = ({
         page={page}
         resetBookedSlots={resetBookedSlots}
         scheduleDays={scheduleDays}
-        searchFormData={searchFormData}
         setIsDrawerEditOpen={setIsDrawerEditOpen}
         setScheduleDays={setScheduleDays}
       />

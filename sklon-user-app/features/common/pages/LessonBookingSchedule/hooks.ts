@@ -103,16 +103,13 @@ export const updateFormState = (
 // Обновление таблицы
 export const useApplyDraftBookingToSchedule = () => {
   return useCallback(
-    ({
-      lessons, // теперь массив
-      scheduleDays,
-    }: {
-      lessons: OrderLessonDraft[];
-      scheduleDays: ScheduleDay[];
-    }) => {
-      let nextDays = [...scheduleDays];
+    ({ lessons, scheduleDays }: { lessons: OrderLessonDraft[]; scheduleDays: ScheduleDay[] }) => {
+      // Копируем дни, чтобы не мутировать исходные
+      let nextDays = scheduleDays.map((day) => ({
+        ...day,
+        slots: day.slots.map((slot) => (slot ? { ...slot } : null)),
+      }));
 
-      // Применяем ВСЕ занятия из draft
       for (const lesson of lessons) {
         if (!lesson?.startDate || !lesson?.endDate) continue;
 
@@ -127,11 +124,16 @@ export const useApplyDraftBookingToSchedule = () => {
             const slotStart = new Date(slot.start).getTime();
 
             if (slotStart >= bookingStart && slotStart < bookingEnd) {
-              return {
-                ...slot,
-                originalStatus: slot.status,
-                status: 'booked' as const,
-              };
+              // Меняем статус только если слот был доступен
+              if (slot.status === 'available') {
+                return {
+                  ...slot,
+                  originalStatus: slot.status,
+                  status: 'booked' as const,
+                };
+              }
+              // Иначе оставляем как есть (reserved/unavailable)
+              return slot;
             }
 
             return slot;
@@ -139,7 +141,7 @@ export const useApplyDraftBookingToSchedule = () => {
         }));
       }
 
-      // Добавляем паузы после всех бронирований
+      // Добавляем паузы вокруг забронированных и зарезервированных слотов
       return nextDays.map((day) => ({
         ...day,
         slots: addPausesAroundBookings(day.slots),

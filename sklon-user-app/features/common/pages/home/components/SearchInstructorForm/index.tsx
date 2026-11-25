@@ -4,6 +4,7 @@ import { FormEvent } from 'react';
 import { FormProvider, SubmitHandler, useForm, useWatch } from 'react-hook-form';
 
 import { IS_DEV_MODE } from '@/features/common/common.utils';
+import { useInstructorsCount } from '@/features/common/instructor/hooks';
 import { SearchInstructorFilterDrawers } from '@/features/common/instructorForms/components/SearchInstructorFilterDrawers';
 import { getSearchFormStateFromValues } from '@/features/common/instructorForms/helpers';
 import { buildSearchQuery } from '@/features/common/instructorForms/query';
@@ -12,7 +13,7 @@ import { useUser } from '@/shared/store/auth';
 import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Button, Input, Typography } from '@/shared/ui';
 
-// import { DEFAULT_SEARCH_FORM_DATA } from './searchInstructorForm.constants';
+import { getButtonLabel } from '../../../../instructorForms/utils';
 import {
   getNormalizedSearchFormValues,
   getRedirectPathByUserRole,
@@ -31,6 +32,9 @@ export const SearchInstructorForm = () => {
   });
 
   const { handleSubmit, register } = methods;
+  const formData = useWatch<SearchFormData>({
+    control: methods.control,
+  }) as SearchFormData;
 
   const values = useWatch<SearchFormData>({
     control: methods.control,
@@ -40,6 +44,9 @@ export const SearchInstructorForm = () => {
   const { isAnyFilterFilled, isInstructorFilled } = getSearchFormStateFromValues({
     values: values as SearchFormData,
   });
+
+  // Запрос на получение количества инструкторов
+  const { count, isLoading: isLoadingInstructorCount } = useInstructorsCount(formData);
 
   const submitAndRedirect: SubmitHandler<SearchFormData> = (data) => {
     const redirectPath = getRedirectPathByUserRole(userData?.role);
@@ -91,8 +98,11 @@ export const SearchInstructorForm = () => {
 
           <SearchInstructorFilterDrawers disableFilters={isInstructorFilled} />
 
-          <Button disabled={isInstructorFilled} onClick={handleFormSubmit}>
-            Показать инструктора
+          <Button
+            disabled={isInstructorFilled || isLoadingInstructorCount}
+            onClick={handleFormSubmit}
+          >
+            {getButtonLabel(count, isLoadingInstructorCount)}
           </Button>
         </form>
       </div>
