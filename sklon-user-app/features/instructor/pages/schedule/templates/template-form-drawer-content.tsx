@@ -80,12 +80,12 @@ export function TemplateFormDrawerContent({
   templateName,
 }: TemplateFormDrawerContentProps): React.JSX.Element {
   return (
-    <DrawerContent className="rounded-t-[30px] overflow-hidden data-[vaul-drawer-direction=bottom]:!max-w-full data-[vaul-drawer-direction=bottom]:!mx-0">
+    <DrawerContent className="max-h-[85vh] max-w-maximum mx-auto rounded-t-[30px] overflow-hidden">
       <DrawerLayout
-        className="h-full"
-        contentClassName="overflow-y-auto px-5 pb-6 w-full !max-w-full !mx-0"
+        className="flex max-h-[85vh] flex-col"
+        contentClassName="overflow-y-auto w-full px-5 pb-6 !max-w-none !mx-0"
         footer={
-          <DrawerFooter className="w-full !max-w-full !mx-0">
+          <DrawerFooter className="w-full px-5">
             <Button
               className="w-full"
               disabled={isSaving}
@@ -98,7 +98,7 @@ export function TemplateFormDrawerContent({
           </DrawerFooter>
         }
         header={
-          <DrawerHeader className="w-full !max-w-full !mx-0">
+          <DrawerHeader className="w-full px-5 !max-w-none !mx-0">
             <div className="relative flex items-center justify-center">
               <DrawerTitle className="text-center font-medium">
                 {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
@@ -116,93 +116,85 @@ export function TemplateFormDrawerContent({
         }
       >
         <div className="flex flex-col gap-4 pt-2">
-        <div>
-          <Label>Название</Label>
-          <Input
-            onChange={(e) => onTemplateNameChange(e.target.value)}
-            placeholder="Введите название шаблона"
-            value={templateName}
-          />
-        </div>
-
-        {instructorSelect && (
-          <div className="flex items-center justify-between">
-            <Label className="text-[14px] font-normal">Инструкторы</Label>
-            <InstructorSelect
-              instructors={instructorSelect.instructors}
-              onSelectionChange={instructorSelect.onSelectionChange}
-              selectedInstructorIds={instructorSelect.selectedInstructorIds}
+          <div>
+            <Label>Название</Label>
+            <Input
+              onChange={(e) => onTemplateNameChange(e.target.value)}
+              placeholder="Введите название шаблона"
+              value={templateName}
             />
           </div>
-        )}
 
-        {periods.map((p) => (
-          <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
-            {(['startTime', 'endTime'] as const).map((field) => (
-              <div className="flex justify-between items-center" key={field}>
-                <Label>
-                  {field === 'startTime'
-                    ? 'Начало промежутка'
-                    : 'Конец промежутка'}
-                </Label>
-
-                <Select
-                  onValueChange={(value) => onPeriodChange(p.id, field, value)}
-                  value={p[field]}
-                >
-                  <SelectTrigger className="h-8 text-[13px]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {timeLabels15min.map((t) => {
-                      const disabledEnd =
-                        field === 'endTime' && isTimeBeforeOrEqual(t, p.startTime);
-                      return (
-                        <SelectItem
-                          disabled={disabledEnd}
-                          key={t}
-                          value={t}
-                        >
-                          {t}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-              </div>
-            ))}
-
-            <div className="pt-2 flex justify-center">
-              <Button
-                className="w-auto px-8 rounded-md"
-                onClick={() => onRemovePeriod(p.id)}
-                size="md"
-                variant="delete"
-              >
-                Удалить
-              </Button>
+          {instructorSelect && (
+            <div className="flex items-center justify-between">
+              <Label className="text-[14px] font-normal">Инструкторы</Label>
+              <InstructorSelect
+                instructors={instructorSelect.instructors}
+                onSelectionChange={instructorSelect.onSelectionChange}
+                selectedInstructorIds={instructorSelect.selectedInstructorIds}
+              />
             </div>
+          )}
+
+          {periods.map((p) => (
+            <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
+              {(['startTime', 'endTime'] as const).map((field) => (
+                <div className="flex justify-between items-center" key={field}>
+                  <Label>{field === 'startTime' ? 'Начало промежутка' : 'Конец промежутка'}</Label>
+
+                  <Select
+                    onValueChange={(value) => onPeriodChange(p.id, field, value)}
+                    value={p[field]}
+                  >
+                    <SelectTrigger className="h-8 text-[13px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {timeLabels15min.map((t) => {
+                        const disabledEnd =
+                          field === 'endTime' && isTimeBeforeOrEqual(t, p.startTime);
+                        return (
+                          <SelectItem disabled={disabledEnd} key={t} value={t}>
+                            {t}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ))}
+
+              <div className="pt-2 flex justify-center">
+                <Button
+                  className="w-auto px-8 rounded-md"
+                  onClick={() => onRemovePeriod(p.id)}
+                  size="md"
+                  variant="delete"
+                >
+                  Удалить
+                </Button>
+              </div>
+            </div>
+          ))}
+
+          <div className="flex justify-center">
+            <Button
+              className="bg-button-blue text-white hover:opacity-90 w-auto"
+              onClick={onAddPeriod}
+              size="md"
+              variant="custom"
+            >
+              <span>Добавить период</span>
+              <Plus className="size-5 ml-1" />
+            </Button>
           </div>
-        ))}
 
-        <div className="flex justify-center">
-          <Button
-            className="bg-button-blue text-white hover:opacity-90 w-auto"
-            onClick={onAddPeriod}
-            size="md"
-            variant="custom"
-          >
-            <span>Добавить период</span>
-            <Plus className="size-5 ml-1" />
-          </Button>
+          {saveError && (
+            <Typography className="mt-2 text-center text-destructive text-sm">
+              {saveError}
+            </Typography>
+          )}
         </div>
-
-        {saveError && (
-          <Typography className="mt-2 text-center text-destructive text-sm">
-            {saveError}
-          </Typography>
-        )}
-      </div>
       </DrawerLayout>
     </DrawerContent>
   );

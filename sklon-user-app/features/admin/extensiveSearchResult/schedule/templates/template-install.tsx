@@ -24,14 +24,14 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
-import ConfirmDialog from '@/shared/ui/confirm-dialog';
+import { ScheduleInstructionModal } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
 import { timeLabels15min } from '../mock';
-import { ScheduleInstructionModal } from '@/shared/ui';
 import '../calendar.css';
-import './template-calendar.css';
+import '@/features/instructor/pages/schedule/templates/template-calendar.css';
 
 type Mode = 'period' | 'single';
 
@@ -256,7 +256,7 @@ export function TemplateInstall(): React.JSX.Element {
     if (!isSwitchingTemplate) return;
     const t = setTimeout(() => setIsSwitchingTemplate(false), 200);
     return () => clearTimeout(t);
-  }, [currentTemplateId]);
+  }, [currentTemplateId, isSwitchingTemplate]);
 
   const handleInstall = React.useCallback(() => {
     // TODO: Реализовать установку шаблона через API
@@ -436,53 +436,54 @@ export function TemplateInstall(): React.JSX.Element {
             </div>
           ) : (
             templates.map((template) => (
-            <div
-              className={`flex items-center justify-between rounded-xl px-4 h-[47px] transition-colors
+              <div
+                className={`flex items-center justify-between rounded-xl px-4 h-[47px] transition-colors
                 ${currentTemplateId === template.id ? 'bg-orange' : 'bg-white border border-secondary'}`}
-              key={template.id}
-            >
-              <button
-                className="flex-1 flex items-center h-full"
-                onClick={() => handleTemplateChange(template.id)}
-                type="button"
+                key={template.id}
               >
-                <Typography
-                  className={
-                    currentTemplateId === template.id ? 'text-white' : 'text-secondary-foreground'
-                  }
-                  weight="medium"
+                <button
+                  className="flex-1 flex items-center h-full"
+                  onClick={() => handleTemplateChange(template.id)}
+                  type="button"
                 >
-                  {template.name}
-                </Typography>
-              </button>
-              <button
-                className="size-8 flex items-center justify-center rounded-md shrink-0"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openEdit(template);
-                }}
-                type="button"
-              >
-                <SquarePen
-                  className={`size-5 ${currentTemplateId === template.id ? 'text-white' : 'text-black'}`}
-                />
-              </button>
-            </div>
-          )))}
+                  <Typography
+                    className={
+                      currentTemplateId === template.id ? 'text-white' : 'text-secondary-foreground'
+                    }
+                    weight="medium"
+                  >
+                    {template.name}
+                  </Typography>
+                </button>
+                <button
+                  className="size-8 flex items-center justify-center rounded-md shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openEdit(template);
+                  }}
+                  type="button"
+                >
+                  <SquarePen
+                    className={`size-5 ${currentTemplateId === template.id ? 'text-white' : 'text-black'}`}
+                  />
+                </button>
+              </div>
+            ))
+          )}
         </div>
         {/* add button - по центру */}
         {!isSwitchingTemplate && (
-        <div className="flex justify-center mt-6">
-          <Button
-            className="justify-center bg-button-blue text-white hover:opacity-90 w-auto"
-            onClick={handleAddTemplate}
-            size="md"
-            variant="custom"
-          >
-            <span>Добавить шаблон</span>
-            <Plus className="size-5 ml-1" />
-          </Button>
-        </div>
+          <div className="flex justify-center mt-6">
+            <Button
+              className="justify-center bg-button-blue text-white hover:opacity-90 w-auto"
+              onClick={handleAddTemplate}
+              size="md"
+              variant="custom"
+            >
+              <span>Добавить шаблон</span>
+              <Plus className="size-5 ml-1" />
+            </Button>
+          </div>
         )}
       </div>
 
@@ -512,18 +513,18 @@ export function TemplateInstall(): React.JSX.Element {
             <SpinnerLogo className="size-9" />
           </div>
         ) : (
-        <Calendar
-          className="calendar-range-fix [&_.rdp-day_button]:p-3"
-          classNames={{
-            range_middle: 'rounded-none !bg-transparent',
-          }}
-          disablePastDates
-          mode={mode === 'period' ? 'range' : 'multiple'}
-          month={currentMonth}
-          onChange={handleDateChange}
-          onMonthChange={setCurrentMonth}
-          value={mode === 'period' ? selectedRange : selectedDates}
-        />
+          <Calendar
+            className="calendar-range-fix [&_.rdp-day_button]:p-3"
+            classNames={{
+              range_middle: 'rounded-none !bg-transparent',
+            }}
+            disablePastDates
+            mode={mode === 'period' ? 'range' : 'multiple'}
+            month={currentMonth}
+            onChange={handleDateChange}
+            onMonthChange={setCurrentMonth}
+            value={mode === 'period' ? selectedRange : selectedDates}
+          />
         )}
       </div>
 
@@ -607,79 +608,79 @@ export function TemplateInstall(): React.JSX.Element {
                   </DrawerHeader>
                 }
               >
-              <div className="flex flex-col gap-4 pt-2">
-                <div>
-                  <Label>Название</Label>
-                  <Input
-                    onChange={(e) => setTemplateName(e.target.value)}
-                    placeholder="Введите название шаблона"
-                    value={templateName}
-                  />
-                </div>
-
-                {periods.map((p) => (
-                  <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
-                    {['date', 'startTime', 'endTime'].map((field) => (
-                      <div className="flex justify-between items-center" key={field}>
-                        <Label>
-                          {field === 'date'
-                            ? 'Дата'
-                            : field === 'startTime'
-                              ? 'Начало промежутка'
-                              : 'Конец промежутка'}
-                        </Label>
-
-                        <Select
-                          onValueChange={(value) =>
-                            handlePeriodChange(p.id, field as keyof Period, value)
-                          }
-                          value={(p as unknown as Record<string, string>)[field]}
-                        >
-                          <SelectTrigger className="w-[140px] h-8 text-[13px]">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {field === 'date'
-                              ? dateOptions.map((date) => (
-                                  <SelectItem key={date} value={date}>
-                                    {date}
-                                  </SelectItem>
-                                ))
-                              : timeLabels15min.map((t) => (
-                                  <SelectItem key={t} value={t}>
-                                    {t}
-                                  </SelectItem>
-                                ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ))}
-
-                    <div className="pt-2 flex justify-center">
-                      <Button
-                        className="w-auto px-8"
-                        onClick={() => handleRemovePeriod(p.id)}
-                        size="md"
-                        variant="delete"
-                      >
-                        Удалить
-                      </Button>
-                    </div>
+                <div className="flex flex-col gap-4 pt-2">
+                  <div>
+                    <Label>Название</Label>
+                    <Input
+                      onChange={(e) => setTemplateName(e.target.value)}
+                      placeholder="Введите название шаблона"
+                      value={templateName}
+                    />
                   </div>
-                ))}
 
-                <div className="flex justify-center">
-                  <Button
-                    className="bg-button-blue text-white hover:opacity-90 w-auto"
-                    onClick={handleAddPeriod}
-                    size="md"
-                    variant="custom"
-                  >
-                    <span>Добавить период</span>
-                    <Plus className="size-5 ml-1" />
-                  </Button>
+                  {periods.map((p) => (
+                    <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
+                      {['date', 'startTime', 'endTime'].map((field) => (
+                        <div className="flex justify-between items-center" key={field}>
+                          <Label>
+                            {field === 'date'
+                              ? 'Дата'
+                              : field === 'startTime'
+                                ? 'Начало промежутка'
+                                : 'Конец промежутка'}
+                          </Label>
+
+                          <Select
+                            onValueChange={(value) =>
+                              handlePeriodChange(p.id, field as keyof Period, value)
+                            }
+                            value={(p as unknown as Record<string, string>)[field]}
+                          >
+                            <SelectTrigger className="w-[140px] h-8 text-[13px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {field === 'date'
+                                ? dateOptions.map((date) => (
+                                    <SelectItem key={date} value={date}>
+                                      {date}
+                                    </SelectItem>
+                                  ))
+                                : timeLabels15min.map((t) => (
+                                    <SelectItem key={t} value={t}>
+                                      {t}
+                                    </SelectItem>
+                                  ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ))}
+
+                      <div className="pt-2 flex justify-center">
+                        <Button
+                          className="w-auto px-8"
+                          onClick={() => handleRemovePeriod(p.id)}
+                          size="md"
+                          variant="delete"
+                        >
+                          Удалить
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="flex justify-center">
+                    <Button
+                      className="bg-button-blue text-white hover:opacity-90 w-auto"
+                      onClick={handleAddPeriod}
+                      size="md"
+                      variant="custom"
+                    >
+                      <span>Добавить период</span>
+                      <Plus className="size-5 ml-1" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
               </DrawerLayout>
             </DrawerContent>
           </Drawer>
@@ -719,13 +720,16 @@ export function TemplateInstall(): React.JSX.Element {
               }
               header={
                 <DrawerHeader>
-                  <DrawerTitle className="text-center font-medium">Шаблон успешно применен!</DrawerTitle>
+                  <DrawerTitle className="text-center font-medium">
+                    Шаблон успешно применен!
+                  </DrawerTitle>
                 </DrawerHeader>
               }
             >
               <div className="flex flex-col gap-6 pt-2">
                 <Typography className="text-center leading-relaxed" weight="light">
-                  Шаблон был применен на {appliedDatesText}. Определенные даты не вошли в этот список.
+                  Шаблон был применен на {appliedDatesText}. Определенные даты не вошли в этот
+                  список.
                 </Typography>
 
                 <button
