@@ -5,14 +5,19 @@ import { createContext, type ReactNode, useCallback, useEffect, useState } from 
 
 import type { Role } from '@/shared/api/types.gen';
 
-import { api, clearAccessToken, setAccessToken } from '@/shared/api';
+import { api, clearAccessToken, getApiClient, setAccessToken } from '@/shared/api';
 
 import type { AuthState, AuthTokens, LoginCredentials, RegisterClientData, User } from './types';
 
 import { normalizeAuthError } from './common/error-messages';
 import { authStorage } from './storage';
 import { normalizePhoneNumber } from './utils';
-import { getTimeUntilRefresh, refreshAccessToken, shouldRefreshToken } from './utils/token-refresh';
+import {
+  getTimeUntilRefresh,
+  isRefreshRequestUrl,
+  refreshAccessToken,
+  shouldRefreshToken,
+} from './utils/token-refresh';
 
 /**
  * Определяет URL по умолчанию для роли пользователя после авторизации
@@ -112,11 +117,36 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  // Перехват 401: обновляем токен и повторяем запрос (нужно установить до любых запросов)
+  useEffect(() => {
+    const client = getApiClient();
+    const baseFetch = globalThis.fetch;
+    client.setConfig({
+      fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+        let res = await baseFetch(input, init);
+        const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+        if (res.status === 401 && !isRefreshRequestUrl(url)) {
+          try {
+            const newToken = await refreshAccessToken();
+            const newHeaders = new Headers(init?.headers);
+            newHeaders.set('Authorization', `Bearer ${newToken}`);
+            res = await baseFetch(input, { ...init, headers: newHeaders });
+          } catch {
+            // refresh не удался — возвращаем исходный 401
+          }
+        }
+        return res;
+      },
+    });
+  }, []);
+
   useEffect(() => {
     const initAuth = async (): Promise<void> => {
       const accessToken = authStorage.getAccessToken();
       const user = authStorage.getUser<User>();
+      const refreshToken = authStorage.getRefreshToken();
 
+      // Есть валидный токен и пользователь — восстанавливаем сессию
       if (accessToken && !authStorage.isTokenExpired() && user) {
         setAccessToken(accessToken);
         setState({
@@ -124,11 +154,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           isLoading: false,
           tokens: {
             accessToken,
-            refreshToken: authStorage.getRefreshToken() || undefined,
+            refreshToken: refreshToken || undefined,
           },
           user,
         });
-        // Загружаем актуальные данные пользователя
         try {
           await loadUser();
         } catch (loadError) {
@@ -144,16 +173,48 @@ export function AuthProvider({ children }: AuthProviderProps) {
             console.error('[Auth] Ошибка загрузки пользователя при инициализации:', loadError);
           }
         }
-      } else {
-        authStorage.clear();
-        clearAccessToken();
-        setState({
-          isAuthenticated: false,
-          isLoading: false,
-          tokens: null,
-          user: null,
-        });
+        return;
       }
+
+      // Токен истёк, но есть refresh token — пробуем обновить сессию
+      if ((!accessToken || authStorage.isTokenExpired()) && refreshToken) {
+        setAccessToken(accessToken || '');
+        try {
+          const newToken = await refreshAccessToken();
+          authStorage.setAccessToken(newToken);
+          const restoredUser = authStorage.getUser<User>();
+          setState({
+            isAuthenticated: true,
+            isLoading: false,
+            tokens: {
+              accessToken: newToken,
+              refreshToken: refreshToken || undefined,
+            },
+            user: restoredUser,
+          });
+          await loadUser();
+        } catch {
+          authStorage.clear();
+          clearAccessToken();
+          setState({
+            isAuthenticated: false,
+            isLoading: false,
+            tokens: null,
+            user: null,
+          });
+        }
+        return;
+      }
+
+      // Нет валидной сессии — очищаем
+      authStorage.clear();
+      clearAccessToken();
+      setState({
+        isAuthenticated: false,
+        isLoading: false,
+        tokens: null,
+        user: null,
+      });
     };
 
     void initAuth();
@@ -242,6 +303,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (data.expiresInMinutes) {
             authStorage.setTokenExpiresAt(data.expiresInMinutes);
           }
+          const rt = (data as { refreshToken?: string }).refreshToken;
+          if (rt) authStorage.setRefreshToken(rt);
 
           setState((prev) => ({
             ...prev,
@@ -292,10 +355,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
           // Всегда редиректим на главную страницу для роли пользователя
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(redirectURL || defaultUrl);
+          const returnUrl = sessionStorage.getItem('returnUrl');
+
+          router.push(redirectURL || returnUrl || defaultUrl);
 
           // Очищаем returnUrl если он был установлен, но не используем его
-          const returnUrl = sessionStorage.getItem('returnUrl');
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -378,6 +442,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (data.expiresInMinutes) {
             authStorage.setTokenExpiresAt(data.expiresInMinutes);
           }
+          const rtPw = (data as { refreshToken?: string }).refreshToken;
+          if (rtPw) authStorage.setRefreshToken(rtPw);
 
           setState((prev) => ({
             ...prev,
@@ -428,11 +494,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
           // Всегда редиректим на главную страницу для роли пользователя
           const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-          router.push(redirectURL || defaultUrl);
+          const returnUrl = sessionStorage.getItem('returnUrl');
+
+          router.push(redirectURL || returnUrl || defaultUrl);
 
           // Очищаем returnUrl если он был установлен, но не используем его
-          const returnUrl = sessionStorage.getItem('returnUrl');
-          router.push(redirectURL || returnUrl || defaultUrl);
           if (returnUrl) {
             sessionStorage.removeItem('returnUrl');
           }
@@ -572,6 +638,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (data.expiresInMinutes) {
           authStorage.setTokenExpiresAt(data.expiresInMinutes);
         }
+        const rtSms = (data as { refreshToken?: string }).refreshToken;
+        if (rtSms) authStorage.setRefreshToken(rtSms);
 
         setState((prev) => ({
           ...prev,
@@ -622,11 +690,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         // Всегда редиректим на главную страницу для роли пользователя
         const defaultUrl = getDefaultUrlForRole(currentUser?.role);
-        router.push(redirectURL || defaultUrl);
-
-        // Очищаем returnUrl если он был установлен, но не используем его
         const returnUrl = sessionStorage.getItem('returnUrl');
 
+        router.push(redirectURL || returnUrl || defaultUrl);
+
+        // Очищаем returnUrl если он был установлен, но не используем его
         if (returnUrl) {
           sessionStorage.removeItem('returnUrl');
         }
@@ -811,6 +879,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (response.expiresInMinutes) {
           authStorage.setTokenExpiresAt(response.expiresInMinutes);
         }
+        const rtReg = (response as { refreshToken?: string }).refreshToken;
+        if (rtReg) authStorage.setRefreshToken(rtReg);
 
         setState((prev) => ({
           ...prev,
@@ -977,6 +1047,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         if (data.expiresInMinutes) {
           authStorage.setTokenExpiresAt(data.expiresInMinutes);
         }
+        const rtTemp = (data as { refreshToken?: string }).refreshToken;
+        if (rtTemp) authStorage.setRefreshToken(rtTemp);
 
         setState((prev) => ({
           ...prev,
@@ -1094,6 +1166,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (data.expiresInMinutes) {
         authStorage.setTokenExpiresAt(data.expiresInMinutes);
       }
+      const rtRefresh = (data as { refreshToken?: string }).refreshToken;
+      if (rtRefresh) authStorage.setRefreshToken(rtRefresh);
 
       setState((prev) => ({
         ...prev,
@@ -1153,7 +1227,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     scheduleTokenRefresh();
 
+    // При возврате на вкладку проверяем токен (таймеры в фоне могут троттлиться)
+    const onVisibilityChange = (): void => {
+      if (document.visibilityState === 'visible' && shouldRefreshToken()) {
+        refreshAccessToken()
+          .then(() => scheduleTokenRefresh())
+          .catch((error) => {
+            console.error('[Auth] Ошибка обновления токена при возврате на вкладку:', error);
+          });
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (timeoutId) {
         clearTimeout(timeoutId);
       }

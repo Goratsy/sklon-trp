@@ -44,6 +44,8 @@ export const DrawerInputStudent = ({ disabledInput }: { disabledInput: boolean }
   const [type, setType] = useState<StudentsData['type']>(formStudents?.type ?? 'none');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
+  const inputValue = formatStudents(formStudents);
+
   // Проверка на изменение данных
   const isChanged = useMemo(() => {
     return (
@@ -88,10 +90,13 @@ export const DrawerInputStudent = ({ disabledInput }: { disabledInput: boolean }
     setIsDrawerOpen(false);
   };
 
-  const inputValue = formatStudents(formStudents);
+  const handleOpenDrawer = (open: boolean) => {
+    if (!open) handleSave();
+    setIsDrawerOpen(open);
+  };
 
   return (
-    <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
+    <Drawer onOpenChange={handleOpenDrawer} open={isDrawerOpen}>
       <DrawerTrigger>
         <Input
           className="cursor-pointer"

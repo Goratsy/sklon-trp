@@ -3,28 +3,32 @@
 import { ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { DEFAULT_EXTENSIVE_SEARCH_FORM_DATA } from '@/features/common/instructorForms/constants';
+import { getNormalizedSearchExtensiveFormValues } from '@/features/common/instructorForms/helpers';
 import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
+import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Navbar, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { DrawerFilter } from './components/drawerFilter';
 
 export const ExtensiveSearchResultLayout = ({ children }: { children: ReactNode }) => {
-  const methods = useForm<ExtensiveSearchFormData>({
-    defaultValues: DEFAULT_EXTENSIVE_SEARCH_FORM_DATA,
-  });
+  const { getInstructorExtensiveSearch } = useInstructorSearchStorage();
+  const defaultValues = getNormalizedSearchExtensiveFormValues(getInstructorExtensiveSearch());
+
+  const methods = useForm<ExtensiveSearchFormData>({ defaultValues });
 
   return (
     <FormProvider {...methods}>
-      <section className="relative pt-top pb-navbar max-w-maximum mx-auto no-scrollbar">
-        <Typography className="block text-center leading-none mb-3" color="primary" variant="h2">
-          Поиск
-        </Typography>
-
-        <div className="flex justify-between items-center gap-[13px] mb-5">
+      <section className="relative pb-navbar max-w-maximum mx-auto no-scrollbar">
+        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
           <BackLink />
-
+          <Typography
+            className="absolute left-1/2 -translate-x-1/2 text-center"
+            color="primary"
+            variant="h2"
+          >
+            Поиск
+          </Typography>
           <DrawerFilter />
         </div>
 

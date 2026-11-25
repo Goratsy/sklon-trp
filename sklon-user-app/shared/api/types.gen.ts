@@ -2244,7 +2244,12 @@ export type GetApiSchoolsByIdHeatMapData = {
          */
         id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * Дни, в которые нужно получить тепловую карту (YYYY-MM-DD)
+         */
+        Dates?: string[];
+    };
     url: '/api/schools/{id}/heatMap';
 };
 

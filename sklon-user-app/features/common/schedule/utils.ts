@@ -9,3 +9,9 @@ export const isInInterval = (
 
   return aStart < bEndTs && aEnd > bStartTs;
 };
+
+export function addDays(date: string, days: number) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}

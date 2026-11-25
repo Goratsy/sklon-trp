@@ -12,13 +12,21 @@ function Calendar({
   className,
   classNames,
   components,
+  disableArrowPastMonth = true,
   formatters,
   showOutsideDays = true,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>['variant'];
+  disableArrowPastMonth?: boolean;
 }) {
   const defaultClassNames = getDefaultClassNames();
+
+  const today = new Date();
+
+  const startMonth = disableArrowPastMonth
+    ? new Date(today.getFullYear(), today.getMonth(), 1)
+    : undefined;
 
   return (
     <DayPicker
@@ -126,6 +134,7 @@ function Calendar({
         ...formatters,
       }}
       showOutsideDays={showOutsideDays}
+      startMonth={startMonth}
       {...props}
     />
   );

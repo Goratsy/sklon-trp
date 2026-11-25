@@ -5,6 +5,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.test.sklon.app'
 
 /**
  * Создает клиент API с настройками по умолчанию
+ * credentials: 'include' нужен для отправки cookies (refresh token) при cross-origin запросах
  */
 export function createApiClient(options?: {
   baseUrl?: string;
@@ -19,6 +20,7 @@ export function createApiClient(options?: {
 
   return createClient({
     baseUrl: options?.baseUrl || BASE_URL,
+    credentials: 'include',
     headers,
   });
 }

@@ -6,9 +6,11 @@ import { FC, useState } from 'react';
 import { SubmitHandler, useFormContext } from 'react-hook-form';
 
 import { SearchInstructorFilterDrawers } from '@/features/common/instructorForms/components/SearchInstructorFilterDrawers';
+import { DEFAULT_EXTENSIVE_SEARCH_FORM_DATA } from '@/features/common/instructorForms/constants';
 import { useSportNameToId } from '@/features/common/instructorForms/hooks';
 import { mapExtensiveFormToQuery } from '@/features/common/instructorForms/query';
 import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
+import { useInstructorSearchStorage } from '@/shared/store/session';
 import {
   Button,
   Drawer,
@@ -27,7 +29,10 @@ export const DrawerFilter: FC = () => {
   const router = useRouter();
   const getSportNameToId = useSportNameToId();
 
-  const { handleSubmit, register } = useFormContext<ExtensiveSearchFormData>();
+  const { clearInstructorExtensiveSearch, setInstructorExtensiveSearch } =
+    useInstructorSearchStorage();
+
+  const { handleSubmit, register, reset } = useFormContext<ExtensiveSearchFormData>();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -44,11 +49,17 @@ export const DrawerFilter: FC = () => {
       }
     }
 
-    const finalQuery = searchParams.toString();
+    setInstructorExtensiveSearch(data);
 
+    const finalQuery = searchParams.toString();
     router.replace(`?${finalQuery}`);
 
     handleCancel();
+  };
+
+  const resetForm = () => {
+    clearInstructorExtensiveSearch();
+    reset(DEFAULT_EXTENSIVE_SEARCH_FORM_DATA);
   };
 
   const handleCancel = () => {
@@ -70,7 +81,18 @@ export const DrawerFilter: FC = () => {
           contentClassName="relative pb-[100px] pt-0 w-full flex flex-col gap-2.5"
           footer={
             <DrawerFooter className="fixed bottom-2 left-1/2 -translate-x-1/2 w-full">
-              <Button onClick={handleSubmit(onSubmit)}>Сохранить</Button>
+              <div className="flex gap-2.5 justify-center items-center">
+                <Button
+                  className="text-button-blue"
+                  onClick={resetForm}
+                  type="button"
+                  variant="ghost"
+                >
+                  Очистить
+                </Button>
+
+                <Button onClick={handleSubmit(onSubmit)}>Найти</Button>
+              </div>
             </DrawerFooter>
           }
           header={

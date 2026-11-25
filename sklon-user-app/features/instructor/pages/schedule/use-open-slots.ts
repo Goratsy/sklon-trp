@@ -33,6 +33,10 @@ interface UseOpenSlotsOptions {
    */
   onSlotsUpdated?: () => void;
   /**
+   * При режиме «открыть»: если задано, сначала закрываем эти периоды, затем открываем текущие (редактирование открытых слотов)
+   */
+  initialPeriodsToClose?: Period[];
+  /**
    * Callback для закрытия модального окна
    */
   onClose: () => void;
@@ -41,6 +45,10 @@ interface UseOpenSlotsOptions {
    * Полезно для страниц, где модалка используется для конкретного инструктора
    */
   defaultInstructorId?: number;
+  /**
+   * ID курорта (если передан — используем его, не ждём загрузки справочника курортов)
+   */
+  resortId?: number | null;
 }
 
 interface UseOpenSlotsReturn {
@@ -71,18 +79,18 @@ interface UseOpenSlotsReturn {
 }
 
 /**
- * Преобразует дату из ДД.ММ.ГГГГ и время ЧЧ:ММ в ISO формат с миллисекундами и Z
- * Формат: YYYY-MM-DDTHH:mm:ss.SSSZ (как в Swagger)
- * Пример: "2026-02-16T11:48:01.505Z"
+ * Преобразует дату из ДД.ММ.ГГГГ и время ЧЧ:ММ в формат как в Swagger: YYYY-MM-DDTHH:mm (локальное время, без секунд и Z)
+ * Пример: "2026-03-06T08:00"
  */
-function toISODateTime(dateStr: string, time: string): string {
+function toLocalDateTime(dateStr: string, time: string): string {
   const [day, month, year] = dateStr.split('.').map(Number);
   const [hours, minutes] = time.split(':').map(Number);
-  
-  const date = new Date(Date.UTC(year, month - 1, day, hours, minutes, 0, 0));
-  
-  // Форматируем в ISO строку с Z
-  return date.toISOString();
+  const y = year;
+  const M = String(month).padStart(2, '0');
+  const D = String(day).padStart(2, '0');
+  const h = String(hours).padStart(2, '0');
+  const m = String(minutes).padStart(2, '0');
+  return `${y}-${M}-${D}T${h}:${m}`;
 }
 
 /**
@@ -91,20 +99,22 @@ function toISODateTime(dateStr: string, time: string): string {
  */
 export function useOpenSlots({
   defaultInstructorId,
+  initialPeriodsToClose,
   mode,
   onClose,
   onSave,
   onSlotsUpdated,
   periods,
+  resortId: resortIdProp,
 }: UseOpenSlotsOptions): UseOpenSlotsReturn {
   const { user } = useAuth();
   const { state: appStorage } = useAppStorage();
   const { isLoading: isLoadingAdminSchool, resortId: adminResortId } = useCurrentSchool();
   
-  // Для админа используем курорт из текущей школы, для инструктора — первый курорт из списка
+  // Курорт: приоритет у переданного resortId, иначе админ — из школы, инструктор — из appStorage
+  const resortId = resortIdProp ?? (user?.role === 'Admin' ? adminResortId : (appStorage.resorts?.[0]?.id ?? null));
+  const isLoadingResorts = resortId != null ? false : (user?.role === 'Admin' ? isLoadingAdminSchool : (appStorage.resorts === undefined));
   const isAdmin = user?.role === 'Admin';
-  const resortId = isAdmin ? adminResortId : (appStorage.resorts?.[0]?.id ?? null);
-  const isLoadingResorts = isAdmin ? isLoadingAdminSchool : (appStorage.resorts === undefined);
   
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -116,13 +126,13 @@ export function useOpenSlots({
    */
   const handleSaveSlots = useCallback(async () => {
     if (isLoadingResorts) {
-      throw new Error('Загрузка курортов...');
+      throw new Error('Данные курорта загружаются. Подождите несколько секунд и нажмите «Сохранить» снова.');
     }
     if (!user?.id) {
       throw new Error('Не авторизован');
     }
     if (!resortId || resortId <= 0) {
-      throw new Error('Не удалось получить курорт');
+      throw new Error('Не удалось получить курорт. Обновите страницу или попробуйте позже.');
     }
     
     // Убеждаемся, что resortId - число
@@ -132,17 +142,15 @@ export function useOpenSlots({
     }
 
     // Определяем instructorsIds
-    // Для админа: только из periods или defaultInstructorId (никогда не подставляем user.id — слоты создаются только для инструкторов)
-    // Для инструктора: всегда его собственный ID или defaultInstructorId
+    // Для админа: из periods (выбор в модалке) + defaultInstructorId (страница конкретного инструктора); всегда отправляем ID инструктора, когда он передан
+    // Для инструктора: свой user.id или defaultInstructorId
     let instructorsIds: number[];
     
     if (isAdmin) {
-      // Для админа собираем все уникальные instructorIds из periods
       const allInstructorIds = new Set<number>();
       
       for (const period of periods) {
         if (period.instructorIds && period.instructorIds.length > 0) {
-          // Преобразуем строковые ID в числа
           for (const id of period.instructorIds) {
             const numId = Number(id);
             if (!Number.isNaN(numId) && numId > 0) {
@@ -152,10 +160,13 @@ export function useOpenSlots({
         }
       }
       
+      // У админа на странице расписания инструктора всегда подставляем ID инструктора (и для открытия, и для закрытия слотов)
+      if (defaultInstructorId != null && defaultInstructorId > 0) {
+        allInstructorIds.add(defaultInstructorId);
+      }
+      
       if (allInstructorIds.size > 0) {
         instructorsIds = [...allInstructorIds];
-      } else if (defaultInstructorId) {
-        instructorsIds = [defaultInstructorId];
       } else {
         throw new Error('Выберите хотя бы одного инструктора');
       }
@@ -163,18 +174,18 @@ export function useOpenSlots({
       instructorsIds = defaultInstructorId ? [defaultInstructorId] : [user.id];
     }
 
-    // Преобразуем периоды в слоты для API
-    const slots = periods.map((period) => {
-      const startDate = toISODateTime(period.date, period.startTime);
-      const endDate = toISODateTime(period.date, period.endTime);
-      
+    // Преобразуем периоды в слоты для API (формат как в Swagger: YYYY-MM-DDTHH:mm)
+    const slotsToOpen = periods.map((period) => {
+      const startDate = toLocalDateTime(period.date, period.startTime);
+      const endDate = toLocalDateTime(period.date, period.endTime);
+
       // Проверяем, что дата не в прошлом
       const startDateObj = new Date(startDate);
       const now = new Date();
       if (startDateObj < now && mode === 'open') {
         throw new Error(`Дата ${period.date} ${period.startTime} не может быть в прошлом`);
       }
-      
+
       return {
         endDate,
         resortId: numericResortId,
@@ -182,11 +193,25 @@ export function useOpenSlots({
       };
     });
 
+    // Режим редактирования: закрываем старые открытые слоты, открываем текущие периоды
+    const slotsToClose =
+      mode === 'open' && initialPeriodsToClose != null && initialPeriodsToClose.length > 0
+        ? initialPeriodsToClose.map((period) => {
+            const startDate = toLocalDateTime(period.date, period.startTime);
+            const endDate = toLocalDateTime(period.date, period.endTime);
+            return {
+              endDate,
+              resortId: numericResortId,
+              startDate,
+            };
+          })
+        : [];
+
     // Формируем запрос согласно новому API
     const requestBody = {
       instructorsIds,
-      toClose: mode === 'close' ? slots : [],
-      toOpen: mode === 'open' ? slots : [],
+      toClose: mode === 'close' ? slotsToOpen : slotsToClose,
+      toOpen: mode === 'open' ? slotsToOpen : [],
     };
 
     // Вызываем новый единый API endpoint
@@ -202,13 +227,14 @@ export function useOpenSlots({
     if (status !== 200) {
       throw new Error(`Неожиданный статус ответа: ${status}`);
     }
-  }, [periods, user?.id, resortId, isLoadingResorts, isAdmin, mode, defaultInstructorId]);
+  }, [periods, initialPeriodsToClose, user?.id, resortId, isLoadingResorts, user?.role, mode, defaultInstructorId, resortIdProp]);
 
   /**
    * Основная функция сохранения
    */
   const handleSave = useCallback(async () => {
-    if (periods.length === 0) {
+    const isEditMode = mode === 'open' && initialPeriodsToClose != null && initialPeriodsToClose.length > 0;
+    if (periods.length === 0 && !isEditMode) {
       onClose();
       return;
     }

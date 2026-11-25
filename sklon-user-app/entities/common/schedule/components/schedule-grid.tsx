@@ -14,6 +14,8 @@ interface ScheduleGridProps {
   onSlotClick?: (_payload: ScheduleSlotClickPayload) => void;
   readonly?: boolean;
   className?: string;
+  showLastTimeLabel?: boolean;
+  onScroll?: React.UIEventHandler<HTMLDivElement>;
 }
 
 /**
@@ -56,12 +58,14 @@ const HEADER_CLASS = 'h-[42px]';
  * @param props - Свойства компонента
  * @returns JSX элемент сетки расписания
  */
-export function ScheduleGrid({
+function ScheduleGridComponent({
   className,
   columnCount,
   days,
+  onScroll,
   onSlotClick,
   readonly = false,
+  showLastTimeLabel = true,
   timeLabels,
 }: ScheduleGridProps) {
   const skipCounters = React.useMemo(
@@ -69,10 +73,13 @@ export function ScheduleGrid({
     [days, timeLabels],
   );
 
+  // Определяем, какие timeLabels показывать в слотах
+  const slotTimeLabels = showLastTimeLabel ? timeLabels.slice(0, -1) : timeLabels;
+
   return (
     <div className={cn('h-full min-h-0 max-h-screen', className)}>
       {/* единый скролл по X и Y */}
-      <div className="h-full min-h-0 overflow-auto no-scrollbar relative">
+      <div className="h-full min-h-0 overflow-auto no-scrollbar relative" onScroll={onScroll}>
         {/* внутренний контент может быть шире — для горизонтального скролла */}
         <div className="min-w-max">
           {/* ===== Sticky header bar (фикс по Y, но НЕ по X) ===== */}
@@ -104,7 +111,7 @@ export function ScheduleGrid({
               <div className="pt-2.5 h-full flex flex-col gap-1.5">
                 {timeLabels.map((timeLabel, slotIndex) => (
                   <div
-                    className="h-5 flex items-start text-right justify-end pr-2 text-[11px] font-medium leading-none text-secondary-gray-light -translate-y-2"
+                    className="h-5 last:h-1 flex items-start text-right justify-end pr-2 text-[11px] font-medium leading-none text-secondary-gray-light -translate-y-2"
                     key={`${timeLabel}-${slotIndex}-timelabel`}
                   >
                     {timeLabel}
@@ -121,7 +128,7 @@ export function ScheduleGrid({
                 gridTemplateColumns: `repeat(${columnCount}, minmax(96px, 1fr))`,
               }}
             >
-              {timeLabels.map((timeLabel, slotIndex) => (
+              {slotTimeLabels.map((timeLabel, slotIndex) => (
                 <React.Fragment key={`${timeLabel}-${slotIndex}`}>
                   {days.map((day, dayIndex) => {
                     const skip = skipCounters[dayIndex][slotIndex];
@@ -155,3 +162,27 @@ export function ScheduleGrid({
     </div>
   );
 }
+
+/**
+ * Кастомный comparator
+ * Перерендер только если реально изменились данные
+ */
+function areEqual(prev: ScheduleGridProps, next: ScheduleGridProps) {
+  if (prev.columnCount !== next.columnCount) return false;
+  if (prev.readonly !== next.readonly) return false;
+  if (prev.showLastTimeLabel !== next.showLastTimeLabel) return false;
+  if (prev.className !== next.className) return false;
+
+  // если ссылка на массив дней изменилась — обновляем
+  if (prev.days !== next.days) return false;
+
+  // если timeLabels изменились
+  if (prev.timeLabels !== next.timeLabels) return false;
+
+  // обработчик
+  if (prev.onSlotClick !== next.onSlotClick) return false;
+
+  return true;
+}
+
+export const ScheduleGrid = React.memo(ScheduleGridComponent, areEqual);

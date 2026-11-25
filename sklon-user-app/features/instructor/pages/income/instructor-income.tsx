@@ -94,20 +94,25 @@ export function InstructorIncome() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-24">
-      <div className="flex flex-1 flex-col items-center px-4 pt-4">
-        <div className="w-full max-w-maximum flex flex-col flex-1">
-          <div className="flex items-center gap-4 mb-6 w-full">
-            <BackLink href="/instructor" />
-            <Typography className="flex-1 text-center" color="primary" variant="h2" weight="medium">
-              Доходы
-            </Typography>
-            <div className="w-[60px]" />
-          </div>
+    <div className="flex min-h-screen flex-col bg-background pb-24 pt-4">
+      <div className="flex w-full max-w-maximum flex-1 flex-col mx-auto">
+        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px] w-full">
+          <BackLink href="/instructor" />
+          <Typography
+            className="absolute left-1/2 -translate-x-1/2 text-center"
+            color="primary"
+            variant="h2"
+            weight="medium"
+          >
+            Доходы
+          </Typography>
+          <div className="w-8 shrink-0" />
+        </div>
 
-          <ErrorMessage message={error} />
+        <ErrorMessage message={error} />
 
-          <div className="flex flex-col gap-6">
+        <div className="flex flex-1 flex-col items-center px-4">
+          <div className="flex w-full max-w-maximum flex-col gap-6">
             <div className="flex gap-2">
               <Button
                 className={cn(

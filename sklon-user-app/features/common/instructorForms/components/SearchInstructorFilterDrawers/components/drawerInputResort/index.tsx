@@ -45,8 +45,13 @@ export const DrawerInputResort = ({
     setLocalResort(resort === localResort ? null : resort);
   };
 
+  const handleOpenDrawer = (open: boolean) => {
+    if (!open) handleSave();
+    setIsDrawerOpen(open);
+  };
+
   return (
-    <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
+    <Drawer onOpenChange={handleOpenDrawer} open={isDrawerOpen}>
       <DrawerTrigger>
         <Input
           className="cursor-pointe"

@@ -1,6 +1,6 @@
 'use client';
 
-import { FilePen, Info, Plus, X } from 'lucide-react';
+import { Info, Plus, SquarePen, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
@@ -9,6 +9,10 @@ import {
   Button,
   Drawer,
   DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
+  DrawerTitle,
   Input,
   Label,
   Select,
@@ -18,10 +22,11 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { timeLabels15min } from '../mock';
-import { ScheduleInstructionModal } from '../schedule-modal';
+import { ScheduleInstructionModal } from '@/shared/ui';
 
 interface Template {
   id: string;
@@ -144,8 +149,8 @@ export function InstructorTemplates(): React.JSX.Element {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto">
-      <div className="relative flex items-center justify-between gap-2 px-5 pt-top pb-4">
+    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto pt-4">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
         <BackLink href="/admin/findInstructorBy/schedule" />
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
@@ -186,7 +191,7 @@ export function InstructorTemplates(): React.JSX.Element {
                   openEdit(t);
                 }}
               >
-                <FilePen className="size-5" />
+                <SquarePen className="size-5" />
               </button>
             </div>
           ))}
@@ -217,27 +222,50 @@ export function InstructorTemplates(): React.JSX.Element {
         <>
           <Drawer
             direction="bottom"
-            onOpenChange={() => {
-              setEditingId(null);
-              setIsCreatingNew(false);
+            onOpenChange={(open) => {
+              if (!open) {
+                setIsConfirmDialogOpen(false);
+                setEditingId(null);
+                setIsCreatingNew(false);
+              }
             }}
             open
           >
-            <DrawerContent className="max-h-[85vh] max-w-maximum mx-auto rounded-t-2xl px-5 overflow-y-auto">
-              <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
-                <Typography className="text-center" variant="h3">
-                  {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
-                </Typography>
-                <button
-                  className="absolute right-0 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-                  onClick={handleCloseClick}
-                  type="button"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-4">
+            <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-[30px] overflow-hidden">
+              <DrawerLayout
+                className="max-h-[85vh]"
+                contentClassName="overflow-y-auto px-5 pb-6"
+                footer={
+                  <DrawerFooter>
+                    <Button
+                      className="w-full max-w-maximum mx-auto"
+                      onClick={handleSave}
+                      size="default"
+                      variant="orange"
+                    >
+                      Сохранить
+                    </Button>
+                  </DrawerFooter>
+                }
+                header={
+                  <DrawerHeader>
+                    <div className="relative flex items-center justify-center">
+                      <DrawerTitle className="text-center font-medium">
+                        {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
+                      </DrawerTitle>
+                      <button
+                        aria-label="Закрыть"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                        onClick={handleCloseClick}
+                        type="button"
+                      >
+                        <X className="size-5" />
+                      </button>
+                    </div>
+                  </DrawerHeader>
+                }
+              >
+              <div className="flex flex-col gap-4 pt-2">
                 <div>
                   <Label>Название</Label>
                   <Input
@@ -310,88 +338,21 @@ export function InstructorTemplates(): React.JSX.Element {
                   </Button>
                 </div>
               </div>
-
-              {/* Кнопка Сохранить */}
-              <div className="flex justify-center mt-6 pb-4 px-[25px] max-w-maximum mx-auto w-full">
-                <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-                  Сохранить
-                </Button>
-              </div>
+              </DrawerLayout>
             </DrawerContent>
           </Drawer>
 
-          {/* Модальное окно подтверждения выхода */}
-          {isConfirmDialogOpen && mounted && (
-            <>
-              {/* Блокируем overlay Drawer */}
-              <style>{`
-                [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-                  pointer-events: none !important;
-                }
-              `}</style>
-              {createPortal(
-                <div
-                  className="fixed inset-0 z-10000 flex items-center justify-center p-4"
-                  onClick={handleCancelExit}
-                  style={{ pointerEvents: 'auto' }}
-                >
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-                  {/* Dialog */}
-                  <div
-                    className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ pointerEvents: 'auto' }}
-                  >
-                    <Typography
-                      className="text-center"
-                      color="black"
-                      size="title"
-                      variant="p"
-                      weight="medium"
-                    >
-                      Выйти без сохранения?
-                    </Typography>
-                    <Typography
-                      className="mb-2 text-center leading-relaxed"
-                      color="black"
-                      size="md"
-                      variant="p"
-                      weight="light"
-                    >
-                      Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
-                      сохранения?
-                    </Typography>
-                    <div className="-mx-6 -mb-6 flex border-t border-secondary">
-                      <button
-                        className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleConfirmExit();
-                        }}
-                        type="button"
-                      >
-                        Выйти
-                      </button>
-                      <button
-                        className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleCancelExit();
-                        }}
-                        type="button"
-                      >
-                        Отмена
-                      </button>
-                    </div>
-                  </div>
-                </div>,
-                document.body,
-              )}
-            </>
-          )}
+          <ConfirmDialog
+            cancelButtonColor="text-destructive"
+            cancelText="Выйти"
+            confirmButtonColor="text-button-blue"
+            confirmText="Отмена"
+            isOpen={isConfirmDialogOpen}
+            message="Если вы выйдете сейчас, все внесённые изменения будут потеряны."
+            onCancel={handleConfirmExit}
+            onConfirm={handleCancelExit}
+            title="Выйти без сохранения?"
+          />
         </>
       )}
     </div>

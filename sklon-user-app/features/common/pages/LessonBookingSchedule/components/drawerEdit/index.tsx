@@ -1,288 +1,226 @@
 'use client';
 
-import { SquarePen } from 'lucide-react';
-import { FC, useMemo, useState } from 'react';
+import { Plus, SquarePen } from 'lucide-react';
+import { Dispatch, FC, SetStateAction, useEffect, useMemo, useState } from 'react';
 
 import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
-import { DURATIONS, MAX_STUDENTS, MIN_STUDENTS } from '@/features/common/instructorForms/constants';
 import { SearchFormData } from '@/features/common/instructorForms/types';
+import { OrderDraftFormValues } from '@/features/common/order';
 import { InstructorMainInfoResponse } from '@/shared/api';
+import { cn } from '@/shared/lib/utils';
 import { useAppStorage } from '@/shared/store/app';
 import {
   Button,
   Drawer,
-  DrawerClose,
   DrawerContent,
   DrawerFooter,
   DrawerHeader,
   DrawerLayout,
   DrawerTitle,
   DrawerTrigger,
-  QuantitiesButton,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Typography,
 } from '@/shared/ui';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 
+import { LessonForm } from './components';
 import { useDrawerEditState } from './hooks';
 
-/** Показывает время слота в локальном часовом поясе (HH:mm) */
-function formatSlotTimeLocal(iso: string): string {
-  const d = new Date(iso);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
+const MAX_AMOUNT_OF_LESSONS = 5;
 
 type DrawerEditProps = {
   scheduleDays: ScheduleDay[];
   setScheduleDays: (days: ScheduleDay[]) => void;
   searchFormData: Partial<SearchFormData>;
   page: string;
-  resetBookedSlots: () => void;
+  resetBookedSlots: ({ shouldResetStates }: { shouldResetStates?: boolean }) => void;
   instructorData: InstructorMainInfoResponse | undefined;
   isInstructorDataLoading: boolean;
+  isDrawerEditOpen: boolean;
+  setIsDrawerEditOpen: Dispatch<SetStateAction<boolean>>;
+  onResetStatesReady: (resetFn: () => void) => void;
+  initialValues: OrderDraftFormValues;
 };
 
 export const DrawerEdit: FC<DrawerEditProps> = ({
+  initialValues,
   instructorData,
+  isDrawerEditOpen,
+  onResetStatesReady,
   page,
   resetBookedSlots,
   scheduleDays,
+  setIsDrawerEditOpen,
   setScheduleDays,
 }) => {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [openConfirmDialog, setOpenConfirmDialog] = useState(false);
 
   const { state: appStorage } = useAppStorage();
-  // Виды спорта с бэка: показываем только те, что ведёт инструктор; value = id для отправки в заказе
+
   const sportsForSelect = useMemo(() => {
     const sports = appStorage.sports ?? [];
-    // eslint-disable-next-line unicorn/no-useless-collection-argument -- fallback for Set when sports is undefined
-    const instructorSportNames = new Set(instructorData?.sports ?? []);
+    const instructorSportNames = new Set(instructorData?.sports);
     return sports.filter((s) => s.name && instructorSportNames.has(s.name));
   }, [appStorage.sports, instructorData?.sports]);
 
   const {
+    activeLesson,
+    activeLessonIndex,
+    addLesson,
     apply,
     availableDurations,
     availableSlots,
     canSave,
     handleDecrementWithType,
     handleIncrementWithType,
+    isDirty,
+    lessons,
+    removeLesson,
+    resetStates,
     selectDay,
     selectDuration,
     selectResort,
     selectSlot,
     selectSport,
-    state,
-  } = useDrawerEditState(scheduleDays, setScheduleDays, resetBookedSlots);
+    setActiveLesson,
+  } = useDrawerEditState(scheduleDays, setScheduleDays, resetBookedSlots, initialValues);
+
+  const handleOpenDrawer = (open: boolean) => {
+    if (open) {
+      setIsDrawerEditOpen(true);
+      return;
+    }
+
+    if (!open) {
+      if (!isDirty) {
+        setIsDrawerEditOpen(false);
+        return;
+      }
+
+      setOpenConfirmDialog(true);
+      setIsDrawerEditOpen(false);
+    }
+  };
+
+  const handleCancelDialog = () => {
+    resetStates();
+    setOpenConfirmDialog(false);
+    setIsDrawerEditOpen(false);
+  };
+
+  const handleConfirmDialog = () => {
+    setOpenConfirmDialog(false);
+    setIsDrawerEditOpen(true);
+  };
+
+  const handleApplyChange = () => {
+    apply();
+    setIsDrawerEditOpen(false);
+  };
+
+  const handleRemoveLesson = (index: number) => {
+    removeLesson(index);
+  };
+
+  useEffect(() => {
+    onResetStatesReady?.(resetStates);
+  }, [resetStates, onResetStatesReady]);
 
   return (
-    <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
-      <DrawerTrigger>
-        {page === 'schedule' && (
-          <div className="relative cursor-pointer after:absolute after:bg-destructive after:size-[7px] after:rounded-full after:-left-0.5 after:-top-0.5 duration-200 ease-in-out hover:opacity-70 active:opacity-50">
-            <SquarePen className="size-[17px] text-link" />
-          </div>
-        )}
-      </DrawerTrigger>
-
-      <DrawerContent shouldDisplayCloser>
-        <DrawerLayout
-          footer={
-            <DrawerFooter>
-              <DrawerClose asChild>
-                <Button disabled={!canSave} onClick={apply}>
-                  Сохранить
-                </Button>
-              </DrawerClose>
-            </DrawerFooter>
-          }
-          header={
-            <DrawerHeader>
-              <DrawerTitle>Отредактируйте параметры занятия</DrawerTitle>
-            </DrawerHeader>
-          }
-        >
-          <div className="flex justify-between items-center mb-[25px]">
-            <Typography variant="h3">Занятие №1</Typography>
-
-            <Button className="w-1/3" disabled size="md" variant="delete">
-              Удалить
-            </Button>
-          </div>
-
-          <div className="flex justify-between items-center mb-3.5">
-            <Typography variant="h3">Курорт</Typography>
-
-            <Select onValueChange={selectResort}>
-              <SelectTrigger className="shadow-sm">
-                <SelectValue placeholder="Выберите курорт" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Архыз">Архыз</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex justify-between items-center mb-3.5">
-            <Typography variant="h3">Вид спорта</Typography>
-
-            <Select
-              onValueChange={selectSport}
-              value={state.sportId != null ? String(state.sportId) : undefined}
+    <>
+      <Drawer onOpenChange={handleOpenDrawer} open={isDrawerEditOpen}>
+        <DrawerTrigger>
+          {page === 'schedule' && (
+            <div
+              className={cn(
+                'relative cursor-pointer duration-200 ease-in-out hover:opacity-70',
+                canSave
+                  ? 'after:absolute after:bg-destructive after:size-[7px] after:rounded-full after:-left-0.5 after:-top-0.5 active:opacity-50'
+                  : '',
+              )}
             >
-              <SelectTrigger className="shadow-sm">
-                <SelectValue placeholder="Выберите спорт" />
-              </SelectTrigger>
-              <SelectContent>
-                {sportsForSelect.map((sport) => (
-                  <SelectItem key={sport.id} value={String(sport.id)}>
-                    {sport.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex justify-between items-center mb-3.5">
-            <Typography variant="h3">Дата занятия</Typography>
-
-            <Select onValueChange={selectDay} value={state.selectedDayId ?? undefined}>
-              <SelectTrigger className="shadow-sm">
-                <SelectValue placeholder="Выберите дату" />
-              </SelectTrigger>
-              <SelectContent>
-                {scheduleDays.map((day) => (
-                  <SelectItem key={day.id} value={day.id}>
-                    {day.label} {day.subLabel?.slice(0, 3)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex justify-between items-center mb-6">
-            <Typography variant="h3">Время начала</Typography>
-
-            <Select
-              disabled={!state.selectedDayId || availableSlots.length === 0}
-              key={state.selectedDayId ?? 'no-day'}
-              onValueChange={(id) => {
-                const slot = availableSlots.find((s) => s.id === id);
-                if (slot) selectSlot(slot);
-              }}
-              value={state.selectedSlotId ?? undefined}
-            >
-              <SelectTrigger className="shadow-sm">
-                <SelectValue placeholder="Выберите время" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableSlots.map((slot) => (
-                  <SelectItem key={slot.id} value={slot.id}>
-                    {formatSlotTimeLocal(slot.start)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="mb-[35px]">
-            <Typography className="mb-5" variant="h3">
-              Ученики
-            </Typography>
-
-            <div className="flex flex-col gap-[18px] pl-2.5">
-              <div className="flex justify-between items-center">
-                <div className="flex flex-col gap-2">
-                  <Typography className="leading-none" variant="p">
-                    Взрослые
-                  </Typography>
-                  <Typography className="leading-none" color="greyLight" variant="span">
-                    старше 16 лет
-                  </Typography>
-                </div>
-                <div className="flex gap-[22px] items-center">
-                  <QuantitiesButton
-                    disabled={state.studentType === 'Child' || state.studentCount === MIN_STUDENTS}
-                    isIncrement={false}
-                    onClick={() => handleDecrementWithType('GrownUp')}
-                  />
-                  <span className="w-4 text-center">
-                    {state.studentType === 'GrownUp' ? state.studentCount : 0}
-                  </span>
-                  <QuantitiesButton
-                    disabled={
-                      (state.studentType === 'Child' || state.studentCount >= MAX_STUDENTS) &&
-                      state.studentCount !== 0
-                    }
-                    isIncrement
-                    onClick={() => handleIncrementWithType('GrownUp')}
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <div className="flex flex-col gap-2">
-                  <Typography className="leading-none" variant="p">
-                    Дети
-                  </Typography>
-                  <Typography className="leading-none" color="greyLight" variant="span">
-                    от 3-х до 16-ти лет
-                  </Typography>
-                </div>
-                <div className="flex gap-[22px] items-center">
-                  <QuantitiesButton
-                    disabled={
-                      state.studentType === 'GrownUp' || state.studentCount === MIN_STUDENTS
-                    }
-                    isIncrement={false}
-                    onClick={() => handleDecrementWithType('Child')}
-                  />
-                  <span className="w-4 text-center">
-                    {state.studentType === 'Child' ? state.studentCount : 0}
-                  </span>
-                  <QuantitiesButton
-                    disabled={
-                      (state.studentType === 'GrownUp' || state.studentCount >= MAX_STUDENTS) &&
-                      state.studentCount !== 0
-                    }
-                    isIncrement
-                    onClick={() => handleIncrementWithType('Child')}
-                  />
-                </div>
-              </div>
+              <SquarePen className="size-[17px] text-link" />
             </div>
-          </div>
+          )}
+        </DrawerTrigger>
 
-          <div className="px-[66px]">
-            <Typography className="mb-4 text-center" color="grey" variant="p" weight="light">
-              Длительность занятия в часах
-            </Typography>
+        <DrawerContent shouldDisplayCloser>
+          <DrawerLayout
+            contentClassName="w-full"
+            footer={
+              <DrawerFooter className="flex flex-col gap-3 pt-0">
+                <Button disabled={!canSave || !isDirty} onClick={handleApplyChange}>
+                  Сохранить занятия
+                </Button>
+              </DrawerFooter>
+            }
+            header={
+              <DrawerHeader>
+                <DrawerTitle>Отредактируйте параметры занятий</DrawerTitle>
+              </DrawerHeader>
+            }
+          >
+            {/* Форма текущего занятия */}
+            <LessonForm
+              availableDurations={availableDurations}
+              availableSlots={availableSlots}
+              canRemove={lessons.length > 1}
+              lessonIndex={activeLessonIndex}
+              onDecrementStudents={handleDecrementWithType}
+              onIncrementStudents={handleIncrementWithType}
+              onRemoveLesson={() => handleRemoveLesson(activeLessonIndex)}
+              onSelectDay={selectDay}
+              onSelectDuration={selectDuration}
+              onSelectSlot={selectSlot}
+              onSelectSport={selectSport}
+              resortId={activeLesson.resortId}
+              scheduleDays={scheduleDays}
+              selectResort={selectResort}
+              sportsForSelect={sportsForSelect}
+              state={activeLesson}
+            />
 
-            <div className="grid grid-cols-3 gap-2.5">
-              {DURATIONS.map((value) => (
+            {/* Навигация по занятиям */}
+            <div className="flex items-center justify-between gap-2">
+              {lessons.length > 1 &&
+                lessons.map((_, index) => (
+                  <Button
+                    className="aspect-square"
+                    key={index}
+                    onClick={() => setActiveLesson(index)}
+                    size="md"
+                    variant={activeLessonIndex === index ? 'blue' : 'lightBlue'}
+                  >
+                    {index + 1}
+                  </Button>
+                ))}
+
+              {lessons.length < MAX_AMOUNT_OF_LESSONS && (
                 <Button
-                  className={
-                    value === state.durationHours
-                      ? 'bg-button-tertiary text-white'
-                      : 'bg-white text-secondary-foreground shadow-sm'
-                  }
-                  disabled={!availableDurations.includes(value)}
-                  key={value}
-                  onClick={() => selectDuration(value)}
+                  className="flex items-center gap-1.5"
+                  onClick={addLesson}
                   size="md"
-                  type="button"
-                  variant="custom"
+                  variant="blue"
                 >
-                  {value}
+                  {lessons.length < 3 && 'Добавить занятие'}
+                  <Plus className="size-6" />
                 </Button>
-              ))}
+              )}
             </div>
-          </div>
-        </DrawerLayout>
-      </DrawerContent>
-    </Drawer>
+          </DrawerLayout>
+        </DrawerContent>
+      </Drawer>
+
+      {/* Модальное окно подтверждения отмены */}
+      <ConfirmDialog
+        cancelButtonColor="text-destructive"
+        cancelText="Выйти"
+        confirmButtonColor="text-button-blue"
+        confirmText="Отмена"
+        isOpen={openConfirmDialog}
+        message="Если вы выйдете сейчас, все внесённые изменения будут потеряны."
+        onCancel={handleCancelDialog}
+        onConfirm={handleConfirmDialog}
+        title="Выйти без сохранения?"
+      />
+    </>
   );
 };

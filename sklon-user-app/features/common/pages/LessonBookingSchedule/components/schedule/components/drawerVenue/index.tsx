@@ -16,6 +16,7 @@ import {
   DrawerLayout,
   DrawerTitle,
   DrawerTrigger,
+  ErrorMessage,
   Typography,
 } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
@@ -25,11 +26,17 @@ import { DrawerOrder } from './components/drawerOrder';
 type DrawerVenueProps = ComponentProps<typeof DrawerPrimitive.Root> & {
   disableContinueButton: boolean;
   instructorData: InstructorMainInfoResponse | undefined;
+  shouldOpenDrawerByDefault?: boolean;
 };
 
-export const DrawerVenue: FC<DrawerVenueProps> = ({ disableContinueButton, instructorData }) => {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+export const DrawerVenue: FC<DrawerVenueProps> = ({
+  disableContinueButton,
+  instructorData,
+  shouldOpenDrawerByDefault = false,
+}) => {
+  const [isDrawerOpen, setIsDrawerOpen] = useState(shouldOpenDrawerByDefault);
   const [selectedPlaceId, setSelectedPlaceId] = useState<number | 'none' | null>(null);
+  const [showErrorMessage, setShowErrorMessage] = useState(false);
 
   const { getValues, setValue, watch } = useFormContext<OrderDraftFormValues>();
   const meetingPlaceId = watch('meetingPlaceId');
@@ -63,6 +70,13 @@ export const DrawerVenue: FC<DrawerVenueProps> = ({ disableContinueButton, instr
     setIsDrawerOpen(false);
   };
 
+  const handleClosePreviewErrorMessage = () => {
+    setShowErrorMessage(false);
+  };
+  const handleOpenPreviewErrorMessage = () => {
+    setShowErrorMessage(true);
+  };
+
   return (
     <Drawer direction="right" onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
       <DrawerTrigger asChild>
@@ -77,16 +91,28 @@ export const DrawerVenue: FC<DrawerVenueProps> = ({ disableContinueButton, instr
           contentClassName="relative pb-[100px] pt-0 w-full flex flex-col gap-2.5"
           footer={
             <DrawerFooter className="fixed bottom-2 gap-0 left-1/2 -translate-x-1/2 w-full">
-              <Typography className="text-center" color="destructive" variant="p">
-                *Место встречи можно будет изменить
-              </Typography>
+              {showErrorMessage ? (
+                <ErrorMessage
+                  className="text-left"
+                  message="Не удалось забронировать занятие, выберите другое время!"
+                  onClose={handleClosePreviewErrorMessage}
+                />
+              ) : (
+                <Typography className="text-center" color="destructive" variant="p">
+                  *Место встречи можно будет изменить
+                </Typography>
+              )}
+
               <div className="flex gap-2.5 mt-5">
                 <Button disabled variant="ghost">
                   Карта курорта
                 </Button>
                 <DrawerOrder
                   disableContinueButton={!isMeetingPlaceSelected}
+                  handleClosePreviewErrorMessage={handleClosePreviewErrorMessage}
+                  handleOpenPreviewErrorMessage={handleOpenPreviewErrorMessage}
                   instructorData={instructorData}
+                  shouldOpenDrawerByDefault={shouldOpenDrawerByDefault}
                 />
               </div>
             </DrawerFooter>

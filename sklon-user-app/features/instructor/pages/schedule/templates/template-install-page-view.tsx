@@ -2,12 +2,12 @@
 
 import type { DateRange } from 'react-day-picker';
 
-import { Info, Plus } from 'lucide-react';
+import { Info, Plus, SquarePen } from 'lucide-react';
 import * as React from 'react';
 
-import EditIcon from '@/public/reactSVG/Edit';
 import { Button, Calendar, InstructorSelect, Label, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 import '@/features/instructor/pages/schedule/calendar.css';
 
 import './template-calendar.css';
@@ -34,6 +34,7 @@ export interface TemplateInstallPageViewProps {
   instructorSelect?: TemplateInstallPageViewInstructorSelect;
   installSection: React.ReactNode;
   isLoadingTemplates?: boolean;
+  isSwitchingTemplate?: boolean;
   mode: TemplateInstallMode;
   onDateChange: (dates: Date | Date[] | DateRange | undefined) => void;
   onModeChange: (mode: TemplateInstallMode) => void;
@@ -63,6 +64,7 @@ export function TemplateInstallPageView({
   installSection,
   instructorSelect,
   isLoadingTemplates = false,
+  isSwitchingTemplate = false,
   mode,
   onAddTemplate,
   onDateChange,
@@ -79,12 +81,12 @@ export function TemplateInstallPageView({
 }: TemplateInstallPageViewProps): React.JSX.Element {
   const calendarWrapperClass =
     dayKeys.length > 0
-      ? 'template-calendar-install w-full mb-6 justify-items-center'
-      : 'w-full mb-6 justify-items-center';
+      ? 'template-calendar-install flex w-full max-w-maximum mx-auto mb-6 flex-col items-center justify-center px-4'
+      : 'flex w-full max-w-maximum mx-auto mb-6 flex-col items-center justify-center px-4';
 
   return (
-    <div className="relative mx-auto flex min-h-screen w-full max-w-maximum flex-col bg-background pb-24">
-      <div className="relative flex items-center justify-between gap-2 px-5 pb-4 pt-4">
+    <div className="relative mx-auto flex min-h-screen w-full max-w-maximum flex-col bg-background pb-24 pt-4">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
         <BackLink href={backLinkHref} />
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
@@ -107,8 +109,10 @@ export function TemplateInstallPageView({
       {/* Список шаблонов */}
       <div className="mb-4 flex flex-col items-center px-4">
         <div className="flex w-full max-w-maximum flex-col gap-3">
-          {isLoadingTemplates ? (
-            <Typography className="py-4 text-center text-secondary">Загрузка…</Typography>
+          {isLoadingTemplates || isSwitchingTemplate ? (
+            <div className="flex items-center justify-center py-8">
+              <SpinnerLogo className="size-9" />
+            </div>
           ) : (
             templates.map((template) => (
               <div
@@ -139,7 +143,7 @@ export function TemplateInstallPageView({
                     }}
                     type="button"
                   >
-                    <EditIcon
+                    <SquarePen
                       className={`size-5 ${currentTemplateId === template.id ? 'text-white' : 'text-black'}`}
                     />
                   </button>
@@ -148,7 +152,7 @@ export function TemplateInstallPageView({
             ))
           )}
         </div>
-        {onAddTemplate && !isLoadingTemplates && (
+        {onAddTemplate && !isLoadingTemplates && !isSwitchingTemplate && (
           <div className="mt-6 flex justify-center">
             <Button
               className="w-auto justify-center bg-button-blue text-white hover:opacity-90"
@@ -195,34 +199,42 @@ export function TemplateInstallPageView({
 
       {/* Календарь — единые стили как у админа */}
       <div className={calendarWrapperClass}>
-        {dayKeys.length > 0 && (
-          <style>{`
-            ${dayKeys
-              .map(
-                (key) => `
+        {isSwitchingTemplate ? (
+          <div className="flex min-h-[200px] items-center justify-center py-8">
+            <SpinnerLogo className="size-9" />
+          </div>
+        ) : (
+          <>
+            {dayKeys.length > 0 && (
+              <style>{`
+                ${dayKeys
+                  .map(
+                    (key) => `
             .template-calendar-install [data-day*='${key}'] .rdp-button:not([data-selected-single='true']):not([data-range-middle='true']):not([data-range-start='true']):not([data-range-end='true']) { color: var(--destructive) !important; }
             .template-calendar-install [data-day*='${key}'] .rdp-button[data-selected-single='true'],
             .template-calendar-install [data-day*='${key}'] .rdp-button[data-range-middle='true'],
             .template-calendar-install [data-day*='${key}'] .rdp-button[data-range-start='true'],
             .template-calendar-install [data-day*='${key}'] .rdp-button[data-range-end='true'] { color: #dc2626 !important; }
             `,
-              )
-              .join('')}
+                  )
+                  .join('')}
           `}</style>
+            )}
+            <Calendar
+              className="calendar-range-fix [&_.rdp-day_button]:p-3"
+              classNames={{
+                range_middle: 'rounded-none !bg-transparent',
+              }}
+              disablePastDates
+              key={calendarKey}
+              mode={mode === 'period' ? 'range' : 'multiple'}
+              month={currentMonth}
+              onChange={onDateChange}
+              onMonthChange={onMonthChange}
+              value={mode === 'period' ? selectedRange : selectedDates}
+            />
+          </>
         )}
-        <Calendar
-          className="calendar-range-fix [&_.rdp-day_button]:p-3"
-          classNames={{
-            range_middle: 'rounded-none !bg-transparent',
-          }}
-          disablePastDates={false}
-          key={calendarKey}
-          mode={mode === 'period' ? 'range' : 'multiple'}
-          month={currentMonth}
-          onChange={onDateChange}
-          onMonthChange={onMonthChange}
-          value={mode === 'period' ? selectedRange : selectedDates}
-        />
       </div>
 
       {/* Выбранный период */}

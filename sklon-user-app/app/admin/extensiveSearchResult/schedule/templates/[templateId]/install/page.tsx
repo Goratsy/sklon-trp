@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { TemplateInstall } from '@/features/instructor/pages/schedule/templates/template-install';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 import { ProtectedRoute } from '@/shared/store/auth';
 
 /**
@@ -17,6 +18,12 @@ function TemplateInstallContent() {
   return <TemplateInstall instructorId={instructorIdNum} />;
 }
 
+const TemplatesLoadingFallback = () => (
+  <div className="flex min-h-[60vh] flex-col items-center justify-center">
+    <SpinnerLogo className="size-9" />
+  </div>
+);
+
 /**
  * Страница установки шаблона расписания инструктора (для админа)
  */
@@ -25,7 +32,7 @@ export default function TemplateInstallPage() {
 
   if (isDevMode) {
     return (
-      <Suspense fallback={<div>Загрузка...</div>}>
+      <Suspense fallback={<TemplatesLoadingFallback />}>
         <TemplateInstallContent />
       </Suspense>
     );
@@ -33,7 +40,7 @@ export default function TemplateInstallPage() {
 
   return (
     <ProtectedRoute requiredRole={['Admin']}>
-      <Suspense fallback={<div>Загрузка...</div>}>
+      <Suspense fallback={<TemplatesLoadingFallback />}>
         <TemplateInstallContent />
       </Suspense>
     </ProtectedRoute>

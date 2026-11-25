@@ -2,7 +2,7 @@ import { type FC, type HTMLAttributes } from 'react';
 
 import { InstructorLgCard } from '@/entities';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
-import { formatDateToFull } from '@/features/common/instructorForms/utils';
+import { extractTimeValue, formatDateToFull } from '@/features/common/instructorForms/utils';
 import { LessonResponse } from '@/shared/api';
 import { Carousel, Typography } from '@/shared/ui';
 
@@ -39,7 +39,7 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ futureLessons, ...props })
               resort={lesson.resort?.name ?? ''}
               sport={lesson.sport?.name ?? ''}
               tariff={lesson.tariff?.clients ?? ''}
-              time={lesson.startDate?.split('T')[1].slice(0, 5) ?? ''}
+              time={extractTimeValue(lesson.startDate ?? '') ?? ''}
             />
           ))}
         </Carousel>

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { api, type OrderResponse } from '@/shared/api';
 import {
   Accordion,
   Avatar,
@@ -81,10 +82,30 @@ export function PastClassDetailsModal({
 }: PastClassDetailsModalProps): React.JSX.Element {
   const [isDevelopmentModalOpen, setIsDevelopmentModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [order, setOrder] = useState<OrderResponse | undefined>(undefined);
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Загружаем заказ по orderId для отображения стоимости
+  React.useEffect(() => {
+    if (!open || classData.orderId == null) {
+      setOrder(undefined);
+      return;
+    }
+    const orderId = classData.orderId;
+    let cancelled = false;
+    const load = async () => {
+      const result = await api.orders.getById({ path: { id: orderId } });
+      if (cancelled) return;
+      setOrder('data' in result && result.data ? result.data : undefined);
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, classData.orderId]);
 
   /**
    * Обработчик перехода в поддержку
@@ -97,13 +118,13 @@ export function PastClassDetailsModal({
   const displayOrderNumber = orderNumber ?? (classData.orderId != null ? String(classData.orderId) : '—');
   const displayStatus = status ?? classData.status ?? 'Проведено';
 
-  // Сессии: переданные с бэка или одна сессия из данных занятия (classData)
+  // Сессии: переданные с бэка или одна сессия из данных занятия (classData); стоимость из заказа
   const displaySessions: ClassSession[] =
     sessions.length > 0
       ? sessions
       : [
           {
-            cost: 0,
+            cost: order?.price ?? 0,
             date: classData.date,
             hours: classData.durationHours ?? 0,
             id: classData.id,
@@ -248,6 +269,7 @@ export function PastClassDetailsModal({
                 }))}
                 type="single"
                 variant="asCard"
+                collapsible
               />
             </div>
           </div>

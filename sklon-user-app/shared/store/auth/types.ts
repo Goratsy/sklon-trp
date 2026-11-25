@@ -67,7 +67,7 @@ export interface RegisterClientData {
   firstName: string;
   lastName?: string;
   middleName?: string;
-  email: string;
+  email?: string;
   phoneNumber: string;
   password?: string;
   confirmPassword?: string;

@@ -56,7 +56,7 @@ export function TemplateCalendar({
     <div className="template-calendar-install w-full px-8" style={{ pointerEvents: 'auto' }}>
       <Calendar
         className="w-full"
-        disablePastDates={false} // Разрешаем выбирать любые даты, включая прошлые
+        disablePastDates
         mode={mode === 'period' ? 'range' : 'multiple'}
         month={currentMonth}
         onChange={handleDateChange}

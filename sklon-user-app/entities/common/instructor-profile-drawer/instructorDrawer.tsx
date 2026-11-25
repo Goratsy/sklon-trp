@@ -3,11 +3,12 @@
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import type { InstructorReviewData } from '@/entities/instructor/review/instructor-review';
+import type { InstructorMainInfoResponse } from '@/shared/api';
 
-import { InstructorRating, type RatingsDistribution } from '@/entities/instructor/rating';
+import { InstructorRating } from '@/entities/instructor/rating';
 import { InstructorReview } from '@/entities/instructor/review';
 import CheckMark from '@/public/reactSVG/CheckMark';
+import { api } from '@/shared/api';
 import { useUser } from '@/shared/store/auth';
 import {
   Accordion,
@@ -22,47 +23,31 @@ import {
   DrawerTrigger,
   Typography,
 } from '@/shared/ui';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
-import { mockRatingsDistribution, mockReviews } from './instructor.mock';
+import { useInstructorRatings } from '@/features/common/instructor/components/DrawerInstructorProfileCard/components/drawerAccordion/hook';
+import { formatDaysAgo } from '@/features/common/instructor/components/DrawerInstructorProfileCard/components/drawerAccordion/helpers';
+
+/** Опыт в месяцах → текст "X лет опыта" или "X мес. опыта" */
+function formatExperience(experienceInMonths?: number | null): string {
+  if (experienceInMonths == null || experienceInMonths <= 0) return '';
+  if (experienceInMonths >= 12) {
+    const years = Math.round(experienceInMonths / 12);
+    return `${years} ${years === 1 ? 'год' : years < 5 ? 'года' : 'лет'} опыта`;
+  }
+  return `${experienceInMonths} мес. опыта`;
+}
 
 interface InstructorProfileDrawerProps {
   children: React.ReactNode;
-  /**
-   * Имя инструктора
-   */
   name?: string;
-  /**
-   * URL фото инструктора
-   */
   photoUrl?: string;
-  /**
-   * Категория инструктора
-   */
   category?: string;
-  /**
-   * Опыт работы в годах
-   */
   experienceYears?: number;
-  /**
-   * Вид спорта
-   */
   sport?: string;
-  /**
-   * Рейтинг пользователей
-   */
+  sports?: string[];
   rating?: number;
-  /**
-   * Описание инструктора
-   */
   description?: string;
-  /**
-   * Список отзывов
-   */
-  reviews?: InstructorReviewData[];
-  /**
-   * Распределение рейтингов
-   */
-  ratingsDistribution?: RatingsDistribution;
 }
 
 /**
@@ -73,25 +58,75 @@ function handleIncome(router: ReturnType<typeof useRouter>): void {
 }
 
 export function InstructorProfileDrawer({
-  category = 'Категория А',
+  category: categoryProp,
   children,
-  description = '',
-  experienceYears = 8,
-  name,
+  description: descriptionProp,
+  experienceYears: experienceYearsProp,
+  name: nameProp,
   photoUrl,
-  rating = 4.7,
-  ratingsDistribution = mockRatingsDistribution,
-  reviews = mockReviews,
-  sport = 'Сноуборд',
+  rating: ratingProp,
+  sport: sportProp,
+  sports: sportsProp,
 }: InstructorProfileDrawerProps): React.JSX.Element {
   const router = useRouter();
   const user = useUser();
-
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const [profile, setProfile] = React.useState<InstructorMainInfoResponse | null>(null);
+  const [profileLoading, setProfileLoading] = React.useState(false);
+  const [profileError, setProfileError] = React.useState<string | null>(null);
 
-  // Получаем данные пользователя
-  const instructorName =
-    name || (user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Иван Иванов');
+  const { error: ratingsError, isLoading: ratingsLoading, ratingsDistribution, reviews } = useInstructorRatings(
+    user?.id ?? 0,
+    isDrawerOpen,
+  );
+
+  // Загружаем данные инструктора с бэка при открытии дровера
+  React.useEffect(() => {
+    if (!isDrawerOpen || !user?.id) return;
+    let cancelled = false;
+    setProfileError(null);
+    setProfileLoading(true);
+    api.instructors
+      .getById({ path: { id: user.id } })
+      .then((result) => {
+        if (cancelled) return;
+        if ('data' in result && result.data) {
+          setProfile(result.data as InstructorMainInfoResponse);
+        } else {
+          setProfileError('Не удалось загрузить профиль');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setProfileError('Не удалось загрузить профиль');
+      })
+      .finally(() => {
+        if (!cancelled) setProfileLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDrawerOpen, user?.id]);
+
+  // Данные для отображения: с бэка или из пропсов (приоритет у бэка)
+  const name =
+    nameProp ||
+    (user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '') ||
+    (profile ? `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim() : '') ||
+    'Иван Иванов';
+  const sportsList =
+    sportsProp ??
+    (profile?.sports && profile.sports.length > 0 ? profile.sports : undefined);
+  const sportDisplay = sportsList?.length
+    ? sportsList.join(', ')
+    : sportProp ?? 'Вид спорта не указан';
+  const experienceYears = experienceYearsProp ?? (profile?.experienceInMonths != null ? Math.round(profile.experienceInMonths / 12) : undefined);
+  const experienceDisplay = profile?.experienceInMonths != null
+    ? formatExperience(profile.experienceInMonths)
+    : experienceYears != null
+      ? `${experienceYears} ${experienceYears === 1 ? 'год' : experienceYears < 5 ? 'года' : 'лет'} опыта`
+      : '';
+  const description = descriptionProp ?? profile?.description ?? '';
+  const rating = ratingProp ?? profile?.rating?.average ?? undefined;
 
   const handleSettings = (): void => {
     router.push('/instructor/settings');
@@ -100,6 +135,9 @@ export function InstructorProfileDrawer({
   const handleCancel = () => {
     setIsDrawerOpen(false);
   };
+
+  const subtitleParts = [experienceDisplay, sportDisplay].filter(Boolean);
+  const subtitle = subtitleParts.join(' · ');
 
   const accordionItems = [
     {
@@ -120,17 +158,37 @@ export function InstructorProfileDrawer({
           <InstructorRating ratingsDistribution={ratingsDistribution} />
 
           <div className="flex flex-col">
-            {reviews.map((review, index) => (
-              <InstructorReview
-                className="py-5 px-2 border-b border-secondary first:pt-0 last:pb-0 last:border-none"
-                daysAgo={review.daysAgo}
-                firstName={review.firstName}
-                key={index}
-                lastName={review.lastName}
-                rating={review.rating}
-                text={review.text}
-              />
-            ))}
+            {!ratingsError &&
+              !ratingsLoading &&
+              reviews.map((review, index) => (
+                <InstructorReview
+                  className="py-5 px-2 border-b border-secondary first:pt-0 last:pb-0 last:border-none"
+                  daysAgo={formatDaysAgo(review.dateOfCreate)}
+                  firstName={review.fromUser?.firstName ?? ''}
+                  key={review.id ?? index}
+                  lastName={review.fromUser?.lastName ?? ''}
+                  rating={review.score ?? 0}
+                  text={review.notes ?? ''}
+                />
+              ))}
+
+            {!ratingsError && !ratingsLoading && reviews.length === 0 && (
+              <Typography color="muted" variant="p" weight="light">
+                На данный момент нет отзывов
+              </Typography>
+            )}
+
+            {ratingsError && (
+              <Typography color="destructive" variant="p" weight="light">
+                Ошибка загрузки отзывов
+              </Typography>
+            )}
+
+            {ratingsLoading && (
+              <div className="flex justify-center py-6">
+                <SpinnerLogo className="size-7" />
+              </div>
+            )}
           </div>
         </div>
       ),
@@ -138,7 +196,7 @@ export function InstructorProfileDrawer({
         <span>
           Оценка пользователей
           <div className="absolute right-7 top-1/2 -translate-y-1/2 text-primary font-semibold text-[26px] leading-none">
-            {rating}
+            {rating != null && rating > 0 ? rating.toFixed(1) : '0.0'}
           </div>
         </span>
       ),
@@ -182,17 +240,27 @@ export function InstructorProfileDrawer({
           <div className="w-full flex flex-col gap-6">
             {/* Профиль инструктора */}
             <div className="flex flex-col items-center gap-4">
-              <Avatar alt={instructorName} className="size-[100px]" size={100} src={photoUrl} />
+              <Avatar alt={name} className="size-[100px]" size={100} src={photoUrl} />
               <div className="flex flex-col items-center gap-2">
                 <div className="flex items-center gap-[5px]">
                   <Typography color="primary" variant="h2">
-                    {instructorName}
+                    {name}
                   </Typography>
                   <CheckMark className="inline-block size-[15px]" />
                 </div>
-                <Typography color="secondary" variant="span" weight="light">
-                  {category} · {experienceYears} лет опыта · {sport}
-                </Typography>
+                {profileLoading ? (
+                  <Typography color="secondary" variant="span" weight="light">
+                    Загрузка...
+                  </Typography>
+                ) : profileError ? (
+                  <Typography color="destructive" variant="span" weight="light">
+                    {profileError}
+                  </Typography>
+                ) : subtitle ? (
+                  <Typography color="secondary" variant="span" weight="light">
+                    {subtitle}
+                  </Typography>
+                ) : null}
               </div>
             </div>
 

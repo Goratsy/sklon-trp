@@ -9,12 +9,7 @@ export function SpinnerLogo({
   logoClassName?: string;
 }) {
   return (
-    <div
-      className={cn(
-        'size-20 p-3 bg-primary rounded-2xl flex justify-center items-center',
-        className,
-      )}
-    >
+    <div className={cn('size-12 flex justify-center items-center', className)}>
       <AnimateSpinnerLogo className={cn('size-full', logoClassName)} />
     </div>
   );

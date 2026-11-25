@@ -1,19 +1,14 @@
 'use client';
 
 import { FC, PropsWithChildren } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { FormProvider, UseFormReturn } from 'react-hook-form';
 
 import { OrderDraftFormValues } from './types';
 
 interface OrderFormProviderProps extends PropsWithChildren {
-  initialValues: OrderDraftFormValues;
+  methods: UseFormReturn<OrderDraftFormValues>;
 }
 
-export const OrderFormProvider: FC<OrderFormProviderProps> = ({ children, initialValues }) => {
-  const methods = useForm<OrderDraftFormValues>({
-    defaultValues: initialValues,
-    mode: 'onChange',
-  });
-
+export const OrderFormProvider: FC<OrderFormProviderProps> = ({ children, methods }) => {
   return <FormProvider {...methods}>{children}</FormProvider>;
 };

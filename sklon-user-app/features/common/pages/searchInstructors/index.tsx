@@ -10,6 +10,7 @@ import { DEFAULT_SEARCH_FORM_DATA } from '@/features/common/instructorForms/cons
 import { isSameDate } from '@/features/common/instructorForms/helpers';
 import { parseSearchParamsToForm } from '@/features/common/instructorForms/query';
 import { MapToCardArg, SearchFormData } from '@/features/common/instructorForms/types';
+import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Button, Input, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
 import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
@@ -21,7 +22,6 @@ import { DrawerInstructorProfileCard } from '../../instructor/components/DrawerI
 import { DrawerFilter } from './components/drawerFilter';
 import { formatDateToDisplay, TWO_WEEK_DATES } from './searchInstructor.helpers';
 import { useInstructorsByFilter } from './searchInstructor.hooks';
-// import { mockInstructors } from './searchInstructors.mock';
 
 export const SearchInstructors = () => {
   const [appliedFilter, setAppliedFilter] = useState<SearchFormData | null>(null);
@@ -50,6 +50,8 @@ export const SearchInstructors = () => {
     mapToCard,
   });
 
+  const { setInstructorSearch } = useInstructorSearchStorage();
+
   // Выбор даты из списка кнопок
   const selectedDate = useWatch({
     control: methods.control,
@@ -59,13 +61,20 @@ export const SearchInstructors = () => {
 
   const changeDate = (date: Date) => {
     setValue('dateData.date', date, { shouldValidate: true });
-    setAppliedFilter(getValues());
+
+    const formValues = getValues();
+
+    setInstructorSearch(formValues);
+    setAppliedFilter(formValues);
   };
 
   // Функция применение фильтра
-  const applyFilter = useCallback(() => {
-    return handleSubmit((data) => setAppliedFilter(data))();
-  }, [handleSubmit]);
+  const applyFilter = () => {
+    handleSubmit((data) => {
+      setInstructorSearch(data);
+      setAppliedFilter(data);
+    })();
+  };
 
   // init из query + автозапрос
   useEffect(() => {
@@ -114,7 +123,7 @@ export const SearchInstructors = () => {
                 onClick={() => void applyFilter()}
                 variant="ghost"
               >
-                <Search className="size-4 " />
+                <Search className="size-4" />
               </Button>
             </div>
 
@@ -150,7 +159,7 @@ export const SearchInstructors = () => {
               <DrawerInstructorProfileCard data={item} key={String(item.instructorId)} query={qs} />
             ))}
 
-          {isLoading && <SpinnerLogo className="size-16 mx-auto" />}
+          {isLoading && <SpinnerLogo className="size-9 mx-auto" />}
 
           {shouldShowTextNotFound && (
             <Typography className="text-center" color="greyLight" variant="p">

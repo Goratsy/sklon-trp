@@ -62,7 +62,11 @@ export function useCurrentSchool() {
       setSchoolId(cache.schoolId);
       setResortId(cache.resortId);
       setIsLoading(false);
-      setError(cache.resortId == null && cache.schoolId != null ? 'Курорт не найден' : null);
+      if (cache.schoolId == null || cache.resortId == null) {
+        setError('Школа или курорт не найдены');
+      } else {
+        setError(null);
+      }
       return;
     }
     setIsLoading(true);
@@ -91,31 +95,16 @@ export function useCurrentSchool() {
         setSchoolId(cache.schoolId);
         setResortId(cache.resortId);
         setIsLoading(false);
+        if (cache.schoolId == null || cache.resortId == null) {
+          setError('Школа или курорт не найдены');
+        } else {
+          setError(null);
+        }
       });
       return;
     }
-    const tid = setTimeout(() => {
-      setIsLoading(true);
-      setError(null);
-    }, 0);
-    fetchCurrentSchool()
-      .then(({ resortId: rid, schoolId: id }) => {
-        setSchoolId(id);
-        setResortId(rid);
-        if (id == null || rid == null) {
-          setError('Школа или курорт не найдены');
-        }
-      })
-      .catch(() => {
-        setSchoolId(null);
-        setResortId(null);
-        setError('Не удалось загрузить данные школы');
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-    return () => clearTimeout(tid);
-  }, []);
+    load();
+  }, [load]);
 
   return { error, isLoading, refetch: load, resortId, schoolId };
 }

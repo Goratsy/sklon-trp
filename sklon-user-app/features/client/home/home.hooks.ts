@@ -14,12 +14,14 @@ type UsePendingLessonsRatingResult = {
   error: Error | null;
 };
 
-export function useUpcomingLessons(): UseUpcomingLessonsResult {
+export function useUpcomingLessons(enable: boolean = true): UseUpcomingLessonsResult {
   const [upcomingCards, setUpcomingCards] = useState<LessonResponse[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
+    if (!enable) return;
+
     let cancelled = false;
 
     const load = async () => {
@@ -47,17 +49,19 @@ export function useUpcomingLessons(): UseUpcomingLessonsResult {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [enable]);
 
   return { error, isLoading, upcomingCards };
 }
 
-export function usePendingLessonsRating(): UsePendingLessonsRatingResult {
+export function usePendingLessonsRating(enable: boolean = true): UsePendingLessonsRatingResult {
   const [pendingLessons, setPendingLessons] = useState<LessonSmallInfoResponse[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
+    if (!enable) return;
+
     let cancelled = false;
 
     const load = async () => {
@@ -85,7 +89,7 @@ export function usePendingLessonsRating(): UsePendingLessonsRatingResult {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [enable]);
 
   return { error, isLoading, pendingLessons };
 }
