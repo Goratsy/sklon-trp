@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { use, useEffect } from 'react';
 
-import { InstructorSchedule } from '@/features/admin/extensiveSearchResult/schedule';
+import { InstructorSchedule } from '@/features/admin/extensiveSearchResult/schedule/schedule';
 import { setAdminCurrentInstructorId } from '@/features/common/assignOrder';
 import { ProtectedRoute } from '@/shared/store/auth';
 

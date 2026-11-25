@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 
 import { Button, ErrorMessage, Navbar, Typography } from '@/shared/ui';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
 import { UpcomingClassesList } from '../../shared/components/upcoming-classes-list';
 import { useUpcomingClasses } from '../../shared/hooks';
@@ -33,16 +34,14 @@ export function InstructorDashboard() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-24">
-      <div className="flex flex-1 flex-col items-center px-4 pt-8">
+    <div className="flex min-h-screen flex-col bg-background">
+      <div className="flex flex-1 flex-col items-center px-4 pt-8 pb-40">
         <div className="w-full max-w-[380px] flex flex-col flex-1">
           <ErrorMessage message={error} />
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Typography color="secondary" variant="p" weight="light">
-                Загрузка...
-              </Typography>
+              <SpinnerLogo className="size-9" />
             </div>
           ) : (
             <>
@@ -53,14 +52,14 @@ export function InstructorDashboard() {
               </div>
 
               <div className="flex-1 flex flex-col">
-                <UpcomingClassesList classes={classes} />
+                <UpcomingClassesList cardClickable classes={classes} />
               </div>
             </>
           )}
         </div>
       </div>
 
-      <div className="px-[25px] max-w-maximum mx-auto w-full py-2">
+      <div className="fixed left-0 right-0 z-40 px-[25px] max-w-maximum mx-auto w-full py-2 bottom-[85px]">
         <Button className="w-full" onClick={handleEditSchedule} size="default" variant="default">
           Редактировать расписание
         </Button>

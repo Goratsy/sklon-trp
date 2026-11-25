@@ -4,6 +4,7 @@ import type { TemplateResponse } from '@/shared/network/shared';
 
 import { api } from '@/shared/api';
 import { templatesApi } from '@/shared/network/shared';
+import { mergeTimeIntervals } from '@/features/instructor/pages/schedule/templates/merge-template-intervals';
 
 export interface Period {
   id: string;
@@ -100,7 +101,8 @@ export function useAdminTemplates() {
       _instructorIds: string[],
     ): Promise<{ ok: true } | { error: string; ok: false }> => {
       if (schoolId == null) return { error: 'Школа не загружена', ok: false };
-      const items = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+      const rawItems = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+      const items = mergeTimeIntervals(rawItems);
       const res = await templatesApi.createForSchool({
         items,
         name: name.trim(),
@@ -123,7 +125,8 @@ export function useAdminTemplates() {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars -- сигнатура для совместимости с UI
       _instructorIds?: string[],
     ): Promise<{ ok: true } | { error: string; ok: false }> => {
-      const items = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+      const rawItems = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+      const items = mergeTimeIntervals(rawItems);
       const res = await templatesApi.update({ id, items, name: name.trim() });
       if ('error' in res && res.error) {
         return { error: 'Не удалось сохранить шаблон', ok: false };

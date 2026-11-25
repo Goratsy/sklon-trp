@@ -20,6 +20,8 @@ export interface UseCreateOrderFromAssignedOptions {
 export interface UseCreateOrderFromAssignedResult {
   /** Создать заказ. Можно передать instructorId явно (как у инструктора передаётся user.id). */
   createOrder: (instructorIdOverride?: number) => Promise<number | null>;
+  /** Очистить сообщение об ошибке (для закрытия плашки) */
+  clearError: () => void;
   error: string | null;
   isCreating: boolean;
 }
@@ -115,7 +117,12 @@ export function useCreateOrderFromAssigned({
     }
   }, [assignedLessons, instructorId, resortId, getInstructorId]);
 
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
   return {
+    clearError,
     createOrder,
     error,
     isCreating,

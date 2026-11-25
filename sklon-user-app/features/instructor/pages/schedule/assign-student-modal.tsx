@@ -2,12 +2,14 @@
 
 import { ChevronUp, Minus, Plus as PlusIcon, Trash2, X } from 'lucide-react';
 import * as React from 'react';
-import { createPortal } from 'react-dom';
 
 import {
   Button,
   Drawer,
   DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
   DrawerTitle,
   Label,
   Select,
@@ -17,6 +19,7 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 
 import { timeLabels15min } from './mock';
 
@@ -28,20 +31,30 @@ const MOCK_SPORTS = [
   { id: 4, name: 'Сноуборд-фристайл' },
 ];
 
+const MAX_LESSONS = 5;
+
 export type InstructorSportOption = { id: number; name: string };
 
 interface AssignStudentModalProps {
   /** Виды спорта этого инструктора (id + name). Если передан и не пустой — в селекте только они. */
   instructorSports?: InstructorSportOption[];
+  /** Получить доступные времена начала занятия для выбранной даты (формат DD.MM.YYYY) */
+  getAvailableTimes?: (date: string) => string[];
+  /** Получить доступные длительности (в часах) для выбранных даты и времени. Массив строк, например ['1', '1.5', '2'] */
+  getAvailableDurations?: (date: string, time: string) => string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lessonNumber?: number;
   onSave?: (data: LessonData) => void;
   onAddLesson?: (lessonNumber: number) => void;
   onSaveAll?: (lessons: LessonData[]) => void;
+  /** Режим редактирования: начальные данные занятия (при открытии форма подставляется) */
+  initialLesson?: LessonData | null;
+  /** При сохранении в режиме редактирования (initialLesson задан) */
+  onUpdateLesson?: (data: LessonData) => void;
 }
 
-interface LessonData {
+export interface LessonData {
   sportId: number;
   sportType: string;
   date: string;
@@ -57,12 +70,16 @@ interface LessonData {
  * @returns JSX элемент модального окна
  */
 export function AssignStudentModal({
+  getAvailableDurations,
+  getAvailableTimes,
+  initialLesson,
   instructorSports,
   lessonNumber = 1,
   onAddLesson,
   onOpenChange,
   onSave,
   onSaveAll,
+  onUpdateLesson,
   open,
 }: AssignStudentModalProps): React.JSX.Element | null {
   const sportsList =
@@ -79,7 +96,26 @@ export function AssignStudentModal({
     Array<LessonData & { number: number; isExpanded: boolean }>
   >([]);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = React.useState(false);
-  const [mounted, setMounted] = React.useState(false);
+
+  // Если дровер закрыли (по бэку, свайпу, клику по оверлею и т.п.) — гарантированно прячем окно "Выйти без сохранения?"
+  React.useEffect(() => {
+    if (!open && isConfirmDialogOpen) {
+      setIsConfirmDialogOpen(false);
+    }
+  }, [open, isConfirmDialogOpen]);
+
+  const handleCloseClick = React.useCallback(() => {
+    setIsConfirmDialogOpen(true);
+  }, []);
+
+  const handleConfirmExit = React.useCallback(() => {
+    setIsConfirmDialogOpen(false);
+    onOpenChange(false);
+  }, [onOpenChange]);
+
+  const handleCancelExit = React.useCallback(() => {
+    setIsConfirmDialogOpen(false);
+  }, []);
 
   // Получаем сегодняшнюю дату в формате DD.MM.YYYY
   const getTodayDate = React.useCallback(() => {
@@ -168,9 +204,56 @@ export function AssignStudentModal({
     return dates;
   }, []);
 
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  /** Проверка: есть ли на дату свободные слоты в будущем */
+  const hasFutureSlotsOnDate = React.useCallback(
+    (d: string) => {
+      if (isDatePast(d)) return false;
+      const baseTimes = getAvailableTimes ? getAvailableTimes(d) : timeLabels15min;
+      const futureTimes = baseTimes.filter(
+        (time) => !(isDateToday(d) && isTimePast(d, time)),
+      );
+      return futureTimes.length > 0;
+    },
+    [getAvailableTimes, isDatePast, isDateToday, isTimePast],
+  );
+
+  /** Первое доступное время для даты (уже в будущем для сегодня) */
+  const getFirstFutureTimeForDate = React.useCallback(
+    (dateStr: string): string => {
+      if (!getAvailableTimes) return getFirstAvailableTime(dateStr);
+      const baseTimes = getAvailableTimes(dateStr);
+      const first = baseTimes.find(
+        (time) => !(isDateToday(dateStr) && isTimePast(dateStr, time)),
+      );
+      return first ?? getFirstAvailableTime(dateStr);
+    },
+    [getAvailableTimes, isDateToday, isTimePast, getFirstAvailableTime],
+  );
+
+  /** Ближайшая дата с свободными слотами и первое время. excludeDates — даты уже занятые другими занятиями (для доп. занятия). */
+  const getFirstAvailableDateAndTime = React.useCallback(
+    (excludeDates: string[] = []): { date: string; startTime: string } => {
+      const excludeSet = new Set(excludeDates);
+      const todayDate = getTodayDate();
+      const firstWithSlots = dateOptions.find(
+        (d) => !excludeSet.has(d) && hasFutureSlotsOnDate(d),
+      );
+      if (firstWithSlots) {
+        return {
+          date: firstWithSlots,
+          startTime: getFirstFutureTimeForDate(firstWithSlots),
+        };
+      }
+      return { date: todayDate, startTime: getFirstAvailableTime(todayDate) };
+    },
+    [
+      dateOptions,
+      getTodayDate,
+      hasFutureSlotsOnDate,
+      getFirstFutureTimeForDate,
+      getFirstAvailableTime,
+    ],
+  );
 
   // Сброс вида спорта, если текущий не входит в список инструктора (например, после загрузки instructorSports)
   React.useEffect(() => {
@@ -181,44 +264,55 @@ export function AssignStudentModal({
     }
   }, [sportsList, sportId]);
 
-  // Устанавливаем сегодняшнюю дату по умолчанию при открытии или изменении номера занятия
+  // Устанавливаем сегодняшнюю дату по умолчанию при открытии; если передан initialLesson — подставляем его (режим редактирования)
   React.useEffect(() => {
     if (open) {
-      if (!date) {
-        const todayDate = getTodayDate();
-        setDate(todayDate);
-        // Устанавливаем первое доступное время для сегодняшней даты
-        setStartTime(getFirstAvailableTime(todayDate));
+      if (initialLesson) {
+        setDate(initialLesson.date);
+        setStartTime(initialLesson.startTime);
+        setDuration(initialLesson.duration);
+        setSportId(initialLesson.sportId);
+        setSportType(initialLesson.sportType);
+        setAdults(initialLesson.adults);
+        setChildren(initialLesson.children);
+      } else if (!date) {
+        const { date: initialDate, startTime: initialTime } = getFirstAvailableDateAndTime();
+        setDate(initialDate);
+        setStartTime(initialTime);
       }
-      // Сбрасываем значения при изменении номера занятия (новое занятие)
-      if (sportsList[0]) {
+      if (!initialLesson && sportsList[0]) {
         setSportId(sportsList[0].id);
         setSportType(sportsList[0].name);
       }
-      if (!date) {
+      if (!initialLesson && !date) {
         setAdults(1);
         setChildren(0);
         setDuration('2');
       }
       setIsExpanded(true);
     }
-  }, [open, lessonNumber, date, getTodayDate, getFirstAvailableTime, sportsList]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- date omitted on purpose: do not reset when user changes date
+  }, [
+    open,
+    lessonNumber,
+    sportsList,
+    getFirstAvailableDateAndTime,
+    initialLesson,
+  ]);
 
-  // Обработчик изменения даты с автоматической проверкой времени
-  const handleDateChange = React.useCallback((newDate: string) => {
-    setDate(newDate);
-    
-    // Если дата изменилась на сегодняшнюю и текущее время уже прошло, обновляем его
-    if (isDateToday(newDate) && isTimePast(newDate, startTime)) {
-      setStartTime(getFirstAvailableTime(newDate));
-    }
-  }, [startTime, isDateToday, isTimePast, getFirstAvailableTime]);
+  // Обработчик изменения даты с автоматической подстановкой первого доступного времени
+  const handleDateChange = React.useCallback(
+    (newDate: string) => {
+      setDate(newDate);
+      setStartTime(getFirstFutureTimeForDate(newDate));
+    },
+    [getFirstFutureTimeForDate],
+  );
 
   const handleSave = React.useCallback(() => {
     if (!sportId) {
       return;
     }
-    // Сохраняем текущее занятие в список, если его еще нет
     const currentData: LessonData = {
       adults,
       children,
@@ -229,6 +323,13 @@ export function AssignStudentModal({
       startTime,
     };
 
+    // Режим редактирования: обновляем одно занятие
+    if (initialLesson != null && onUpdateLesson) {
+      onUpdateLesson(currentData);
+      onOpenChange(false);
+      return;
+    }
+
     // Добавляем текущее занятие в список, если его еще нет
     const existingIndex = savedLessons.findIndex((l) => l.number === lessonNumber);
     const updatedLessons = [...savedLessons];
@@ -238,7 +339,6 @@ export function AssignStudentModal({
       updatedLessons.push({ ...currentData, isExpanded: false, number: lessonNumber });
     }
 
-    // Отправляем все сохраненные занятия (включая текущую форму). Не вызываем onSave — иначе родитель добавит то же занятие ещё раз и получится дубликат.
     const allLessons = updatedLessons.map((l) => ({
       adults: l.adults,
       children: l.children,
@@ -256,9 +356,11 @@ export function AssignStudentModal({
     children,
     date,
     duration,
+    initialLesson,
     lessonNumber,
     onOpenChange,
     onSaveAll,
+    onUpdateLesson,
     savedLessons,
     sportId,
     sportType,
@@ -282,48 +384,214 @@ export function AssignStudentModal({
   }, []);
 
   const incrementAdults = React.useCallback(() => {
-    setAdults((prev) => prev + 1);
-  }, []);
+    setAdults((prev) => {
+      // нельзя добавлять взрослых, если уже выбраны дети
+      if (children > 0) {
+        return prev;
+      }
+
+      // максимум два взрослых
+      if (prev >= 2) {
+        return prev;
+      }
+
+      return prev + 1;
+    });
+  }, [children]);
 
   const decrementAdults = React.useCallback(() => {
     setAdults((prev) => Math.max(0, prev - 1));
   }, []);
 
   const incrementChildren = React.useCallback(() => {
-    setChildren((prev) => prev + 1);
-  }, []);
+    setChildren((prev) => {
+      // нельзя добавлять детей, если уже выбраны взрослые
+      if (adults > 0) {
+        return prev;
+      }
+
+      // максимум два ребёнка
+      if (prev >= 2) {
+        return prev;
+      }
+
+      return prev + 1;
+    });
+  }, [adults]);
 
   const decrementChildren = React.useCallback(() => {
     setChildren((prev) => Math.max(0, prev - 1));
   }, []);
 
+  // Длительность занятия (константа до любого return)
+  const durations: string[] = React.useMemo(() => ['1', '1.5', '2', '3', '4', '5'], []);
+
+  // Время, которое реально можно выбрать для текущей даты (без прошедших слотов для сегодняшнего дня)
+  // В режиме редактирования или если текущее startTime не в списке — добавляем его (без дублей), иначе Select не отобразит выбранное значение
+  const availableTimesForCurrentDate = React.useMemo(() => {
+    const baseTimes = getAvailableTimes ? getAvailableTimes(date) : timeLabels15min;
+    const filtered = baseTimes.filter((time) => !(isDateToday(date) && isTimePast(date, time)));
+    const needInitial = initialLesson?.startTime && !filtered.includes(initialLesson.startTime);
+    const needCurrent = startTime && !filtered.includes(startTime);
+    const extra = new Set<string>();
+    if (needInitial) extra.add(initialLesson!.startTime);
+    if (needCurrent) extra.add(startTime);
+    if (extra.size === 0) return filtered;
+    const merged = [...filtered, ...extra].toSorted((a, b) => {
+      const [ah, am] = a.split(':').map(Number);
+      const [bh, bm] = b.split(':').map(Number);
+      return ah * 60 + am - (bh * 60 + bm);
+    });
+    return merged;
+  }, [date, getAvailableTimes, isDateToday, isTimePast, initialLesson, startTime]);
+
+  // Доступные длительности для текущих даты и времени
+  // В режиме редактирования слоты занятия заняты, getAvailableDurations возвращает [] — показываем полный список длительностей, чтобы длительность отображалась и кнопка «Сохранить» работала
+  const availableDurationsForCurrentSelection = React.useMemo(() => {
+    const fromApi = getAvailableDurations ? getAvailableDurations(date, startTime) : durations;
+    if (initialLesson) return durations;
+    if (fromApi.length === 0) return durations;
+    const needCurrent = duration && !fromApi.includes(duration);
+    if (!needCurrent) return fromApi;
+    const merged = new Set(fromApi);
+    merged.add(duration);
+    return [...merged].toSorted((a, b) => Number.parseFloat(a) - Number.parseFloat(b));
+  }, [date, startTime, getAvailableDurations, durations, initialLesson, duration]);
+
+  // Авто-выбор длительности: если текущая не в списке или доступна только одна — выбираем её
+  React.useEffect(() => {
+    if (availableDurationsForCurrentSelection.length === 0) return;
+    const isCurrentValid = availableDurationsForCurrentSelection.includes(duration);
+    if (!isCurrentValid || availableDurationsForCurrentSelection.length === 1) {
+      setDuration(availableDurationsForCurrentSelection[0] ?? '1');
+    }
+  }, [availableDurationsForCurrentSelection, duration]);
+
+  // Форма заполнена: дата, время, длительность (из доступных), спорт, минимум один ученик
+  const canSave = Boolean(
+    date &&
+      startTime &&
+      sportId &&
+      (adults > 0 || children > 0) &&
+      availableDurationsForCurrentSelection.includes(duration),
+  );
+
+  const totalLessonsCount = React.useMemo(
+    () => Math.max(savedLessons.length, lessonNumber),
+    [savedLessons.length, lessonNumber],
+  );
+
+  const canAddMoreLessons = totalLessonsCount < MAX_LESSONS;
+
+  const lessonNumbers = React.useMemo(() => {
+    const numbers = new Set<number>();
+    for (const lesson of savedLessons) {
+      numbers.add(lesson.number);
+    }
+    numbers.add(lessonNumber);
+    return [...numbers].toSorted((a, b) => a - b);
+  }, [savedLessons, lessonNumber]);
+
+  const handleSwitchLesson = React.useCallback(
+    (targetLessonNumber: number) => {
+      if (targetLessonNumber === lessonNumber) return;
+
+      // Сначала сохраняем текущее состояние занятия в локальный список, чтобы оно не терялось
+      const currentData: LessonData = {
+        adults,
+        children,
+        date,
+        duration,
+        sportId,
+        sportType,
+        startTime,
+      };
+
+      const updatedLessons = [...savedLessons];
+      const currentIndex = updatedLessons.findIndex((l) => l.number === lessonNumber);
+      if (currentIndex !== -1) {
+        updatedLessons[currentIndex] = {
+          ...currentData,
+          isExpanded: false,
+          number: lessonNumber,
+        };
+      } else {
+        updatedLessons.push({ ...currentData, isExpanded: false, number: lessonNumber });
+      }
+
+      setSavedLessons(updatedLessons);
+
+      // Затем переключаемся на целевое занятие
+      const target = updatedLessons.find((l) => l.number === targetLessonNumber);
+      if (!target) {
+        onAddLesson?.(targetLessonNumber);
+        return;
+      }
+
+      setSportId(target.sportId);
+      setSportType(target.sportType);
+      setDate(target.date);
+      setStartTime(target.startTime);
+      setAdults(target.adults);
+      setChildren(target.children);
+      setDuration(target.duration);
+      setIsExpanded(true);
+      onAddLesson?.(targetLessonNumber);
+    },
+    [
+      adults,
+      children,
+      date,
+      duration,
+      lessonNumber,
+      onAddLesson,
+      savedLessons,
+      sportId,
+      sportType,
+      startTime,
+    ],
+  );
+
   if (!open) {
     return null;
   }
 
-  // Длительность занятия
-  const durations = ['1.5', '2', '3', '4', '5', '6'];
-
   return (
-    <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-      <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-        <DrawerTitle className="sr-only">Назначить ученика</DrawerTitle>
-
-        <div className="flex flex-col pt-6">
-          {/* Крестик в правом верхнем углу - sticky */}
-          <div className="sticky top-0 bg-background z-10 flex justify-end mb-2 h-8">
-            <button
-              className="text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-              onClick={() => {
-                // Всегда показываем модальное окно подтверждения при нажатии на крестик
-                setIsConfirmDialogOpen(true);
-              }}
-              type="button"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-
+    <>
+      <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
+        <DrawerContent>
+          <DrawerLayout
+            contentClassName="w-full"
+          footer={
+            <DrawerFooter>
+              <Button
+                className="w-full max-w-maximum mx-auto"
+                disabled={!canSave}
+                onClick={handleSave}
+                size="default"
+                variant="orange"
+              >
+                Сохранить
+              </Button>
+            </DrawerFooter>
+          }
+          header={
+            <DrawerHeader>
+              <div className="relative flex items-center justify-center">
+                <DrawerTitle className="text-center font-medium">Назначить ученика</DrawerTitle>
+                <button
+                  aria-label="Закрыть"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                  onClick={handleCloseClick}
+                  type="button"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+            </DrawerHeader>
+          }
+        >
+        <div className="flex flex-col pt-2">
           {/* Список сохраненных занятий */}
           {savedLessons
             .toSorted((a, b) => a.number - b.number)
@@ -367,7 +635,7 @@ export function AssignStudentModal({
             ))}
 
           {/* Текущее занятие */}
-          <div className="relative mb-6 pt-4 shrink-0 pb-3">
+          <div className="relative mb-4 pt-4 shrink-0 pb-3">
             <div className="flex items-start justify-between relative pb-3">
               <div className="flex items-center gap-2 flex-1 min-w-0 pr-2">
                 <Typography className="font-medium" variant="h3">
@@ -391,10 +659,11 @@ export function AssignStudentModal({
                 />
               </button>
             </div>
+
           </div>
 
           {isExpanded && (
-            <div className="flex flex-col gap-6 pb-6">
+            <div className="flex flex-col gap-6 pb-4">
               {/* Вид спорта */}
               <div className="flex justify-between items-center">
                 <Label>Вид спорта</Label>
@@ -431,8 +700,9 @@ export function AssignStudentModal({
                   <SelectContent>
                     {dateOptions.map((d) => {
                       const isPast = isDatePast(d);
+                      const hasSlots = hasFutureSlotsOnDate(d);
                       return (
-                        <SelectItem disabled={isPast} key={d} value={d}>
+                        <SelectItem disabled={isPast || !hasSlots} key={d} value={d}>
                           {d}
                         </SelectItem>
                       );
@@ -449,7 +719,7 @@ export function AssignStudentModal({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {timeLabels15min.map((time) => {
+                    {availableTimesForCurrentDate.map((time) => {
                       const isPast = isDateToday(date) && isTimePast(date, time);
                       return (
                         <SelectItem disabled={isPast} key={time} value={time}>
@@ -478,7 +748,8 @@ export function AssignStudentModal({
                     </div>
                     <div className="flex items-center gap-3">
                       <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50 disabled:opacity-40 disabled:cursor-default"
+                        disabled={adults === 0}
                         onClick={decrementAdults}
                         type="button"
                       >
@@ -486,7 +757,8 @@ export function AssignStudentModal({
                       </button>
                       <Typography className="w-8 text-center ">{adults}</Typography>
                       <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50 disabled:opacity-40 disabled:cursor-default"
+                        disabled={children > 0 || adults >= 2}
                         onClick={incrementAdults}
                         type="button"
                       >
@@ -509,7 +781,8 @@ export function AssignStudentModal({
                     </div>
                     <div className="flex items-center gap-3">
                       <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50 disabled:opacity-40 disabled:cursor-default"
+                        disabled={children === 0}
                         onClick={decrementChildren}
                         type="button"
                       >
@@ -517,7 +790,8 @@ export function AssignStudentModal({
                       </button>
                       <Typography className="w-8 text-center font-medium">{children}</Typography>
                       <button
-                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+                        className="flex items-center justify-center size-8 rounded-lg border border-secondary cursor-pointer duration-200 hover:opacity-70 active:opacity-50 disabled:opacity-40 disabled:cursor-default"
+                        disabled={adults > 0 || children >= 2}
                         onClick={incrementChildren}
                         type="button"
                       >
@@ -529,22 +803,27 @@ export function AssignStudentModal({
               </div>
 
               {/* Длительность занятия в часах */}
-              <div className="flex flex-col gap-3">
-                <Typography className="text-center" variant="h3">
+              <div className="px-[66px]">
+                <Typography
+                  className="mb-4 text-center"
+                  color="grey"
+                  variant="p"
+                  weight="light"
+                >
                   Длительность занятия в часах
                 </Typography>
-                <div className="grid grid-cols-3 gap-2 max-w-[280px] mx-auto pb-4">
+                <div className="grid grid-cols-3 gap-2.5">
                   {durations.map((d) => {
-                    const isDisabled = d === '5' || d === '6';
+                    const isDisabled = d === '5' || !availableDurationsForCurrentSelection.includes(d);
                     return (
                       <button
-                        className={`h-10 py-2 px-6 rounded-lg shadow-md transition-colors font-semibold
+                        className={`h-10 py-2 px-6 rounded-lg font-semibold shadow-sm transition-colors
                         ${
                           isDisabled
-                            ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-50'
+                            ? 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-50'
                             : duration === d
-                              ? 'bg-orange text-white border-orange'
-                              : 'bg-white border-secondary text-secondary-foreground hover:opacity-70'
+                              ? 'bg-button-tertiary text-white'
+                              : 'bg-white text-secondary-foreground shadow-sm'
                         }`}
                         disabled={isDisabled}
                         key={d}
@@ -557,143 +836,93 @@ export function AssignStudentModal({
                   })}
                 </div>
               </div>
-
-              {/* Кнопка Добавить занятие */}
-              <div className="flex justify-center pt-6">
-                <Button
-                  className="bg-button-blue text-white hover:opacity-90 w-auto"
-                  onClick={() => {
-                    // Сохраняем текущее занятие
-                    if (!sportId) {
-                      return;
-                    }
-                    const data: LessonData = {
-                      adults,
-                      children,
-                      date,
-                      duration,
-                      sportId,
-                      sportType,
-                      startTime,
-                    };
-                    onSave?.(data);
-                    // Добавляем в список сохраненных занятий (свернутое)
-                    setSavedLessons((prev) => {
-                      const existingIndex = prev.findIndex((l) => l.number === lessonNumber);
-                      const lessonData = { ...data, isExpanded: false, number: lessonNumber };
-                      if (existingIndex !== -1) {
-                        // Обновляем существующее занятие
-                        const updated = [...prev];
-                        updated[existingIndex] = lessonData;
-                        return updated;
-                      }
-                      // Добавляем новое занятие
-                      return [...prev, lessonData];
-                    });
-                    // Сбрасываем форму для нового занятия
-                    setSportId(sportsList[0]!.id);
-                    setSportType(sportsList[0]!.name);
-                    setDate(getTodayDate());
-                    setStartTime('00:00');
-                    setAdults(1);
-                    setChildren(0);
-                    setDuration('2');
-                    setIsExpanded(true);
-                    // Добавляем новое занятие со следующим номером
-                    onAddLesson?.(lessonNumber + 1);
-                  }}
-                  size="md"
-                  variant="custom"
-                >
-                  <span>Добавить занятие</span>
-                  <PlusIcon className="size-5 ml-1" />
-                </Button>
-              </div>
             </div>
           )}
-        </div>
 
-        {/* Кнопка Сохранить - всегда внизу */}
-        <div className="flex justify-center mt-6 pb-8 px-[25px] max-w-maximum mx-auto w-full">
-          <Button className="w-full" onClick={handleSave} size="default" variant="orange">
-            Сохранить
-          </Button>
-        </div>
-      </DrawerContent>
-
-      {/* Модальное окно подтверждения выхода */}
-      {isConfirmDialogOpen && mounted && (
-        <>
-          {/* Блокируем overlay Drawer */}
-          <style>{`
-            [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-              pointer-events: none !important;
-            }
-          `}</style>
-          {createPortal(
-            <div
-              className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-              onClick={() => setIsConfirmDialogOpen(false)}
-              style={{ pointerEvents: 'auto' }}
-            >
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-              {/* Dialog */}
-              <div
-                className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-                style={{ pointerEvents: 'auto' }}
-              >
-                <Typography
-                  className="text-center"
-                  color="black"
-                  size="title"
-                  variant="p"
-                  weight="medium"
-                >
-                  Выйти без сохранения?
-                </Typography>
-                <Typography
-                  className="mb-2 text-center leading-relaxed"
-                  color="black"
+          {/* Навигация по номерам занятий + кнопка добавления */}
+          <div className="mt-4 pt-4 border-t border-secondary flex items-center justify-between gap-2 ml-[5px] mr-[5px]">
+            {lessonNumbers.length > 1 &&
+              lessonNumbers.map((num) => (
+                <Button
+                  className="aspect-square"
+                  key={num}
+                  onClick={() => handleSwitchLesson(num)}
                   size="md"
-                  variant="p"
-                  weight="light"
+                  variant={lessonNumber === num ? 'blue' : 'lightBlue'}
                 >
-                  Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
-                  сохранения?
-                </Typography>
-                <div className="-mx-6 -mb-6 flex border-t border-secondary">
-                  <button
-                    className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      setIsConfirmDialogOpen(false);
-                      onOpenChange(false);
-                    }}
-                    type="button"
-                  >
-                    Выйти
-                  </button>
-                  <button
-                    className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      setIsConfirmDialogOpen(false);
-                    }}
-                    type="button"
-                  >
-                    Отмена
-                  </button>
-                </div>
-              </div>
-            </div>,
-            document.body,
-          )}
-        </>
-      )}
-    </Drawer>
+                  {num}
+                </Button>
+              ))}
+
+            {canAddMoreLessons && (
+              <Button
+                className="flex items-center gap-1.5"
+                onClick={() => {
+                  if (!sportId) {
+                    return;
+                  }
+                  const data: LessonData = {
+                    adults,
+                    children,
+                    date,
+                    duration,
+                    sportId,
+                    sportType,
+                    startTime,
+                  };
+                  onSave?.(data);
+                  setSavedLessons((prev) => {
+                    const existingIndex = prev.findIndex((l) => l.number === lessonNumber);
+                    const lessonData = { ...data, isExpanded: false, number: lessonNumber };
+                    if (existingIndex !== -1) {
+                      const updated = [...prev];
+                      updated[existingIndex] = lessonData;
+                      return updated;
+                    }
+                    return [...prev, lessonData];
+                  });
+                  const usedDates = [date, ...savedLessons.map((l) => l.date)];
+                  const { date: nextDate, startTime: nextStartTime } =
+                    getFirstAvailableDateAndTime(usedDates);
+                  setSportId(sportsList[0]!.id);
+                  setSportType(sportsList[0]!.name);
+                  setDate(nextDate);
+                  setStartTime(nextStartTime);
+                  setAdults(1);
+                  setChildren(0);
+                  setDuration('2');
+                  setIsExpanded(true);
+                  const maxNumber =
+                    lessonNumbers.length > 0
+                      ? Math.max(...lessonNumbers)
+                      : lessonNumber;
+                  const nextLessonNumber = maxNumber + 1;
+                  onAddLesson?.(nextLessonNumber);
+                }}
+                size="md"
+                variant="blue"
+              >
+                {totalLessonsCount < 3 && 'Добавить занятие'}
+                <PlusIcon className="size-5 ml-1" />
+              </Button>
+            )}
+          </div>
+        </div>
+          </DrawerLayout>
+        </DrawerContent>
+      </Drawer>
+
+      <ConfirmDialog
+        cancelButtonColor="text-destructive"
+        cancelText="Выйти"
+        confirmButtonColor="text-button-blue"
+        confirmText="Отмена"
+        isOpen={isConfirmDialogOpen}
+        message="Если вы выйдете сейчас, все внесённые изменения будут потеряны."
+        onCancel={handleConfirmExit}
+        onConfirm={handleCancelExit}
+        title="Выйти без сохранения?"
+      />
+    </>
   );
 }

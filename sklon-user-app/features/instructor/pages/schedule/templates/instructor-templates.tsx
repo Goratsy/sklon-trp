@@ -1,15 +1,18 @@
 'use client';
 
-import { Info, Plus, Trash2 } from 'lucide-react';
+import { Info, Plus, SquarePen, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
-import EditIcon from '@/public/reactSVG/Edit';
 import { Button, Drawer, Typography } from '@/shared/ui';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
 import { BackLink } from '@/shared/ui/backButton/backButton';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
-import { ScheduleInstructionModal } from '../schedule-instruction-modal';
+import { ScheduleInstructionModal } from '@/shared/ui';
+import { timeLabels15min } from '../mock';
+import { mergeTimeIntervals } from './merge-template-intervals';
 import { TemplateFormDrawerContent } from './template-form-drawer-content';
 import { useTemplates } from './use-templates';
 
@@ -118,7 +121,33 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
 
   const handlePeriodChange = React.useCallback(
     (periodId: string, field: keyof Period, value: string) => {
-      setPeriods((prev) => prev.map((p) => (p.id === periodId ? { ...p, [field]: value } : p)));
+      const getNextTime = (list: string[], time: string): string => {
+        const i = list.indexOf(time);
+        if (i < 0 || i >= list.length - 1) return time;
+        return list[i + 1] ?? time;
+      };
+      const isBeforeOrEqual = (t1: string, t2: string): boolean => {
+        const [h1, m1] = t1.split(':').map(Number);
+        const [h2, m2] = t2.split(':').map(Number);
+        return h1 * 60 + m1 <= h2 * 60 + m2;
+      };
+      setPeriods((prev) =>
+        prev.map((p) => {
+          if (p.id !== periodId) return p;
+          const next = { ...p, [field]: value };
+          if (field === 'startTime') {
+            if (isBeforeOrEqual(next.endTime, value)) {
+              next.endTime = getNextTime(timeLabels15min, value);
+            }
+          }
+          if (field === 'endTime') {
+            if (isBeforeOrEqual(value, next.startTime)) {
+              next.endTime = getNextTime(timeLabels15min, next.startTime);
+            }
+          }
+          return next;
+        }),
+      );
     },
     [],
   );
@@ -143,7 +172,8 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
         return;
       }
     }
-    const items = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+    const rawItems = periods.map((p) => ({ endTime: p.endTime, startTime: p.startTime }));
+    const items = mergeTimeIntervals(rawItems);
     setIsSaving(true);
     setSaveError(null);
     try {
@@ -227,8 +257,8 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto">
-      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+    <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto pt-4">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
         <BackLink href={instructorId ? `/admin/extensiveSearchResult/schedule${instructorId ? `?instructorId=${instructorId}` : ''}` : '/instructor/schedule'} />
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
@@ -255,7 +285,9 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
         )}
         <div className="w-full max-w-maximum flex flex-col gap-3">
           {isLoadingList ? (
-            <Typography className="py-4 text-center text-secondary">Загрузка…</Typography>
+            <div className="flex items-center justify-center py-8">
+              <SpinnerLogo className="size-9" />
+            </div>
           ) : (
             templates.map((t) => (
               <div
@@ -275,7 +307,7 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
                     }}
                     type="button"
                   >
-                    <EditIcon className="size-5" />
+                    <SquarePen className="size-5" />
                   </button>
                   <button
                     aria-label="Удалить"
@@ -340,78 +372,17 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
             />
           </Drawer>
 
-          {/* Модальное окно подтверждения выхода */}
-          {isConfirmDialogOpen && mounted && (
-            <>
-              {/* Блокируем overlay Drawer */}
-              <style>{`
-                [data-vaul-drawer-wrapper] [data-slot="drawer-overlay"] {
-                  pointer-events: none !important;
-                }
-              `}</style>
-              {createPortal(
-                <div
-                  className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-                  onClick={handleCancelExit}
-                  style={{ pointerEvents: 'auto' }}
-                >
-                  {/* Overlay */}
-                  <div className="absolute inset-0 bg-black/50" style={{ pointerEvents: 'auto' }} />
-                  {/* Dialog */}
-                  <div
-                    className="relative z-10 w-full max-w-[320px] rounded-2xl bg-white p-6 shadow-xl"
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ pointerEvents: 'auto' }}
-                  >
-                    <Typography
-                      className="text-center"
-                      color="black"
-                      size="title"
-                      variant="p"
-                      weight="medium"
-                    >
-                      Выйти без сохранения?
-                    </Typography>
-                    <Typography
-                      className="mb-2 text-center leading-relaxed"
-                      color="black"
-                      size="md"
-                      variant="p"
-                      weight="light"
-                    >
-                      Если вы выйдете сейчас, все внесённые изменения будут потеряны. Продолжить без
-                      сохранения?
-                    </Typography>
-                    <div className="-mx-6 -mb-6 flex border-t border-secondary">
-                      <button
-                        className="flex-1 rounded-none border-r border-secondary bg-transparent py-2 text-center text-[14px] font-light text-destructive hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleConfirmExit();
-                        }}
-                        type="button"
-                      >
-                        Выйти
-                      </button>
-                      <button
-                        className="flex-1 rounded-none bg-transparent py-2 text-center text-[14px] font-light text-[#6aa6ff] hover:opacity-70 active:opacity-50 cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          handleCancelExit();
-                        }}
-                        type="button"
-                      >
-                        Отмена
-                      </button>
-                    </div>
-                  </div>
-                </div>,
-                document.body,
-              )}
-            </>
-          )}
+          <ConfirmDialog
+            cancelButtonColor="text-destructive"
+            cancelText="Выйти"
+            confirmButtonColor="text-button-blue"
+            confirmText="Отмена"
+            isOpen={isConfirmDialogOpen}
+            message="Если вы выйдете сейчас, все внесённые изменения будут потеряны."
+            onCancel={handleConfirmExit}
+            onConfirm={handleCancelExit}
+            title="Выйти без сохранения?"
+          />
         </>
       )}
 

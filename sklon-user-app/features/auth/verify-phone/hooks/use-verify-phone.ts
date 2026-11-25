@@ -1,9 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { api } from '@/shared/api/client';
 import { useAppStorage } from '@/shared/store/app';
 import { useAuth } from '@/shared/store/auth';
 import { normalizePhoneNumber } from '@/shared/store/auth/utils';
+
+const PHONE_ALREADY_APPROVED_CODE = 'phone_already_approved';
+const STORAGE_KEYS = {
+  phoneApprovalId: 'phoneApprovalId',
+  phoneApprovalIdCreatedAt: 'phoneApprovalIdCreatedAt',
+  phoneWasConfirmed: 'phoneWasConfirmed',
+} as const;
+
+function clearPhoneApprovalStorage(): void {
+  sessionStorage.removeItem(STORAGE_KEYS.phoneApprovalId);
+  sessionStorage.removeItem(STORAGE_KEYS.phoneApprovalIdCreatedAt);
+  sessionStorage.removeItem(STORAGE_KEYS.phoneWasConfirmed);
+}
 
 interface UseVerifyPhoneReturn {
   canVerify: boolean;
@@ -12,19 +26,24 @@ interface UseVerifyPhoneReturn {
   isSendingSms: boolean;
   handleErrorClose: () => void;
   handleResend: () => Promise<void>;
+  handleReturnToLogin: () => void;
   handleVerify: (code: string) => Promise<void>;
+  /** Показывать только ошибку и кнопку «Вернуться» (например, пользователь не найден) */
+  showReturnToLogin: boolean;
 }
 
 export function useVerifyPhone(
   phoneNumber: string,
   flow: 'login' | 'register' = 'login',
 ): UseVerifyPhoneReturn {
+  const router = useRouter();
   const { getOrderDraft, setOrderDraft } = useAppStorage();
 
   const { login, register } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSendingSms, setIsSendingSms] = useState(false);
+  const [showReturnToLogin, setShowReturnToLogin] = useState(false);
 
   // Один ref для защиты от всех повторных операций
   const isProcessingRef = useRef(false);
@@ -33,7 +52,7 @@ export function useVerifyPhone(
 
   // Проверяем наличие approvalId при монтировании
   useEffect(() => {
-    const approvalId = sessionStorage.getItem('phoneApprovalId');
+    const approvalId = sessionStorage.getItem(STORAGE_KEYS.phoneApprovalId);
     if (!approvalId && phoneNumber) {
       console.warn('[VerifyPhone] ApprovalId не найден в sessionStorage');
     }
@@ -68,6 +87,12 @@ export function useVerifyPhone(
           errorMessage = errorData;
         } else if (errorData && typeof errorData === 'object') {
           const errorObj = errorData as Record<string, unknown>;
+          if (errorObj.errorCode === PHONE_ALREADY_APPROVED_CODE) {
+            // Телефон уже подтверждён в этой сессии — перенаправляем на вход
+            clearPhoneApprovalStorage();
+            router.push('/login');
+            return null;
+          }
           if ('detail' in errorObj && errorObj.detail) {
             errorMessage = String(errorObj.detail);
           } else if ('message' in errorObj && errorObj.message) {
@@ -80,8 +105,8 @@ export function useVerifyPhone(
 
       const approvalIdValue = 'data' in result ? result.data : null;
       if (approvalIdValue && typeof approvalIdValue === 'string') {
-        sessionStorage.setItem('phoneApprovalId', approvalIdValue);
-        sessionStorage.setItem('phoneApprovalIdCreatedAt', Date.now().toString());
+        sessionStorage.setItem(STORAGE_KEYS.phoneApprovalId, approvalIdValue);
+        sessionStorage.setItem(STORAGE_KEYS.phoneApprovalIdCreatedAt, Date.now().toString());
         // Сбрасываем последний отправленный код при создании нового approvalId
         lastSubmittedCodeRef.current = null;
         return approvalIdValue;
@@ -135,7 +160,7 @@ export function useVerifyPhone(
 
     try {
       // Получаем approvalId
-      const approvalId = sessionStorage.getItem('phoneApprovalId');
+      const approvalId = sessionStorage.getItem(STORAGE_KEYS.phoneApprovalId);
       if (!approvalId) {
         setError('ID подтверждения не найден. Пожалуйста, запросите код повторно.');
         lastSubmittedCodeRef.current = null; // Сбрасываем при ошибке
@@ -154,7 +179,7 @@ export function useVerifyPhone(
 
       // Проверяем время создания approvalId - минимальная задержка 3 секунды
       // Это необходимо, так как бэкенд требует время на обработку approvalId
-      const createdAtStr = sessionStorage.getItem('phoneApprovalIdCreatedAt');
+      const createdAtStr = sessionStorage.getItem(STORAGE_KEYS.phoneApprovalIdCreatedAt);
       if (createdAtStr) {
         const createdAt = Number.parseInt(createdAtStr, 10);
         const timeSinceCreation = Date.now() - createdAt;
@@ -174,7 +199,7 @@ export function useVerifyPhone(
           });
 
           // Проверяем approvalId после ожидания
-          const approvalIdAfterWait = sessionStorage.getItem('phoneApprovalId');
+          const approvalIdAfterWait = sessionStorage.getItem(STORAGE_KEYS.phoneApprovalId);
           if (!approvalIdAfterWait || approvalIdAfterWait !== approvalId) {
             setError('ID подтверждения изменен. Пожалуйста, запросите код повторно.');
             lastSubmittedCodeRef.current = null;
@@ -186,7 +211,7 @@ export function useVerifyPhone(
       // Отправляем запрос на подтверждение с retry механизмом
       // Логирование для отладки (только в development)
       if (process.env.NODE_ENV === 'development') {
-        const createdAtStr = sessionStorage.getItem('phoneApprovalIdCreatedAt');
+        const createdAtStr = sessionStorage.getItem(STORAGE_KEYS.phoneApprovalIdCreatedAt);
         const timeSinceCreation = createdAtStr
           ? Date.now() - Number.parseInt(createdAtStr, 10)
           : null;
@@ -268,7 +293,7 @@ export function useVerifyPhone(
             });
 
             // Проверяем, что approvalId не изменился
-            const currentApprovalId = sessionStorage.getItem('phoneApprovalId');
+            const currentApprovalId = sessionStorage.getItem(STORAGE_KEYS.phoneApprovalId);
             if (!currentApprovalId || currentApprovalId !== approvalId) {
               throw new Error('ApprovalId changed during retry');
             }
@@ -290,6 +315,12 @@ export function useVerifyPhone(
           errorMessage = errorData;
         } else if (errorData && typeof errorData === 'object') {
           const errorObj = errorData as Record<string, unknown>;
+          if (errorObj.errorCode === PHONE_ALREADY_APPROVED_CODE) {
+            lastSubmittedCodeRef.current = null;
+            clearPhoneApprovalStorage();
+            router.push('/login');
+            return;
+          }
           if ('detail' in errorObj && errorObj.detail) {
             errorMessage = String(errorObj.detail);
           } else if ('message' in errorObj && errorObj.message) {
@@ -307,7 +338,24 @@ export function useVerifyPhone(
         const status = approveResult.response.status;
         let errorMessage = 'Код введен неверно';
 
-        if (status >= 500) {
+        if (status === 403) {
+          try {
+            const text = await approveResult.response.clone().text();
+            if (text) {
+              const json = JSON.parse(text) as Record<string, unknown>;
+              if (json.errorCode === PHONE_ALREADY_APPROVED_CODE) {
+                lastSubmittedCodeRef.current = null;
+                clearPhoneApprovalStorage();
+                router.push('/login');
+                return;
+              }
+              if (json.detail) errorMessage = String(json.detail);
+              else if (json.title) errorMessage = String(json.title);
+            }
+          } catch {
+            // игнорируем
+          }
+        } else if (status >= 500) {
           try {
             const text = await approveResult.response.clone().text();
             if (text) {
@@ -352,6 +400,9 @@ export function useVerifyPhone(
         return;
       }
 
+      // Запоминаем, что телефон успешно подтверждён (для обработки phone_already_approved при повторной отправке кода)
+      sessionStorage.setItem(STORAGE_KEYS.phoneWasConfirmed, '1');
+
       // После успешного approve выполняем вход/регистрацию
       if (flow === 'register') {
         // Добавляем небольшую задержку после approve для регистрации
@@ -361,7 +412,7 @@ export function useVerifyPhone(
         });
 
         // Проверяем, что approvalId все еще существует после задержки
-        const approvalIdAfterDelay = sessionStorage.getItem('phoneApprovalId');
+        const approvalIdAfterDelay = sessionStorage.getItem(STORAGE_KEYS.phoneApprovalId);
         if (!approvalIdAfterDelay || approvalIdAfterDelay !== approvalId) {
           lastSubmittedCodeRef.current = null;
           setError('ID подтверждения изменен. Пожалуйста, запросите код повторно.');
@@ -377,7 +428,7 @@ export function useVerifyPhone(
 
         const registerData = JSON.parse(registerDataStr);
 
-        if (!registerData.email?.trim() || !registerData.fullName?.trim()) {
+        if (!registerData.fullName?.trim()) {
           lastSubmittedCodeRef.current = null;
           setError('Данные регистрации неполные. Пожалуйста, начните регистрацию заново.');
           return;
@@ -415,7 +466,6 @@ export function useVerifyPhone(
           await register({
             age: registerData.age || undefined,
             approvalId: approvalIdAfterDelay, // Используем approvalId после проверки
-            email: registerData.email.trim(),
             firstName: firstName.trim(),
             gender: registerData.gender || undefined,
             lastName: lastName.trim() || undefined,
@@ -452,12 +502,21 @@ export function useVerifyPhone(
             setOrderDraft({ form: orderValues.form, shouldShowPreview: true });
           }
 
-          // Очищаем approvalId только после успешного входа
-          sessionStorage.removeItem('phoneApprovalId');
-          sessionStorage.removeItem('phoneApprovalIdCreatedAt');
+          // Очищаем только после успешного входа
+          clearPhoneApprovalStorage();
           lastSubmittedCodeRef.current = null;
         } catch (loginError) {
-          // При ошибке входа пробрасываем дальше для обработки в catch блоке
+          // Пользователь не зарегистрирован — показываем ошибку и кнопку «Вернуться»
+          const msg =
+            loginError instanceof Error ? loginError.message : String(loginError);
+          const isUserNotFound =
+            msg.toLowerCase().includes('не найден') || msg.toLowerCase().includes('not found');
+          if (isUserNotFound) {
+            lastSubmittedCodeRef.current = null;
+            setError(msg);
+            setShowReturnToLogin(true);
+            return;
+          }
           throw loginError;
         }
       }
@@ -467,6 +526,15 @@ export function useVerifyPhone(
 
       // Сбрасываем последний отправленный код при ошибке
       lastSubmittedCodeRef.current = null;
+
+      // Пользователь не найден (вход по незарегистрированному номеру) — показываем ошибку и кнопку «Вернуться»
+      const isUserNotFound =
+        lowerErrorMessage.includes('не найден') || lowerErrorMessage.includes('not found');
+      if (isUserNotFound) {
+        setError(errorMessage);
+        setShowReturnToLogin(true);
+        return;
+      }
 
       // Проверяем тип ошибки для более точного сообщения
       const isCorsError =
@@ -530,13 +598,20 @@ export function useVerifyPhone(
     setError(null);
   };
 
+  const handleReturnToLogin = (): void => {
+    clearPhoneApprovalStorage();
+    router.push('/login');
+  };
+
   return {
     canVerify: !isLoading && !isSendingSms,
     error,
     handleErrorClose,
     handleResend,
+    handleReturnToLogin,
     handleVerify,
     isLoading,
     isSendingSms,
+    showReturnToLogin,
   };
 }

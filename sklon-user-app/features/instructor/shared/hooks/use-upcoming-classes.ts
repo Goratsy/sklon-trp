@@ -12,6 +12,7 @@ const LESSON_STATUS_LABELS: Record<string, string> = {
   Closed: 'Завершено',
   Created: 'Создано',
   Started: 'Началось',
+  WaitingForPayment: 'Ожидает оплаты',
   WaitingForRating: 'Ожидает оценки',
   WaitingForStart: 'Предстоящее',
 };
@@ -23,6 +24,11 @@ type LessonsFutureResponse = {
     orderId?: number;
     instructor?: {
       id?: string;
+      firstName?: string;
+      lastName?: string;
+    };
+    /** Клиент/ученик (если приходит с бэка) */
+    client?: {
       firstName?: string;
       lastName?: string;
     };
@@ -183,10 +189,11 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
       }
 
       // Преобразуем данные API в формат компонента
-      const transformedClasses: UpcomingClass[] = data.items.filter(Boolean).map((item) => {
-        const studentName = item.instructor
-          ? `${item.instructor.firstName || ''} ${item.instructor.lastName || ''}`.trim()
-          : 'Клиент';
+      const transformedClasses: UpcomingClass[] = data.items.filter(Boolean).map((item, index) => {
+        const clientName = item.client
+          ? `${item.client.firstName || ''} ${item.client.lastName || ''}`.trim()
+          : '';
+        const studentName = clientName || 'Свой ученик';
 
         // Форматируем дату и время
         const startDate = item.startDate ? new Date(item.startDate) : null;
@@ -223,11 +230,14 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
         // В ответе урока только instructor, фото клиента с бэка нет — показываем заглушку (как везде при отсутствии фото)
         const studentPhotoUrl = '/placeholder-avatar.svg';
 
+        const numericId = item.id != null ? Number(item.id) : NaN;
+        const safeId = Number.isFinite(numericId) ? numericId : index;
+
         return {
-          chatId: item.id ? Number(item.id) : 0,
+          chatId: Number.isFinite(numericId) ? numericId : 0,
           date: formattedDate,
           durationHours,
-          id: item.id ? Number(item.id) : 0,
+          id: safeId,
           isVerified: item.status === 'WaitingForStart' || item.status === 'Started',
           meetingPlace: item.resort?.meetingPlace || 'Место встречи не указано',
           orderId: item.orderId,
@@ -239,7 +249,7 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
               ? item.sport
               : 'Не указано',
           status: statusLabel,
-          studentName: studentName || 'Клиент',
+          studentName,
           studentPhotoUrl,
           studentsCount: 1,
           tariff,

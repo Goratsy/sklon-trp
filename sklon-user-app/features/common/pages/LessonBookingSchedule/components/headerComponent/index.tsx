@@ -38,7 +38,7 @@ const HeaderComponent = ({
   setScheduleDays,
 }: HeaderProps) => {
   return (
-    <div className="relative flex items-center justify-between gap-2 pr-5 overflow-y-hidden shrink-0">
+    <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 overflow-y-hidden shrink-0 min-h-[52px]">
       <BackLink />
 
       <Typography

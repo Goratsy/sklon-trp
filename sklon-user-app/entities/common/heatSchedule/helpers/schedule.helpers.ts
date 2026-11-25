@@ -6,7 +6,7 @@ export const statusClasses: Record<HeatScheduleSlotStatus, string> = {
   'heat-60-80': 'bg-heat-schedule-more-60-less-80',
   'heat-less-20': 'bg-heat-schedule-less-20',
   'heat-more-80': 'bg-heat-schedule-more-80',
-  unavailable: 'bg-schedule-unavailable',
+  unavailable: 'bg-heat-schedule-less-20',
 };
 
 export const statusLabels: Record<HeatScheduleSlotStatus, string> = {
@@ -15,7 +15,7 @@ export const statusLabels: Record<HeatScheduleSlotStatus, string> = {
   'heat-60-80': 'забронировано 60% - 80%',
   'heat-less-20': 'забронировано < 20%',
   'heat-more-80': 'забронировано > 80%',
-  unavailable: 'недоступный слот',
+  unavailable: 'забронировано < 20%',
 };
 
 export const legendIndicatorClasses: Record<HeatScheduleSlotStatus, string> = {
@@ -24,7 +24,7 @@ export const legendIndicatorClasses: Record<HeatScheduleSlotStatus, string> = {
   'heat-60-80': 'bg-heat-schedule-more-60-less-80',
   'heat-less-20': 'bg-heat-schedule-less-20',
   'heat-more-80': 'bg-heat-schedule-more-80',
-  unavailable: 'bg-schedule-unavailable',
+  unavailable: 'bg-heat-schedule-less-20',
 };
 
 /**
@@ -60,7 +60,7 @@ export function resolveSlot(
     slot ?? {
       id: `${dayId}-${slotIndex}`,
       start: timeLabel,
-      status: 'unavailable',
+      status: 'heat-less-20',
     }
   );
 }

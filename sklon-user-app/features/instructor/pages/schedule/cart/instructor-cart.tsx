@@ -156,10 +156,10 @@ export function InstructorCart(): React.JSX.Element {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pt-4">
       {/* Белая область контента */}
       <div className="w-full max-w-maximum mx-auto bg-white min-h-screen">
-        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
           <BackLink />
           <Typography
             className="absolute left-1/2 -translate-x-1/2 text-center"

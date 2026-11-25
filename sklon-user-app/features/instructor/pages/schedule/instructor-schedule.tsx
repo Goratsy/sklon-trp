@@ -1,6 +1,6 @@
 'use client';
 
-import { Info } from 'lucide-react';
+import { Info, SquarePen } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
@@ -12,13 +12,14 @@ import { api } from '@/shared/api';
 import { useAuth } from '@/shared/auth';
 import { instructorApi } from '@/shared/network/instructor';
 import { useAppStorage } from '@/shared/store/app';
-import { Button, ErrorMessage, Typography } from '@/shared/ui';
+import { Button, ErrorMessage, ScheduleInstructionModal, Typography } from '@/shared/ui';
 import { BackLink } from '@/shared/ui/backButton/backButton';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
 import { AssignStudentModal } from './assign-student-modal';
 import { OpenSlotsModal } from './open-slots-modal';
-import { ScheduleInstructionModal } from './schedule-instruction-modal';
 import { TIME_LABELS, useInstructorSchedule } from './use-instructor-schedule';
+import { useResorts } from './use-resorts';
 
 type InstructorType = 'open' | 'closed';
 
@@ -61,7 +62,8 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   const router = useRouter();
   const { user } = useAuth();
   const { state: appStorage } = useAppStorage();
-  const firstResortId = appStorage.resorts?.[0]?.id;
+  const { firstResortId: resortIdFromHook } = useResorts();
+  const firstResortId = appStorage.resorts?.[0]?.id ?? resortIdFromHook;
   const [instructorProfile, setInstructorProfile] = React.useState<{ sports?: string[] } | null>(() => {
     if (globalThis.window === undefined || !user?.id) return null;
     try {
@@ -147,7 +149,11 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   const [isEditMode, setIsEditMode] = React.useState(false);
   const [isOpenSlotsModalOpen, setIsOpenSlotsModalOpen] = React.useState(false);
   const [slotsModalMode, setSlotsModalMode] = React.useState<'open' | 'close'>('open');
+  /** Заголовок дровера слотов: при открытии по иконке редактирования — «Редактировать слоты» */
+  const [slotsDrawerTitle, setSlotsDrawerTitle] = React.useState<string | null>(null);
   const [isAssignStudentModalOpen, setIsAssignStudentModalOpen] = React.useState(false);
+  /** Индекс занятия для редактирования (0-based); null = не редактируем */
+  const [editAssignedLessonIndex, setEditAssignedLessonIndex] = React.useState<number | null>(null);
   const [currentLessonNumber, setCurrentLessonNumber] = React.useState(1);
   const [assignedLessons, setAssignedLessons] = React.useState<
     Array<{
@@ -193,8 +199,17 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
 
   const handleAssignStudent = React.useCallback(() => {
     setCurrentLessonNumber(1);
+    setEditAssignedLessonIndex(null);
     setIsAssignStudentModalOpen(true);
   }, []);
+
+  /** Открыть дровер редактирования назначенного занятия (первое в списке) */
+  const handleEditAssignedLessonClick = React.useCallback(() => {
+    if (assignedLessons.length > 0) {
+      setEditAssignedLessonIndex(0);
+      setIsAssignStudentModalOpen(true);
+    }
+  }, [assignedLessons.length]);
 
   const handleAddLesson = React.useCallback((lessonNumber: number) => {
     setCurrentLessonNumber(lessonNumber);
@@ -236,6 +251,92 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     ];
     return `${date.getDate()} ${months[date.getMonth()]}`;
   }, []);
+
+  // Получить список доступных времён для указанной даты (только слоты, где свободен минимум 1 час)
+  const getAvailableTimes = React.useCallback(
+    (dateStr: string): string[] => {
+      const formattedDate = formatDateForSubLabel(dateStr);
+      if (!formattedDate) {
+        return [];
+      }
+
+      const day = days.find((d) => d.subLabel === formattedDate);
+      if (!day) {
+        return [];
+      }
+
+      const result: string[] = [];
+      const slots = day.slots;
+
+      for (let index = 0; index < slots.length; index++) {
+        // Минимум 1 час = 4 слота по 15 мин
+        let canStart = true;
+        for (let i = 0; i < 4; i++) {
+          const slot = slots[index + i];
+          if (!slot || slot.status !== 'available') {
+            canStart = false;
+            break;
+          }
+        }
+        if (canStart) {
+          const timeLabel = TIME_LABELS[index];
+          if (timeLabel) {
+            result.push(timeLabel);
+          }
+        }
+      }
+
+      return result;
+    },
+    [days, formatDateForSubLabel],
+  );
+
+  // Получить доступные длительности для выбранных даты и времени
+  const getAvailableDurations = React.useCallback(
+    (dateStr: string, timeStr: string): string[] => {
+      const formattedDate = formatDateForSubLabel(dateStr);
+      if (!formattedDate) {
+        return [];
+      }
+
+      const day = days.find((d) => d.subLabel === formattedDate);
+      if (!day) {
+        return [];
+      }
+
+      const startIndex = TIME_LABELS.indexOf(timeStr);
+      if (startIndex === -1) {
+        return [];
+      }
+
+      const result: string[] = [];
+
+      // Возможные длительности: 1, 1.5, 2, 3, 4, 5 часов
+      const candidateDurations = [1, 1.5, 2, 3, 4, 5];
+
+      for (const duration of candidateDurations) {
+        const slotsNeeded = Math.round(duration * 4);
+        let canBook = true;
+
+        for (let i = 0; i < slotsNeeded; i++) {
+          const slotIndex = startIndex + i;
+          const slot = day.slots[slotIndex];
+
+          if (!slot || slot.status !== 'available') {
+            canBook = false;
+            break;
+          }
+        }
+
+        if (canBook) {
+          result.push(String(duration));
+        }
+      }
+
+      return result;
+    },
+    [days, formatDateForSubLabel],
+  );
 
   const handleSaveAssignedLesson = React.useCallback(
     (data: {
@@ -387,6 +488,80 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     [findSlotIndex, durationToSlots, formatDateForSubLabel],
   );
 
+  /** Обновить одно назначенное занятие (режим редактирования из дровера) */
+  const handleUpdateAssignedLesson = React.useCallback(
+    (data: {
+      date: string;
+      startTime: string;
+      duration: string;
+      sportId?: number;
+      sportType?: string;
+      adults?: number;
+      children?: number;
+    }) => {
+      const index = editAssignedLessonIndex ?? 0;
+      const prevLesson = assignedLessons[index];
+      if (!prevLesson) {
+        setEditAssignedLessonIndex(null);
+        setIsAssignStudentModalOpen(false);
+        return;
+      }
+
+      const formattedDate = formatDateForSubLabel(data.date);
+      if (!formattedDate) return;
+
+      const dayIndex = days.findIndex((day) => day.subLabel === formattedDate);
+      if (dayIndex === -1) return;
+
+      const startSlotIndex = findSlotIndex(data.startTime);
+      if (startSlotIndex === -1) return;
+
+      const slotsCount = durationToSlots(data.duration);
+      const newSlotIndices: Array<{ dayIndex: number; slotIndex: number }> = [];
+
+      setDays((prevDays) => {
+        const newDays = structuredClone(prevDays);
+        // Освобождаем старые слоты предыдущего занятия
+        for (const { dayIndex: di, slotIndex: si } of prevLesson.slotIndices) {
+          const slot = newDays[di]?.slots[si];
+          if (slot && slot.status === 'booked') slot.status = 'available';
+        }
+        // Занимаем новые слоты
+        const targetDay = newDays[dayIndex];
+        for (let i = 0; i < slotsCount; i++) {
+          const slotIndex = startSlotIndex + i;
+          if (slotIndex < targetDay.slots.length && targetDay.slots[slotIndex]) {
+            const slot = targetDay.slots[slotIndex];
+            if (slot && slot.status !== 'reserved') {
+              slot.status = 'booked';
+              newSlotIndices.push({ dayIndex, slotIndex });
+            }
+          }
+        }
+        return newDays;
+      });
+
+      setAssignedLessons((prev) => {
+        const next = [...prev];
+        next[index] = {
+          adults: data.adults ?? 0,
+          children: data.children ?? 0,
+          date: data.date,
+          duration: data.duration,
+          slotIndices: newSlotIndices,
+          sportId: (data as { sportId?: number }).sportId ?? 0,
+          sportType: data.sportType ?? 'Горные лыжи',
+          startTime: data.startTime,
+        };
+        return next;
+      });
+
+      setEditAssignedLessonIndex(null);
+      setIsAssignStudentModalOpen(false);
+    },
+    [assignedLessons, editAssignedLessonIndex, days, findSlotIndex, durationToSlots, formatDateForSubLabel],
+  );
+
   const handleClearAssignedSlots = React.useCallback(() => {
     setDays((prevDays) => {
       const newDays = structuredClone(prevDays);
@@ -444,12 +619,34 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       });
 
       if ('data' in result && result.data?.id != null) {
-        // Обновляем расписание после успешного создания заказа
-        await refetchSchedule();
-        router.push(`/instructor/schedule/order/${result.data.id}`);
+        const orderId = result.data.id;
+        router.push(`/instructor/schedule/order/${orderId}`);
+        void refetchSchedule();
         return;
       }
+
+      // Пытаемся вытащить текст ошибки из ответа API
+      if ('error' in result && result.error) {
+        let apiErrorMessage = 'Не удалось создать заказ';
+        const apiError = result.error as unknown;
+
+        if (typeof apiError === 'object' && apiError !== null) {
+          if ('detail' in apiError && typeof apiError.detail === 'string') {
+            apiErrorMessage = apiError.detail;
+          } else if ('message' in apiError && typeof apiError.message === 'string') {
+            apiErrorMessage = apiError.message;
+          }
+        } else if (typeof apiError === 'string') {
+          apiErrorMessage = apiError;
+        }
+
+        setOrderError(apiErrorMessage);
+        void refetchSchedule();
+        return;
+      }
+
       setOrderError('Не удалось создать заказ');
+      void refetchSchedule();
     } catch (error_) {
       // Пытаемся извлечь детальное сообщение об ошибке от бэкенда
       let errorMessage = 'Ошибка при создании заказа';
@@ -468,6 +665,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
         errorMessage = error_.message;
       }
       setOrderError(errorMessage);
+      void refetchSchedule();
     } finally {
       setIsCreatingOrder(false);
     }
@@ -477,67 +675,21 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
     setIsInstructionModalOpen(true);
   }, []);
 
-  // const handleScheduleSlotClick = React.useCallback(
-  //   (payload: ScheduleSlotClickPayload) => {
-  //     const { dayIndex, slotIndex } = payload;
-  //     const slot = payload.slot;
-
-  //     if (isEditMode) {
-  //       if (slot.status === 'reserved') {
-  //         return;
-  //       }
-
-  //       setDays((prevDays) => {
-  //         const newDays = structuredClone(prevDays);
-  //         const targetDay = newDays[dayIndex];
-  //         const targetSlot = targetDay.slots[slotIndex];
-
-  //         if (targetSlot) {
-  //           switch (targetSlot.status) {
-  //             case 'available': {
-  //               targetSlot.status = 'booked';
-  //               break;
-  //             }
-  //             case 'booked': {
-  //               targetSlot.status = 'available';
-  //               break;
-  //             }
-  //             case 'unavailable': {
-  //               targetSlot.status = 'booked';
-  //               break;
-  //             }
-  //           }
-  //         }
-
-  //         return newDays;
-  //       });
-  //     } else {
-  //       if (slot.status !== 'available' && slot.status !== 'booked') {
-  //         return;
-  //       }
-
-  //       setDays((prevDays) => {
-  //         const newDays = structuredClone(prevDays);
-  //         const targetDay = newDays[dayIndex];
-  //         const targetSlot = targetDay.slots[slotIndex];
-
-  //         if (targetSlot) {
-  //           targetSlot.status = targetSlot.status === 'available' ? 'booked' : 'available';
-  //         }
-
-  //         return newDays;
-  //       });
-  //     }
-  //   },
-  //   [isEditMode],
-  // );
-
   const handleCloseSlots = React.useCallback(() => {
+    setSlotsDrawerTitle(null);
     setSlotsModalMode('close');
     setIsOpenSlotsModalOpen(true);
   }, []);
 
   const handleOpenSlots = React.useCallback(() => {
+    setSlotsDrawerTitle(null);
+    setSlotsModalMode('open');
+    setIsOpenSlotsModalOpen(true);
+  }, []);
+
+  /** Открыть дровер редактирования (тот же, что «Открыть слоты», с заголовком «Редактировать слоты») */
+  const handleEditDrawerOpen = React.useCallback(() => {
+    setSlotsDrawerTitle('Редактировать слоты');
     setSlotsModalMode('open');
     setIsOpenSlotsModalOpen(true);
   }, []);
@@ -545,19 +697,17 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
   // Показываем загрузку
   if (isLoading) {
     return (
-      <section className="relative pt-4 pb-8 w-full max-w-maximum mx-auto min-h-screen bg-background">
-        <div className="flex items-center justify-center py-12">
-          <Typography color="secondary" variant="p" weight="light">
-            Загрузка расписания...
-          </Typography>
+      <section className="relative flex flex-col min-h-screen w-full max-w-maximum mx-auto bg-background pt-4">
+        <div className="flex flex-1 flex-col items-center justify-center min-h-[60vh]">
+          <SpinnerLogo className="size-9" />
         </div>
       </section>
     );
   }
 
   return (
-    <section className="relative pt-4 pb-8 w-full max-w-maximum mx-auto min-h-screen bg-background">
-      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4">
+    <section className="relative flex flex-col h-dvh max-w-maximum mx-auto bg-background pt-4 overflow-hidden">
+      <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
         <BackLink
           href={isEditMode ? undefined : '/instructor'}
           onClick={() => {
@@ -575,7 +725,7 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           Расписание
         </Typography>
 
-        {isOpen && isAccredited && (
+        {isOpen && isAccredited && !isEditMode && assignedLessons.length === 0 && (
           <button
             aria-label="Информация о редактировании расписания"
             className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
@@ -586,19 +736,51 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           </button>
         )}
 
-        {(!isOpen || !isAccredited) && <div className="w-8" />}
+        {isOpen && isAccredited && isEditMode && (
+          <button
+            aria-label="Редактировать расписание"
+            className="flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+            onClick={handleEditDrawerOpen}
+            type="button"
+          >
+            <SquarePen className="size-5" />
+          </button>
+        )}
+
+        {assignedLessons.length > 0 && (
+          <button
+            aria-label="Редактировать назначенное занятие"
+            className="relative flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
+            onClick={handleEditAssignedLessonClick}
+            type="button"
+          >
+            <SquarePen className="size-5" />
+            <span
+              aria-hidden
+              className="absolute left-0 top-0 size-2 rounded-full bg-[#ff3636]"
+            />
+          </button>
+        )}
+
+        {(!isOpen || !isAccredited) && assignedLessons.length === 0 && <div className="w-8" />}
       </div>
 
       <ErrorMessage message={error} />
 
       <div
-        className={`pl-2.5 ${assignedLessons.length > 0 ? 'pb-48' : 'pb-40'} max-h-[calc(100vh-200px)] overflow-y-auto`}
+        className={`flex-1 min-h-0 flex flex-col pl-2.5 ${assignedLessons.length > 0 ? 'pb-32' : ''}`}
       >
-        <ScheduleGrid columnCount={columnCount} days={days} readonly timeLabels={TIME_LABELS} />
+        <ScheduleGrid
+          className="h-full min-h-0"
+          columnCount={columnCount}
+          days={days}
+          readonly
+          timeLabels={TIME_LABELS}
+        />
       </div>
 
       {assignedLessons.length === 0 && (
-        <ScheduleLegend>
+        <ScheduleLegend className="relative shrink-0">
           {isOpen ? (
             isEditMode ? (
               <>
@@ -677,28 +859,47 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
       {isOpen && isAccredited && isEditMode && (
         <OpenSlotsModal
           days={days}
+          drawerTitle={slotsDrawerTitle}
           mode={slotsModalMode}
           onOpenChange={(open) => {
             setIsOpenSlotsModalOpen(open);
             if (!open) {
+              setSlotsDrawerTitle(null);
               setIsEditMode(false);
             }
           }}
           onSlotsUpdated={refetchSchedule}
           open={isOpenSlotsModalOpen}
+          resortId={firstResortId ?? undefined}
           selectedSlots={selectedSlots}
           timeLabels={TIME_LABELS}
         />
       )}
 
       <AssignStudentModal
+        getAvailableDurations={getAvailableDurations}
+        getAvailableTimes={getAvailableTimes}
+        initialLesson={
+          editAssignedLessonIndex != null && assignedLessons[editAssignedLessonIndex]
+            ? {
+                adults: assignedLessons[editAssignedLessonIndex].adults,
+                children: assignedLessons[editAssignedLessonIndex].children,
+                date: assignedLessons[editAssignedLessonIndex].date,
+                duration: assignedLessons[editAssignedLessonIndex].duration,
+                sportId: assignedLessons[editAssignedLessonIndex].sportId,
+                sportType: assignedLessons[editAssignedLessonIndex].sportType,
+                startTime: assignedLessons[editAssignedLessonIndex].startTime,
+              }
+            : null
+        }
         instructorSports={instructorSports}
         lessonNumber={currentLessonNumber}
         onAddLesson={handleAddLesson}
         onOpenChange={(open) => {
           setIsAssignStudentModalOpen(open);
-          if (!open && isEditMode) {
-            setIsEditMode(false);
+          if (!open) {
+            setEditAssignedLessonIndex(null);
+            if (isEditMode) setIsEditMode(false);
           }
         }}
         onSave={(data) => {
@@ -713,14 +914,19 @@ export function InstructorSchedule({ instructorType = 'open' }: InstructorSchedu
           });
         }}
         onSaveAll={handleSaveAllAssignedLessons}
+        onUpdateLesson={handleUpdateAssignedLesson}
         open={isAssignStudentModalOpen}
       />
 
       {assignedLessons.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
+        <div className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center px-[25px] pb-8 bg-background pt-4 border-t border-secondary">
           <div className="w-full max-w-maximum flex flex-col gap-2.5">
             {orderError && (
-              <div className="text-center text-destructive text-sm">{orderError}</div>
+              <ErrorMessage
+                className="w-full"
+                message={orderError}
+                onClose={() => setOrderError(null)}
+              />
             )}
             <div className="grid grid-cols-2 gap-2.5">
               <Button

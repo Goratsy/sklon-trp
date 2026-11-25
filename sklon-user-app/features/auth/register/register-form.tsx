@@ -39,16 +39,6 @@ export function RegisterForm() {
             />
 
             <FormField
-              id="email"
-              label="Электронная почта"
-              onChange={(value) => handleChange('email', value)}
-              placeholder="Введите электронную почту"
-              required
-              type="email"
-              value={formData.email}
-            />
-
-            <FormField
               id="phoneNumber"
               label="Номер телефона"
               onChange={(value) => handleChange('phoneNumber', value)}

@@ -6,6 +6,9 @@ import * as React from 'react';
 import {
   Button,
   DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerLayout,
   DrawerTitle,
   Input,
   InstructorSelect,
@@ -19,6 +22,13 @@ import {
 } from '@/shared/ui';
 
 import { timeLabels15min } from '../mock';
+
+/** Сравнение времени: t1 <= t2 (в минутах) */
+function isTimeBeforeOrEqual(t1: string, t2: string): boolean {
+  const [h1, m1] = t1.split(':').map(Number);
+  const [h2, m2] = t2.split(':').map(Number);
+  return h1 * 60 + m1 <= h2 * 60 + m2;
+}
 
 export interface TemplateFormPeriod {
   id: string;
@@ -70,24 +80,42 @@ export function TemplateFormDrawerContent({
   templateName,
 }: TemplateFormDrawerContentProps): React.JSX.Element {
   return (
-    <DrawerContent className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto">
-      <DrawerTitle className="sr-only">
-        {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
-      </DrawerTitle>
-      <div className="flex items-center justify-center mb-6 shrink-0 relative pt-6">
-        <Typography className="text-center" variant="h3">
-          {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
-        </Typography>
-        <button
-          className="absolute right-0 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50"
-          onClick={onCloseClick}
-          type="button"
-        >
-          <X className="size-5" />
-        </button>
-      </div>
-
-      <div className="flex flex-col gap-4">
+    <DrawerContent className="rounded-t-[30px] overflow-hidden data-[vaul-drawer-direction=bottom]:!max-w-full data-[vaul-drawer-direction=bottom]:!mx-0">
+      <DrawerLayout
+        className="h-full"
+        contentClassName="overflow-y-auto px-5 pb-6 w-full !max-w-full !mx-0"
+        footer={
+          <DrawerFooter className="w-full !max-w-full !mx-0">
+            <Button
+              className="w-full"
+              disabled={isSaving}
+              onClick={onSave}
+              size="default"
+              variant="orange"
+            >
+              {isSaving ? 'Сохранение…' : 'Сохранить'}
+            </Button>
+          </DrawerFooter>
+        }
+        header={
+          <DrawerHeader className="w-full !max-w-full !mx-0">
+            <div className="relative flex items-center justify-center">
+              <DrawerTitle className="text-center font-medium">
+                {isCreatingNew ? 'Создание шаблона' : 'Редактирование шаблона'}
+              </DrawerTitle>
+              <button
+                aria-label="Закрыть"
+                className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center size-8 text-link cursor-pointer duration-200 hover:opacity-70 active:opacity-50 shrink-0"
+                onClick={onCloseClick}
+                type="button"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+          </DrawerHeader>
+        }
+      >
+        <div className="flex flex-col gap-4 pt-2">
         <div>
           <Label>Название</Label>
           <Input
@@ -126,11 +154,19 @@ export function TemplateFormDrawerContent({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {timeLabels15min.map((t) => (
-                      <SelectItem key={t} value={t}>
-                        {t}
-                      </SelectItem>
-                    ))}
+                    {timeLabels15min.map((t) => {
+                      const disabledEnd =
+                        field === 'endTime' && isTimeBeforeOrEqual(t, p.startTime);
+                      return (
+                        <SelectItem
+                          disabled={disabledEnd}
+                          key={t}
+                          value={t}
+                        >
+                          {t}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>
@@ -160,25 +196,14 @@ export function TemplateFormDrawerContent({
             <Plus className="size-5 ml-1" />
           </Button>
         </div>
-      </div>
 
-      {saveError && (
-        <Typography className="mt-2 text-center text-destructive text-sm">
-          {saveError}
-        </Typography>
-      )}
-
-      <div className="flex flex-col gap-2 mt-6 pb-8 px-[25px] max-w-maximum mx-auto w-full">
-        <Button
-          className="w-full"
-          disabled={isSaving}
-          onClick={onSave}
-          size="default"
-          variant="orange"
-        >
-          {isSaving ? 'Сохранение…' : 'Сохранить'}
-        </Button>
+        {saveError && (
+          <Typography className="mt-2 text-center text-destructive text-sm">
+            {saveError}
+          </Typography>
+        )}
       </div>
+      </DrawerLayout>
     </DrawerContent>
   );
 }

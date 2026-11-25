@@ -169,7 +169,7 @@ export const UpcomingClassCard = React.forwardRef<HTMLDivElement, UpcomingClassC
     return (
       <>
         <div
-          className={cn('w-[300px]', clickable && 'cursor-pointer', className)}
+          className={cn('w-full', clickable && 'cursor-pointer', className)}
           onClick={clickable ? handleCardClick : undefined}
           ref={ref}
           {...props}

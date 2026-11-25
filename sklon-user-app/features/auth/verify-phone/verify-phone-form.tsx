@@ -26,10 +26,16 @@ export function VerifyPhoneForm() {
   const [otp, setOtp] = useState('');
   const isSubmittingRef = useRef(false);
 
-  const { canVerify, error, handleResend, handleVerify, isLoading, isSendingSms } = useVerifyPhone(
-    phoneNumber,
-    flow,
-  );
+  const {
+    canVerify,
+    error,
+    handleResend,
+    handleReturnToLogin,
+    handleVerify,
+    isLoading,
+    isSendingSms,
+    showReturnToLogin,
+  } = useVerifyPhone(phoneNumber, flow);
 
   /**
    * Обработчик подтверждения кода
@@ -81,6 +87,31 @@ export function VerifyPhoneForm() {
 
           <div className="flex flex-1 items-center justify-center">
             <div className="w-full space-y-8">
+              {showReturnToLogin ? (
+                <>
+                  <div className="text-center">
+                    <Typography
+                      className="text-2xl regular sm:text-2xl mb-6"
+                      color="orange"
+                      variant="h2"
+                    >
+                      Вход не выполнен
+                    </Typography>
+                  </div>
+                  <AuthError error={error} />
+                  <div className="flex justify-center">
+                    <Button
+                      className="w-full max-w-[200px]"
+                      onClick={handleReturnToLogin}
+                      size="sm"
+                      variant="default"
+                    >
+                      Вернуться назад
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
               <div className="text-center">
                 <Typography
                   className="text-2xl regular sm:text-2xl mb-6"
@@ -152,6 +183,8 @@ export function VerifyPhoneForm() {
                   {isSendingSms ? 'Отправка...' : 'Отправить еще раз'}
                 </button>
               </div>
+                </>
+              )}
             </div>
           </div>
         </div>

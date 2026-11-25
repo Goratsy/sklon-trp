@@ -19,14 +19,16 @@ export const ExtensiveSearchResultLayout = ({ children }: { children: ReactNode 
 
   return (
     <FormProvider {...methods}>
-      <section className="relative pt-top pb-navbar max-w-maximum mx-auto no-scrollbar">
-        <Typography className="block text-center leading-none mb-3" color="primary" variant="h2">
-          Поиск
-        </Typography>
-
-        <div className="flex justify-between items-center gap-[13px] mb-5">
+      <section className="relative pb-navbar max-w-maximum mx-auto no-scrollbar">
+        <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
           <BackLink />
-
+          <Typography
+            className="absolute left-1/2 -translate-x-1/2 text-center"
+            color="primary"
+            variant="h2"
+          >
+            Поиск
+          </Typography>
           <DrawerFilter />
         </div>
 
