@@ -124,7 +124,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     client.setConfig({
       fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
         let res = await baseFetch(input, init);
-        const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+        const url =
+          typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
         if (res.status === 401 && !isRefreshRequestUrl(url)) {
           try {
             const newToken = await refreshAccessToken();
@@ -176,9 +177,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return;
       }
 
-      // Токен истёк, но есть refresh token — пробуем обновить сессию
-      if ((!accessToken || authStorage.isTokenExpired()) && refreshToken) {
-        setAccessToken(accessToken || '');
+      // Токен истёк — пробуем обновить сессию (refresh token может жить в httpOnly cookie)
+      if (!accessToken || authStorage.isTokenExpired()) {
+        if (accessToken) {
+          setAccessToken(accessToken);
+        }
         try {
           const newToken = await refreshAccessToken();
           authStorage.setAccessToken(newToken);
@@ -1182,7 +1185,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Автоматическое обновление токена перед истечением
   useEffect(() => {
-    if (!state.isAuthenticated || !authStorage.getRefreshToken()) {
+    // Для cookie-based refresh достаточно факта аутентификации.
+    if (!state.isAuthenticated) {
       return;
     }
 

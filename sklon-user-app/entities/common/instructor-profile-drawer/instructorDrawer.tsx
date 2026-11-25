@@ -7,6 +7,8 @@ import type { InstructorMainInfoResponse } from '@/shared/api';
 
 import { InstructorRating } from '@/entities/instructor/rating';
 import { InstructorReview } from '@/entities/instructor/review';
+import { formatDaysAgo } from '@/features/common/instructor/components/DrawerInstructorProfileCard/components/drawerAccordion/helpers';
+import { useInstructorRatings } from '@/features/common/instructor/components/DrawerInstructorProfileCard/components/drawerAccordion/hook';
 import CheckMark from '@/public/reactSVG/CheckMark';
 import { api } from '@/shared/api';
 import { useUser } from '@/shared/store/auth';
@@ -25,9 +27,6 @@ import {
 } from '@/shared/ui';
 import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 
-import { useInstructorRatings } from '@/features/common/instructor/components/DrawerInstructorProfileCard/components/drawerAccordion/hook';
-import { formatDaysAgo } from '@/features/common/instructor/components/DrawerInstructorProfileCard/components/drawerAccordion/helpers';
-
 /** Опыт в месяцах → текст "X лет опыта" или "X мес. опыта" */
 function formatExperience(experienceInMonths?: number | null): string {
   if (experienceInMonths == null || experienceInMonths <= 0) return '';
@@ -42,7 +41,6 @@ interface InstructorProfileDrawerProps {
   children: React.ReactNode;
   name?: string;
   photoUrl?: string;
-  category?: string;
   experienceYears?: number;
   sport?: string;
   sports?: string[];
@@ -58,7 +56,6 @@ function handleIncome(router: ReturnType<typeof useRouter>): void {
 }
 
 export function InstructorProfileDrawer({
-  category: categoryProp,
   children,
   description: descriptionProp,
   experienceYears: experienceYearsProp,
@@ -75,10 +72,12 @@ export function InstructorProfileDrawer({
   const [profileLoading, setProfileLoading] = React.useState(false);
   const [profileError, setProfileError] = React.useState<string | null>(null);
 
-  const { error: ratingsError, isLoading: ratingsLoading, ratingsDistribution, reviews } = useInstructorRatings(
-    user?.id ?? 0,
-    isDrawerOpen,
-  );
+  const {
+    error: ratingsError,
+    isLoading: ratingsLoading,
+    ratingsDistribution,
+    reviews,
+  } = useInstructorRatings(user?.id ?? 0, isDrawerOpen);
 
   // Загружаем данные инструктора с бэка при открытии дровера
   React.useEffect(() => {
@@ -114,17 +113,19 @@ export function InstructorProfileDrawer({
     (profile ? `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim() : '') ||
     'Иван Иванов';
   const sportsList =
-    sportsProp ??
-    (profile?.sports && profile.sports.length > 0 ? profile.sports : undefined);
+    sportsProp ?? (profile?.sports && profile.sports.length > 0 ? profile.sports : undefined);
   const sportDisplay = sportsList?.length
-    ? sportsList.join(', ')
-    : sportProp ?? 'Вид спорта не указан';
-  const experienceYears = experienceYearsProp ?? (profile?.experienceInMonths != null ? Math.round(profile.experienceInMonths / 12) : undefined);
-  const experienceDisplay = profile?.experienceInMonths != null
-    ? formatExperience(profile.experienceInMonths)
-    : experienceYears != null
-      ? `${experienceYears} ${experienceYears === 1 ? 'год' : experienceYears < 5 ? 'года' : 'лет'} опыта`
-      : '';
+    ? sportsList.join(' · ')
+    : (sportProp ?? 'Вид спорта не указан');
+  const experienceYears =
+    experienceYearsProp ??
+    (profile?.experienceInMonths != null ? Math.round(profile.experienceInMonths / 12) : undefined);
+  const experienceDisplay =
+    profile?.experienceInMonths != null
+      ? formatExperience(profile.experienceInMonths)
+      : experienceYears != null
+        ? `${experienceYears} ${experienceYears === 1 ? 'год' : experienceYears < 5 ? 'года' : 'лет'} опыта`
+        : '';
   const description = descriptionProp ?? profile?.description ?? '';
   const rating = ratingProp ?? profile?.rating?.average ?? undefined;
 
@@ -222,6 +223,7 @@ export function InstructorProfileDrawer({
                 </Button>
                 <Button
                   className="flex-1"
+                  disabled
                   onClick={() => handleIncome(router)}
                   size="default"
                   variant="confirm"

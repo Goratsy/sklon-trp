@@ -35,8 +35,8 @@ export function InstructorDashboard() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <div className="flex flex-1 flex-col items-center px-4 pt-8 pb-40">
-        <div className="w-full max-w-[380px] flex flex-col flex-1">
+      <div className="flex flex-1 flex-col items-center px-4 pt-8 pb-[140px] overflow-hidden">
+        <div className="w-full max-w-[380px] flex flex-col flex-1 overflow-hidden">
           <ErrorMessage message={error} />
 
           {isLoading ? (
@@ -51,7 +51,7 @@ export function InstructorDashboard() {
                 </Typography>
               </div>
 
-              <div className="flex-1 flex flex-col">
+              <div className="flex-1 flex flex-col overflow-hidden">
                 <UpcomingClassesList cardClickable classes={classes} />
               </div>
             </>
