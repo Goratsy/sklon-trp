@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/utils';
 
 type DrawerContentProps = React.ComponentProps<typeof DrawerPrimitive.Content> & {
   shouldDisplayCloser?: boolean;
+  classNameOverlay?: string;
 };
 
 type DrawerLayoutProps = {
@@ -23,13 +24,7 @@ function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>)
 }
 
 function DrawerTrigger({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
-  return (
-    <DrawerPrimitive.Trigger
-      data-slot="drawer-trigger"
-      suppressHydrationWarning
-      {...props}
-    />
-  );
+  return <DrawerPrimitive.Trigger data-slot="drawer-trigger" suppressHydrationWarning {...props} />;
 }
 
 function DrawerPortal({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Portal>) {
@@ -57,10 +52,16 @@ function DrawerOverlay({
   );
 }
 
-function DrawerContent({ children, className, shouldDisplayCloser, ...props }: DrawerContentProps) {
+function DrawerContent({
+  children,
+  className,
+  classNameOverlay,
+  shouldDisplayCloser,
+  ...props
+}: DrawerContentProps) {
   return (
     <DrawerPortal data-slot="drawer-portal">
-      <DrawerOverlay />
+      <DrawerOverlay className={classNameOverlay} />
       <DrawerPrimitive.Content
         className={cn(
           'group/drawer-content bg-white fixed z-50 flex flex-col',

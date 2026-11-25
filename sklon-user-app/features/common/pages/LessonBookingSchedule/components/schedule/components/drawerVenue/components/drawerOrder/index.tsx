@@ -65,6 +65,7 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
   const isAuthenticated = useIsAuthenticated();
   const userData = useUser();
 
+  const [isInputFocused, setIsInputFocused] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
@@ -460,7 +461,9 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
           <Input
             disabled={isLoadingPhoneAuth}
             maxLength={6}
+            onBlur={() => setIsInputFocused(false)}
             onChange={(e) => setVerificationCode(e.target.value.replaceAll(/\D/g, '').slice(0, 6))}
+            onFocus={() => setIsInputFocused(true)}
             placeholder="Введите код из SMS"
             value={verificationCode}
           />
@@ -516,14 +519,17 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
           onClick={handlePreviewOrder}
           variant="confirm"
         >
-          {isCreatingOrderPreview ? 'Бронирование...' : 'Продолжить'}
+          {isCreatingOrderPreview ? 'Проверка...' : 'Продолжить'}
         </Button>
       </DrawerTrigger>
 
-      <DrawerContent className="data-[vaul-drawer-direction=right]:sm:max-w-screen data-[vaul-drawer-direction=right]:w-screen block">
+      <DrawerContent
+        className="data-[vaul-drawer-direction=right]:sm:max-w-screen data-[vaul-drawer-direction=right]:w-screen block"
+        classNameOverlay="bg-white"
+      >
         <DrawerLayout
           className="max-h-screen"
-          contentClassName="relative pt-0 w-full flex flex-col gap-2.5 pb-0"
+          contentClassName={`relative py-0 ${isInputFocused ? 'pb-[30vh]' : 'pb-[8vh]'} w-full flex flex-col gap-2.5`}
           header={
             <DrawerHeader className="pb-8 px-0 pt-0">
               <div className="relative mt-top">

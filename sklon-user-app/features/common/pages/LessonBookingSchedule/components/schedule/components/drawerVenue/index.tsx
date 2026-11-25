@@ -87,8 +87,8 @@ export const DrawerVenue: FC<DrawerVenueProps> = ({
 
       <DrawerContent className="data-[vaul-drawer-direction=right]:sm:max-w-screen data-[vaul-drawer-direction=right]:w-screen block">
         <DrawerLayout
-          className="max-h-screen"
-          contentClassName="relative pb-[100px] pt-0 w-full flex flex-col gap-2.5"
+          className="max-h-lvh"
+          contentClassName="relative pb-[100px] pt-8 w-full flex flex-col gap-2.5"
           footer={
             <DrawerFooter className="fixed bottom-2 gap-0 left-1/2 -translate-x-1/2 w-full">
               {showErrorMessage ? (
@@ -118,7 +118,7 @@ export const DrawerVenue: FC<DrawerVenueProps> = ({
             </DrawerFooter>
           }
           header={
-            <DrawerHeader className="pb-8 px-0 pt-0">
+            <DrawerHeader className="p-0">
               <div className="relative mt-top">
                 <DrawerTitle className="relative block font-nl text-[16px]">
                   Место встречи
