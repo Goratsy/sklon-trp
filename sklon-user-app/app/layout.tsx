@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ReactNode } from 'react';
 
+import { CookieConsentBanner } from '@/shared/pwa/cookie-consent-banner';
 import { DisableZoom } from '@/shared/pwa/disable-zoom';
 import { InstallPrompt } from '@/shared/pwa/install-prompt';
 import { PushNotificationManager } from '@/shared/pwa/push-notification-manager';
@@ -59,6 +60,7 @@ export default function RootLayout({
 
             <PushNotificationManager />
             <InstallPrompt />
+            <CookieConsentBanner />
             <DisableZoom />
           </AppStorageProvider>
         </AuthProvider>
