@@ -268,7 +268,7 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
     if (!isSwitchingTemplate) return;
     const t = setTimeout(() => setIsSwitchingTemplate(false), 200);
     return () => clearTimeout(t);
-  }, [currentTemplateId]);
+  }, [currentTemplateId, isSwitchingTemplate]);
 
   const [installError, setInstallError] = React.useState<string | null>(null);
   const [isInstalling, setIsInstalling] = React.useState(false);

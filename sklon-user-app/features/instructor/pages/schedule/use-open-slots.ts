@@ -110,12 +110,19 @@ export function useOpenSlots({
   const { user } = useAuth();
   const { state: appStorage } = useAppStorage();
   const { isLoading: isLoadingAdminSchool, resortId: adminResortId } = useCurrentSchool();
-  
+
   // Курорт: приоритет у переданного resortId, иначе админ — из школы, инструктор — из appStorage
-  const resortId = resortIdProp ?? (user?.role === 'Admin' ? adminResortId : (appStorage.resorts?.[0]?.id ?? null));
-  const isLoadingResorts = resortId != null ? false : (user?.role === 'Admin' ? isLoadingAdminSchool : (appStorage.resorts === undefined));
+  const resortId =
+    resortIdProp ??
+    (user?.role === 'Admin' ? adminResortId : (appStorage.resorts?.[0]?.id ?? null));
+  const isLoadingResorts =
+    resortId != null
+      ? false
+      : user?.role === 'Admin'
+        ? isLoadingAdminSchool
+        : appStorage.resorts === undefined;
   const isAdmin = user?.role === 'Admin';
-  
+
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -126,7 +133,9 @@ export function useOpenSlots({
    */
   const handleSaveSlots = useCallback(async () => {
     if (isLoadingResorts) {
-      throw new Error('Данные курорта загружаются. Подождите несколько секунд и нажмите «Сохранить» снова.');
+      throw new Error(
+        'Данные курорта загружаются. Подождите несколько секунд и нажмите «Сохранить» снова.',
+      );
     }
     if (!user?.id) {
       throw new Error('Не авторизован');
@@ -134,7 +143,7 @@ export function useOpenSlots({
     if (!resortId || resortId <= 0) {
       throw new Error('Не удалось получить курорт. Обновите страницу или попробуйте позже.');
     }
-    
+
     // Убеждаемся, что resortId - число
     const numericResortId = typeof resortId === 'number' ? resortId : Number(resortId);
     if (Number.isNaN(numericResortId) || numericResortId <= 0) {
@@ -145,10 +154,10 @@ export function useOpenSlots({
     // Для админа: из periods (выбор в модалке) + defaultInstructorId (страница конкретного инструктора); всегда отправляем ID инструктора, когда он передан
     // Для инструктора: свой user.id или defaultInstructorId
     let instructorsIds: number[];
-    
+
     if (isAdmin) {
       const allInstructorIds = new Set<number>();
-      
+
       for (const period of periods) {
         if (period.instructorIds && period.instructorIds.length > 0) {
           for (const id of period.instructorIds) {
@@ -159,12 +168,12 @@ export function useOpenSlots({
           }
         }
       }
-      
+
       // У админа на странице расписания инструктора всегда подставляем ID инструктора (и для открытия, и для закрытия слотов)
       if (defaultInstructorId != null && defaultInstructorId > 0) {
         allInstructorIds.add(defaultInstructorId);
       }
-      
+
       if (allInstructorIds.size > 0) {
         instructorsIds = [...allInstructorIds];
       } else {
@@ -218,22 +227,35 @@ export function useOpenSlots({
     const result = await scheduleApi.updateSchedule(requestBody);
 
     if ('error' in result && result.error) {
-      const errorMessage = typeof result.error === 'string' ? result.error : `Не удалось ${mode === 'open' ? 'открыть' : 'закрыть'} слоты`;
+      const errorMessage =
+        typeof result.error === 'string'
+          ? result.error
+          : `Не удалось ${mode === 'open' ? 'открыть' : 'закрыть'} слоты`;
       throw new Error(errorMessage);
     }
-    
+
     // Проверяем статус ответа: 200 считается успешным
     const status = result.response?.status;
     if (status !== 200) {
       throw new Error(`Неожиданный статус ответа: ${status}`);
     }
-  }, [periods, initialPeriodsToClose, user?.id, resortId, isLoadingResorts, user?.role, mode, defaultInstructorId, resortIdProp]);
+  }, [
+    periods,
+    initialPeriodsToClose,
+    user?.id,
+    resortId,
+    isLoadingResorts,
+    mode,
+    defaultInstructorId,
+    isAdmin,
+  ]);
 
   /**
    * Основная функция сохранения
    */
   const handleSave = useCallback(async () => {
-    const isEditMode = mode === 'open' && initialPeriodsToClose != null && initialPeriodsToClose.length > 0;
+    const isEditMode =
+      mode === 'open' && initialPeriodsToClose != null && initialPeriodsToClose.length > 0;
     if (periods.length === 0 && !isEditMode) {
       onClose();
       return;
@@ -263,7 +285,7 @@ export function useOpenSlots({
     } finally {
       setIsSaving(false);
     }
-  }, [periods, handleSaveSlots, onSave, onSlotsUpdated, onClose, mode, isAdmin]);
+  }, [periods, handleSaveSlots, onSave, onSlotsUpdated, onClose, mode, initialPeriodsToClose]);
 
   const closeErrorModal = useCallback(() => {
     setIsErrorModalOpen(false);

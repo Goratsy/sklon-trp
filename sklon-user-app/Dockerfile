@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-ARG NODE_VERSION=22.11.0
+ARG NODE_VERSION=22.14.0
 
 ### ---------- deps ----------
 FROM node:${NODE_VERSION}-alpine AS deps
@@ -14,7 +14,8 @@ COPY package.json package-lock.json ./
 # workspace package.json
 COPY sklon-user-app/package.json ./sklon-user-app/package.json
 
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --fetch-retries=5 --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=60000
 
 ### ---------- lint ----------
 FROM deps AS lint

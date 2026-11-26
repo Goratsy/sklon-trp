@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 
 import { api } from '@/shared/api';
 import { useAppStorage } from '@/shared/store/app';
@@ -507,8 +507,7 @@ export function useVerifyPhone(
           lastSubmittedCodeRef.current = null;
         } catch (loginError) {
           // Пользователь не зарегистрирован — показываем ошибку и кнопку «Вернуться»
-          const msg =
-            loginError instanceof Error ? loginError.message : String(loginError);
+          const msg = loginError instanceof Error ? loginError.message : String(loginError);
           const isUserNotFound =
             msg.toLowerCase().includes('не найден') || msg.toLowerCase().includes('not found');
           if (isUserNotFound) {
