@@ -44,53 +44,49 @@ function fetchInstructorsFromApi(): Promise<SchoolInstructorOption[]> {
  */
 export function useSchoolInstructors() {
   const { setState, state } = useAppStorage();
-  const stored = state.schoolInstructors ?? [];
+  const stored = state.schoolInstructors;
 
-  const [instructors, setInstructors] = useState<SchoolInstructorOption[]>(stored);
+  const [localList, setLocalList] = useState<SchoolInstructorOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Синхронизируем локальный state с store при изменении store
-  useEffect(() => {
-    setInstructors(stored);
-  }, [stored]);
+  // Показываем из store, если есть; иначе — результат запроса в localList
+  const instructors = stored != null && stored.length > 0 ? stored : localList;
 
   useEffect(() => {
-    if (stored.length > 0) {
-      setInstructors(stored);
-      return;
-    }
+    if ((stored?.length ?? 0) > 0) return;
     const tid = setTimeout(() => {
       setIsLoading(true);
       setError(null);
     }, 0);
     fetchInstructorsFromApi()
       .then((list) => {
-        setInstructors(list);
+        setLocalList(list);
         setState({ schoolInstructors: list });
       })
       .catch(() => {
-        setInstructors([]);
+        setLocalList([]);
         setError('Не удалось загрузить список инструкторов');
       })
       .finally(() => {
         setIsLoading(false);
       });
     return () => clearTimeout(tid);
-  }, [setState, stored.length]);
+  }, [setState, stored]);
 
   const refetch = useCallback(() => {
     fetchPromise = null;
     setState({ schoolInstructors: undefined });
+    setLocalList([]);
     setIsLoading(true);
     setError(null);
     fetchInstructorsFromApi()
       .then((list) => {
-        setInstructors(list);
+        setLocalList(list);
         setState({ schoolInstructors: list });
       })
       .catch(() => {
-        setInstructors([]);
+        setLocalList([]);
         setError('Не удалось загрузить список инструкторов');
       })
       .finally(() => {

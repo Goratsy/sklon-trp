@@ -5,8 +5,7 @@ import type { DateRange } from 'react-day-picker';
 import * as React from 'react';
 
 import { Calendar } from '@/shared/ui';
-
-import './template-calendar.css';
+import '@/features/instructor/pages/schedule/templates/template-calendar.css';
 
 export interface TemplateCalendarProps {
   mode: 'period' | 'single';
