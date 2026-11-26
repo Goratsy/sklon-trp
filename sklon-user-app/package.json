@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "generate:api": "node -e \"(async()=>{const fs=await import('fs');const res=await fetch('https://api.test.sklon.app/openapi/v1.json');const text=await res.text();const fixed=text.replace(/#\\/components\\/schemas\\/#\\/properties\\/items\\/items\\/properties\\/applied\\/items/g,'#/components/schemas/DayTemplateApplyResultApiModel');fs.writeFileSync('openapi.json',fixed);})()\" && openapi-ts -i ./openapi.json -o ./shared/api",
+    "generate:api": "openapi-ts && npm run lint:fix",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "format": "prettier --write .",
@@ -27,7 +27,7 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
     "lucide-react": "^0.552.0",
-    "next": "^16.0.7",
+    "next": "16.3.4",
     "react": "19.2.0",
     "react-day-picker": "^9.12.0",
     "react-dom": "19.2.0",
@@ -38,8 +38,8 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
-    "@hey-api/openapi-ts": "^0.87.0",
-    "@storybook/nextjs": "^10.0.5",
+    "@hey-api/openapi-ts": "0.87.5",
+    "@storybook/nextjs": "10.6.0",
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -47,7 +47,7 @@
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "openapi-typescript": "^7.10.1",
-    "storybook": "^10.1.4",
+    "storybook": "10.6.0",
     "tailwindcss": "^4",
     "typescript": "5.9.3"
   }

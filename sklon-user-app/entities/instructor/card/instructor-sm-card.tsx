@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import CheckMark from '@/public/reactSVG/CheckMark';
+import CheckMark from '@/public/reactSVG/check-mark';
 import { cn } from '@/shared/lib/utils';
 import { Avatar, Typography } from '@/shared/ui';
 
@@ -25,11 +25,7 @@ export const InstructorSmCard = React.forwardRef<HTMLDivElement, InstructorCardP
         ref={ref}
       >
         <header className="flex gap-3 ">
-          <Avatar
-            alt={name}
-            size={75}
-            src={imageUrl}
-          />
+          <Avatar alt={name} size={75} src={imageUrl} />
           <div className="flex flex-col gap-[3px]">
             <div className="flex gap-[5px] items-center pt-0.5">
               <Typography as="span" color="primary" variant="p" weight="medium">

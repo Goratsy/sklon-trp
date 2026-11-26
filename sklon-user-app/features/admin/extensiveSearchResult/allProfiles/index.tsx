@@ -4,7 +4,7 @@ import { buildUserPhotoUrl } from '@/features/common/common.utils';
 import { DrawerInstructorProfileCard } from '@/features/common/instructor/components/DrawerInstructorProfileCard';
 import { useInstructorsExtensiveSearch } from '@/features/common/instructor/hooks';
 import { Typography } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 export function ExtensiveSearchResultProfiles() {
   const { data, isLoading } = useInstructorsExtensiveSearch({

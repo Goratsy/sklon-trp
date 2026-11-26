@@ -23,7 +23,7 @@ import {
   Input,
   Label,
 } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 
 export const DrawerFilter: FC = () => {
   const router = useRouter();

@@ -6,11 +6,11 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 
 import { Button, Drawer, Typography } from '@/shared/ui';
-import ConfirmDialog from '@/shared/ui/confirm-dialog';
-import { BackLink } from '@/shared/ui/backButton/backButton';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
-
 import { ScheduleInstructionModal } from '@/shared/ui';
+import { BackLink } from '@/shared/ui/backButton/back-button';
+import ConfirmDialog from '@/shared/ui/confirm-dialog';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
+
 import { timeLabels15min } from '../mock';
 import { mergeTimeIntervals } from './merge-template-intervals';
 import { TemplateFormDrawerContent } from './template-form-drawer-content';
@@ -29,7 +29,9 @@ interface InstructorTemplatesProps {
   instructorId?: number;
 }
 
-export function InstructorTemplates({ instructorId }: InstructorTemplatesProps = {}): React.JSX.Element {
+export function InstructorTemplates({
+  instructorId,
+}: InstructorTemplatesProps = {}): React.JSX.Element {
   const router = useRouter();
   const {
     create,
@@ -123,7 +125,7 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
     (periodId: string, field: keyof Period, value: string) => {
       const getNextTime = (list: string[], time: string): string => {
         const i = list.indexOf(time);
-        if (i < 0 || i >= list.length - 1) return time;
+        if (i === -1 || i >= list.length - 1) return time;
         return list[i + 1] ?? time;
       };
       const isBeforeOrEqual = (t1: string, t2: string): boolean => {
@@ -135,15 +137,11 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
         prev.map((p) => {
           if (p.id !== periodId) return p;
           const next = { ...p, [field]: value };
-          if (field === 'startTime') {
-            if (isBeforeOrEqual(next.endTime, value)) {
-              next.endTime = getNextTime(timeLabels15min, value);
-            }
+          if (field === 'startTime' && isBeforeOrEqual(next.endTime, value)) {
+            next.endTime = getNextTime(timeLabels15min, value);
           }
-          if (field === 'endTime') {
-            if (isBeforeOrEqual(value, next.startTime)) {
-              next.endTime = getNextTime(timeLabels15min, next.startTime);
-            }
+          if (field === 'endTime' && isBeforeOrEqual(value, next.startTime)) {
+            next.endTime = getNextTime(timeLabels15min, next.startTime);
           }
           return next;
         }),
@@ -259,7 +257,13 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
   return (
     <div className="flex min-h-screen flex-col bg-background pb-32 w-full max-w-maximum mx-auto pt-4">
       <div className="relative flex items-center justify-between gap-2 px-5 pt-4 pb-4 shrink-0 min-h-[52px]">
-        <BackLink href={instructorId ? `/admin/extensiveSearchResult/schedule${instructorId ? `?instructorId=${instructorId}` : ''}` : '/instructor/schedule'} />
+        <BackLink
+          href={
+            instructorId
+              ? `/admin/extensiveSearchResult/schedule${instructorId ? `?instructorId=${instructorId}` : ''}`
+              : '/instructor/schedule'
+          }
+        />
         <Typography
           className="absolute left-1/2 -translate-x-1/2 text-center"
           color="primary"
@@ -293,7 +297,11 @@ export function InstructorTemplates({ instructorId }: InstructorTemplatesProps =
               <div
                 className="flex items-center justify-between rounded-xl px-4 h-[47px] bg-white border border-secondary cursor-pointer transition hover:opacity-70"
                 key={t.id}
-                onClick={() => router.push(`${basePath}/${t.id}/install${instructorId ? `?instructorId=${instructorId}` : ''}`)}
+                onClick={() =>
+                  router.push(
+                    `${basePath}/${t.id}/install${instructorId ? `?instructorId=${instructorId}` : ''}`,
+                  )
+                }
               >
                 <Typography weight="medium">{t.name}</Typography>
 

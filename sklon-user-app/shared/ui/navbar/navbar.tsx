@@ -6,10 +6,10 @@ import { usePathname } from 'next/navigation';
 import { FormEvent, forwardRef } from 'react';
 
 import { ProfileDrawer } from '@/entities/common/instructor-profile-drawer';
-import ChatIcon from '@/public/reactSVG/Chat';
-import HistoryIcon from '@/public/reactSVG/History';
-import HomeIcon from '@/public/reactSVG/Home';
-import ProfileIcon from '@/public/reactSVG/Profile';
+import ChatIcon from '@/public/reactSVG/chat';
+import HistoryIcon from '@/public/reactSVG/history';
+import HomeIcon from '@/public/reactSVG/home';
+import ProfileIcon from '@/public/reactSVG/profile';
 import { cn } from '@/shared/lib/utils';
 import { useUser } from '@/shared/store/auth';
 import { DevelopmentModal } from '@/shared/ui';

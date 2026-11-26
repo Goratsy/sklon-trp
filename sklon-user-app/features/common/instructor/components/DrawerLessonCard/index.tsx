@@ -21,7 +21,7 @@ import {
   Timer,
   Typography,
 } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { getClientTypeLabel } from '../../utils';
 import { getLessonStatusLabel } from './helpers';

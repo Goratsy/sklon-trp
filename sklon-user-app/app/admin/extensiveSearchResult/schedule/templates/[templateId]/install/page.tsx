@@ -4,8 +4,8 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { TemplateInstall } from '@/features/instructor/pages/schedule/templates/template-install';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
 import { ProtectedRoute } from '@/shared/store/auth';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 /**
  * Контент страницы установки шаблона с обработкой instructorId из query

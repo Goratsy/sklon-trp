@@ -1,4 +1,4 @@
-import { HttpValidationProblemDetails, OrderPreviewResponse } from '@/shared/api/client';
+import { HttpValidationProblemDetails, OrderPreviewResponse } from '@/shared/api';
 
 export type BadResponseData = HttpValidationProblemDetails | string | undefined;
 export type SuccessResponseData = OrderPreviewResponse | undefined;

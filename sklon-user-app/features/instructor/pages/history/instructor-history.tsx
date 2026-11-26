@@ -2,7 +2,7 @@
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/shadcn';
 import { ErrorMessage, Navbar, Typography } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { HistoryClassesList } from '../../shared/components';
 import { useHistoryClasses, useUpcomingClasses } from '../../shared/hooks';
@@ -13,8 +13,7 @@ export function InstructorHistory() {
     error: upcomingError,
     isLoading: upcomingLoading,
   } = useUpcomingClasses();
-  const { classes: pastClasses, error: pastError, isLoading: pastLoading } =
-    useHistoryClasses();
+  const { classes: pastClasses, error: pastError, isLoading: pastLoading } = useHistoryClasses();
 
   // TODO: Раскомментировать когда будут реализованы чаты
   // const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);

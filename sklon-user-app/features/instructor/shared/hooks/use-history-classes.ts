@@ -197,12 +197,14 @@ export function useHistoryClasses(useMock = false): UseHistoryClassesReturn {
 
         const durationHours =
           startDate && endDate
-            ? Math.round((endDate.getTime() - startDate.getTime()) / (60 * 60 * 1000) * 10) / 10
+            ? Math.round(((endDate.getTime() - startDate.getTime()) / (60 * 60 * 1000)) * 10) / 10
             : undefined;
 
-        const statusLabel = item.status ? LESSON_STATUS_LABELS[item.status] ?? item.status : undefined;
+        const statusLabel = item.status
+          ? (LESSON_STATUS_LABELS[item.status] ?? item.status)
+          : undefined;
 
-        const numericId = item.id != null ? Number(item.id) : NaN;
+        const numericId = item.id != null ? Number(item.id) : Number.NaN;
         const safeId = Number.isFinite(numericId) ? numericId : index;
 
         return {

@@ -4,8 +4,8 @@ import * as React from 'react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { cn } from '@/shared/lib/utils';
 import { api, type OrderResponse } from '@/shared/api';
+import { cn } from '@/shared/lib/utils';
 import {
   Accordion,
   Avatar,
@@ -141,7 +141,8 @@ export function UpcomingClassDetailsModal({
   };
 
   // Данные с бэка: номер заказа и статус из classData, если не переданы
-  const displayOrderNumber = orderNumber ?? (classData.orderId != null ? String(classData.orderId) : '—');
+  const displayOrderNumber =
+    orderNumber ?? (classData.orderId != null ? String(classData.orderId) : '—');
   const displayStatus = status ?? classData.status ?? 'Предстоящее';
 
   // Сессии: переданные с бэка или одна сессия из данных занятия (classData); стоимость из заказа
@@ -173,19 +174,17 @@ export function UpcomingClassDetailsModal({
       preventScrollRestoration
     >
       <DrawerContent
-        className={cn('max-h-[90vh] max-w-maximum mx-auto', isCancelDialogOpen && 'pointer-events-none')}
+        className={cn(
+          'max-h-[90vh] max-w-maximum mx-auto',
+          isCancelDialogOpen && 'pointer-events-none',
+        )}
         shouldDisplayCloser
       >
         <DrawerLayout
           contentClassName="px-5 pt-6 pb-0 !max-w-none !mx-0"
           footer={
             <DrawerFooter className="gap-3 border-none pt-0">
-              <Button
-                className="w-full"
-                onClick={handleOpenChat}
-                size="default"
-                variant="confirm"
-              >
+              <Button className="w-full" onClick={handleOpenChat} size="default" variant="confirm">
                 Открыть чат с учеником
               </Button>
               <div className="flex gap-3">
@@ -224,7 +223,6 @@ export function UpcomingClassDetailsModal({
           }
         >
           <div className="flex flex-col gap-6 pb-6">
-
             {/* Информация об ученике */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
@@ -307,9 +305,9 @@ export function UpcomingClassDetailsModal({
                   ),
                   title: `Занятие ${session.date} в ${session.time.split(' - ')[0]?.trim() || session.time}`,
                 }))}
+                collapsible
                 type="single"
                 variant="asCard"
-                collapsible
               />
             </div>
           </div>

@@ -26,8 +26,8 @@ import {
   Toggle,
   Typography,
 } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { BackLink } from '@/shared/ui/backButton/back-button';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 const BREAK_DURATION_OPTIONS = [
   { minutes: 15, value: '15 минут' },

@@ -12,10 +12,6 @@ dist
 **/build
 **/dist
 
-# Generated files
-**/*.gen.ts
-**/generated
-
 # Storybook
 storybook-static
 **/storybook-static

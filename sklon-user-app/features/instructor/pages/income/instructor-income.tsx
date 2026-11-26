@@ -22,7 +22,7 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 
 import '../schedule/calendar.css';
 
@@ -39,8 +39,7 @@ const mockChartData: DayData[] = [
 
 type TabType = 'week' | 'period';
 
-const handleDownloadStats = (): void => {
-};
+const handleDownloadStats = (): void => {};
 
 const formatDate = (date: Date): string => {
   const day = String(date.getDate()).padStart(2, '0');

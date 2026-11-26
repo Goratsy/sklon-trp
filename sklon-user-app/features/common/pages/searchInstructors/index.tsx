@@ -12,16 +12,16 @@ import { parseSearchParamsToForm } from '@/features/common/instructorForms/query
 import { MapToCardArg, SearchFormData } from '@/features/common/instructorForms/types';
 import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Button, Input, Typography } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { BackLink } from '@/shared/ui/backButton/back-button';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
-import type { InstructorFilterMappedResponse } from './searchInstructor.types';
+import type { InstructorFilterMappedResponse } from './search-instructor.types';
 
 import { buildUserPhotoUrl } from '../../common.utils';
 import { DrawerInstructorProfileCard } from '../../instructor/components/DrawerInstructorProfileCard';
 import { DrawerFilter } from './components/drawerFilter';
-import { formatDateToDisplay, TWO_WEEK_DATES } from './searchInstructor.helpers';
-import { useInstructorsByFilter } from './searchInstructor.hooks';
+import { formatDateToDisplay, TWO_WEEK_DATES } from './search-instructor.helpers';
+import { useInstructorsByFilter } from './search-instructor.hooks';
 
 export const SearchInstructors = () => {
   const [appliedFilter, setAppliedFilter] = useState<SearchFormData | null>(null);

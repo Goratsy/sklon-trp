@@ -81,7 +81,7 @@ export default defineConfig([
           type: 'natural',
         },
       ],
-      'unicorn/filename-case': 'off',
+      'unicorn/filename-case': 'error',
       'unicorn/no-negated-condition': 'off', // иногда отрицательные условия более читаемы
       'unicorn/no-null': 'off', // null валиден в React для условного рендеринга
       'unicorn/no-useless-undefined': 'off', // иногда явный undefined нужен для ясности

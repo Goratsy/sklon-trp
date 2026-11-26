@@ -17,7 +17,7 @@ import { getButtonLabel } from '../../../../instructorForms/utils';
 import {
   getNormalizedSearchFormValues,
   getRedirectPathByUserRole,
-} from './searchInstructorForm.helpers';
+} from './search-instructor-form.helpers';
 
 export const SearchInstructorForm = () => {
   const router = useRouter();

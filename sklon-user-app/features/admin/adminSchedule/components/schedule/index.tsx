@@ -9,7 +9,7 @@ import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.ty
 import { HeatScheduleGrid, HeatScheduleLegend } from '@/entities/common/heatSchedule';
 import { OpenSlotsModal } from '@/features/instructor/pages/schedule/open-slots-modal';
 import { Button, ErrorMessage, Typography } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { useAdminHeatMap } from '../../hooks/use-admin-heat-map';
 import { useCurrentSchool } from '../../hooks/use-current-school';
@@ -47,8 +47,12 @@ const convertHeatScheduleToSchedule = (heatDays: HeatScheduleDay[]): ScheduleDay
 
 function Schedule({ onEditModeChange }: ScheduleProps) {
   const router = useRouter();
-  const { schoolId, isLoading: isLoadingSchool, error: schoolError } = useCurrentSchool();
-  const { days: heatMapDaysFromApi, error: heatMapError, isLoading: isLoadingHeatMap } = useAdminHeatMap(schoolId);
+  const { error: schoolError, isLoading: isLoadingSchool, schoolId } = useCurrentSchool();
+  const {
+    days: heatMapDaysFromApi,
+    error: heatMapError,
+    isLoading: isLoadingHeatMap,
+  } = useAdminHeatMap(schoolId);
 
   const hasData = heatMapDaysFromApi.length > 0;
   const [isEditMode, setIsEditMode] = React.useState(false);
@@ -116,25 +120,25 @@ function Schedule({ onEditModeChange }: ScheduleProps) {
 
       {hasData && (
         <HeatScheduleLegend>
-        {isEditMode ? (
-          <div className="grid grid-cols-2 gap-2.5 w-full">
-            <Button className="font-medium w-full" onClick={handleCloseSlots} variant="ghost">
-              Закрыть слоты
-            </Button>
-            <Button className="font-medium w-full" onClick={handleOpenSlots} variant="confirm">
-              Открыть слоты
-            </Button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2.5 w-full">
-            <Button className="font-medium w-full" onClick={handleEditSchedule} variant="confirm">
-              Редактировать
-            </Button>
-            <Button className="font-medium w-full" onClick={handleTemplates} variant="confirm">
-              Шаблоны
-            </Button>
-          </div>
-        )}
+          {isEditMode ? (
+            <div className="grid grid-cols-2 gap-2.5 w-full">
+              <Button className="font-medium w-full" onClick={handleCloseSlots} variant="ghost">
+                Закрыть слоты
+              </Button>
+              <Button className="font-medium w-full" onClick={handleOpenSlots} variant="confirm">
+                Открыть слоты
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 w-full">
+              <Button className="font-medium w-full" onClick={handleEditSchedule} variant="confirm">
+                Редактировать
+              </Button>
+              <Button className="font-medium w-full" onClick={handleTemplates} variant="confirm">
+                Шаблоны
+              </Button>
+            </div>
+          )}
         </HeatScheduleLegend>
       )}
 

@@ -9,12 +9,13 @@ export interface CurrentSchoolCache {
   schoolId: number | null;
 }
 
-const cache: CurrentSchoolCache & { loaded: boolean; promise: Promise<CurrentSchoolCache> | null } = {
-  loaded: false,
-  promise: null,
-  resortId: null,
-  schoolId: null,
-};
+const cache: CurrentSchoolCache & { loaded: boolean; promise: Promise<CurrentSchoolCache> | null } =
+  {
+    loaded: false,
+    promise: null,
+    resortId: null,
+    schoolId: null,
+  };
 
 function fetchCurrentSchool(): Promise<CurrentSchoolCache> {
   if (cache.loaded) {
@@ -103,7 +104,9 @@ export function useCurrentSchool() {
       });
       return;
     }
-    load();
+    queueMicrotask(() => {
+      load();
+    });
   }, [load]);
 
   return { error, isLoading, refetch: load, resortId, schoolId };

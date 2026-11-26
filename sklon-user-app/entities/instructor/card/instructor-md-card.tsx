@@ -1,8 +1,8 @@
 import { forwardRef, HTMLAttributes } from 'react';
 
 import { formatInstructorExperience } from '@/features/common/instructor/helpers';
-import CheckMark from '@/public/reactSVG/CheckMark';
-import Star from '@/public/reactSVG/Star';
+import CheckMark from '@/public/reactSVG/check-mark';
+import Star from '@/public/reactSVG/star';
 import { cn } from '@/shared/lib/utils';
 import { Avatar, Typography } from '@/shared/ui';
 

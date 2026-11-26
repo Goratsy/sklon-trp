@@ -19,7 +19,7 @@ export function mergeTimeIntervals(
   intervals: { startTime: string; endTime: string }[],
 ): { startTime: string; endTime: string }[] {
   if (intervals.length <= 1) return intervals;
-  const sorted = [...intervals].sort(
+  const sorted = [...intervals].toSorted(
     (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime),
   );
   const result: { startTime: string; endTime: string }[] = [];

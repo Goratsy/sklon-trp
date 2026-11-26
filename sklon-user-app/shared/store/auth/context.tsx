@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useEffect, useState } from 'react';
 
-import type { Role } from '@/shared/api/types.gen';
+import type { Role } from '@/shared/api';
 
 import { api, clearAccessToken, getApiClient, setAccessToken } from '@/shared/api';
 

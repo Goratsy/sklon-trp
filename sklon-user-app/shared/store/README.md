@@ -47,7 +47,7 @@ function MyComponent() {
 
 ```tsx
 import { useRole, useAuth } from '@/shared/auth';
-import type { Role } from '@/shared/api/types.gen';
+import type { Role } from '@/shared/api';
 
 function InstructorPanel() {
   const isInstructor = useRole('Instructor');
@@ -69,7 +69,7 @@ function InstructorPanel() {
 
 ```tsx
 import { ProtectedRoute } from '@/shared/auth';
-import type { Role } from '@/shared/api/types.gen';
+import type { Role } from '@/shared/api';
 
 export default function InstructorPage() {
   return (
@@ -445,8 +445,8 @@ AppStorage **не является state-менеджером для бизне�
 ├── appStorage.types.ts        # Типы AppStorage
 ├── useAppStorage.ts           # Публичный хук
 ├── hooks/
-│   ├── useResorts.ts          # Запрос resorts
-│   └── useSports.ts           # Запрос sports
+│   ├── use-resorts.ts         # Запрос resorts
+│   └── use-sports.ts          # Запрос sports
 └── index.ts
 ```
 

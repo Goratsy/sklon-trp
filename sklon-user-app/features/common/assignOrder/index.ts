@@ -4,8 +4,8 @@ export {
   getInstructorIdFromPath,
   setAdminCurrentInstructorId,
 } from './constants';
-export { buildOrderCreateBody, addHoursToLocal, toStartDateISO } from './orderCreate';
-export type { OrderCreateBody } from './orderCreate';
+export { buildOrderCreateBody, addHoursToLocal, toStartDateISO } from './order-create';
+export type { OrderCreateBody } from './order-create';
 export type { AssignedLesson, LessonDataFromModal } from './types';
-export { useCreateOrderFromAssigned } from './useCreateOrderFromAssigned';
-export type { UseCreateOrderFromAssignedResult } from './useCreateOrderFromAssigned';
+export { useCreateOrderFromAssigned } from './use-create-order-from-assigned';
+export type { UseCreateOrderFromAssignedResult } from './use-create-order-from-assigned';

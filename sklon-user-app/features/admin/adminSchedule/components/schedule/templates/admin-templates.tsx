@@ -6,19 +6,25 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 
 import { useSchoolInstructors } from '@/features/admin/adminSchedule/hooks/use-school-instructors';
-import { ScheduleInstructionModal } from '@/shared/ui';
 import { TemplateFormDrawerContent } from '@/features/instructor/pages/schedule/templates/template-form-drawer-content';
+import { ScheduleInstructionModal } from '@/shared/ui';
 import { Button, Drawer, Typography } from '@/shared/ui';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 import ConfirmDialog from '@/shared/ui/confirm-dialog';
-import { BackLink } from '@/shared/ui/backButton/backButton';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { type AdminTemplate, type Period, useAdminTemplates } from './use-admin-templates';
 
 export function AdminTemplates(): React.JSX.Element {
   const router = useRouter();
-  const { create, error: listError, isLoading: isLoadingList, remove, templates, update } =
-    useAdminTemplates();
+  const {
+    create,
+    error: listError,
+    isLoading: isLoadingList,
+    remove,
+    templates,
+    update,
+  } = useAdminTemplates();
   const { instructors } = useSchoolInstructors();
 
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -203,39 +209,39 @@ export function AdminTemplates(): React.JSX.Element {
             </div>
           ) : (
             templates.map((t) => (
-            <div
-              className="flex items-center justify-between rounded-xl px-4 h-[47px] bg-white border border-secondary cursor-pointer transition hover:opacity-70"
-              key={t.id}
-              onClick={() => router.push(`/admin/schedule/templates/${t.id}/install`)}
-            >
-              <Typography weight="medium">{t.name}</Typography>
+              <div
+                className="flex items-center justify-between rounded-xl px-4 h-[47px] bg-white border border-secondary cursor-pointer transition hover:opacity-70"
+                key={t.id}
+                onClick={() => router.push(`/admin/schedule/templates/${t.id}/install`)}
+              >
+                <Typography weight="medium">{t.name}</Typography>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  aria-label="Редактировать"
-                  className="size-8 flex items-center justify-center rounded-md text-black"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openEdit(t);
-                  }}
-                  type="button"
-                >
-                  <SquarePen className="size-5" />
-                </button>
-                <button
-                  aria-label="Удалить"
-                  className="size-8 flex items-center justify-center rounded-md text-destructive"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteClick(t.id);
-                  }}
-                  type="button"
-                >
-                  <Trash2 className="size-5" />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    aria-label="Редактировать"
+                    className="size-8 flex items-center justify-center rounded-md text-black"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openEdit(t);
+                    }}
+                    type="button"
+                  >
+                    <SquarePen className="size-5" />
+                  </button>
+                  <button
+                    aria-label="Удалить"
+                    className="size-8 flex items-center justify-center rounded-md text-destructive"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteClick(t.id);
+                    }}
+                    type="button"
+                  >
+                    <Trash2 className="size-5" />
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
+            ))
           )}
         </div>
 

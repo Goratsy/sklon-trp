@@ -23,7 +23,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Typography,
 } from '@/shared/ui';
 import ConfirmDialog from '@/shared/ui/confirm-dialog';
 
@@ -115,7 +114,7 @@ export function OpenSlotsModal({
   timeLabels,
 }: OpenSlotsModalProps): React.JSX.Element | null {
   useAuth();
-  
+
   /**
    * Проверяет, является ли дата прошедшей (раньше сегодня)
    */
@@ -172,38 +171,41 @@ export function OpenSlotsModal({
   /** Возвращает следующее время из списка после переданного; если переданного нет или оно последнее — возвращает переданное */
   const getNextTimeInList = React.useCallback((list: string[], time: string): string => {
     const i = list.indexOf(time);
-    if (i < 0 || i >= list.length - 1) return time;
+    if (i === -1 || i >= list.length - 1) return time;
     return list[i + 1] ?? time;
   }, []);
 
   /**
    * Получает первое доступное (не прошедшее) время для указанной даты
    */
-  const getFirstAvailableTime = React.useCallback((dateStr: string): string => {
-    // Если дата не сегодняшняя, возвращаем первое время из списка
-    if (!isDateToday(dateStr)) {
-      return timeLabels[0] || '';
-    }
-    
-    // Для сегодняшней даты находим первое не прошедшее время
-    const now = new Date();
-    const currentHour = now.getHours();
-    const currentMinute = now.getMinutes();
-    
-    // Ищем первое время, которое еще не прошло
-    for (const timeLabel of timeLabels) {
-      const [hours, minutes] = timeLabel.split(':').map(Number);
-      
-      // Если время в будущем (больше текущего), возвращаем его
-      if (hours > currentHour || (hours === currentHour && minutes > currentMinute)) {
-        return timeLabel;
+  const getFirstAvailableTime = React.useCallback(
+    (dateStr: string): string => {
+      // Если дата не сегодняшняя, возвращаем первое время из списка
+      if (!isDateToday(dateStr)) {
+        return timeLabels[0] || '';
       }
-    }
-    
-    // Если все времена прошли, возвращаем последнее время из списка
-    // (хотя это не должно происходить, но на всякий случай)
-    return timeLabels.at(-1) || '';
-  }, [isDateToday, timeLabels]);
+
+      // Для сегодняшней даты находим первое не прошедшее время
+      const now = new Date();
+      const currentHour = now.getHours();
+      const currentMinute = now.getMinutes();
+
+      // Ищем первое время, которое еще не прошло
+      for (const timeLabel of timeLabels) {
+        const [hours, minutes] = timeLabel.split(':').map(Number);
+
+        // Если время в будущем (больше текущего), возвращаем его
+        if (hours > currentHour || (hours === currentHour && minutes > currentMinute)) {
+          return timeLabel;
+        }
+      }
+
+      // Если все времена прошли, возвращаем последнее время из списка
+      // (хотя это не должно происходить, но на всякий случай)
+      return timeLabels.at(-1) || '';
+    },
+    [isDateToday, timeLabels],
+  );
 
   // Форматируем дату для отображения в формате ДД.ММ.ГГГГ (поддержка common/schedule: day.id = YYYY-MM-DD)
   const formatDate = React.useCallback((day: ScheduleDay): string => {
@@ -252,16 +254,24 @@ export function OpenSlotsModal({
         return timeLabels.filter((time) => !isTimePast(dateStr, time));
       }
       if (isDatePast(dateStr)) return [];
-      const timesWithSlots = [...new Set(
-        selectedSlots
-          .filter((s) => formatDate(s.day) === dateStr)
-          .map((s) => s.timeLabel),
-      )].sort();
+      const timesWithSlots = [
+        ...new Set(
+          selectedSlots.filter((s) => formatDate(s.day) === dateStr).map((s) => s.timeLabel),
+        ),
+      ].toSorted();
       if (timesWithSlots.length === 0) return [];
       if (!isDateToday(dateStr)) return timesWithSlots;
       return timesWithSlots.filter((time) => !isTimePast(dateStr, time));
     },
-    [isDatePast, isDateToday, isTimePast, selectedSlots, formatDate, showInstructorSelect, timeLabels],
+    [
+      isDatePast,
+      isDateToday,
+      isTimePast,
+      selectedSlots,
+      formatDate,
+      showInstructorSelect,
+      timeLabels,
+    ],
   );
 
   // Получаем первую доступную дату по умолчанию
@@ -333,7 +343,18 @@ export function OpenSlotsModal({
         };
       })
       .filter((p): p is Period => p != null);
-  }, [selectedSlots, days, formatDate, getDefaultDate, mode, isDateToday, isTimePast, getFirstAvailableTime, maxTime, getTimeLabelsForCloseMode]);
+  }, [
+    selectedSlots,
+    days,
+    formatDate,
+    getDefaultDate,
+    mode,
+    isDateToday,
+    isTimePast,
+    getFirstAvailableTime,
+    maxTime,
+    getTimeLabelsForCloseMode,
+  ]);
 
   // Состояние для управления периодами
   const [periods, setPeriods] = React.useState<Period[]>([]);
@@ -344,23 +365,41 @@ export function OpenSlotsModal({
     if (open) {
       let initialPeriods = initializePeriods();
       // Для админа в режиме «Закрыть слоты» при пустом списке добавляем один период по умолчанию
-      if (mode === 'close' && showInstructorSelect && initialPeriods.length === 0 && days.length > 0) {
+      if (
+        mode === 'close' &&
+        showInstructorSelect &&
+        initialPeriods.length === 0 &&
+        days.length > 0
+      ) {
         const defaultDate = getDefaultDate();
         if (defaultDate && !isDatePast(defaultDate)) {
-          const firstTime = getTimeLabelsForCloseMode(defaultDate)[0] ?? getFirstAvailableTime(defaultDate);
-          initialPeriods = [{
-            date: defaultDate,
-            endTime: firstTime,
-            id: `period-default-${Date.now()}`,
-            instructorIds: [],
-            startTime: firstTime,
-          }];
+          const firstTime =
+            getTimeLabelsForCloseMode(defaultDate)[0] ?? getFirstAvailableTime(defaultDate);
+          initialPeriods = [
+            {
+              date: defaultDate,
+              endTime: firstTime,
+              id: `period-default-${Date.now()}`,
+              instructorIds: [],
+              startTime: firstTime,
+            },
+          ];
         }
       }
       setPeriods(initialPeriods);
       setIsConfirmDialogOpen(false);
     }
-  }, [open, initializePeriods, mode, showInstructorSelect, days.length, getDefaultDate, isDatePast, getTimeLabelsForCloseMode, getFirstAvailableTime]);
+  }, [
+    open,
+    initializePeriods,
+    mode,
+    showInstructorSelect,
+    days.length,
+    getDefaultDate,
+    isDatePast,
+    getTimeLabelsForCloseMode,
+    getFirstAvailableTime,
+  ]);
 
   // Получаем список инструкторов школы
   const { instructors: schoolInstructors } = useSchoolInstructors();
@@ -403,10 +442,7 @@ export function OpenSlotsModal({
           }
 
           const updatedPeriod = { ...period, [field]: value } as Period;
-          const timeList =
-            mode === 'close'
-              ? getTimeLabelsForCloseMode(period.date)
-              : timeLabels;
+          const timeList = mode === 'close' ? getTimeLabelsForCloseMode(period.date) : timeLabels;
 
           // Если изменилась дата на сегодняшнюю, проверяем и обновляем время
           if (field === 'date' && isDateToday(value as string)) {
@@ -436,10 +472,7 @@ export function OpenSlotsModal({
             const newEnd = value as string;
             if (isTimeBeforeOrEqual(newEnd, updatedPeriod.startTime)) {
               // Не даём установить конец раньше начала — подставляем следующее после начала
-              updatedPeriod.endTime = getNextTimeInList(
-                timeList,
-                updatedPeriod.startTime,
-              );
+              updatedPeriod.endTime = getNextTimeInList(timeList, updatedPeriod.startTime);
               return updatedPeriod;
             }
           }
@@ -462,7 +495,7 @@ export function OpenSlotsModal({
   );
 
   // Используем хук для работы со слотами (инструктор — свой id, админ — defaultInstructorId)
-  const { closeErrorModal, errorMessage, handleSave, isErrorModalOpen, isSaving } = useOpenSlots({
+  const { closeErrorModal, errorMessage, handleSave, isSaving } = useOpenSlots({
     defaultInstructorId,
     mode,
     onClose: () => onOpenChange(false),
@@ -532,152 +565,155 @@ export function OpenSlotsModal({
               </DrawerHeader>
             }
           >
-          <div className="flex flex-col gap-4 pt-2">
-            {errorMessage && (
-              <ErrorMessage
-                message={errorMessage}
-                onClose={closeErrorModal}
-              />
-            )}
-            <div className="flex flex-col gap-4">
-              {periods.map((period) => (
-                <div className="flex flex-col gap-4" key={period.id}>
-                  {/* Поля редактирования периода */}
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-[14px] font-normal">Дата</Label>
-                      <Select
-                        onValueChange={(value) => handlePeriodChange(period.id, 'date', value)}
-                        value={period.date}
-                      >
-                        <SelectTrigger className="w-[140px] h-[32px] shadow-sm text-[14px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(mode === 'close' && !showInstructorSelect && selectedSlots.length > 0
-                            ? days.filter(
-                                (day) =>
+            <div className="flex flex-col gap-4 pt-2">
+              {errorMessage && <ErrorMessage message={errorMessage} onClose={closeErrorModal} />}
+              <div className="flex flex-col gap-4">
+                {periods.map((period) => (
+                  <div className="flex flex-col gap-4" key={period.id}>
+                    {/* Поля редактирования периода */}
+                    <div className="flex flex-col gap-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-[14px] font-normal">Дата</Label>
+                        <Select
+                          onValueChange={(value) => handlePeriodChange(period.id, 'date', value)}
+                          value={period.date}
+                        >
+                          <SelectTrigger className="w-[140px] h-[32px] shadow-sm text-[14px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(mode === 'close' && !showInstructorSelect && selectedSlots.length > 0
+                              ? days.filter((day) =>
                                   (() => {
                                     const dateStr = formatDate(day);
                                     if (!dateStr || isDatePast(dateStr)) return false;
                                     return selectedSlots.some((s) => s.day.id === day.id);
                                   })(),
-                              )
-                            : days
-                          ).map((day) => {
-                            const dateStr = formatDate(day);
-                            if (!dateStr) return null;
-                            const isPast = isDatePast(dateStr);
-                            return (
-                              <SelectItem
-                                disabled={isPast}
-                                key={day.id}
-                                value={dateStr}
-                              >
-                                {dateStr}
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <Label className="text-[14px] font-normal">Начало промежутка</Label>
-                      <Select
-                        onValueChange={(value) => handlePeriodChange(period.id, 'startTime', value)}
-                        value={period.startTime}
-                      >
-                        <SelectTrigger className="w-[100px] h-[32px] shadow-sm text-[14px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(mode === 'close' ? getTimeLabelsForCloseMode(period.date) : timeLabels).map((time) => {
-                            const isPast = isDateToday(period.date) && isTimePast(period.date, time);
-                            return (
-                              <SelectItem
-                                disabled={mode === 'open' && isPast}
-                                key={time}
-                                value={time}
-                              >
-                                {time}
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <Label className="text-[14px] font-normal">Конец промежутка</Label>
-                      <Select
-                        onValueChange={(value) => handlePeriodChange(period.id, 'endTime', value)}
-                        value={period.endTime}
-                      >
-                        <SelectTrigger className="w-[100px] h-[32px] shadow-sm text-[14px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(mode === 'close' ? getTimeLabelsForCloseMode(period.date) : timeLabels).map((time) => {
-                            const isPast = isDateToday(period.date) && isTimePast(period.date, time);
-                            const isBeforeOrEqualStart = isTimeBeforeOrEqual(time, period.startTime);
-                            return (
-                              <SelectItem
-                                disabled={(mode === 'open' && isPast) || isBeforeOrEqualStart}
-                                key={time}
-                                value={time}
-                              >
-                                {time}
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Поле выбора инструкторов (только для админа) */}
-                    {showInstructorSelect && (
-                      <div className="flex items-center justify-between">
-                        <Label className="text-[14px] font-normal">Инструкторы</Label>
-                        <InstructorSelect
-                          instructors={schoolInstructors}
-                          onSelectionChange={(instructorIds) =>
-                            handlePeriodChange(period.id, 'instructorIds', instructorIds)
-                          }
-                          selectedInstructorIds={period.instructorIds || []}
-                        />
+                                )
+                              : days
+                            ).map((day) => {
+                              const dateStr = formatDate(day);
+                              if (!dateStr) return null;
+                              const isPast = isDatePast(dateStr);
+                              return (
+                                <SelectItem disabled={isPast} key={day.id} value={dateStr}>
+                                  {dateStr}
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
                       </div>
-                    )}
-                  </div>
 
-                  {/* Кнопка удаления */}
-                  <div className="pt-2 flex justify-center pb-4 border-b border-secondary">
-                    <Button
-                      className="w-auto px-8 rounded-lg"
-                      onClick={() => handleRemovePeriod(period.id)}
-                      size="md"
-                      variant="delete"
-                    >
-                      Удалить
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                      <div className="flex items-center justify-between">
+                        <Label className="text-[14px] font-normal">Начало промежутка</Label>
+                        <Select
+                          onValueChange={(value) =>
+                            handlePeriodChange(period.id, 'startTime', value)
+                          }
+                          value={period.startTime}
+                        >
+                          <SelectTrigger className="w-[100px] h-[32px] shadow-sm text-[14px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(mode === 'close'
+                              ? getTimeLabelsForCloseMode(period.date)
+                              : timeLabels
+                            ).map((time) => {
+                              const isPast =
+                                isDateToday(period.date) && isTimePast(period.date, time);
+                              return (
+                                <SelectItem
+                                  disabled={mode === 'open' && isPast}
+                                  key={time}
+                                  value={time}
+                                >
+                                  {time}
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-            {/* Кнопка добавления периода */}
-            <div className="flex justify-center">
-              <Button
-                className="bg-button-blue text-white hover:opacity-90 w-auto"
-                onClick={handleAddPeriod}
-                size="md"
-                variant="custom"
-              >
-                <span>Добавить период</span>
-                <Plus className="size-5 ml-1" />
-              </Button>
+                      <div className="flex items-center justify-between">
+                        <Label className="text-[14px] font-normal">Конец промежутка</Label>
+                        <Select
+                          onValueChange={(value) => handlePeriodChange(period.id, 'endTime', value)}
+                          value={period.endTime}
+                        >
+                          <SelectTrigger className="w-[100px] h-[32px] shadow-sm text-[14px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(mode === 'close'
+                              ? getTimeLabelsForCloseMode(period.date)
+                              : timeLabels
+                            ).map((time) => {
+                              const isPast =
+                                isDateToday(period.date) && isTimePast(period.date, time);
+                              const isBeforeOrEqualStart = isTimeBeforeOrEqual(
+                                time,
+                                period.startTime,
+                              );
+                              return (
+                                <SelectItem
+                                  disabled={(mode === 'open' && isPast) || isBeforeOrEqualStart}
+                                  key={time}
+                                  value={time}
+                                >
+                                  {time}
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Поле выбора инструкторов (только для админа) */}
+                      {showInstructorSelect && (
+                        <div className="flex items-center justify-between">
+                          <Label className="text-[14px] font-normal">Инструкторы</Label>
+                          <InstructorSelect
+                            instructors={schoolInstructors}
+                            onSelectionChange={(instructorIds) =>
+                              handlePeriodChange(period.id, 'instructorIds', instructorIds)
+                            }
+                            selectedInstructorIds={period.instructorIds || []}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Кнопка удаления */}
+                    <div className="pt-2 flex justify-center pb-4 border-b border-secondary">
+                      <Button
+                        className="w-auto px-8 rounded-lg"
+                        onClick={() => handleRemovePeriod(period.id)}
+                        size="md"
+                        variant="delete"
+                      >
+                        Удалить
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Кнопка добавления периода */}
+              <div className="flex justify-center">
+                <Button
+                  className="bg-button-blue text-white hover:opacity-90 w-auto"
+                  onClick={handleAddPeriod}
+                  size="md"
+                  variant="custom"
+                >
+                  <span>Добавить период</span>
+                  <Plus className="size-5 ml-1" />
+                </Button>
+              </div>
             </div>
-          </div>
           </DrawerLayout>
         </DrawerContent>
       </Drawer>

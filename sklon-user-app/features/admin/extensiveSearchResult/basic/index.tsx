@@ -7,7 +7,7 @@ import { DrawerLessonCard } from '@/features/common/instructor/components/Drawer
 import { useInstructorsExtensiveSearch } from '@/features/common/instructor/hooks';
 import { formatDateToFull, formatTimeRangeFromISO } from '@/features/common/instructorForms/utils';
 import { Link, Typography } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 export const ExtensiveSearchResultBasic = () => {
   const { data, isLoading } = useInstructorsExtensiveSearch({});

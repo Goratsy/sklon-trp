@@ -8,7 +8,7 @@ import { getNormalizedSearchExtensiveFormValues } from '@/features/common/instru
 import { ExtensiveSearchFormData } from '@/features/common/instructorForms/types';
 import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Navbar, Typography } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 
 import { DrawerFilter } from './components/drawerFilter';
 

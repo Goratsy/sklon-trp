@@ -6,8 +6,8 @@ import { Info, Plus, SquarePen } from 'lucide-react';
 import * as React from 'react';
 
 import { Button, Calendar, InstructorSelect, Label, Typography } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { BackLink } from '@/shared/ui/backButton/back-button';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 import '@/features/instructor/pages/schedule/calendar.css';
 
 import './template-calendar.css';

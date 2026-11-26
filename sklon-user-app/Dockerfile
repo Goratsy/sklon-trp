@@ -16,6 +16,11 @@ COPY sklon-user-app/package.json ./sklon-user-app/package.json
 
 RUN npm ci
 
+### ---------- lint ----------
+FROM deps AS lint
+COPY . .
+RUN npm run lint
+
 ### ---------- builder ----------
 FROM node:${NODE_VERSION}-alpine AS builder
 WORKDIR /repo

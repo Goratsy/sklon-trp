@@ -3,7 +3,7 @@ import { Clock } from 'lucide-react';
 import { MapPin } from 'lucide-react';
 import * as React from 'react';
 
-import CheckMark from '@/public/reactSVG/CheckMark';
+import CheckMark from '@/public/reactSVG/check-mark';
 import { cn } from '@/shared/lib/utils';
 import { Avatar, Button, Typography } from '@/shared/ui';
 
@@ -48,11 +48,7 @@ export const StudentLgCard = React.forwardRef<HTMLDivElement, StudentCardProps>(
         ref={ref}
       >
         <header className="flex gap-3 ">
-          <Avatar
-            alt={name}
-            size={75}
-            src={imageUrl}
-          />
+          <Avatar alt={name} size={75} src={imageUrl} />
           <div>
             <div className="flex gap-[5px] items-center pt-3.5 mb-1">
               <Typography as="span" color="primary" variant="p" weight="medium">

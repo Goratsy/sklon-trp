@@ -45,12 +45,13 @@ interface UpcomingClassesListProps extends React.HTMLAttributes<HTMLDivElement> 
  * @returns JSX элемент списка предстоящих занятий
  */
 export const UpcomingClassesList = React.forwardRef<HTMLDivElement, UpcomingClassesListProps>(
-  ({ classes, className, cardClickable = false, ...props }, ref) => {
+  ({ cardClickable = false, classes, className, ...props }, ref) => {
     // Группируем занятия по 2 карточки на слайд, как и раньше по 2 в "ряду"
     const slides = React.useMemo(
-      () => Array.from({ length: Math.ceil(classes.length / 2) }, (_, index) =>
-        classes.slice(index * 2, index * 2 + 2),
-      ),
+      () =>
+        Array.from({ length: Math.ceil(classes.length / 2) }, (_, index) =>
+          classes.slice(index * 2, index * 2 + 2),
+        ),
       [classes],
     );
 
@@ -81,8 +82,8 @@ export const UpcomingClassesList = React.forwardRef<HTMLDivElement, UpcomingClas
             <div className="flex flex-col gap-4" key={slideIndex}>
               {slideClasses.map((classItem, idx) => (
                 <UpcomingClassCard
-                  key={Number.isFinite(classItem.id) ? classItem.id : `slide-${slideIndex}-${idx}`}
                   clickable={cardClickable}
+                  key={Number.isFinite(classItem.id) ? classItem.id : `slide-${slideIndex}-${idx}`}
                   {...classItem}
                 />
               ))}

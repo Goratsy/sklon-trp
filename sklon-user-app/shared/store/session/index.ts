@@ -1,1 +1,1 @@
-export { useInstructorSearchStorage } from './hooks/useInstructorSearchStorage';
+export { useInstructorSearchStorage } from './hooks/use-instructor-search-storage';

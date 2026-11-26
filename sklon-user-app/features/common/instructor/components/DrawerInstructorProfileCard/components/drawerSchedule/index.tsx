@@ -11,7 +11,7 @@ import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Button, Typography } from '@/shared/ui';
 
 import { highlightSelectedSlot } from './helpers';
-import { TariffsPreview } from './TariffsPreview';
+import { TariffsPreview } from './tariffs-preview';
 
 const stylePrimaryButton = 'bg-primary text-white text-[13px]';
 const styleGhostButton = 'bg-white text-primary text-[13px] border border-secondary';

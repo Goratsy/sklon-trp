@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 import { useAppStorage } from '@/shared/store/app';
 import { useAuth } from '@/shared/store/auth';
 import { normalizePhoneNumber } from '@/shared/store/auth/utils';

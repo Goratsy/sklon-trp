@@ -1,4 +1,4 @@
-import type { Role } from '@/shared/api/types.gen';
+import type { Role } from '@/shared/api';
 
 import type { User } from './types';
 

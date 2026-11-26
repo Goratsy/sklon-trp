@@ -3,7 +3,7 @@
 import { ChangeEvent, Dispatch, FC, SetStateAction, useEffect, useState } from 'react';
 
 import { IS_DEV_MODE } from '@/features/common/common.utils';
-import Star from '@/public/reactSVG/Star';
+import Star from '@/public/reactSVG/star';
 import { cn } from '@/shared/lib/utils';
 import {
   Button,

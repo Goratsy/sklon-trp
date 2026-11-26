@@ -25,9 +25,9 @@ import {
   Typography,
 } from '@/shared/ui';
 import { ScheduleInstructionModal } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 import ConfirmDialog from '@/shared/ui/confirm-dialog';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { timeLabels15min } from '../mock';
 import '../calendar.css';

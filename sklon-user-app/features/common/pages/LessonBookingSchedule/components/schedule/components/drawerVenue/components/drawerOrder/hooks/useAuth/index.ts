@@ -6,11 +6,11 @@ import { api } from '@/shared/api';
 import { authStorage, normalizePhoneNumber } from '@/shared/auth';
 import { User, useSetAuthenticated, useSetTokens, useUpdateUser } from '@/shared/store/auth';
 
-import { useApprovePhone } from './useApprovePhone';
-import { useClientLogin } from './useClientLogin';
-import { useCreatePhoneApproval } from './useCreatePhoneApproval';
-import { useIsClientExisting } from './useIsClientExisting';
-import { useRegisterClient } from './useRegisterClient';
+import { useApprovePhone } from './use-approve-phone';
+import { useClientLogin } from './use-client-login';
+import { useCreatePhoneApproval } from './use-create-phone-approval';
+import { useIsClientExisting } from './use-is-client-existing';
+import { useRegisterClient } from './use-register-client';
 
 export type AuthFlowStatus =
   | 'idle'

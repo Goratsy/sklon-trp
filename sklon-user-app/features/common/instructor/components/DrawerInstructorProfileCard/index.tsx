@@ -5,7 +5,7 @@ import { FC, useState } from 'react';
 
 import { InstructorMdCard } from '@/entities';
 import { formatInstructorExperience } from '@/features/common/instructor/helpers';
-import CheckMark from '@/public/reactSVG/CheckMark';
+import CheckMark from '@/public/reactSVG/check-mark';
 import { useUser } from '@/shared/store/auth';
 import {
   Avatar,
@@ -20,7 +20,7 @@ import {
   Typography,
 } from '@/shared/ui';
 
-import { InstructorFilterMappedResponse } from '../../../pages/searchInstructors/searchInstructor.types';
+import { InstructorFilterMappedResponse } from '../../../pages/searchInstructors/search-instructor.types';
 import { DrawerAccordion } from './components/drawerAccordion';
 import { DrawerSchedule } from './components/drawerSchedule';
 

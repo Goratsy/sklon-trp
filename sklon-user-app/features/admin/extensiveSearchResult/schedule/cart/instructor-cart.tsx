@@ -5,7 +5,7 @@ import Link from 'next/link';
 import * as React from 'react';
 
 import { Button, Checkbox, Label, Typography } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 
 interface Lesson {
   date: string;

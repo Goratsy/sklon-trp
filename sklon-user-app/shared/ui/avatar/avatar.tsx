@@ -52,7 +52,9 @@ const isValidImageUrl = (url?: string): boolean => {
 export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
   ({ alt, className, height, size, src, width, ...props }, ref) => {
     const isValidSrc = isValidImageUrl(src);
-    const [imageSrc, setImageSrc] = React.useState<string>(isValidSrc ? src! : PLACEHOLDER_AVATAR_PATH);
+    const [imageSrc, setImageSrc] = React.useState<string>(
+      isValidSrc ? src! : PLACEHOLDER_AVATAR_PATH,
+    );
     const [hasError, setHasError] = React.useState(!isValidSrc);
 
     React.useEffect(() => {
@@ -76,7 +78,11 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
     const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>): void => {
       const img = e.currentTarget;
       // Нулевой размер или 1x1 (прозрачный пиксель от API при отсутствии фото) — показываем заглушку
-      if (img.naturalWidth === 0 || img.naturalHeight === 0 || (img.naturalWidth <= 1 && img.naturalHeight <= 1)) {
+      if (
+        img.naturalWidth === 0 ||
+        img.naturalHeight === 0 ||
+        (img.naturalWidth <= 1 && img.naturalHeight <= 1)
+      ) {
         handleError();
       }
     };
@@ -88,7 +94,10 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
 
     return (
       <div
-        className={cn('ui-avatar-container shrink-0 rounded-[15px] overflow-hidden relative', className)}
+        className={cn(
+          'ui-avatar-container shrink-0 rounded-[15px] overflow-hidden relative',
+          className,
+        )}
         ref={ref}
         style={{
           backgroundColor: '#EFEFEF',

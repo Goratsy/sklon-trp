@@ -6,8 +6,8 @@ import { MapPin } from 'lucide-react';
 import { forwardRef, HTMLAttributes } from 'react';
 
 import { getClientTypeLabel } from '@/features/common/instructor/utils';
-import CheckMark from '@/public/reactSVG/CheckMark';
-import Star from '@/public/reactSVG/Star';
+import CheckMark from '@/public/reactSVG/check-mark';
+import Star from '@/public/reactSVG/star';
 import { Clients } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
 import { Avatar, Button, Typography } from '@/shared/ui';

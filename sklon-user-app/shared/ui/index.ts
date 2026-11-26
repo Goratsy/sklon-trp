@@ -25,7 +25,7 @@ export { InstructorSelect } from './instructor-select/instructor-select';
 export { Label } from './label/label';
 export { Link } from './link/link';
 export { Navbar } from './navbar/navbar';
-export { QuantitiesButton } from './quantitiesButton/quantitiesButton';
+export { QuantitiesButton } from './quantitiesButton/quantities-button';
 export { ScheduleInstructionModal } from './schedule-instruction-modal';
 export {
   Select,

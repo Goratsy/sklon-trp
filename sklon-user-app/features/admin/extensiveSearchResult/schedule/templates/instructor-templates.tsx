@@ -3,7 +3,6 @@
 import { Info, Plus, SquarePen, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
-import { createPortal } from 'react-dom';
 
 import {
   Button,
@@ -22,11 +21,11 @@ import {
   SelectValue,
   Typography,
 } from '@/shared/ui';
+import { ScheduleInstructionModal } from '@/shared/ui';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 import ConfirmDialog from '@/shared/ui/confirm-dialog';
-import { BackLink } from '@/shared/ui/backButton/backButton';
 
 import { timeLabels15min } from '../mock';
-import { ScheduleInstructionModal } from '@/shared/ui';
 
 interface Template {
   id: string;
@@ -265,79 +264,79 @@ export function InstructorTemplates(): React.JSX.Element {
                   </DrawerHeader>
                 }
               >
-              <div className="flex flex-col gap-4 pt-2">
-                <div>
-                  <Label>Название</Label>
-                  <Input
-                    onChange={(e) => setTemplateName(e.target.value)}
-                    placeholder="Введите название шаблона"
-                    value={templateName}
-                  />
-                </div>
-
-                {periods.map((p) => (
-                  <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
-                    {['date', 'startTime', 'endTime'].map((field) => (
-                      <div className="flex justify-between items-center" key={field}>
-                        <Label>
-                          {field === 'date'
-                            ? 'Дата'
-                            : field === 'startTime'
-                              ? 'Начало промежутка'
-                              : 'Конец промежутка'}
-                        </Label>
-
-                        <Select
-                          onValueChange={(value) =>
-                            handlePeriodChange(p.id, field as keyof Period, value)
-                          }
-                          value={(p as unknown as Record<string, string>)[field]}
-                        >
-                          <SelectTrigger className="h-8 text-[13px]">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {field === 'date'
-                              ? dateOptions.map((date) => (
-                                  <SelectItem key={date} value={date}>
-                                    {date}
-                                  </SelectItem>
-                                ))
-                              : timeLabels15min.map((t) => (
-                                  <SelectItem key={t} value={t}>
-                                    {t}
-                                  </SelectItem>
-                                ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ))}
-
-                    <div className="pt-2 flex justify-center">
-                      <Button
-                        className="w-auto px-8 rounded-md"
-                        onClick={() => handleRemovePeriod(p.id)}
-                        size="md"
-                        variant="delete"
-                      >
-                        Удалить
-                      </Button>
-                    </div>
+                <div className="flex flex-col gap-4 pt-2">
+                  <div>
+                    <Label>Название</Label>
+                    <Input
+                      onChange={(e) => setTemplateName(e.target.value)}
+                      placeholder="Введите название шаблона"
+                      value={templateName}
+                    />
                   </div>
-                ))}
 
-                <div className="flex justify-center">
-                  <Button
-                    className="bg-button-blue text-white hover:opacity-90 w-auto"
-                    onClick={handleAddPeriod}
-                    size="md"
-                    variant="custom"
-                  >
-                    <span>Добавить период</span>
-                    <Plus className="size-5 ml-1" />
-                  </Button>
+                  {periods.map((p) => (
+                    <div className="flex flex-col gap-4 border-b border-secondary pb-4" key={p.id}>
+                      {['date', 'startTime', 'endTime'].map((field) => (
+                        <div className="flex justify-between items-center" key={field}>
+                          <Label>
+                            {field === 'date'
+                              ? 'Дата'
+                              : field === 'startTime'
+                                ? 'Начало промежутка'
+                                : 'Конец промежутка'}
+                          </Label>
+
+                          <Select
+                            onValueChange={(value) =>
+                              handlePeriodChange(p.id, field as keyof Period, value)
+                            }
+                            value={(p as unknown as Record<string, string>)[field]}
+                          >
+                            <SelectTrigger className="h-8 text-[13px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {field === 'date'
+                                ? dateOptions.map((date) => (
+                                    <SelectItem key={date} value={date}>
+                                      {date}
+                                    </SelectItem>
+                                  ))
+                                : timeLabels15min.map((t) => (
+                                    <SelectItem key={t} value={t}>
+                                      {t}
+                                    </SelectItem>
+                                  ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ))}
+
+                      <div className="pt-2 flex justify-center">
+                        <Button
+                          className="w-auto px-8 rounded-md"
+                          onClick={() => handleRemovePeriod(p.id)}
+                          size="md"
+                          variant="delete"
+                        >
+                          Удалить
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="flex justify-center">
+                    <Button
+                      className="bg-button-blue text-white hover:opacity-90 w-auto"
+                      onClick={handleAddPeriod}
+                      size="md"
+                      variant="custom"
+                    >
+                      <span>Добавить период</span>
+                      <Plus className="size-5 ml-1" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
               </DrawerLayout>
             </DrawerContent>
           </Drawer>

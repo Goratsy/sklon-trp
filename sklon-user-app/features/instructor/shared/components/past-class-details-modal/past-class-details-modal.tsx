@@ -115,7 +115,8 @@ export function PastClassDetailsModal({
   };
 
   // Данные с бэка: номер заказа и статус из classData, если не переданы
-  const displayOrderNumber = orderNumber ?? (classData.orderId != null ? String(classData.orderId) : '—');
+  const displayOrderNumber =
+    orderNumber ?? (classData.orderId != null ? String(classData.orderId) : '—');
   const displayStatus = status ?? classData.status ?? 'Проведено';
 
   // Сессии: переданные с бэка или одна сессия из данных занятия (classData); стоимость из заказа
@@ -184,7 +185,6 @@ export function PastClassDetailsModal({
           }
         >
           <div className="flex flex-col gap-6 pb-6">
-
             {/* Информация об ученике */}
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
@@ -267,9 +267,9 @@ export function PastClassDetailsModal({
                   ),
                   title: `Занятие ${session.date} в ${session.time.split(' - ')[0]?.trim() || session.time}`,
                 }))}
+                collapsible
                 type="single"
                 variant="asCard"
-                collapsible
               />
             </div>
           </div>

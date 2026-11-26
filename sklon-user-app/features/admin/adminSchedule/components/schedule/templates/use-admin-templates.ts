@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 
 import type { TemplateResponse } from '@/shared/network/shared';
 
+import { mergeTimeIntervals } from '@/features/instructor/pages/schedule/templates/merge-template-intervals';
 import { api } from '@/shared/api';
 import { templatesApi } from '@/shared/network/shared';
-import { mergeTimeIntervals } from '@/features/instructor/pages/schedule/templates/merge-template-intervals';
 
 export interface Period {
   id: string;
@@ -27,9 +27,7 @@ function formatTimeFromApi(timeStr: string): string {
 }
 
 function templateResponseToAdmin(t: TemplateResponse): AdminTemplate {
-  const items = t.items?.length
-    ? t.items
-    : [{ endTime: '11:00', startTime: '09:00' }];
+  const items = t.items?.length ? t.items : [{ endTime: '11:00', startTime: '09:00' }];
   return {
     id: String(t.id ?? ''),
     instructorIds: [],

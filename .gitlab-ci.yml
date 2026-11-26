@@ -1,6 +1,14 @@
 stages:
+    - test
     - build
     - deploy
+
+workflow:
+    rules:
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+        - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+          when: never
+        - if: '$CI_COMMIT_BRANCH'
 
 variables:
     IMAGE_NAME: front
@@ -9,6 +17,16 @@ variables:
     DEPLOY_HOST_IP: 217.177.74.6
     DOCKER_REGISTRY: registry.gitlab.com/instructorsorder/frontend/sklon-next
     DOCKER_APP_NAME: sklon-front
+
+lint:
+    stage: test
+    tags:
+        - sklon_ru
+    script:
+        - docker build --target lint -f sklon-user-app/Dockerfile .
+    rules:
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+        - if: '$CI_PIPELINE_SOURCE == "push"'
 
 build:
     stage: build

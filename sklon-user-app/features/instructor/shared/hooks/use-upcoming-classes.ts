@@ -222,15 +222,17 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
 
         const durationHours =
           startDate && endDate
-            ? Math.round((endDate.getTime() - startDate.getTime()) / (60 * 60 * 1000) * 10) / 10
+            ? Math.round(((endDate.getTime() - startDate.getTime()) / (60 * 60 * 1000)) * 10) / 10
             : undefined;
 
-        const statusLabel = item.status ? LESSON_STATUS_LABELS[item.status] ?? item.status : undefined;
+        const statusLabel = item.status
+          ? (LESSON_STATUS_LABELS[item.status] ?? item.status)
+          : undefined;
 
         // В ответе урока только instructor, фото клиента с бэка нет — показываем заглушку (как везде при отсутствии фото)
         const studentPhotoUrl = '/placeholder-avatar.svg';
 
-        const numericId = item.id != null ? Number(item.id) : NaN;
+        const numericId = item.id != null ? Number(item.id) : Number.NaN;
         const safeId = Number.isFinite(numericId) ? numericId : index;
 
         return {
@@ -243,11 +245,11 @@ export function useUpcomingClasses(useMock = false): UseUpcomingClassesReturn {
           orderId: item.orderId,
           resort: item.resort?.name || 'Курорт не указан',
           sport:
-          item.sport && typeof item.sport === 'object'
-            ? (item.sport as { name?: string }).name ?? 'Не указано'
-            : typeof item.sport === 'string'
-              ? item.sport
-              : 'Не указано',
+            item.sport && typeof item.sport === 'object'
+              ? ((item.sport as { name?: string }).name ?? 'Не указано')
+              : typeof item.sport === 'string'
+                ? item.sport
+                : 'Не указано',
           status: statusLabel,
           studentName,
           studentPhotoUrl,

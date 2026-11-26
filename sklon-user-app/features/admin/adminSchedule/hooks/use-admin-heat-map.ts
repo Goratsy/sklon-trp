@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import type { HeatScheduleDay, HeatScheduleSlotStatus } from '@/entities/common/heatSchedule/helpers/schedule.types';
+import type {
+  HeatScheduleDay,
+  HeatScheduleSlotStatus,
+} from '@/entities/common/heatSchedule/helpers/schedule.types';
 import type { DayHeatMapApiModel, HeatMapResponse, TimeHeatMapApiModel } from '@/shared/api';
 
 import { api } from '@/shared/api';
@@ -33,15 +36,24 @@ function getNextDays(count: number): string[] {
 
 const DAY_LABELS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const MONTHS = [
-  'Января', 'Февраля', 'Марта', 'Апреля', 'Мая', 'Июня',
-  'Июля', 'Августа', 'Сентября', 'Октября', 'Ноября', 'Декабря',
+  'Января',
+  'Февраля',
+  'Марта',
+  'Апреля',
+  'Мая',
+  'Июня',
+  'Июля',
+  'Августа',
+  'Сентября',
+  'Октября',
+  'Ноября',
+  'Декабря',
 ];
 
 function formatDateLabel(dateStr: string): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   if (Number.isNaN(d) || Number.isNaN(m)) return dateStr;
   const date = new Date(y, (m ?? 1) - 1, d ?? 1);
-  const dayOfWeek = date.getDay();
   return `${date.getDate()} ${MONTHS[date.getMonth()] ?? ''}`;
 }
 
@@ -78,7 +90,9 @@ function mapHeatMapResponseToDays(data: HeatMapResponse | null | undefined): Hea
     const dateStr = day.date ?? '';
     const times = day.times ?? [];
     const slots = timeLabels15min.map((timeLabel, slotIndex) => {
-      const timeItem = times.find((t: TimeHeatMapApiModel) => normalizeTime(t.timeStart) === timeLabel);
+      const timeItem = times.find(
+        (t: TimeHeatMapApiModel) => normalizeTime(t.timeStart) === timeLabel,
+      );
       const occupancy = timeItem?.occupancy;
       const status = occupancyToStatus(occupancy);
       return {
@@ -92,8 +106,8 @@ function mapHeatMapResponseToDays(data: HeatMapResponse | null | undefined): Hea
     return {
       id: `day-${dayIndex}`,
       label: dayOfWeekShort(dateStr),
-      subLabel: formatDateLabel(dateStr),
       slots,
+      subLabel: formatDateLabel(dateStr),
     };
   });
 }

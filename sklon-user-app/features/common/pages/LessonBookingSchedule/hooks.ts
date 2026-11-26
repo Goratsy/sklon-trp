@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { UseFormSetValue } from 'react-hook-form';
 
-import type { InstructorMainInfoResponse } from '@/shared/api/types.gen';
+import type { InstructorMainInfoResponse } from '@/shared/api';
 
 import { ScheduleDay, ScheduleSlot } from '@/entities/common/schedule/helpers/schedule.types';
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 
 import { OrderDraftFormValues, OrderLessonDraft } from '../../order';
 import { addPausesAroundBookings } from '../../schedule/helpers';

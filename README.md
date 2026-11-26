@@ -45,9 +45,8 @@ sklon-next/
 ├── sklon-user-app/     # Next.js приложение для пользователей
 ├── docs/               # Документация проекта
 ├── lefthook.yml        # Конфигурация pre-commit хуков
-├── eslint.config.mjs   # Общая конфигурация ESLint для всех workspaces
+├── eslint.config.js    # Общая конфигурация ESLint для всех workspaces
 ├── .prettierrc.json    # Общая конфигурация Prettier для всех workspaces
-├── .eslintignore       # Игнорируемые файлы для ESLint
 └── .prettierignore     # Игнорируемые файлы для Prettier
 ```
 
@@ -55,7 +54,7 @@ sklon-next/
 
 Проект использует общие конфигурации ESLint и Prettier для всех workspaces:
 
-- **ESLint**: `eslint.config.mjs` в корне проекта
+- **ESLint**: `eslint.config.js` в корне проекта
   - [eslint-plugin-unicorn](https://github.com/sindresorhus/eslint-plugin-unicorn) - правила для улучшения качества кода
   - [eslint-plugin-perfectionist](https://github.com/azat-io/eslint-plugin-perfectionist) - автоматическая сортировка импортов, объектов, JSX props и других элементов
   - [eslint-plugin-storybook](https://github.com/storybookjs/eslint-plugin-storybook) - правила для Storybook

@@ -3,10 +3,10 @@
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
-import type { ItemsResponseOfDayScheduleResponse } from '@/shared/api/types.gen';
+import type { ItemsResponseOfDayScheduleResponse } from '@/shared/api';
 
 import { mapDayScheduleToGridDay, timeLabels15min } from '@/features/common/schedule/helpers';
-import { api } from '@/shared/api/client';
+import { api } from '@/shared/api';
 
 import { addDays } from './utils';
 

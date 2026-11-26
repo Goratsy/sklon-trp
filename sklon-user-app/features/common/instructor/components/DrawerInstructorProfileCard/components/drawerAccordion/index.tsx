@@ -5,7 +5,7 @@ import { FC } from 'react';
 import { InstructorRating } from '@/entities';
 import { InstructorReview } from '@/entities/instructor/review';
 import { Accordion } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { formatDaysAgo } from './helpers';
 import { useInstructorRatings } from './hook';

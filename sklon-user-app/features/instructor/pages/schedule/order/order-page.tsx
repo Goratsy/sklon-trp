@@ -9,8 +9,8 @@ import type { OrderResponse } from '@/shared/api';
 import { api } from '@/shared/api';
 import { useUser } from '@/shared/store/auth';
 import { Button, Checkbox, ErrorMessage, Input, Label, Typography } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { BackLink } from '@/shared/ui/backButton/back-button';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 const INSTRUCTOR_BACK = '/instructor/schedule';
 const INSTRUCTOR_HOME = '/instructor';
@@ -57,7 +57,11 @@ function isoToTimeDisplay(iso: string): string {
 }
 
 function getDurationHours(startIso: string, endIso: string): number {
-  return Math.round(((new Date(endIso).getTime() - new Date(startIso).getTime()) / (60 * 60 * 1000)) * 100) / 100;
+  return (
+    Math.round(
+      ((new Date(endIso).getTime() - new Date(startIso).getTime()) / (60 * 60 * 1000)) * 100,
+    ) / 100
+  );
 }
 
 function orderToCartLessons(order: OrderResponse): CartLesson[] {
@@ -68,7 +72,8 @@ function orderToCartLessons(order: OrderResponse): CartLesson[] {
     const meetingPlace = instr.resort?.meetingPlace ?? 'Здание администрации';
     const sportType = instr.sport?.name ?? 'Горные лыжи';
     const instructionPrice = instr.price ?? 0;
-    const pricePerLesson = lessons.length > 0 ? instructionPrice / lessons.length : instructionPrice;
+    const pricePerLesson =
+      lessons.length > 0 ? instructionPrice / lessons.length : instructionPrice;
     const clientsCount = instr.clientsCount ?? 0;
     for (const lesson of lessons) {
       const startDate = lesson.startDate ?? '';
@@ -202,7 +207,9 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
         }
       };
       void fetchOrder();
-      return () => { cancelled = true; };
+      return () => {
+        cancelled = true;
+      };
     }
 
     const saved = sessionStorage.getItem(STORAGE_KEY);
@@ -246,22 +253,25 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
     );
   }, []);
 
-  const handleDeleteLesson = React.useCallback((lessonId: string) => {
-    if (isOrderMode) return;
-    setLessons((prev) => {
-      const updated = prev.filter((l) => l.id !== lessonId);
-      const toSave = updated.map((lesson) => ({
-        adults: lesson.adults,
-        children: lesson.children,
-        date: lesson.date,
-        duration: lesson.duration,
-        sportType: lesson.sportType,
-        startTime: lesson.startTime,
-      }));
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      return updated;
-    });
-  }, [isOrderMode]);
+  const handleDeleteLesson = React.useCallback(
+    (lessonId: string) => {
+      if (isOrderMode) return;
+      setLessons((prev) => {
+        const updated = prev.filter((l) => l.id !== lessonId);
+        const toSave = updated.map((lesson) => ({
+          adults: lesson.adults,
+          children: lesson.children,
+          date: lesson.date,
+          duration: lesson.duration,
+          sportType: lesson.sportType,
+          startTime: lesson.startTime,
+        }));
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        return updated;
+      });
+    },
+    [isOrderMode],
+  );
 
   const handleCopyPaymentLink = React.useCallback(async () => {
     try {
@@ -502,7 +512,9 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
               Данные гостя
             </Typography>
             <div className="space-y-2">
-              <Label htmlFor="clientFio">ФИО гостя <span className="text-red-500">*</span></Label>
+              <Label htmlFor="clientFio">
+                ФИО гостя <span className="text-red-500">*</span>
+              </Label>
               <Input
                 disabled={clientAttached}
                 id="clientFio"
@@ -512,7 +524,9 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="clientPhone">Номер телефона гостя <span className="text-red-500">*</span></Label>
+              <Label htmlFor="clientPhone">
+                Номер телефона гостя <span className="text-red-500">*</span>
+              </Label>
               <Input
                 disabled={clientAttached}
                 id="clientPhone"
@@ -522,9 +536,7 @@ export function OrderPage({ instructorId, orderId }: OrderPageProps): React.JSX.
                 value={clientPhone}
               />
             </div>
-            {addClientError && (
-              <ErrorMessage message={addClientError} />
-            )}
+            {addClientError && <ErrorMessage message={addClientError} />}
             {!clientAttached && (
               <Button
                 disabled={isAddingClient || !clientFio.trim() || !clientPhone.trim()}

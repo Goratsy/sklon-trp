@@ -4,12 +4,12 @@ import { useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 import { AuthError } from '@/shared/store/auth';
-import { BackLink } from '@/shared/ui/backButton/backButton';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 import { Button } from '@/shared/ui/button/button';
 import { Typography } from '@/shared/ui/typography/typography';
 
 import { useVerifyPhone } from './hooks/use-verify-phone';
-import { OtpInputs } from './OtpInputs';
+import { OtpInputs } from './otp-inputs';
 
 /**
  * Форма подтверждения номера телефона

@@ -76,12 +76,8 @@ sklon-user-app/
 │   ├── page.tsx           # Главная страница
 │   ├── login/             # Страница входа
 │   └── register/          # Страница регистрации
-├── components/             # React компоненты
-│   ├── entities/          # Бизнес-сущности
-│   │   ├── instructor/    # Компоненты инструктора
-│   │   └── lesson/        # Компоненты занятий
-│   ├── pages/             # Компоненты страниц
-│   └── pwa/               # PWA компоненты
+├── entities/               # Бизнес-сущности
+├── features/               # Пользовательские сценарии
 ├── shared/                 # Общий код
 │   ├── api/               # API клиент
 │   ├── lib/                # Утилиты
@@ -95,7 +91,7 @@ sklon-user-app/
 
 Проект использует общие конфигурации из корня монорепозитория:
 
-- **ESLint**: `../eslint.config.mjs`
+- **ESLint**: `../eslint.config.js`
 - **Prettier**: `../.prettierrc.json`
 
 ### API клиент
@@ -108,7 +104,7 @@ npm run generate:api
 
 Спецификация: <https://api.test.sklon.app/openapi/v1.json>
 
-Подробнее в [документации API клиента](../../docs/dev/API_CLIENT.md).
+Подробнее в [документации API клиента](../docs/dev/API_CLIENT.md).
 
 ### PWA
 
@@ -116,9 +112,8 @@ npm run generate:api
 
 - Установка на устройство
 - Push-уведомления
-- Офлайн режим
 
-Подробнее в [документации PWA](../../docs/dev/PWA_GUIDE.md).
+Подробнее в [документации PWA](../docs/dev/PWA_GUIDE.md).
 
 ## Разработка компонентов
 
@@ -135,14 +130,14 @@ npm run storybook
 Компоненты организованы по доменам:
 
 - `entities/` - бизнес-сущности (инструктор, занятие и т.д.)
-- `pages/` - компоненты страниц
+- `features/` - пользовательские сценарии
 - `shared/ui/` - переиспользуемые UI компоненты
 
 ## Документация проекта
 
-- [API Client](../../docs/dev/API_CLIENT.md) - работа с API
-- [PWA Guide](../../docs/dev/PWA_GUIDE.md) - настройка PWA
-- [Pre-commit Hooks](../../docs/dev/PRE_COMMIT_HOOKS.md) - git hooks
+- [API Client](../docs/dev/API_CLIENT.md) - работа с API
+- [PWA Guide](../docs/dev/PWA_GUIDE.md) - настройка PWA
+- [Pre-commit Hooks](../docs/dev/PRE_COMMIT_HOOKS.md) - git hooks
 
 ## Внешние ресурсы
 

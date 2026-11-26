@@ -7,8 +7,4 @@ export {
   initApiClient,
   setAccessToken,
 } from './api-client';
-export type { Client, Options, TDataShape } from './api-client';
-
-export type { ClientOptions, Config } from './client/index';
-export * from './sdk.gen';
-export type * from './types.gen';
+export * from './generated/index';

@@ -1,7 +1,6 @@
-import { authStorage } from '../auth';
-import { type Client, createClient } from './client/index';
-import * as sdk from './sdk.gen';
-
+import { authStorage } from '../store/auth/storage';
+import { type Client, createClient } from './generated/client/index';
+import * as sdk from './generated/sdk.gen';
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.test.sklon.app';
 
 /**
@@ -241,5 +240,3 @@ export const api = {
     getPhotoById: withClient(sdk.getApiUsersByIdPhoto),
   },
 };
-
-export type { Client, Options, TDataShape } from './client/index';

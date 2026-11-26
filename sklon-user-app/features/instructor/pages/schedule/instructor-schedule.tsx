@@ -13,8 +13,8 @@ import { useAuth } from '@/shared/auth';
 import { type InstructorAllInfoResponse, instructorApi } from '@/shared/network/instructor';
 import { useAppStorage } from '@/shared/store/app';
 import { Button, ErrorMessage, ScheduleInstructionModal, Typography } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { BackLink } from '@/shared/ui/backButton/back-button';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { AssignStudentModal } from './assign-student-modal';
 import { OpenSlotsModal } from './open-slots-modal';

@@ -3,9 +3,9 @@ import { FC, ReactNode } from 'react';
 
 import { useUser } from '@/shared/store/auth';
 
-import { AdminProfileDrawer } from './adminDrawer';
-import { ClientProfileDrawer } from './clientDrawer';
-import { InstructorProfileDrawer } from './instructorDrawer';
+import { AdminProfileDrawer } from './admin-drawer';
+import { ClientProfileDrawer } from './client-drawer';
+import { InstructorProfileDrawer } from './instructor-drawer';
 
 type ProfileDrawerProps = {
   children: ReactNode;

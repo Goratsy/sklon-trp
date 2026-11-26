@@ -2,7 +2,7 @@ import { User, Users } from 'lucide-react';
 import Image from 'next/image';
 import * as React from 'react';
 
-import ImageDecor from '@/public/reactSVG/TariffCardImageDecor';
+import ImageDecor from '@/public/reactSVG/tariff-card-image-decor';
 import { cn } from '@/shared/lib/utils';
 import { Typography } from '@/shared/ui';
 

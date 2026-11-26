@@ -19,7 +19,7 @@ import {
   ErrorMessage,
   Typography,
 } from '@/shared/ui';
-import { BackLink } from '@/shared/ui/backButton/backButton';
+import { BackLink } from '@/shared/ui/backButton/back-button';
 
 import { DrawerOrder } from './components/drawerOrder';
 

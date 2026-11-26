@@ -1,7 +1,6 @@
 'use client';
 
 import { X } from 'lucide-react';
-import { useState } from 'react';
 
 import { Button } from '@/shared/ui';
 
@@ -16,12 +15,6 @@ import { useCookieConsent } from './cookie-consent/hooks/use-cookie-consent';
  */
 export function CookieConsentBanner() {
   const { handleAccept, isViewed } = useCookieConsent();
-  const [consentChecked, setConsentChecked] = useState(false);
-
-  const handleClose = (): void => {
-    if (!consentChecked) return;
-    handleAccept();
-  };
 
   if (isViewed) {
     return undefined;
@@ -32,8 +25,7 @@ export function CookieConsentBanner() {
       <Button
         aria-label="Закрыть"
         className="absolute right-2 top-2 size-6 rounded-full p-0 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
-        disabled={!consentChecked}
-        onClick={handleClose}
+        onClick={handleAccept}
         size="icon"
         type="button"
         variant="icon"
@@ -41,10 +33,8 @@ export function CookieConsentBanner() {
         <X className="size-4 text-slate-600" />
       </Button>
       <CookieConsentContent
-        consentChecked={consentChecked}
         cookiesLink={COOKIE_CONSENT_LINKS.cookies}
-        onAccept={handleClose}
-        onConsentChange={setConsentChecked}
+        onAccept={handleAccept}
         personalDataLink={COOKIE_CONSENT_LINKS.personalData}
       />
     </div>

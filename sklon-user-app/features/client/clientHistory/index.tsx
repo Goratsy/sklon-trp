@@ -3,9 +3,9 @@
 import type { TypeAccordion } from '@/shared/ui/';
 
 import { Accordion, Link, Navbar, Typography } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
-import { withClientHistoryInstructors } from './clientHistory.container';
+import { withClientHistoryInstructors } from './client-history.container';
 
 const paths = {
   chat: '/chat',

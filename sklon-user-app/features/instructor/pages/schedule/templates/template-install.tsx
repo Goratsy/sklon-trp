@@ -8,7 +8,14 @@ import * as React from 'react';
 import { useSchoolInstructors } from '@/features/admin/adminSchedule/hooks/use-school-instructors';
 import { useAuth } from '@/shared/auth';
 import { templatesApi } from '@/shared/network/shared';
-import { Button, Drawer, DrawerContent, DrawerTitle, ScheduleInstructionModal, Typography } from '@/shared/ui';
+import {
+  Button,
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  ScheduleInstructionModal,
+  Typography,
+} from '@/shared/ui';
 import ConfirmDialog from '@/shared/ui/confirm-dialog';
 
 import { timeLabels15min } from '../mock';
@@ -52,12 +59,7 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
   const params = useParams();
   const urlTemplateId = params?.templateId as string;
 
-  const {
-    create,
-    isLoading: isLoadingTemplates,
-    templates,
-    update,
-  } = useTemplates(instructorId);
+  const { create, isLoading: isLoadingTemplates, templates, update } = useTemplates(instructorId);
   const { dayKeys, isUnavailable } = useTemplatesCheck(instructorId);
   const { user } = useAuth();
   const { firstResortId } = useResorts();
@@ -124,7 +126,15 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
       );
       setCurrentTemplateId(ids[0]);
     }
-  }, [isLoadingTemplates, templates, urlTemplateId, router, currentTemplateId, basePath, instructorId]);
+  }, [
+    isLoadingTemplates,
+    templates,
+    urlTemplateId,
+    router,
+    currentTemplateId,
+    basePath,
+    instructorId,
+  ]);
 
   const [templatesData, setTemplatesData] = React.useState<Record<string, TemplateData>>({});
 
@@ -294,7 +304,9 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
         ? [user.id]
         : [];
     if (instructorIdsToApply.length === 0) {
-      setInstallError(instructorId ? 'Выберите хотя бы одного инструктора' : 'Не указан ID инструктора');
+      setInstallError(
+        instructorId ? 'Выберите хотя бы одного инструктора' : 'Не указан ID инструктора',
+      );
       return;
     }
     setIsInstalling(true);
@@ -436,9 +448,7 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
   const handleAddTemplate = React.useCallback(() => {
     setSaveError(null);
     setTemplateName('');
-    setPeriods([
-      { endTime: '11:00', id: Date.now().toString(), startTime: '09:00' },
-    ]);
+    setPeriods([{ endTime: '11:00', id: Date.now().toString(), startTime: '09:00' }]);
     setIsCreatingNew(true);
     setEditingId('new');
   }, []);
@@ -458,7 +468,7 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
     (periodId: string, field: keyof Period, value: string) => {
       const getNextTime = (list: string[], time: string): string => {
         const i = list.indexOf(time);
-        if (i < 0 || i >= list.length - 1) return time;
+        if (i === -1 || i >= list.length - 1) return time;
         return list[i + 1] ?? time;
       };
       const isBeforeOrEqual = (t1: string, t2: string): boolean => {
@@ -470,15 +480,11 @@ export function TemplateInstall({ instructorId }: TemplateInstallProps = {}): Re
         prev.map((p) => {
           if (p.id !== periodId) return p;
           const next = { ...p, [field]: value };
-          if (field === 'startTime') {
-            if (isBeforeOrEqual(next.endTime, value)) {
-              next.endTime = getNextTime(timeLabels15min, value);
-            }
+          if (field === 'startTime' && isBeforeOrEqual(next.endTime, value)) {
+            next.endTime = getNextTime(timeLabels15min, value);
           }
-          if (field === 'endTime') {
-            if (isBeforeOrEqual(value, next.startTime)) {
-              next.endTime = getNextTime(timeLabels15min, next.startTime);
-            }
+          if (field === 'endTime' && isBeforeOrEqual(value, next.startTime)) {
+            next.endTime = getNextTime(timeLabels15min, next.startTime);
           }
           return next;
         }),

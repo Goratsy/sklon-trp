@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 
 import { Button, ErrorMessage, Navbar, Typography } from '@/shared/ui';
-import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinnerLogo';
+import { SpinnerLogo } from '@/shared/ui/spinnerLogo/spinner-logo';
 
 import { UpcomingClassesList } from '../../shared/components/upcoming-classes-list';
 import { useUpcomingClasses } from '../../shared/hooks';

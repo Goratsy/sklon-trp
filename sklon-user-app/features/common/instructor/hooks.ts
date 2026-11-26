@@ -4,7 +4,12 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
 import { parseInstructorsQueryFromSearchParams } from '@/features/common/instructorForms/query';
-import { api, InstructorFilterRequest, InstructorSchoolFilterResponse } from '@/shared/api/client';
+import {
+  api,
+  type HttpValidationProblemDetails,
+  type InstructorFilterRequest,
+  type InstructorSchoolFilterResponse,
+} from '@/shared/api';
 
 import { combineDateAndTimeToLocalIso, formatLocalIso } from '../common.time';
 import { IS_DEV_MODE } from '../common.utils';
@@ -79,7 +84,7 @@ export const useInstructorsExtensiveSearch = ({
 export const useInstructorsCount = (formData: SearchFormData) => {
   const [count, setCount] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<HttpValidationProblemDetails | string | null>(null);
 
   const resortId = useResortNameToId(formData.resort) ?? 0;
   const memoDate = formatLocalIso(formData.dateData.date ?? '').split('T')[0];

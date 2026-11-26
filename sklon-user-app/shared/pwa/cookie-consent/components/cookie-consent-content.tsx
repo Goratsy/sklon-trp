@@ -1,28 +1,22 @@
-import { Button, Checkbox } from '@/shared/ui';
+import { Button } from '@/shared/ui';
 
 interface CookieConsentContentProps {
-  consentChecked: boolean;
   cookiesLink: string;
   personalDataLink: string;
-  onConsentChange: (checked: boolean) => void;
   onAccept: () => void;
 }
 
 /**
  * Компонент содержимого баннера согласия на cookies и обработку персональных данных
  * @param props - Свойства компонента
- * @param props.consentChecked - Состояние обязательного чекбокса согласия
  * @param props.cookiesLink - Ссылка на согласие по cookies
  * @param props.personalDataLink - Ссылка на соглашение по персональным данным
- * @param props.onConsentChange - Обработчик изменения состояния чекбокса
  * @param props.onAccept - Обработчик согласия пользователя
  * @returns JSX элемент содержимого баннера
  */
 export function CookieConsentContent({
-  consentChecked,
   cookiesLink,
   onAccept,
-  onConsentChange,
   personalDataLink,
 }: CookieConsentContentProps) {
   return (
@@ -49,19 +43,14 @@ export function CookieConsentContent({
         </a>{' '}
         для работы сервиса.
       </p>
-      <label className="my-3 flex items-center gap-1.5 text-slate-700">
-        <Checkbox checked={consentChecked} className="size-4" onCheckedChange={onConsentChange} />
-        <span>Подтверждаю согласие с условиями выше</span>
-      </label>
       <Button
-        className="rounded-full font-medium"
-        disabled={!consentChecked}
+        className="rounded-full font-medium mt-2"
         onClick={onAccept}
         size="md"
         type="button"
         variant="confirm"
       >
-        Понятно
+        Принимаю условия
       </Button>
     </>
   );
