@@ -6,14 +6,14 @@ variables:
     IMAGE_NAME: front
     IMAGE_TAG: $CI_COMMIT_SHORT_SHA
     DEPLOY_USER: deploy
-    DEPLOY_HOST: test.sklon.app
+    DEPLOY_HOST_IP: 217.177.74.6
     DOCKER_REGISTRY: registry.gitlab.com/instructorsorder/frontend/sklon-next
     DOCKER_APP_NAME: sklon-front
 
 build:
     stage: build
     tags:
-        - test
+        - sklon_ru
     script:
         - echo "🔧 Building Docker image..."
         - docker build --cache-from $DOCKER_REGISTRY/$IMAGE_NAME:latest -f sklon-user-app/Dockerfile -t $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG .
@@ -26,21 +26,21 @@ build:
 deploy:
     stage: deploy
     tags:
-        - test
+        - sklon_ru
     before_script:
         - apt-get update -y && apt-get install -y openssh-client
         - mkdir -p ~/.ssh
         - echo "$SSH_PRIVATE_KEY" | base64 -d | tr -d '\r' > ~/.ssh/id_rsa
         - chmod 600 ~/.ssh/id_rsa
-        - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
+        - ssh-keyscan -H $DEPLOY_HOST_IP >> ~/.ssh/known_hosts
     script:
         - echo "🚀 Deploying to server..."
-        - ssh -t $DEPLOY_USER@$DEPLOY_HOST "bash -lic '
+        - ssh -t $DEPLOY_USER@$DEPLOY_HOST_IP "bash -lic '
             echo \"$CI_REGISTRY_PASSWORD\" | docker login registry.gitlab.com -u \"$CI_REGISTRY_USER\" --password-stdin &&
             docker pull $DOCKER_REGISTRY/$IMAGE_NAME:$IMAGE_TAG &&
             docker stop \"$DOCKER_APP_NAME\" || true &&
             docker rm \"$DOCKER_APP_NAME\" || true &&
-            docker run -d -p 4200:3000 --name \"$DOCKER_APP_NAME\" \"$DOCKER_REGISTRY\"/\"$IMAGE_NAME\":\"$IMAGE_TAG\"
+            docker run -d -p 4200:3000 --restart unless-stopped --name \"$DOCKER_APP_NAME\" \"$DOCKER_REGISTRY\"/\"$IMAGE_NAME\":\"$IMAGE_TAG\"
             '"
     only:
         - merge_requests
