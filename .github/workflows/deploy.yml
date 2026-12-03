@@ -1,0 +1,36 @@
+name: Frontend CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build frontend image
+        run: docker build --file sklon-user-app/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://${{ secrets.DEPLOY_HOST }}:8080 --tag sklon-frontend:latest .
+      - name: Deploy to server
+        if: github.event_name == 'push'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          test -n "$DEPLOY_HOST" && test -n "$DEPLOY_USER" && test -n "$DEPLOY_SSH_KEY"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          mkdir -p deploy
+          docker save sklon-frontend:latest -o deploy/frontend.tar
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p /opt/sklon/frontend'
+          scp -i ~/.ssh/deploy_key deploy/frontend.tar compose.deploy.yaml "$DEPLOY_USER@$DEPLOY_HOST:/opt/sklon/frontend/"
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/sklon/frontend && docker load -i frontend.tar && docker compose -f compose.deploy.yaml up -d'

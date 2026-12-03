@@ -1,0 +1,6 @@
+services:
+  web:
+    image: sklon-frontend:latest
+    restart: unless-stopped
+    ports:
+      - "80:3000"
