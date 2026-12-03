@@ -86,7 +86,7 @@ export const useInstructorsCount = (formData: SearchFormData) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<HttpValidationProblemDetails | string | null>(null);
 
-  const resortId = useResortNameToId(formData.resort) ?? 0;
+  const resortId = useResortNameToId(formData.resort);
   const memoDate = formatLocalIso(formData.dateData.date ?? '').split('T')[0];
 
   // Мемоизируем только нужные поля из formData
@@ -118,7 +118,10 @@ export const useInstructorsCount = (formData: SearchFormData) => {
 
   useEffect(() => {
     const fetchCount = async () => {
-      if (!memoizedValues.date) return;
+      if (!memoizedValues.date || !resortId) {
+        setCount(null);
+        return;
+      }
 
       const date = formatLocalIso(memoizedValues.date);
       const instructionDurationInMinutes = Number(memoizedValues.duration) * 60 || undefined;
