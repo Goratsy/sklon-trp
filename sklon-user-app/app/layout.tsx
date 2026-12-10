@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 
 import './globals.css';
+import Script from 'next/script';
 import { ReactNode } from 'react';
 
 import { CookieConsentBanner } from '@/shared/pwa/cookie-consent-banner';
@@ -9,7 +10,6 @@ import { InstallPrompt } from '@/shared/pwa/install-prompt';
 import { PushNotificationManager } from '@/shared/pwa/push-notification-manager';
 import { AppStorageProvider } from '@/shared/store/app';
 import { AuthProvider } from '@/shared/store/auth';
-import Script from "next/script";
 
 const APP_TITLE = 'Sklon';
 const APP_DESCRIPTION =
@@ -56,7 +56,7 @@ export default function RootLayout({
     <html className="no-scrollbar" lang="ru">
       <body className="antialiased no-scrollbar">
         <Script id="yandex-metrika" strategy="afterInteractive">
-          (function(m,e,t,r,i,k,a){
+          {`(function(m,e,t,r,i,k,a){
               m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
               m[i].l=1*new Date();
               for (var j = 0; j < document.scripts.length; j++) {
@@ -76,9 +76,8 @@ export default function RootLayout({
               trackLinks: true
             });
           `}
-          </Script>
-          
-        
+        </Script>
+
         <AuthProvider>
           <AppStorageProvider>
             {children}
