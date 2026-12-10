@@ -27,7 +27,7 @@ export const DEFAULT_SEARCH_FORM_DATA: SearchFormData = {
     startTime: null,
   },
   instructor: null,
-  resort: 'Архыз',
+  resort: 'Солнечная долина',
   sport: null,
   students: {
     adults: 0,
@@ -45,7 +45,7 @@ export const DEFAULT_EXTENSIVE_SEARCH_FORM_DATA: ExtensiveSearchFormData = {
   },
   fullNameInstructor: null,
   fullNameStudent: null,
-  resort: 'Архыз',
+  resort: 'Солнечная долина',
   sport: null,
   students: {
     adults: 0,

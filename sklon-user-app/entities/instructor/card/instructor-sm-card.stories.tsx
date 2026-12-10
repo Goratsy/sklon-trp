@@ -19,7 +19,7 @@ export const Default: Story = {
     imageUrl: 'https://cataas.com/cat',
     location: 'Станция «Вершина», кафе «Эдельвейс»',
     name: 'Александр Иванов',
-    resort: 'Горнолыжный курорт «Архыз»',
+    resort: 'Горнолыжный курорт «Солнечная долина»',
     time: '10:00 - 12:00',
   },
 };

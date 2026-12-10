@@ -22,7 +22,7 @@ export const Default: Story = {
     isStrongUser: true,
     location: 'Станция «Вершина»',
     name: 'Александр Иванов',
-    resort: 'Горнолыжный курорт «Архыз»',
+    resort: 'Горнолыжный курорт «Солнечная долина»',
     time: '10:00 - 12:00',
   },
 };
@@ -71,7 +71,7 @@ export const StudentGroup: Story = {
         isStrongUser: true,
         location: 'Подъемник №3',
         name: 'Иван Сидоров',
-        resort: 'Архыз',
+        resort: 'Солнечная долина',
         time: '10:00 - 12:00',
       },
     ];
@@ -100,7 +100,7 @@ export const DifferentStates: Story = {
           isStrongUser={true}
           location="Склоны"
           name="Ольга Николаева"
-          resort="Архыз"
+          resort="Солнечная долина"
           time="14:00"
         />
         <StudentSmCard

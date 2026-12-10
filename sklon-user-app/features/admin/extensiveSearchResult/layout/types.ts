@@ -6,7 +6,7 @@ type DrawerDateData = {
 
 export type SearchFormData = {
   dateData: DrawerDateData;
-  resort: 'Архыз' | 'Роза Хутор' | '';
+  resort: 'Солнечная долина' | 'Роза Хутор' | '';
   sport: 'Сноуборд' | 'Горные лыжи' | '';
   students: {
     type: 'adults' | 'children' | 'none';

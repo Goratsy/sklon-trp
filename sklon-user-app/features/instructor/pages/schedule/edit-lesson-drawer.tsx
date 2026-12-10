@@ -118,7 +118,7 @@ export function EditLessonDrawer({
   onOpenChange,
   onSave,
   open,
-  resortOptions = [{ id: 'smt', name: 'Архыз' }],
+  resortOptions = [{ id: 'smt', name: 'Солнечная долина' }],
   showResort = false,
   trigger,
 }: EditLessonDrawerProps): React.JSX.Element {
@@ -368,9 +368,7 @@ export function EditLessonDrawer({
 
   return (
     <Drawer direction="bottom" onOpenChange={onOpenChange} open={open}>
-      {trigger != null ? (
-        <DrawerTrigger asChild>{trigger}</DrawerTrigger>
-      ) : null}
+      {trigger != null ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
       <DrawerContent
         className="max-h-[85vh] md:max-w-maximum md:mx-auto rounded-t-2xl px-5 overflow-y-auto"
         shouldDisplayCloser

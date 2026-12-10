@@ -39,7 +39,9 @@ export const DrawerOrder: FC<DrawerOrderProps> = ({ isDrawerOpen, setIsDrawerOpe
   };
 
   const redirectToSearchInstructions = () => {
-    router.push('/client/search/instructors?resort=Архыз');
+    router.push(
+      `/client/search/instructors?${new URLSearchParams({ resort: 'Солнечная долина' })}`,
+    );
   };
 
   return (

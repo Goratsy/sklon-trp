@@ -26,7 +26,7 @@ export const Default: Story = {
     name: 'Александр Иванов',
     numberReviews: 127,
     rating: 4.8,
-    resort: 'Горнолыжный курорт «Архыз»',
+    resort: 'Горнолыжный курорт «Солнечная долина»',
     sport: 'Горные лыжи',
     time: '10:00 - 12:00',
   },

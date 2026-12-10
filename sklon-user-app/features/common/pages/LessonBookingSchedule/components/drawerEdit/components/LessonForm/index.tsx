@@ -83,7 +83,7 @@ export const LessonForm: FC<LessonFormProps> = ({
         <Typography variant="h3">Курорт</Typography>
 
         <Select
-          defaultValue="Архыз"
+          defaultValue="Солнечная долина"
           disabled
           onValueChange={selectResort}
           value={resortId != null ? String(resortId) : undefined}
@@ -92,7 +92,7 @@ export const LessonForm: FC<LessonFormProps> = ({
             <SelectValue placeholder="Выберите курорт" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="1">Архыз</SelectItem>
+            <SelectItem value="1">Солнечная долина</SelectItem>
           </SelectContent>
         </Select>
       </div>

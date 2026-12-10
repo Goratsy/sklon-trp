@@ -25,7 +25,7 @@ export const VerifiedStudent: Story = {
     isStrongUser: true,
     location: 'Станция «Вершина», кафе «Эдельвейс»',
     name: 'Александр Иванов',
-    resort: 'Горнолыжный курорт «Архыз»',
+    resort: 'Горнолыжный курорт «Солнечная долина»',
     sport: 'Горные лыжи',
     time: '10:00 - 12:00',
   },
@@ -83,7 +83,7 @@ export const StudentGroup: Story = {
         isStrongUser: true,
         location: 'Детский склон, инструкторская',
         name: 'Иван Сидоров',
-        resort: 'Архыз',
+        resort: 'Солнечная долина',
         sport: 'Сноуборд',
         time: '10:00 - 12:00',
       },
@@ -119,7 +119,7 @@ export const DifferentSports: Story = {
           isStrongUser={true}
           location="Склоны для продвинутых"
           name="Ольга Николаева"
-          resort="Архыз"
+          resort="Солнечная долина"
           sport="Горные лыжи"
           time="14:00 - 16:00"
         />
