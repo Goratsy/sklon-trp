@@ -10,18 +10,25 @@ type StorageShape = {
 };
 
 function readStorage(): StorageShape {
-  if (typeof globalThis.window === undefined) return {};
+  if (globalThis.window === undefined) return {};
 
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const stored: StorageShape = raw ? JSON.parse(raw) : {};
+    if (stored.instructorSearch?.resort === 'Архыз') {
+      stored.instructorSearch.resort = 'Солнечная долина';
+    }
+    if (stored.instructorExtensiveSearch?.resort === 'Архыз') {
+      stored.instructorExtensiveSearch.resort = 'Солнечная долина';
+    }
+    return stored;
   } catch {
     return {};
   }
 }
 
 function writeStorage(data: StorageShape) {
-  if (typeof globalThis.window === undefined) return;
+  if (globalThis.window === undefined) return;
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
@@ -63,7 +70,7 @@ export function useInstructorSearchStorage() {
   }, []);
 
   const clearAllInstructorSearch = useCallback(() => {
-    if (typeof globalThis.window === undefined) return;
+    if (globalThis.window === undefined) return;
     sessionStorage.removeItem(STORAGE_KEY);
   }, []);
 
