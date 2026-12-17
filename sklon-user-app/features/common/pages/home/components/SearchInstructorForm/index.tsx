@@ -9,6 +9,7 @@ import { SearchInstructorFilterDrawers } from '@/features/common/instructorForms
 import { getSearchFormStateFromValues } from '@/features/common/instructorForms/helpers';
 import { buildSearchQuery } from '@/features/common/instructorForms/query';
 import { SearchFormData } from '@/features/common/instructorForms/types';
+import { trackGoal } from '@/shared/analytics/metrica';
 import { useUser } from '@/shared/store/auth';
 import { useInstructorSearchStorage } from '@/shared/store/session';
 import { Button, Input, Typography } from '@/shared/ui';
@@ -59,6 +60,8 @@ export const SearchInstructorForm = () => {
 
     // Сохраняем значения формы для будущих дефолтных значений
     setInstructorSearch(data);
+
+    if (userData?.role !== 'Admin') trackGoal('search_started');
 
     const qs = buildSearchQuery(data);
     router.push(qs ? `${redirectPath}?${qs}` : redirectPath);

@@ -1,0 +1,48 @@
+name: Synthetic pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      pilot_users:
+        description: Number of synthetic users
+        required: true
+        default: '1'
+        type: choice
+        options:
+          - '1'
+          - '5'
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: synthetic/package-lock.json
+      - name: Install runner
+        run: npm ci
+        working-directory: synthetic
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: synthetic
+      - name: Run pilot against test site
+        run: npm run synthetic
+        working-directory: synthetic
+        env:
+          BASE_URL: http://45.130.171.211/
+          METRICA_COUNTER_ID: '114995916'
+          PILOT_USERS: ${{ inputs.pilot_users }}
+          CONCURRENCY: '5'
+      - name: Save results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-pilot-results
+          path: synthetic/results/*.json
+          if-no-files-found: ignore

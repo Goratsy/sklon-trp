@@ -4,6 +4,8 @@ import './globals.css';
 import Script from 'next/script';
 import { ReactNode } from 'react';
 
+import { METRICA_COUNTER_ID, METRICA_TEST_ORIGIN } from '@/shared/analytics/metrica';
+import { MetricaPageviews } from '@/shared/analytics/metrica-pageviews';
 import { CookieConsentBanner } from '@/shared/pwa/cookie-consent-banner';
 import { DisableZoom } from '@/shared/pwa/disable-zoom';
 import { InstallPrompt } from '@/shared/pwa/install-prompt';
@@ -55,28 +57,30 @@ export default function RootLayout({
   return (
     <html className="no-scrollbar" lang="ru">
       <body className="antialiased no-scrollbar">
-        <Script id="yandex-metrika" strategy="afterInteractive">
-          {`(function(m,e,t,r,i,k,a){
+        {METRICA_COUNTER_ID > 0 && (
+          <Script id="yandex-metrika" strategy="beforeInteractive">
+            {`if (location.origin === ${JSON.stringify(METRICA_TEST_ORIGIN)}) {
+            (function(m,e,t,r,i,k,a){
               m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
               m[i].l=1*new Date();
               for (var j = 0; j < document.scripts.length; j++) {
                 if (document.scripts[j].src === r) { return; }
               }
               k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-            })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114995916', 'ym');
+            })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${METRICA_COUNTER_ID}', 'ym');
 
-            ym(114995916, 'init', {
-              ssr: true,
-              webvisor: true,
-              clickmap: true,
-              ecommerce: "dataLayer",
-              referrer: document.referrer,
-              url: location.href,
+            ym(${METRICA_COUNTER_ID}, 'init', {
+              defer: true,
+              webvisor: false,
+              clickmap: false,
               accurateTrackBounce: true,
-              trackLinks: true
+              trackLinks: false
             });
+            }
           `}
-        </Script>
+          </Script>
+        )}
+        <MetricaPageviews />
 
         <AuthProvider>
           <AppStorageProvider>

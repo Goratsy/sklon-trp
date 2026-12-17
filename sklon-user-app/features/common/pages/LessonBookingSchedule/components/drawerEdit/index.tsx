@@ -4,6 +4,7 @@ import { Plus, SquarePen } from 'lucide-react';
 import { Dispatch, FC, SetStateAction, useEffect, useMemo, useState } from 'react';
 
 import { ScheduleDay } from '@/entities/common/schedule/helpers/schedule.types';
+import { trackGoal } from '@/shared/analytics/metrica';
 import { InstructorMainInfoResponse } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
 import { useAppStorage } from '@/shared/store/app';
@@ -109,6 +110,17 @@ export const DrawerEdit: FC<DrawerEditProps> = ({
 
   const handleApplyChange = () => {
     apply();
+    if (globalThis.location.pathname.startsWith('/client') && canSave && isDirty) {
+      const lesson = lessons[0];
+      trackGoal('lesson_selected', {
+        duration_minutes: lesson.durationHours ? lesson.durationHours * 60 : undefined,
+        instructor_id: instructorData?.id,
+        participant_type: lesson.studentType ?? undefined,
+        participants_count: lesson.studentCount,
+        resort_id: lesson.resortId ?? undefined,
+        sport: lesson.sportId ?? undefined,
+      });
+    }
     setIsDrawerEditOpen(false);
   };
 

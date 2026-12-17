@@ -45,3 +45,5 @@ Thumbs.db
 # Local temporary files
 /temp/
 /LOGIN.local.md
+synthetic/node_modules/
+synthetic/results/

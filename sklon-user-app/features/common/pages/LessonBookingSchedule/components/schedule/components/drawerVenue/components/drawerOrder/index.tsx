@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useWatch } from 'react-hook-form';
@@ -17,6 +18,7 @@ import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { isResponseStatusSuccess } from '@/features/common/common.utils';
 import { OrderDraftFormValues } from '@/features/common/order';
+import { trackGoal } from '@/shared/analytics/metrica';
 import { InstructorMainInfoResponse, OrderAddClientRequest } from '@/shared/api';
 import { useIsAuthenticated, useUser } from '@/shared/auth';
 import {
@@ -69,6 +71,7 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
+  const bookingStartedRef = useRef(false);
 
   const router = useRouter();
 
@@ -90,6 +93,8 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
     meetingPlaceName: meetingPlaceNameWatch,
     resortId,
   } satisfies OrderDraftFormValues;
+  const formDataRef = useRef(formData);
+  formDataRef.current = formData;
 
   // Хук для авторизации по телефону
   const {
@@ -198,9 +203,8 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
     [formData, createOrderPreview, handleClosePreviewErrorMessage],
   );
 
-  const handlePay = async () => {
+  const handleCreateBooking = async () => {
     await createOrder(formData as OrderDraftFormValues);
-    // дальше — логика оплаты (позже)
   };
 
   const handleSendPaymentLink = async (e: FormEvent) => {
@@ -234,6 +238,22 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
     const mounting = async () => {
       if (isResponseStatusSuccess(statusOrderPreview)) {
         setIsDrawerOpen(true);
+        if (!bookingStartedRef.current && globalThis.location.pathname.startsWith('/client')) {
+          bookingStartedRef.current = true;
+          const currentForm = formDataRef.current;
+          const lesson = currentForm.lessons[0];
+          trackGoal('booking_started', {
+            duration_minutes:
+              lesson?.startDate && lesson.endDate
+                ? Math.round((Date.parse(lesson.endDate) - Date.parse(lesson.startDate)) / 60_000)
+                : undefined,
+            instructor_id: currentForm.instructorId,
+            participant_type: lesson?.age,
+            participants_count: lesson?.clientsCount,
+            resort_id: currentForm.resortId,
+            sport: lesson?.sportId,
+          });
+        }
       } else if (statusOrderPreview === 400) {
         handleOpenPreviewErrorMessage();
       }
@@ -645,10 +665,10 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
               {!isAdmin && isAuthenticated && (
                 <Button
                   disabled={!isFormValid || isCreatingOrder}
-                  onClick={handlePay}
+                  onClick={handleCreateBooking}
                   variant="confirm"
                 >
-                  Оплатить
+                  Создать предбронирование
                 </Button>
               )}
 

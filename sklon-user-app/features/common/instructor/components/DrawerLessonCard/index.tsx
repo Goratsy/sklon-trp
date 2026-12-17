@@ -5,6 +5,7 @@ import { FC, ReactNode, useState } from 'react';
 import { DrawerReview } from '@/features/client/home/components/drawerReview';
 import { getLabelDrawerRating } from '@/features/client/home/home.helpers';
 import { buildUserPhotoUrl } from '@/features/common/common.utils';
+import { trackGoal } from '@/shared/analytics/metrica';
 import { LessonResponse } from '@/shared/api';
 import { cn } from '@/shared/lib/utils';
 import {
@@ -63,8 +64,15 @@ export const DrawerLessonCard: FC<DrawerCardProps> = ({
     setIsDrawerReviewOpen(!isDrawerReviewOpen && open);
   };
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (nextOpen && globalThis.location.pathname.startsWith('/client') && lesson.orderId) {
+      trackGoal('lesson_details_viewed', { booking_id: lesson.orderId });
+    }
+  };
+
   return (
-    <Drawer onOpenChange={setOpen} open={open}>
+    <Drawer onOpenChange={handleOpenChange} open={open}>
       <DrawerTrigger
         asChild
         className="cursor-pointer duration-200 ease-in-out hover:opacity-90 active:opacity-60"

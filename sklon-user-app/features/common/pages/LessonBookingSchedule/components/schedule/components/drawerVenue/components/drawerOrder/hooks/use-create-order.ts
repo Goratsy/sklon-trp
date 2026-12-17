@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { OrderDraftFormValues } from '@/features/common/order';
+import { trackBookingCreated } from '@/shared/analytics/metrica';
 import { api } from '@/shared/api';
 
 import { ApiHookBase, BadResponseData } from './types';
@@ -62,6 +63,19 @@ export const useCreateOrder = (): UseCreateOrderResult => {
 
       if (!response.response.ok) {
         setBadResponseData(response.error);
+      } else if (response.data?.id && globalThis.location.pathname.startsWith('/client')) {
+        const lesson = formData.lessons![0];
+        trackBookingCreated(response.data.id, {
+          duration_minutes:
+            lesson.startDate && lesson.endDate
+              ? Math.round((Date.parse(lesson.endDate) - Date.parse(lesson.startDate)) / 60_000)
+              : undefined,
+          instructor_id: formData.instructorId,
+          participant_type: lesson.age,
+          participants_count: lesson.clientsCount,
+          resort_id: formData.resortId,
+          sport: lesson.sportId,
+        });
       }
     } catch (error_) {
       setError(error_ as Error);
