@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "synthetic": "node scripts/run-synthetic.cjs"
+    "synthetic": "node scripts/run-synthetic.cjs",
+    "check:full-data": "node scripts/check-full-data.cjs"
   },
   "repository": {
     "type": "git",
