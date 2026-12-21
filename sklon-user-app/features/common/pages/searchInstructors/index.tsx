@@ -166,6 +166,12 @@ export const SearchInstructors = () => {
 
           {isLoading && <SpinnerLogo className="size-9 mx-auto" />}
 
+          {!isLoading && isError && (
+            <Typography className="text-center" color="greyLight" variant="p">
+              Не удалось загрузить инструкторов. Попробуйте повторить поиск.
+            </Typography>
+          )}
+
           {shouldShowTextNotFound && (
             <Typography className="text-center" color="greyLight" variant="p">
               Инструкторы не найдены по выбранным фильтрам

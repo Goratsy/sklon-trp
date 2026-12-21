@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
 
 import { OrderDraftFormValues } from '@/features/common/order';
-import { trackBookingCreated } from '@/shared/analytics/metrica';
+import { trackBookingCreated, trackGoal } from '@/shared/analytics/metrica';
 import { api } from '@/shared/api';
 
+import { isClientBookingPath, orderErrorCategory } from './order-analytics';
 import { ApiHookBase, BadResponseData } from './types';
 
 export interface UseCreateOrderResult extends ApiHookBase {
@@ -35,6 +36,12 @@ export const useCreateOrder = (): UseCreateOrderResult => {
 
   const createOrder = useCallback(async (formData: Partial<OrderDraftFormValues>) => {
     if (!validateFormData(formData)) {
+      if (isClientBookingPath())
+        trackGoal(
+          'booking_validation_error',
+          { error_category: 'required_field' },
+          { repeatable: true },
+        );
       throw new Error('Order form data is incomplete (check sport, resort, lesson dates)');
     }
 
@@ -58,14 +65,23 @@ export const useCreateOrder = (): UseCreateOrderResult => {
 
       const response = await api.orders.create({ body });
 
-      setStatus(response.response.status);
-      setOrderId(response.data?.id ?? 0);
+      const confirmedId = response.data?.id ?? 0;
+      const confirmed =
+        response.response.ok && Number.isSafeInteger(confirmedId) && confirmedId > 0;
+      setStatus(response.response.ok && !confirmed ? 400 : response.response.status);
+      setOrderId(confirmed ? confirmedId : 0);
 
       if (!response.response.ok) {
         setBadResponseData(response.error);
-      } else if (response.data?.id && globalThis.location.pathname.startsWith('/client')) {
+        if (isClientBookingPath())
+          trackGoal(
+            'booking_error',
+            { error_category: orderErrorCategory(response.response.status) },
+            { repeatable: true },
+          );
+      } else if (confirmed && globalThis.location.pathname.startsWith('/client')) {
         const lesson = formData.lessons![0];
-        trackBookingCreated(response.data.id, {
+        trackBookingCreated(confirmedId, {
           duration_minutes:
             lesson.startDate && lesson.endDate
               ? Math.round((Date.parse(lesson.endDate) - Date.parse(lesson.startDate)) / 60_000)
@@ -76,8 +92,16 @@ export const useCreateOrder = (): UseCreateOrderResult => {
           resort_id: formData.resortId,
           sport: lesson.sportId,
         });
+      } else if (response.response.ok && !confirmed && isClientBookingPath()) {
+        trackGoal('booking_error', { error_category: 'unknown' }, { repeatable: true });
       }
     } catch (error_) {
+      if (isClientBookingPath())
+        trackGoal(
+          'booking_error',
+          { error_category: orderErrorCategory(undefined, error_) },
+          { repeatable: true },
+        );
       setError(error_ as Error);
       setStatus(400);
       throw error_;
