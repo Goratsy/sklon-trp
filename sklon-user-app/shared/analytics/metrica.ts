@@ -1,3 +1,5 @@
+import { goalTrafficParams, visitTrafficParams } from './traffic';
+
 const configuredCounterId = Number(process.env.NEXT_PUBLIC_METRICA_TEST_COUNTER_ID);
 export const METRICA_TEST_ORIGIN = process.env.NEXT_PUBLIC_METRICA_TEST_ORIGIN || '';
 // The approved counter is enabled only in the explicitly configured test origin.
@@ -13,7 +15,14 @@ export type Goal =
   | 'lesson_selected'
   | 'booking_started'
   | 'booking_created'
-  | 'lesson_details_viewed';
+  | 'lesson_details_viewed'
+  | 'search_results_viewed'
+  | 'search_no_results'
+  | 'search_error'
+  | 'booking_submit_attempted'
+  | 'booking_validation_error'
+  | 'booking_preview_error'
+  | 'booking_error';
 
 type GoalParams = Partial<{
   resort_id: number;
@@ -23,11 +32,10 @@ type GoalParams = Partial<{
   participant_type: string;
   participants_count: number;
   booking_id: number;
+  displayed_count: number;
+  search_phase: 'initial' | 'repeat';
+  error_category: 'network' | 'server' | 'unavailable' | 'unknown' | 'required_field';
 }>;
-
-type SyntheticParams = Partial<
-  Record<'traffic_type' | 'run_id' | 'scenario_id' | 'synthetic_user_id', string>
->;
 type MetricaMethod = 'reachGoal' | 'hit' | 'params' | 'getClientID';
 type Metrica = (id: number, method: MetricaMethod, ...args: unknown[]) => void;
 
@@ -37,8 +45,8 @@ declare global {
   }
 }
 
-const syntheticKeys = ['run_id', 'scenario_id', 'synthetic_user_id'] as const;
 let lastHit = '';
+let lastVisitParams = '';
 const sentBookings = new Set<number>();
 const sentActions = new Set<string>();
 
@@ -52,46 +60,40 @@ function getMetrica(): Metrica | undefined {
   return globalThis.window.ym;
 }
 
-function syntheticParams(): SyntheticParams {
-  if (globalThis.window === undefined) return {};
-  try {
-    const query = new URLSearchParams(globalThis.location.search);
-    const current: SyntheticParams = {};
-    for (const key of syntheticKeys) {
-      const value = query.get(key);
-      if (value && /^[a-zA-Z0-9_-]{1,64}$/.test(value)) current[key] = value;
-    }
-    if (query.get('traffic_type') === 'synthetic' && syntheticKeys.every((key) => current[key])) {
-      const result = { traffic_type: 'synthetic', ...current };
-      globalThis.sessionStorage.setItem('sklon_synthetic_traffic', JSON.stringify(result));
-      return result;
-    }
-    const saved = JSON.parse(
-      globalThis.sessionStorage.getItem('sklon_synthetic_traffic') || '{}',
-    ) as SyntheticParams;
-    return saved.traffic_type === 'synthetic' && syntheticKeys.every((key) => saved[key])
-      ? saved
-      : {};
-  } catch {
-    return {};
-  }
+function sendVisitParams(ym: Metrica): void {
+  const params = visitTrafficParams();
+  const key = JSON.stringify(params);
+  if (Object.keys(params).length === 0 || key === lastVisitParams) return;
+  ym(METRICA_COUNTER_ID, 'params', params);
+  lastVisitParams = key;
 }
 
-export function trackGoal(goal: Goal, params: GoalParams = {}): void {
+export function trackGoal(
+  goal: Goal,
+  params: GoalParams = {},
+  options: { repeatable?: boolean } = {},
+): void {
   try {
     const ym = getMetrica();
     if (!ym) return;
-    const key = `${goal}:${JSON.stringify(params)}`;
-    if (sentActions.has(key)) return;
-    sentActions.add(key);
-    ym(METRICA_COUNTER_ID, 'reachGoal', goal, { ...params, ...syntheticParams() });
+    const key = `${goal}:${JSON.stringify(params)}:${JSON.stringify(goalTrafficParams())}`;
+    if (!options.repeatable && sentActions.has(key)) return;
+    sendVisitParams(ym);
+    ym(METRICA_COUNTER_ID, 'reachGoal', goal, { ...params, ...goalTrafficParams() });
+    if (!options.repeatable) sentActions.add(key);
   } catch {
     // Analytics must never interrupt booking.
   }
 }
 
 export function trackBookingCreated(bookingId: number, params: GoalParams): void {
-  if (!Number.isSafeInteger(bookingId) || bookingId <= 0 || sentBookings.has(bookingId)) return;
+  if (
+    !Number.isSafeInteger(bookingId) ||
+    bookingId <= 0 ||
+    sentBookings.has(bookingId) ||
+    !getMetrica()
+  )
+    return;
   sentBookings.add(bookingId);
   trackGoal('booking_created', { ...params, booking_id: bookingId });
 }
@@ -99,14 +101,15 @@ export function trackBookingCreated(bookingId: number, params: GoalParams): void
 export function trackPageView(path: string): void {
   const ym = getMetrica();
   if (!ym || lastHit === path) return;
-  lastHit = path;
   try {
+    sendVisitParams(ym);
     const url = new URL(path, globalThis.location.origin);
     // Keep only the pathname: query strings may contain contact or auth data.
     ym(METRICA_COUNTER_ID, 'hit', url.origin + url.pathname, {
-      params: syntheticParams(),
+      params: goalTrafficParams(),
       title: document.title,
     });
+    lastHit = path;
   } catch {
     // Ignore analytics failures.
   }

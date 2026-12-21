@@ -204,6 +204,9 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
   );
 
   const handleCreateBooking = async () => {
+    if (globalThis.location.pathname.startsWith('/client')) {
+      trackGoal('booking_submit_attempted', {}, { repeatable: true });
+    }
     await createOrder(formData as OrderDraftFormValues);
   };
 
@@ -254,7 +257,7 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
             sport: lesson?.sportId,
           });
         }
-      } else if (statusOrderPreview === 400) {
+      } else if (statusOrderPreview >= 400) {
         handleOpenPreviewErrorMessage();
       }
     };
@@ -271,7 +274,7 @@ const DrawerOrderComponent: FC<DrawerOrderProps> = ({
         return;
       }
 
-      if (statusCreateOrder === 400) {
+      if (statusCreateOrder >= 400) {
         setShowErrorMessage(true);
       }
     };

@@ -3,8 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildInstructorFilterBody, findIdByName } from '@/features/common/instructorForms/helpers';
 import { normalizeSearchQuery } from '@/features/common/instructorForms/query';
 import { MapToCardArg, SearchFormData } from '@/features/common/instructorForms/types';
+import { trackGoal } from '@/shared/analytics/metrica';
 import { api } from '@/shared/api';
 import { useAppStorage } from '@/shared/store/app';
+
+import { searchErrorCategory, searchOutcomeGoal } from './search-analytics';
 
 export function useInstructorsByFilter<TCard>({
   filter,
@@ -20,6 +23,18 @@ export function useInstructorsByFilter<TCard>({
   const [data, setData] = useState<TCard[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [outcome, setOutcome] = useState<{
+    id: number;
+    kind: 'results' | 'empty' | 'error';
+    displayedCount?: number;
+    errorCategory?: 'network' | 'server' | 'unknown';
+    phase: 'initial' | 'repeat';
+    resortId?: number;
+    sportId?: number;
+    durationMinutes?: number;
+  } | null>(null);
+  const requestIdRef = useRef(0);
+  const completedSearchRef = useRef(false);
 
   const isReady = Boolean(resorts?.length && sports?.length);
 
@@ -32,19 +47,44 @@ export function useInstructorsByFilter<TCard>({
     if (!filter || !isReady) return;
 
     let cancelled = false;
+    const controller = new AbortController();
+    const requestId = ++requestIdRef.current;
+    const phase = completedSearchRef.current ? 'repeat' : 'initial';
 
     const load = async () => {
       setIsLoading(true);
       setError(null);
+      setOutcome(null);
+
+      const resortId = findIdByName(resorts, filter.resort);
+      const sportId = findIdByName(sports, filter.sport);
+      const durationMinutes = filter.dateData.duration
+        ? Number(filter.dateData.duration) * 60
+        : undefined;
+      const complete = (
+        kind: 'results' | 'empty' | 'error',
+        displayedCount?: number,
+        errorCategory?: 'network' | 'server' | 'unknown',
+      ) => {
+        if (cancelled) return;
+        completedSearchRef.current = true;
+        setOutcome({
+          displayedCount,
+          durationMinutes,
+          errorCategory,
+          id: requestId,
+          kind,
+          phase,
+          resortId: resortId ?? undefined,
+          sportId: sportId ?? undefined,
+        });
+      };
 
       try {
         const currentInstructor = normalizeSearchQuery(filter.instructor);
         const prevInstructor = prevInstructorRef.current;
 
         const instructorChanged = currentInstructor !== '' && currentInstructor !== prevInstructor;
-
-        // Обновляем ref сразу
-        prevInstructorRef.current = currentInstructor;
 
         // ===============================
         // ПОИСК — ТОЛЬКО ЕСЛИ ИЗМЕНИЛСЯ instructor
@@ -54,7 +94,13 @@ export function useInstructorsByFilter<TCard>({
             query: {
               query: currentInstructor,
             },
+            signal: controller.signal,
           });
+          if (!res.response.ok) {
+            if (res.response.status === 0) throw new TypeError('Network failure');
+            throw new Error(`HTTP ${res.response.status}`);
+          }
+          if (!Array.isArray(res.data?.items)) throw new Error('Invalid search response');
 
           const mapped =
             (res.data?.items
@@ -75,20 +121,22 @@ export function useInstructorsByFilter<TCard>({
               })
               .filter(Boolean) as TCard[]) ?? [];
 
-          if (!cancelled) setData(mapped);
+          if (!cancelled) {
+            prevInstructorRef.current = currentInstructor;
+            setData(mapped);
+            complete(mapped.length > 0 ? 'results' : 'empty', mapped.length);
+          }
           return;
         }
 
         // ===============================
         // 🎛 ФИЛЬТРАЦИЯ
         // ===============================
-        const resortId = findIdByName(resorts, filter.resort);
         if (!resortId) {
-          setData([]);
+          if (!cancelled) setData([]);
           return;
         }
 
-        const sportId = findIdByName(sports, filter.sport);
         const body = buildInstructorFilterBody(filter, resortId, sportId);
 
         const res = await api.instructors.filter({
@@ -97,7 +145,13 @@ export function useInstructorsByFilter<TCard>({
             PageNumber: 1,
             PageSize: 50,
           },
+          signal: controller.signal,
         });
+        if (!res.response.ok) {
+          if (res.response.status === 0) throw new TypeError('Network failure');
+          throw new Error(`HTTP ${res.response.status}`);
+        }
+        if (!Array.isArray(res.data?.items)) throw new Error('Invalid filter response');
 
         const mapped =
           (res.data?.items
@@ -121,11 +175,15 @@ export function useInstructorsByFilter<TCard>({
             })
             .filter(Boolean) as TCard[]) ?? [];
 
-        if (!cancelled) setData(mapped);
-      } catch (error_) {
         if (!cancelled) {
+          setData(mapped);
+          complete(mapped.length > 0 ? 'results' : 'empty', mapped.length);
+        }
+      } catch (error_) {
+        if (!cancelled && !controller.signal.aborted) {
           setData([]);
           setError(error_ instanceof Error ? error_ : new Error('Failed to load instructors'));
+          complete('error', undefined, searchErrorCategory(error_));
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -136,8 +194,22 @@ export function useInstructorsByFilter<TCard>({
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [filter, depsKey, isReady, mapToCard, resorts, sports]);
+
+  useEffect(() => {
+    if (!outcome || isLoading) return;
+    const params = {
+      displayed_count: outcome.displayedCount,
+      duration_minutes: outcome.durationMinutes,
+      error_category: outcome.errorCategory,
+      resort_id: outcome.resortId,
+      search_phase: outcome.phase,
+      sport: outcome.sportId,
+    };
+    trackGoal(searchOutcomeGoal(outcome.kind), params, { repeatable: true });
+  }, [outcome, isLoading]);
 
   return {
     data,

@@ -4,6 +4,7 @@ import './globals.css';
 import Script from 'next/script';
 import { ReactNode } from 'react';
 
+import { ManualTestBanner } from '@/shared/analytics/manual-test-banner';
 import { METRICA_COUNTER_ID, METRICA_TEST_ORIGIN } from '@/shared/analytics/metrica';
 import { MetricaPageviews } from '@/shared/analytics/metrica-pageviews';
 import { CookieConsentBanner } from '@/shared/pwa/cookie-consent-banner';
@@ -81,6 +82,7 @@ export default function RootLayout({
           </Script>
         )}
         <MetricaPageviews />
+        <ManualTestBanner />
 
         <AuthProvider>
           <AppStorageProvider>

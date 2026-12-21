@@ -1,8 +1,10 @@
 import { useCallback, useState } from 'react';
 
 import { OrderDraftFormValues } from '@/features/common/order';
+import { trackGoal } from '@/shared/analytics/metrica';
 import { api } from '@/shared/api';
 
+import { isClientBookingPath, orderErrorCategory } from './order-analytics';
 import { ApiHookBase, BadResponseData, SuccessResponseData } from './types';
 
 export interface UseCreateOrderPreviewResult extends ApiHookBase {
@@ -33,6 +35,12 @@ export const usePreviewOrder = (): UseCreateOrderPreviewResult => {
 
   const createOrderPreview = useCallback(async (formData: Partial<OrderDraftFormValues>) => {
     if (!validateFormData(formData)) {
+      if (isClientBookingPath())
+        trackGoal(
+          'booking_validation_error',
+          { error_category: 'required_field' },
+          { repeatable: true },
+        );
       throw new Error('Order form data is incomplete');
     }
 
@@ -62,8 +70,20 @@ export const usePreviewOrder = (): UseCreateOrderPreviewResult => {
         setResponseData(response.data);
       } else {
         setBadResponseData(response.error);
+        if (isClientBookingPath())
+          trackGoal(
+            'booking_preview_error',
+            { error_category: orderErrorCategory(response.response.status) },
+            { repeatable: true },
+          );
       }
     } catch (error_) {
+      if (isClientBookingPath())
+        trackGoal(
+          'booking_preview_error',
+          { error_category: orderErrorCategory(undefined, error_) },
+          { repeatable: true },
+        );
       setError(error_ as Error);
       setStatus(400);
       throw error_;
