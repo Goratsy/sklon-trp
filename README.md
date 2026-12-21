@@ -96,3 +96,7 @@ npm run storybook
 
 - [Swagger API](https://api.test.sklon.app/swagger/index.html)
 - [Figma-макеты]([https://www.figma.com/design/82YEMzY2kyQGiHNsQD3dGG/Untitled?node-id=0-1&p=f&t=xTtjITaRJe4jEjop-0](https://www.figma.com/design/tks2ScY3JX4IPxX3FctA5E/%D0%A2%D0%A0%D0%9F-%E2%80%94-%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82?m=auto&t=b8jbT8SE7rcynevV-6))
+
+## Для агентов
+
+Инструкции и база знаний находятся в [`.agents/`](./.agents/README.md); порядок работы описан в [AGENTS.md](./AGENTS.md).

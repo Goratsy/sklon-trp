@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -16,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
       - name: Build frontend image
-        run: docker build --file sklon-user-app/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://${{ secrets.DEPLOY_HOST }}:8080 --build-arg NEXT_PUBLIC_METRICA_TEST_COUNTER_ID=114995916 --build-arg NEXT_PUBLIC_METRICA_TEST_ORIGIN=http://45.130.171.211 --tag sklon-frontend:latest .
+        run: docker build --file sklon-user-app/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://45.130.171.211:8080 --build-arg NEXT_PUBLIC_METRICA_TEST_COUNTER_ID=114995916 --build-arg NEXT_PUBLIC_METRICA_TEST_ORIGIN=http://45.130.171.211 --tag sklon-frontend:latest .
       - name: Deploy to server
         if: github.event_name == 'push'
         env:
@@ -30,7 +34,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
           mkdir -p deploy
-          docker save sklon-frontend:latest -o deploy/frontend.tar
+          docker save sklon-frontend:latest | gzip > deploy/frontend.tar.gz
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" 'mkdir -p /opt/sklon/frontend'
-          scp -i ~/.ssh/deploy_key deploy/frontend.tar compose.deploy.yaml "$DEPLOY_USER@$DEPLOY_HOST:/opt/sklon/frontend/"
-          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/sklon/frontend && docker load -i frontend.tar && docker compose -f compose.deploy.yaml up -d'
+          scp -i ~/.ssh/deploy_key deploy/frontend.tar.gz compose.deploy.yaml "$DEPLOY_USER@$DEPLOY_HOST:/opt/sklon/frontend/"
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/sklon/frontend && gzip -dc frontend.tar.gz | docker load && docker compose -f compose.deploy.yaml up -d && rm frontend.tar.gz'
